@@ -898,6 +898,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorYearDuplicate => 'Another academic year of this Institution has this name.';
 
   @override
+  String get gradeBandsTitle => 'Grade bands';
+
+  @override
+  String get gradeBandsDetail => 'The grades report cards give, by percentage';
+
+  @override
+  String get gradeBandsEmptyTitle => 'No grade bands yet';
+
+  @override
+  String get gradeBandsEmptyMessage =>
+      'Add the grades of this Institution. A result cannot be published until it has at least one.';
+
+  @override
+  String get gradeBandsRule =>
+      'Each band covers a range of percent, both ends included, and no two bands may share a value. 81 to 90.99 and 91 to 100 sit side by side; 81 to 91 and 91 to 100 overlap.';
+
+  @override
+  String get gradeBandAdd => 'Add grade band';
+
+  @override
+  String get gradeBandAddTitle => 'Add grade band';
+
+  @override
+  String get gradeBandEditTitle => 'Edit grade band';
+
+  @override
+  String get gradeBandEdit => 'Edit';
+
+  @override
+  String get gradeBandDeactivate => 'Deactivate';
+
+  @override
+  String gradeBandDeactivateTitle(String name) {
+    return 'Deactivate $name?';
+  }
+
+  @override
+  String get gradeBandDeactivateMessage =>
+      'It leaves the list and its name and range are free again. Results already published keep their grade.';
+
+  @override
+  String get gradeBandDeactivated => 'Grade band deactivated';
+
+  @override
+  String get gradeBandSaved => 'Grade band saved';
+
+  @override
+  String gradeBandRange(String min, String max) {
+    return '$min% to $max%';
+  }
+
+  @override
+  String gradeBandPoint(String point) {
+    return 'Grade point $point';
+  }
+
+  @override
+  String get gradeBandName => 'Grade';
+
+  @override
+  String get gradeBandNameHelper => 'For example A1';
+
+  @override
+  String get gradeBandMin => 'Lowest percentage';
+
+  @override
+  String get gradeBandRangeHelper => '0 to 100';
+
+  @override
+  String get gradeBandMax => 'Highest percentage';
+
+  @override
+  String get gradeBandPointLabel => 'Grade point (optional)';
+
+  @override
+  String get gradeBandPointHelper => '0 to 10';
+
+  @override
+  String get gradeBandDescription => 'Description (optional)';
+
+  @override
+  String get gradeBandDescriptionHelper => 'For example Good';
+
+  @override
+  String get gradeBandSave => 'Save';
+
+  @override
+  String get errorGradeBandDuplicate => 'Another grade band of this Institution has this name.';
+
+  @override
+  String get errorGradeBandOverlap =>
+      'This range shares a percentage with another grade band. Both ends of a range are in the band.';
+
+  @override
+  String get errorGradeBandNotFound => 'This grade band could not be found. It may have been deactivated.';
+
+  @override
+  String get errorNumberInvalid => 'Enter a number, such as 90 or 90.5.';
+
+  @override
   String get timeSlotsTitle => 'Period timings';
 
   @override

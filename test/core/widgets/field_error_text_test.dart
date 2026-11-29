@@ -23,6 +23,10 @@ void main() {
       l10n.errorAadhaarInvalid,
     );
     expect(
+      fieldErrorText(l10n, const FieldError(field: 'a', code: 'INVALID_NUMBER', message: '')),
+      'Enter a number, such as 90 or 90.5.',
+    );
+    expect(
       fieldErrorText(l10n, const FieldError(field: 'a', code: 'TOO_SHORT', message: 'Too short, said the server')),
       'Too short, said the server',
     );

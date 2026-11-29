@@ -6,5 +6,6 @@ import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 String fieldErrorText(AppLocalizations l10n, FieldError error) => switch (error.code) {
   FieldError.requiredCode => l10n.errorFieldRequired,
   'INVALID_AADHAAR' => l10n.errorAadhaarInvalid,
+  'INVALID_NUMBER' => l10n.errorNumberInvalid,
   _ => error.message,
 };

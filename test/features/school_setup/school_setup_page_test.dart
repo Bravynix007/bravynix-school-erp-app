@@ -16,6 +16,7 @@ void main() {
     expect(find.text('Academic years'), findsOneWidget);
     expect(find.text('Period timings'), findsOneWidget);
     expect(find.text('Subjects'), findsOneWidget);
+    expect(find.text('Grade bands'), findsOneWidget);
     expect(find.text('Classes'), findsOneWidget);
   });
 
@@ -24,6 +25,7 @@ void main() {
     ('Academic years', 'academicYears', AppRoutes.academicYears),
     ('Period timings', 'timeSlots', AppRoutes.timeSlots),
     ('Subjects', 'subjects', AppRoutes.subjects),
+    ('Grade bands', 'gradeBands', AppRoutes.gradeBands),
     ('Classes', 'classes', AppRoutes.classes),
     ('Teachers / Staff', 'staff', AppRoutes.staff),
     ('Students', 'students', AppRoutes.students),

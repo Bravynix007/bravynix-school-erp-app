@@ -12,6 +12,7 @@ import 'package:bravynix_school_erp/features/documents/domain/documents_reposito
 import 'package:bravynix_school_erp/features/events/domain/events_repository.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
+import 'package:bravynix_school_erp/features/grade_bands/domain/grade_bands_repository.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/features/masters/domain/masters_repository.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/notifications_repository.dart';
@@ -29,6 +30,8 @@ import 'package:mocktail/mocktail.dart';
 class MockAcademicYearsRepository extends Mock implements AcademicYearsRepository;
 
 class MockTimeSlotsRepository extends Mock implements TimeSlotsRepository;
+
+class MockGradeBandsRepository extends Mock implements GradeBandsRepository;
 
 class MockTimetableRepository extends Mock implements TimetableRepository;
 
