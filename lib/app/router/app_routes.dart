@@ -87,6 +87,12 @@ abstract final class AppRoutes {
   static const gradeBands = '/school-setup/grade-bands';
   static const gradeBandForm = '/school-setup/grade-bands/form';
 
+  /// Exam names of the chosen Institution's academic year (EXM-01), and the form that adds or edits one (EXM-02, EXM-03),
+  /// which takes the Institution, the exam and its year as the route's `extra`: no endpoint reads one exam, so the list
+  /// hands it over.
+  static const exams = '/school-setup/exams';
+  static const examForm = '/school-setup/exams/form';
+
   /// Subjects of the Society (SUB-01), and the form that adds or edits one (SUB-02, SUB-03), which takes the subject to
   /// edit as the route's `extra` (null to add): no endpoint reads one subject, so the list hands it over.
   static const subjects = '/school-setup/subjects';

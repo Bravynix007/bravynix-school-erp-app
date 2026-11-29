@@ -10,6 +10,7 @@ import 'package:bravynix_school_erp/features/classroom/domain/classroom.dart';
 import 'package:bravynix_school_erp/features/diary/domain/diary_repository.dart';
 import 'package:bravynix_school_erp/features/documents/domain/documents_repository.dart';
 import 'package:bravynix_school_erp/features/events/domain/events_repository.dart';
+import 'package:bravynix_school_erp/features/exams/domain/exams_repository.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/grade_bands/domain/grade_bands_repository.dart';
@@ -32,6 +33,8 @@ class MockAcademicYearsRepository extends Mock implements AcademicYearsRepositor
 class MockTimeSlotsRepository extends Mock implements TimeSlotsRepository;
 
 class MockGradeBandsRepository extends Mock implements GradeBandsRepository;
+
+class MockExamsRepository extends Mock implements ExamsRepository;
 
 class MockTimetableRepository extends Mock implements TimetableRepository;
 

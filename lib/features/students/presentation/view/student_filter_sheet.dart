@@ -1,5 +1,4 @@
-import 'package:bravynix_school_erp/core/widgets/app_bottom_sheet.dart';
-import 'package:bravynix_school_erp/core/widgets/selection_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/choice_sheet.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -10,26 +9,11 @@ Future<({String? id})?> showStudentFilterSheet(
   required String title,
   required List<({String id, String name})> options,
   required String? selected,
-}) => showAppBottomSheet<({String? id})>(
-  context: context,
+}) => showChoiceSheet(
+  context,
   title: title,
-  builder: (sheet) => Column(
-    children: [
-      AppRadioTile<String?>(
-        key: const Key('studentFilter.any'),
-        title: AppLocalizations.of(sheet).studentsFilterAny,
-        value: null,
-        groupValue: selected,
-        onChanged: (_) => Navigator.of(sheet).pop((id: null)),
-      ),
-      for (final option in options)
-        AppRadioTile<String?>(
-          key: ValueKey('studentFilter.option.${option.id}'),
-          title: option.name,
-          value: option.id,
-          groupValue: selected,
-          onChanged: (_) => Navigator.of(sheet).pop((id: option.id)),
-        ),
-    ],
-  ),
+  options: options,
+  selected: selected,
+  keyPrefix: 'studentFilter',
+  anyLabel: AppLocalizations.of(context).studentsFilterAny,
 );

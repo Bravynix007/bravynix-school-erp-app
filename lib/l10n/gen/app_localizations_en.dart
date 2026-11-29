@@ -898,6 +898,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorYearDuplicate => 'Another academic year of this Institution has this name.';
 
   @override
+  String get examsTitle => 'Exams';
+
+  @override
+  String get examsDetail => 'The exam names of an academic year, with their kind and dates';
+
+  @override
+  String get examsEmptyTitle => 'No exams yet';
+
+  @override
+  String get examsEmptyMessage =>
+      'Add the exams of this academic year, such as Term 1. Their datesheets, marks and results are built from them.';
+
+  @override
+  String get examsFilterYear => 'Academic year';
+
+  @override
+  String get examsFilterClear => 'Clear filters';
+
+  @override
+  String get examsFilterHint => 'Opens choices';
+
+  @override
+  String get examAdd => 'Add exam';
+
+  @override
+  String get examAddTitle => 'Add exam';
+
+  @override
+  String get examEditTitle => 'Edit exam';
+
+  @override
+  String get examEdit => 'Edit';
+
+  @override
+  String get examDeactivate => 'Deactivate';
+
+  @override
+  String examDeactivateTitle(String name) {
+    return 'Deactivate $name?';
+  }
+
+  @override
+  String get examDeactivateMessage =>
+      'It leaves the list and its name is free again. An exam with papers cannot be deactivated until they are removed.';
+
+  @override
+  String get examDeactivated => 'Exam deactivated';
+
+  @override
+  String get examSaved => 'Exam saved';
+
+  @override
+  String examDates(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get examDatesheetPublished => 'Datesheet published';
+
+  @override
+  String examYearNote(String year) {
+    return 'Academic year $year. The exam days must fall inside it.';
+  }
+
+  @override
+  String get examName => 'Exam name';
+
+  @override
+  String get examNameHelper => 'For example Term 1';
+
+  @override
+  String get examType => 'Kind of exam';
+
+  @override
+  String get examStart => 'First day';
+
+  @override
+  String get examEnd => 'Last day';
+
+  @override
+  String get examSave => 'Save';
+
+  @override
+  String get examTypeUnitTest => 'Unit test';
+
+  @override
+  String get examTypeMidTerm => 'Mid term';
+
+  @override
+  String get examTypeFinal => 'Final';
+
+  @override
+  String get examTypeQuarterly => 'Quarterly';
+
+  @override
+  String get examTypeHalfYearly => 'Half yearly';
+
+  @override
+  String get examTypeAnnual => 'Annual';
+
+  @override
+  String get errorExamDuplicate => 'Another exam of this academic year has this name.';
+
+  @override
+  String get errorExamPaperOutside => 'A paper of this exam falls outside these days. Move or remove the paper first.';
+
+  @override
+  String get errorExamInUse => 'This exam has papers. Remove them first.';
+
+  @override
+  String get errorExamYearInactive => 'This academic year has been deactivated.';
+
+  @override
+  String get errorExamNotFound => 'This exam could not be found. It may have been deactivated.';
+
+  @override
   String get gradeBandsTitle => 'Grade bands';
 
   @override
