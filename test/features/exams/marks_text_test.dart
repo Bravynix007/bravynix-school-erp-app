@@ -71,6 +71,27 @@ void main() {
     });
   });
 
+  test('sums up a server refusal that names marks, whatever its code', () {
+    expect(
+      marksErrorText(
+        l10n,
+        refusal(
+          422,
+          'MARKS_ABOVE_MAX',
+          fields: [field('mark.n1', 'MARKS_ABOVE_MAX'), field('mark.n2', 'MARKS_ABOVE_MAX')],
+        ),
+      ),
+      '2 marks need a look. They are shown below.',
+    );
+    expect(
+      marksErrorText(
+        l10n,
+        refusal(422, 'STUDENT_NOT_IN_SECTION', fields: [field('mark.n1', 'STUDENT_NOT_IN_SECTION')]),
+      ),
+      '1 mark needs a look. They are shown below.',
+    );
+  });
+
   group('a sheet that has to be read again', () {
     test('is one that is out of date or closed', () {
       expect(marksNeedReading(refusal(409, 'VERSION_CONFLICT')), isTrue);

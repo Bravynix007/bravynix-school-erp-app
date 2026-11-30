@@ -120,6 +120,26 @@ void main() {
       expect(adapter.requests.last.data, containsPair('version', 2));
     });
 
+    test('sends back the remarks of the lines it read when it saves them, so a save does not wipe them', () async {
+      var reply = okReply(
+        sheetJson(
+          lines: [
+            {'studentEnrolmentId': 'n1', 'isAbsent': false, 'obtainedMarks': 40, 'remarks': 'Re-checked'},
+            {'studentEnrolmentId': 'n2', 'isAbsent': true, 'obtainedMarks': null, 'remarks': 'Medical leave'},
+          ],
+        ),
+      );
+      final (:repository, :adapter) = build(() => reply);
+      final read = await repository.sheet('p1');
+      reply = okReply(sheetJson());
+      await repository.save('p1', lines: read.lines, version: 1);
+      final sent = adapter.requests.last.data as Map<String, Object?>;
+      expect((sent['lines']! as List<Object?>).map((line) => (line! as Map<String, Object?>)['remarks']), [
+        'Re-checked',
+        'Medical leave',
+      ]);
+    });
+
     test('submits a sheet with EXM-13, sending the version it read', () async {
       final (:repository, :adapter) = build(() => okReply(sheetJson(status: 2, version: 3)));
       expect((await repository.submit('m1', 2)).info!.status, SheetStatus.submitted);

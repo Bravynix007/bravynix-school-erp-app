@@ -107,7 +107,12 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
   Future<void> _onSave(List<MarkEntry> entries, {required bool submit, required Emitter<MarksSheetState> emit}) async {
     if (state case final MarksSheetReady ready when ready.work == MarksWork.none && ready.sheet.editable) {
       final sheet = ready.sheet;
-      final (lines, problem) = _lines(sheet, entries, requireAll: submit);
+      // A Submitted sheet is whole already: a correction of it leaves nobody without marks (the server refuses it else).
+      final (lines, problem) = _lines(
+        sheet,
+        entries,
+        requireAll: submit || sheet.info?.status == SheetStatus.submitted,
+      );
       if (problem != null) {
         emit(MarksSheetReady(sheet, failure: problem));
         return;
