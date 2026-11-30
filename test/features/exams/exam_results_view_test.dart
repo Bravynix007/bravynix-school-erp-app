@@ -215,7 +215,7 @@ void main() {
         size: const Size(400, 1800),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Parents of this section can see their child\'s result.'), findsOneWidget);
+      expect(find.text("Parents of this section can see their child's result."), findsOneWidget);
       await tester.tap(bar('Withdraw result'));
       await tester.pumpAndSettle();
       expect(find.text('Withdraw this result?'), findsOneWidget);
