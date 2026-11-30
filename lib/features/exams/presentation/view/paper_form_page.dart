@@ -121,6 +121,14 @@ class _PaperFormViewState extends State<PaperFormView> {
   /// [chosen] if the form offers it, else null: a section, subject or person no longer offered must be chosen again.
   static String? _offered(String? chosen, Iterable<String> ids) => ids.contains(chosen) ? chosen : null;
 
+  /// The staff the form offers, and the paper's own teacher and invigilator when they are not among them (blocked or
+  /// moved since): a change of room must not take them off the paper (EXM-07), so they stay chosen under their name.
+  List<PaperStaff> _people(PaperOptions options) => [
+    for (final member in options.staff) PaperStaff(id: member.id, name: member.fullName),
+    for (final own in {?widget.paper?.subjectTeacher, ?widget.paper?.invigilator})
+      if (!options.staff.any((member) => member.id == own.id)) own,
+  ];
+
   Future<void> _pickDay() async {
     final picked = await pickSchoolDay(
       context,
@@ -216,8 +224,8 @@ class _PaperFormViewState extends State<PaperFormView> {
         maxMarks: _max.text,
         passingMarks: _passing.text,
         roomName: _room.text,
-        subjectTeacherId: _offered(_teacherId, [for (final member in options.staff) member.id]),
-        invigilatorId: _offered(_invigilatorId, [for (final member in options.staff) member.id]),
+        subjectTeacherId: _offered(_teacherId, [for (final member in _people(options)) member.id]),
+        invigilatorId: _offered(_invigilatorId, [for (final member in _people(options)) member.id]),
       ),
     ),
   );
@@ -228,10 +236,11 @@ class _PaperFormViewState extends State<PaperFormView> {
     String? error(String field) => failure == null ? null : paperFieldError(l10n, failure, field);
     // A refused field is shown under it; any other refusal (a stale paper, marks already entered) is said above.
     final onFields = failure != null && failure.namesOnly(_fields);
-    final staffIds = [for (final member in options.staff) member.id];
+    final staff = _people(options);
+    final staffIds = [for (final member in staff) member.id];
     List<DropdownMenuItem<String?>> people() => [
       DropdownMenuItem<String?>(child: Text(l10n.paperNone)),
-      for (final member in options.staff) DropdownMenuItem<String?>(value: member.id, child: Text(member.fullName)),
+      for (final member in staff) DropdownMenuItem<String?>(value: member.id, child: Text(member.name)),
     ];
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenMargin),

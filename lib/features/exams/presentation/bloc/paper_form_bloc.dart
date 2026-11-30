@@ -169,9 +169,14 @@ class PaperFormBloc extends Bloc<PaperFormEvent, PaperFormState> {
       final fields = event.fields;
       final maxMarks = int.tryParse(fields.maxMarks.trim());
       final passingMarks = int.tryParse(fields.passingMarks.trim());
-      final problems = FieldProblems()
-        ..requireChoice('sectionId', fields.sectionId)
-        ..requireChoice('subjectId', fields.subjectId)
+      final problems = FieldProblems();
+      if (existing == null) {
+        // A paper that is changed keeps its section and subject, which are no longer chosen.
+        problems
+          ..requireChoice('sectionId', fields.sectionId)
+          ..requireChoice('subjectId', fields.subjectId);
+      }
+      problems
         ..requireText('examDate', fields.examDate)
         ..requireText('startTime', fields.startTime)
         ..requireText('endTime', fields.endTime)
