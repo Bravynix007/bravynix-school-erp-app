@@ -175,6 +175,22 @@ void main() {
     expect(find.byKey(const Key('examForm.error')), findsNothing);
   });
 
+  testWidgets('says an end before the start under the end day', (tester) async {
+    await pump(
+      tester,
+      const ExamFormEditing(
+        failure: ApiFailure.invalid([FieldError(field: 'endDate', code: 'OUT_OF_RANGE', message: '')]),
+      ),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('examForm.end')),
+        matching: find.text("The end day can't be before the start day."),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('says a paper outside the new days above the form', (tester) async {
     await pump(tester, ExamFormEditing(failure: _failure(409, 'PAPER_OUTSIDE_EXAM')), exam: termOne);
     expect(find.byKey(const Key('examForm.error')), findsOneWidget);

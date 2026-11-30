@@ -145,7 +145,7 @@ void main() {
     expect(find.byKey(const Key('gradeBandForm.error')), findsNothing);
   });
 
-  testWidgets('says the server words for the highest percentage under it', (tester) async {
+  testWidgets('says a percentage or grade point out of range under its field, in the app words', (tester) async {
     await pump(
       tester,
       GradeBandFormEditing(
@@ -153,15 +153,17 @@ void main() {
           400,
           'VALIDATION_FAILED',
           fields: const [
-            FieldError(field: 'maxPercentage', code: 'OUT_OF_RANGE', message: 'Not below the lowest.'),
+            FieldError(field: 'minPercentage', code: 'OUT_OF_RANGE', message: 'A value is out of the allowed range'),
+            FieldError(field: 'maxPercentage', code: 'OUT_OF_RANGE', message: 'A value is out of the allowed range'),
+            FieldError(field: 'gradePoint', code: 'OUT_OF_RANGE', message: 'A value is out of the allowed range'),
           ],
         ),
       ),
     );
-    expect(
-      find.descendant(of: find.byKey(const Key('gradeBandForm.max')), matching: find.text('Not below the lowest.')),
-      findsOneWidget,
-    );
+    Finder under(String key, String text) => find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
+    expect(under('gradeBandForm.min', 'Enter a percentage from 0 to 100.'), findsOneWidget);
+    expect(under('gradeBandForm.max', 'Enter a percentage from 0 to 100, not below the lowest.'), findsOneWidget);
+    expect(under('gradeBandForm.point', 'Enter a grade point from 0 to 10.'), findsOneWidget);
     expect(find.byKey(const Key('gradeBandForm.error')), findsNothing);
   });
 

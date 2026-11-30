@@ -1855,6 +1855,12 @@ abstract class AppLocalizations {
   /// **'Another exam of this academic year has this name.'**
   String get errorExamDuplicate;
 
+  /// No description provided for @errorExamEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end day can\'t be before the start day.'**
+  String get errorExamEndBeforeStart;
+
   /// No description provided for @errorExamPaperOutside.
   ///
   /// In en, this message translates to:
@@ -2394,6 +2400,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This range shares a percentage with another grade band. Both ends of a range are in the band.'**
   String get errorGradeBandOverlap;
+
+  /// No description provided for @errorGradeBandMinRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a percentage from 0 to 100.'**
+  String get errorGradeBandMinRange;
+
+  /// No description provided for @errorGradeBandMaxRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a percentage from 0 to 100, not below the lowest.'**
+  String get errorGradeBandMaxRange;
+
+  /// No description provided for @errorGradeBandPointRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a grade point from 0 to 10.'**
+  String get errorGradeBandPointRange;
 
   /// No description provided for @errorGradeBandNotFound.
   ///

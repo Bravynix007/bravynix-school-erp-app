@@ -150,7 +150,7 @@ InputDecoration fieldDecoration({
     helperText: helper,
     helperMaxLines: 3,
     errorText: error,
-    errorMaxLines: 3,
+    errorMaxLines: 6,
     prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
     suffixIcon: suffix,
   );
