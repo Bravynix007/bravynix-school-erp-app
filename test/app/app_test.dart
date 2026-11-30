@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/core/device/app_device.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/marks_of_notice_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/push/domain/push_messaging.dart';
 import 'package:flutter/material.dart';
@@ -369,6 +370,13 @@ void main() {
     expect(adapter.paths, containsAllInOrder(['/v1/marks-sheets/m1', '/v1/exam-papers/p9/marks-sheet']));
     expect(adapter.paths, isNot(contains('/v1/marks-sheets')));
     expect(find.byType(MarksSheetPage), findsOneWidget);
+    // The lookup is replaced by the sheet, so Back goes to the inbox and not to a lookup that has nothing to show.
+    expect(find.byType(MarksOfNoticePage), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(MarksSheetPage), findsNothing);
+    expect(find.byType(MarksOfNoticePage), findsNothing);
+    expect(find.byKey(const ValueKey('inbox.item.n1')), findsOneWidget);
   });
 
   testWidgets('a notice about an event opens it for the child the notice is about, not the one shown', (tester) async {
