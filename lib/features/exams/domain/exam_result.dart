@@ -1,26 +1,6 @@
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 import 'package:equatable/equatable.dart';
 
-/// One paper of a section as its result lists it (EXM-19). A paper with no live marks sheet has no [sheetStatus].
-class ResultPaper extends Equatable {
-  const new({
-    required this.id,
-    required this.subjectName,
-    required this.maxMarks,
-    required this.passingMarks,
-    this.sheetStatus,
-  });
-
-  final String id;
-  final String subjectName;
-  final int maxMarks;
-  final int passingMarks;
-  final SheetStatus? sheetStatus;
-
-  @override
-  List<Object?> get props => [id, subjectName, maxMarks, passingMarks, sheetStatus];
-}
-
 /// One student of the section with what the marks come to as they stand (EXM-19). Everything after the totals is null
 /// until the student has a mark on a paper.
 class ResultStudent extends Equatable {
@@ -44,23 +24,20 @@ class ResultStudent extends Equatable {
   final String? gradeName;
   final bool? isPassed;
 
-  /// Whether the student has a mark on any paper, and so a result.
-  bool get hasResult => percentage != null;
-
   @override
   List<Object?> get props => [studentId, rollNumber, name, totalObtained, totalMax, percentage, gradeName, isPassed];
 }
 
-/// A section's results as the marks stand now: its papers and its students by roll number.
+/// A section's results as the marks stand now: its students by roll number, and whether the exam has a paper for the
+/// section at all (without one it has no roll to show either).
 class SectionResult extends Equatable {
-  const new({required this.sectionId, required this.papers, required this.students});
+  const new({required this.hasPapers, required this.students});
 
-  final String sectionId;
-  final List<ResultPaper> papers;
+  final bool hasPapers;
   final List<ResultStudent> students;
 
   @override
-  List<Object?> get props => [sectionId, papers, students];
+  List<Object?> get props => [hasPapers, students];
 }
 
 /// Why a result cannot be published yet (EXM-20).

@@ -160,6 +160,14 @@ void main() {
       expect(adapter.requests.single.uri.queryParameters, {'institutionId': 'i1', 'status': '2'});
     });
 
+    test('reads one sheet by its ID with EXM-25, a Cancelled one too', () async {
+      final (:repository, :adapter) = build(() => okReply(sheetSummaryJson(status: 0)));
+      final sheet = await repository.summary('m1');
+      expect([sheet.id, sheet.paperId, sheet.status], ['m1', 'p1', SheetStatus.cancelled]);
+      expect(adapter.requests.single.method, 'GET');
+      expect(adapter.paths, ['/v1/marks-sheets/m1']);
+    });
+
     test('reads a listed sheet that has no section names or submitter, as a Draft has none', () {
       final json = sheetSummaryJson(status: 1, submittedAt: null);
       (json['paper']! as Map<String, Object?>)

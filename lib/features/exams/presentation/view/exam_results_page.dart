@@ -180,7 +180,7 @@ class SectionResultsView extends StatelessWidget {
           onAction: () => context.read<ExamResultsBloc>().add(const ResultsRequested()),
         ),
         // A section with no paper in the exam has no roll either, so it is said before an empty roll would be.
-        ExamResultsReady(:final result) when result.papers.isEmpty => StatePanel.empty(
+        ExamResultsReady(:final result) when !result.hasPapers => StatePanel.empty(
           key: const Key('results.noPapers'),
           title: l10n.errorResultsNoPapers,
           message: l10n.resultsNoPapersMessage,

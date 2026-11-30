@@ -72,7 +72,7 @@ void main() {
 
     testWidgets('say when no student is placed in the section', (tester) async {
       when(() => repository.results('e1', 'sec1')).thenAnswer(
-        (_) async => const SectionResult(sectionId: 'sec1', papers: [maths], students: []),
+        (_) async => const SectionResult(hasPapers: true, students: []),
       );
       when(() => repository.preview('e1', 'sec1')).thenAnswer((_) async => readyPreview);
       await tester.pumpAppScaled(
@@ -88,7 +88,7 @@ void main() {
 
     testWidgets('say when the section has no paper in the exam, not that it has no students', (tester) async {
       when(() => repository.results('e1', 'sec1')).thenAnswer(
-        (_) async => const SectionResult(sectionId: 'sec1', papers: [], students: []),
+        (_) async => const SectionResult(hasPapers: false, students: []),
       );
       when(() => repository.preview('e1', 'sec1')).thenAnswer(
         (_) async => const PublishPreview(

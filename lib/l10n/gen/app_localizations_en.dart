@@ -1161,6 +1161,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marksVerifyToVerify => 'To verify';
 
   @override
+  String get marksNoticeCancelledTitle => 'This marks sheet was cancelled';
+
+  @override
+  String get marksNoticeCancelledMessage =>
+      'It was cancelled after the notice was sent, and its paper is free for a new sheet.';
+
+  @override
   String get marksVerifyEmptyTitle => 'No sheets here';
 
   @override
