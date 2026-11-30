@@ -134,10 +134,13 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
   (List<MarkLine>, ApiFailure?) _lines(MarksSheet sheet, List<MarkEntry> entries, {required bool requireAll}) {
     final lines = <MarkLine>[];
     final errors = <FieldError>[];
+    // A save replaces each line whole, so a remark already on it goes back with it.
+    final remarks = {for (final line in sheet.lines) line.enrolmentId: line.remarks};
     for (final entry in entries) {
       final field = fieldOf(entry.enrolmentId);
+      final remark = remarks[entry.enrolmentId];
       if (entry.isAbsent) {
-        lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: true));
+        lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: true, remarks: remark));
         continue;
       }
       final typed = entry.marks.trim();
@@ -151,7 +154,7 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
       } else if (marks > sheet.paper.maxMarks) {
         errors.add(FieldError(field: field, code: 'MARKS_ABOVE_MAX', message: ''));
       } else {
-        lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: false, marks: marks));
+        lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: false, marks: marks, remarks: remark));
       }
     }
     if (errors.isNotEmpty) return (lines, ApiFailure.invalid(errors));

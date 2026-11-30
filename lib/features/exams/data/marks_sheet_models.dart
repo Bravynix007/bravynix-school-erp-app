@@ -30,6 +30,7 @@ abstract final class MarksSheetModels {
       enrolmentId: json['studentEnrolmentId'] as String,
       isAbsent: json['isAbsent'] as bool,
       marks: (json['obtainedMarks'] as num?)?.toDouble(),
+      remarks: json['remarks'] as String?,
     );
   }
 
@@ -53,7 +54,12 @@ abstract final class MarksSheetModels {
     'version': ?version,
     'lines': [
       for (final line in lines)
-        {'studentEnrolmentId': line.enrolmentId, 'isAbsent': line.isAbsent, 'obtainedMarks': line.marks},
+        {
+          'studentEnrolmentId': line.enrolmentId,
+          'isAbsent': line.isAbsent,
+          'obtainedMarks': line.marks,
+          'remarks': line.remarks,
+        },
     ],
   };
 }

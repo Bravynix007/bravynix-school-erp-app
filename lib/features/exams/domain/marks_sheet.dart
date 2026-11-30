@@ -58,7 +58,7 @@ class RosterStudent extends Equatable {
 
 /// One student's mark: Absent with no marks, or marks.
 class MarkLine extends Equatable {
-  const new({required this.enrolmentId, required this.isAbsent, this.marks});
+  const new({required this.enrolmentId, required this.isAbsent, this.marks, this.remarks});
 
   final String enrolmentId;
   final bool isAbsent;
@@ -66,8 +66,12 @@ class MarkLine extends Equatable {
   /// Two decimals at most; null exactly when [isAbsent].
   final double? marks;
 
+  /// A remark someone put on the line. The screen does not edit it, but a save replaces the line whole, so it is sent
+  /// back as it was or it would be wiped (EXM-12).
+  final String? remarks;
+
   @override
-  List<Object?> get props => [enrolmentId, isAbsent, marks];
+  List<Object?> get props => [enrolmentId, isAbsent, marks, remarks];
 }
 
 /// A paper's marks sheet with its roll (EXM-11): [info] is null until the first save, when no student has a line yet.

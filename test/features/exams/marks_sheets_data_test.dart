@@ -56,6 +56,18 @@ void main() {
       expect(sheet.editable, isTrue);
     });
 
+    test('read the remark on a line, which the screen does not edit but must not lose', () {
+      final sheet = MarksSheetModels.sheet(
+        sheetJson(
+          lines: [
+            {'studentEnrolmentId': 'n1', 'isAbsent': false, 'obtainedMarks': 40, 'remarks': 'Re-checked'},
+            {'studentEnrolmentId': 'n2', 'isAbsent': true, 'obtainedMarks': null, 'remarks': null},
+          ],
+        ),
+      );
+      expect(sheet.lines.map((line) => line.remarks), ['Re-checked', null]);
+    });
+
     test('read a paper nobody has marked: no sheet yet, which can be started', () {
       final sheet = MarksSheetModels.sheet(sheetJson(status: null, lines: []));
       expect(sheet, notStarted);
@@ -78,12 +90,12 @@ void main() {
     test('send the lines whole, with the version only after the first save', () {
       const lines = [
         MarkLine(enrolmentId: 'n1', isAbsent: false, marks: 40),
-        MarkLine(enrolmentId: 'n2', isAbsent: true),
+        MarkLine(enrolmentId: 'n2', isAbsent: true, remarks: 'Medical leave'),
       ];
       expect(MarksSheetModels.saveBody(lines, null), {
         'lines': [
-          {'studentEnrolmentId': 'n1', 'isAbsent': false, 'obtainedMarks': 40.0},
-          {'studentEnrolmentId': 'n2', 'isAbsent': true, 'obtainedMarks': null},
+          {'studentEnrolmentId': 'n1', 'isAbsent': false, 'obtainedMarks': 40.0, 'remarks': null},
+          {'studentEnrolmentId': 'n2', 'isAbsent': true, 'obtainedMarks': null, 'remarks': 'Medical leave'},
         ],
       });
       expect(MarksSheetModels.saveBody(lines, 3), containsPair('version', 3));
