@@ -4174,6 +4174,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultsEmptyMessage => 'No student is placed in this section on the days of its papers.';
 
   @override
+  String get resultsNoPapersMessage => 'Add its papers on the datesheet first, then come back for its results.';
+
+  @override
   String resultsSummary(int passed, int total) {
     return '$passed of $total students passed';
   }

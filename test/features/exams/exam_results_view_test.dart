@@ -86,6 +86,29 @@ void main() {
       expect(find.text('No students to show'), findsOneWidget);
     });
 
+    testWidgets('say when the section has no paper in the exam, not that it has no students', (tester) async {
+      when(() => repository.results('e1', 'sec1')).thenAnswer(
+        (_) async => const SectionResult(sectionId: 'sec1', papers: [], students: []),
+      );
+      when(() => repository.preview('e1', 'sec1')).thenAnswer(
+        (_) async => const PublishPreview(
+          totalStudents: 0,
+          passedStudents: 0,
+          blockers: [Blocker(BlockerCode.noPapers)],
+        ),
+      );
+      await tester.pumpAppScaled(
+        BlocProvider(
+          create: (_) => ExamResultsBloc(repository, 'e1', 'sec1')..add(const ResultsRequested()),
+          child: const Scaffold(body: SectionResultsView()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('results.noPapers')), findsOneWidget);
+      expect(find.text('This section has no paper in this exam.'), findsOneWidget);
+      expect(find.text('No students to show'), findsNothing);
+    });
+
     testWidgets('keep the refusal and try again', (tester) async {
       var attempts = 0;
       when(() => repository.results('e1', 'sec1')).thenAnswer((_) async {

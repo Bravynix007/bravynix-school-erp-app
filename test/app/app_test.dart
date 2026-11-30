@@ -334,6 +334,37 @@ void main() {
     expect(asked(), ['i1', 'i2']);
   });
 
+  testWidgets('a notice about a marks sheet opens the marks to verify of the Institution it came from', (tester) async {
+    final adapter = await start(
+      tester,
+      tokens: const AuthTokens(accessToken: 'a', refreshToken: 'r'),
+      reply: (path) async => switch (path) {
+        'society/access-blocks' => okReply([]),
+        'me/push-device' => okReply(null),
+        'institutions' => okReply([summaryJson(), summaryJson(id: 'i2')]),
+        'notifications' => okReply(
+          [
+            inboxItemJson(target: {'type': 9, 'id': 'm1'})..['institutionId'] = 'i2',
+          ],
+          meta: {'limit': 20, 'nextCursor': null, 'hasMore': false},
+        ),
+        'notifications/n1/read' => okReply(inboxItemJson(isRead: true)),
+        'marks-sheets' => okReply([]),
+        _ => okReply({
+          'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': 'en'},
+          'contexts': [_owner('s1')],
+        }),
+      },
+    );
+    await tester.tap(find.byKey(const Key('home.bell')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('inbox.item.n1')));
+    await tester.pumpAndSettle();
+    // The Owner has two schools; the sheet is the second one's, so it is that one's list that is read.
+    final read = adapter.requests.singleWhere((request) => request.uri.path == '/v1/marks-sheets');
+    expect(read.uri.queryParameters['institutionId'], 'i2');
+  });
+
   testWidgets('a notice about an event opens it for the child the notice is about, not the one shown', (tester) async {
     Map<String, Object?> child(String id, String name, String school) => {
       'studentId': id,

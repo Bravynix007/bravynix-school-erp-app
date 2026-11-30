@@ -89,7 +89,7 @@ void main() {
       'Paper on 10-08-2026',
       '30 students, 2 absent',
       'Entered by Anna Rao',
-      'Submitted by Anna Rao on 12-08-2026 10:30',
+      'Submitted by Priya Nair on 12-08-2026 10:30',
     ]) {
       expect(
         find.descendant(of: card, matching: find.text(text)),

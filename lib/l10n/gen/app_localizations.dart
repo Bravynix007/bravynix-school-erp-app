@@ -7375,6 +7375,12 @@ abstract class AppLocalizations {
   /// **'No student is placed in this section on the days of its papers.'**
   String get resultsEmptyMessage;
 
+  /// No description provided for @resultsNoPapersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add its papers on the datesheet first, then come back for its results.'**
+  String get resultsNoPapersMessage;
+
   /// No description provided for @resultsSummary.
   ///
   /// In en, this message translates to:
