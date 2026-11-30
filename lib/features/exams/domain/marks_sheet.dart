@@ -111,12 +111,10 @@ class SheetSummary extends Equatable {
   const new({
     required this.id,
     required this.paperId,
-    required this.version,
     required this.status,
     required this.examName,
     required this.subjectName,
     required this.examDate,
-    required this.maxMarks,
     required this.studentCount,
     required this.absentCount,
     this.sectionLabel,
@@ -127,12 +125,10 @@ class SheetSummary extends Equatable {
 
   final String id;
   final String paperId;
-  final int version;
   final SheetStatus status;
   final String examName;
   final String subjectName;
   final String examDate;
-  final int maxMarks;
 
   /// The sheet's lines, and those that are Absent.
   final int studentCount;
@@ -148,12 +144,10 @@ class SheetSummary extends Equatable {
   List<Object?> get props => [
     id,
     paperId,
-    version,
     status,
     examName,
     subjectName,
     examDate,
-    maxMarks,
     studentCount,
     absentCount,
     sectionLabel,

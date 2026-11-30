@@ -98,7 +98,7 @@ Map<String, Object?> sheetSummaryJson({
   },
   'enteredBy': {'id': 'p2', 'displayName': 'Anna Rao'},
   'submittedAt': submittedAt,
-  'submittedBy': submittedAt == null ? null : {'id': 'p2', 'displayName': 'Anna Rao'},
+  'submittedBy': submittedAt == null ? null : {'id': 'p3', 'displayName': 'Priya Nair'},
   'studentCount': 30,
   'absentCount': 2,
 };
@@ -106,16 +106,14 @@ Map<String, Object?> sheetSummaryJson({
 const submittedMaths = SheetSummary(
   id: 'm1',
   paperId: 'p1',
-  version: 3,
   status: SheetStatus.submitted,
   examName: 'Term 1',
   subjectName: 'Mathematics',
   examDate: '2026-08-10',
-  maxMarks: 100,
   studentCount: 30,
   absentCount: 2,
   sectionLabel: 'Class 1 · Section A',
   enteredBy: 'Anna Rao',
   submittedAt: '2026-08-12T05:00:00.000Z',
-  submittedBy: 'Anna Rao',
+  submittedBy: 'Priya Nair',
 );

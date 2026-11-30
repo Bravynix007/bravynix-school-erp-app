@@ -74,12 +74,10 @@ abstract final class MarksSheetModels {
     return SheetSummary(
       id: json['id'] as String,
       paperId: paper['id'] as String,
-      version: (json['version'] as num).toInt(),
       status: SheetStatus.fromCode((json['sheetStatus'] as num).toInt()),
       examName: jsonObject(json['exam'])['name'] as String,
       subjectName: jsonObject(paper['subject'])['name'] as String,
       examDate: paper['examDate'] as String,
-      maxMarks: (paper['maxMarks'] as num).toInt(),
       studentCount: (json['studentCount'] as num).toInt(),
       absentCount: (json['absentCount'] as num).toInt(),
       sectionLabel: sectionName == null ? null : [?className, sectionName].join(' · '),
