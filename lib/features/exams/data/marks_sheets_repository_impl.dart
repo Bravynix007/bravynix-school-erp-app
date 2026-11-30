@@ -38,6 +38,14 @@ class MarksSheetsRepositoryImpl implements MarksSheetsRepository {
   );
 
   @override
+  Future<void> saveStudentMarks(String examId, String studentId, List<PaperMarkLine> lines) => _api.data(
+    'exams/${Uri.encodeComponent(examId)}/students/${Uri.encodeComponent(studentId)}/marks',
+    method: HttpMethod.put,
+    body: MarksSheetModels.studentMarksBody(lines),
+    parse: (_) {},
+  );
+
+  @override
   Future<SheetSummary> summary(String sheetId) =>
       _api.data('marks-sheets/${Uri.encodeComponent(sheetId)}', parse: MarksSheetModels.summary);
 

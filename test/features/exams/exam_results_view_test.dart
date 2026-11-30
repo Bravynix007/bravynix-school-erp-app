@@ -1,16 +1,21 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exam_result.dart';
 import 'package:bravynix_school_erp/features/exams/domain/results_repository.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_sections_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/exam_results_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exam_results_page.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/student_marks_page.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
@@ -72,7 +77,7 @@ void main() {
 
     testWidgets('say when no student is placed in the section', (tester) async {
       when(() => repository.results('e1', 'sec1')).thenAnswer(
-        (_) async => const SectionResult(hasPapers: true, students: []),
+        (_) async => const SectionResult(papers: [maths], students: []),
       );
       when(() => repository.preview('e1', 'sec1')).thenAnswer((_) async => readyPreview);
       await tester.pumpAppScaled(
@@ -88,7 +93,7 @@ void main() {
 
     testWidgets('say when the section has no paper in the exam, not that it has no students', (tester) async {
       when(() => repository.results('e1', 'sec1')).thenAnswer(
-        (_) async => const SectionResult(hasPapers: false, students: []),
+        (_) async => const SectionResult(papers: [], students: []),
       );
       when(() => repository.preview('e1', 'sec1')).thenAnswer(
         (_) async => const PublishPreview(
@@ -318,6 +323,85 @@ void main() {
       await pumpView(tester);
       expect(find.text('Section'), findsNothing);
       expect(find.byKey(const Key('results.choose')), findsOneWidget);
+    });
+  });
+
+  group("correcting a student's marks", () {
+    /// The section on a router whose marks route records what it was given and goes back with [saved].
+    Future<List<Object?>> pumpRouted(WidgetTester tester, SectionResult result, {bool saved = true}) async {
+      when(() => repository.results('e1', 'sec1')).thenAnswer((_) async => result);
+      when(() => repository.preview('e1', 'sec1')).thenAnswer((_) async => blockedPreview);
+      tester.view
+        ..physicalSize = const Size(400, 1800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final opened = <Object?>[];
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider(
+              create: (_) => ExamResultsBloc(repository, 'e1', 'sec1')..add(const ResultsRequested()),
+              child: const Scaffold(body: SectionResultsView()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.studentMarks,
+            builder: (context, state) {
+              opened.add(state.extra);
+              return TextButton(onPressed: () => context.pop(saved), child: const Text('back'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      );
+      await tester.pumpAndSettle();
+      return opened;
+    }
+
+    testWidgets('is offered on a student while a paper is not Locked, and opens their marks on every paper', (
+      tester,
+    ) async {
+      final opened = await pumpRouted(tester, workingSection);
+      await tester.tap(find.byKey(const ValueKey('results.edit.s1')));
+      await tester.pumpAndSettle();
+      final args = opened.single! as StudentMarksArgs;
+      expect([args.examId, args.studentId, args.name], ['e1', 's1', 'Asha Rao']);
+      expect(args.papers, [ashaMathsMark, ashaScienceMark, ashaPhysicsMark]);
+    });
+
+    testWidgets('reads the section again, and says so, once the marks are saved', (tester) async {
+      await pumpRouted(tester, workingSection);
+      await tester.tap(find.byKey(const ValueKey('results.edit.s1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('back'));
+      await tester.pumpAndSettle();
+      verify(() => repository.results('e1', 'sec1')).called(2);
+      expect(find.text('Marks saved'), findsOneWidget);
+    });
+
+    testWidgets('leaves the section as it was when nothing was saved', (tester) async {
+      await pumpRouted(tester, workingSection, saved: false);
+      await tester.tap(find.byKey(const ValueKey('results.edit.s1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('back'));
+      await tester.pumpAndSettle();
+      verify(() => repository.results('e1', 'sec1')).called(1);
+      expect(find.text('Marks saved'), findsNothing);
+    });
+
+    testWidgets('is not offered when every paper is Locked, the marks being final', (tester) async {
+      await pumpRouted(tester, sectionResult);
+      expect(find.text('1. Asha Rao'), findsOneWidget);
+      expect(find.byKey(const ValueKey('results.edit.s1')), findsNothing);
     });
   });
 

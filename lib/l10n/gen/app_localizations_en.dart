@@ -4181,6 +4181,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultsEmptyMessage => 'No student is placed in this section on the days of its papers.';
 
   @override
+  String get studentMarksTitle => 'Edit marks';
+
+  @override
+  String get studentMarksSave => 'Save marks';
+
+  @override
+  String get studentMarksEdit => 'Edit marks';
+
+  @override
+  String get studentMarksLockedNote => 'Verified and locked, so its marks are not changed here.';
+
+  @override
   String get resultsNoPapersMessage => 'Add its papers on the datesheet first, then come back for its results.';
 
   @override

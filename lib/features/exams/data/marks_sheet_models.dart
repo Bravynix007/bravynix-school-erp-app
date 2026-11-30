@@ -63,6 +63,14 @@ abstract final class MarksSheetModels {
     ],
   };
 
+  /// EXM-18: a student's marks on the papers named. No remark is sent: a paper's line is replaced whole, and the screen
+  /// does not edit remarks.
+  static Map<String, Object?> studentMarksBody(List<PaperMarkLine> lines) => {
+    'marks': [
+      for (final line in lines) {'examPaperId': line.paperId, 'isAbsent': line.isAbsent, 'obtainedMarks': line.marks},
+    ],
+  };
+
   static String? _name(Object? person) => person == null ? null : jsonObject(person)['displayName'] as String;
 
   /// One row of EXM-17.

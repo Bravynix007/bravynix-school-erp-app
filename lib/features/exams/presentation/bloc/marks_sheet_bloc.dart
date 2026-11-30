@@ -255,18 +255,22 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
   }
 
   /// The server names a line by its place in what was sent (`lines[2].obtainedMarks`): shown under its student.
-  ApiFailure _underStudents(ApiFailure failure, List<MarkLine> sent) {
-    final place = RegExp(r'^lines\[(\d+)\]\.');
+  ApiFailure _underStudents(ApiFailure failure, List<MarkLine> sent) =>
+      namedUnder(failure, RegExp(r'^lines\[(\d+)\]\.'), [for (final line in sent) fieldOf(line.enrolmentId)]);
+
+  /// [failure] with each refusal that names an item by its place in what was sent (matched by [place], whose first group
+  /// is the number) said under that item's field in [fields] instead.
+  static ApiFailure namedUnder(ApiFailure failure, RegExp place, List<String> fields) {
     var named = false;
     final errors = <FieldError>[];
     for (final error in failure.fieldErrors) {
       final index = int.tryParse(place.firstMatch(error.field)?.group(1) ?? '');
-      if (index == null || index >= sent.length) {
+      if (index == null || index >= fields.length) {
         errors.add(error);
         continue;
       }
       named = true;
-      errors.add(FieldError(field: fieldOf(sent[index].enrolmentId), code: error.code, message: error.message));
+      errors.add(FieldError(field: fields[index], code: error.code, message: error.message));
     }
     if (!named) return failure;
     return ApiFailure(

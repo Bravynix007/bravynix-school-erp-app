@@ -6,6 +6,25 @@ import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 abstract final class ResultModels {
   static SheetStatus? _status(Object? code) => code == null ? null : SheetStatus.fromCode((code as num).toInt());
 
+  static ResultPaper _paper(Object? raw) {
+    final json = jsonObject(raw);
+    return ResultPaper(
+      id: json['id'] as String,
+      subjectName: jsonObject(json['subject'])['name'] as String,
+      maxMarks: (json['maxMarks'] as num).toInt(),
+      sheetStatus: _status(json['sheetStatus']),
+    );
+  }
+
+  static ResultMark _mark(Object? raw) {
+    final json = jsonObject(raw);
+    return ResultMark(
+      paperId: json['examPaperId'] as String,
+      isAbsent: json['isAbsent'] as bool,
+      obtainedMarks: (json['obtainedMarks'] as num?)?.toDouble(),
+    );
+  }
+
   static ResultStudent _student(Object? raw) {
     final json = jsonObject(raw);
     return ResultStudent(
@@ -14,6 +33,7 @@ abstract final class ResultModels {
       name: [json['firstName'] as String, json['lastName'] as String?].nonNulls.join(' '),
       totalObtained: (json['totalObtained'] as num).toDouble(),
       totalMax: (json['totalMax'] as num).toDouble(),
+      marks: [for (final mark in jsonList(json['marks'])) _mark(mark)],
       percentage: (json['percentage'] as num?)?.toDouble(),
       gradeName: json['gradeName'] as String?,
       isPassed: json['isPassed'] as bool?,
@@ -23,7 +43,7 @@ abstract final class ResultModels {
   static SectionResult result(Object? raw) {
     final json = jsonObject(raw);
     return SectionResult(
-      hasPapers: jsonList(json['papers']).isNotEmpty,
+      papers: [for (final paper in jsonList(json['papers'])) _paper(paper)],
       students: [for (final student in jsonList(json['students'])) _student(student)],
     );
   }

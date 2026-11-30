@@ -156,3 +156,29 @@ class SheetSummary extends Equatable {
     submittedBy,
   ];
 }
+
+/// One student's mark on one paper of an exam (EXM-18): Absent with no marks, or marks.
+class PaperMarkLine extends Equatable {
+  const new({required this.paperId, required this.isAbsent, this.marks});
+
+  final String paperId;
+  final bool isAbsent;
+
+  /// Two decimals at most; null exactly when [isAbsent].
+  final double? marks;
+
+  @override
+  List<Object?> get props => [paperId, isAbsent, marks];
+}
+
+/// What a person typed for one paper in a student's marks: [marks] as typed, empty when none, and whether Absent.
+class PaperEntry extends Equatable {
+  const new({required this.paperId, required this.marks, required this.isAbsent});
+
+  final String paperId;
+  final String marks;
+  final bool isAbsent;
+
+  @override
+  List<Object?> get props => [paperId, marks, isAbsent];
+}

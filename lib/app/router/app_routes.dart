@@ -116,6 +116,9 @@ abstract final class AppRoutes {
   /// The results of one exam, a section at a time (EXM-19 to EXM-22); it takes the exam as `extra`.
   static const examResults = '/school-setup/exams/results';
 
+  /// One student's marks on the papers of an exam, corrected from its results (EXM-18).
+  static const studentMarks = '/school-setup/exams/results/marks';
+
   /// The datesheet of one exam (EXM-05) and the form that adds or edits a paper of it (EXM-06, EXM-07); both take what they
   /// open as the route's `extra`, as no endpoint reads one exam or one paper.
   static const datesheet = '/school-setup/exams/datesheet';
