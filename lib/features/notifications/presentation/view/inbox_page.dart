@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
+import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
@@ -170,17 +171,7 @@ class _List extends StatelessWidget {
         for (final item in state.items) ...[
           _ItemCard(
             item: item,
-            onTap: () {
-              bloc.add(InboxItemOpened(item.id));
-              final location = _locationOf(item);
-              if (location == null) return;
-              // A notice about one child opens the screens of that child, which read the child shown at the top; an
-              // event names its child itself.
-              if (item.target?.type != NotificationTargetType.event && item.studentId != null) {
-                context.read<ActiveChildBloc>().add(ActiveChildChosen(item.studentId!));
-              }
-              unawaited(context.push(location));
-            },
+            onTap: () => unawaited(_open(context, bloc, item)),
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
@@ -202,6 +193,23 @@ class _List extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Opens what a notice is about. A notice about one child opens the screens of that child, which read the child shown at
+/// the top (an event names its child itself); one about a marks sheet opens the marks of the Institution it came from,
+/// not the one last worked in.
+Future<void> _open(BuildContext context, InboxBloc bloc, InboxItem item) async {
+  bloc.add(InboxItemOpened(item.id));
+  final location = _locationOf(item);
+  if (location == null) return;
+  if (item.target?.type != NotificationTargetType.event && item.studentId != null) {
+    context.read<ActiveChildBloc>().add(ActiveChildChosen(item.studentId!));
+  }
+  if (item.target?.type == NotificationTargetType.marksSheet && item.institutionId != null) {
+    await getIt<InstitutionChoiceStore>().write(item.institutionId!);
+    if (!context.mounted) return;
+  }
+  unawaited(context.push(location));
 }
 
 /// The screen a notice opens: an absent alert the child's attendance (it goes to guardians, who read the calendar), a
