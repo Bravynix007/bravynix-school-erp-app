@@ -414,6 +414,22 @@ void main() {
       expect(find.byKey(const Key('marks.saveFirst')), findsOneWidget);
     });
 
+    testWidgets('the saved 40 typed as 40.0, 040 or 40.00 is no change, and 40.5 is', (tester) async {
+      reads(sheetOf(SheetStatus.submitted, version: 3));
+      await pumpAdmin(tester);
+      for (final same in ['40.0', '040', '40.00', ' 40 ']) {
+        await tester.enterText(field('n1'), same);
+        await tester.pump();
+        expect(find.byKey(const Key('marks.saveFirst')), findsNothing, reason: same);
+      }
+      await tester.enterText(field('n1'), '40.5');
+      await tester.pump();
+      expect(find.byKey(const Key('marks.saveFirst')), findsOneWidget);
+      await tester.enterText(field('n1'), '');
+      await tester.pump();
+      expect(find.byKey(const Key('marks.saveFirst')), findsOneWidget);
+    });
+
     testWidgets('says why a lock was refused, with a reload when the sheet moved on', (tester) async {
       reads(sheetOf(SheetStatus.submitted, version: 3));
       when(

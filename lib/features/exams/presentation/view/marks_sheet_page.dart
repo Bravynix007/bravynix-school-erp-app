@@ -175,9 +175,16 @@ class _MarksFormState extends State<_MarksForm> {
     for (final student in widget.ready.sheet.roster) {
       final line = lines[student.enrolmentId];
       if ((line?.isAbsent ?? false) != _absent.contains(student.enrolmentId)) return true;
-      if (_marks[student.enrolmentId]!.text != _typed(line?.marks)) return true;
+      if (!_sameMarks(_marks[student.enrolmentId]!.text, line?.marks)) return true;
     }
     return false;
+  }
+
+  /// Typed "40.0", "040" and "40.50" are the 40 and 40.5 the sheet holds: numbers are compared, not text.
+  static bool _sameMarks(String typed, double? saved) {
+    final text = typed.trim();
+    if (text.isEmpty || saved == null) return text.isEmpty && saved == null;
+    return double.tryParse(text) == saved;
   }
 
   /// 40.0 as "40" and 87.5 as "87.5".
