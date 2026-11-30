@@ -1,9 +1,11 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_year.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exam.dart';
+import 'package:bravynix_school_erp/features/exams/domain/exams_repository.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/exam_form_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exam_form_page.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -17,6 +19,7 @@ import '../../helpers/academic_years.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/exams.dart';
 import '../../helpers/leaving_a_form.dart';
+import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
 
 class _MockFormBloc extends MockBloc<ExamFormEvent, ExamFormState> implements ExamFormBloc;
@@ -26,11 +29,11 @@ ApiFailure _failure(int status, String code, {List<FieldError> fields = const []
 
 void main() {
   late _MockFormBloc bloc;
-  setUpAll(
-    () => registerFallbackValue(
-      const ExamFormSubmitted(ExamFields(name: '', type: null, startDate: '', endDate: '')),
-    ),
-  );
+  setUpAll(() {
+    registerFallbackValue(const ExamFormSubmitted(ExamFields(name: '', type: null, startDate: '', endDate: '')));
+    registerFallbackValue(ExamType.midTerm);
+    registerFallbackValue(termOne);
+  });
   setUp(() => bloc = _MockFormBloc());
 
   Future<void> pump(
@@ -118,6 +121,26 @@ void main() {
     for (final name in ['Unit test', 'Mid term', 'Final', 'Quarterly', 'Half yearly', 'Annual']) {
       expect(find.text(name), findsWidgets);
     }
+  });
+
+  testWidgets("opens each calendar on the year's first and last day, or on a wide range without the year", (
+    tester,
+  ) async {
+    DatePickerDialog dialog() => tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+    for (final field in ['examForm.start', 'examForm.end']) {
+      await pump(tester, const ExamFormEditing());
+      await tester.tap(find.byKey(Key(field)));
+      await tester.pumpAndSettle();
+      expect(dialog().firstDate, DateTime(2026, 6));
+      expect(dialog().lastDate, DateTime(2027, 3, 31));
+      await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Cancel')));
+      await tester.pumpAndSettle();
+    }
+    await pump(tester, const ExamFormEditing(), year: null);
+    await tester.tap(find.byKey(const Key('examForm.start')));
+    await tester.pumpAndSettle();
+    expect(dialog().firstDate, DateTime(2000));
+    expect(dialog().lastDate, DateTime(2100));
   });
 
   testWidgets('a calendar that is cancelled changes nothing', (tester) async {
@@ -257,4 +280,106 @@ void main() {
       expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
     });
   }
+
+  group('ExamFormPage', () {
+    late MockExamsRepository repository;
+    setUp(() {
+      repository = MockExamsRepository();
+      getIt.registerSingleton<ExamsRepository>(repository);
+    });
+    tearDown(getIt.reset);
+
+    Future<void> open(WidgetTester tester, ExamFormArgs args) async {
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, _) => Scaffold(
+              body: TextButton(onPressed: () => context.push('/form'), child: const Text('open')),
+            ),
+          ),
+          GoRoute(
+            path: '/form',
+            builder: (_, _) => ExamFormPage(args: args),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('adds the exam to the year that was chosen, not the current one', (tester) async {
+      when(
+        () => repository.create(
+          any(),
+          name: any(named: 'name'),
+          type: any(named: 'type'),
+          startDate: any(named: 'startDate'),
+          endDate: any(named: 'endDate'),
+          academicYearId: any(named: 'academicYearId'),
+        ),
+      ).thenAnswer((_) async => termOne);
+      await open(tester, const ExamFormArgs(institutionId: 'i1', year: earlierYear));
+      await tester.enterText(inputOf('examForm.name'), 'Term 2');
+      await pickType(tester, 'Final');
+      await pickDay(tester, 'examForm.start', '10');
+      await pickDay(tester, 'examForm.end', '12');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      verify(
+        () => repository.create(
+          'i1',
+          name: 'Term 2',
+          type: ExamType.finalExam,
+          startDate: any(named: 'startDate'),
+          endDate: any(named: 'endDate'),
+          academicYearId: 'y0',
+        ),
+      ).called(1);
+    });
+
+    testWidgets('changes the exam it was opened on and names no year', (tester) async {
+      when(
+        () => repository.update(
+          any(),
+          name: any(named: 'name'),
+          type: any(named: 'type'),
+          startDate: any(named: 'startDate'),
+          endDate: any(named: 'endDate'),
+        ),
+      ).thenAnswer((_) async => termOne);
+      await open(tester, const ExamFormArgs(institutionId: 'i1', exam: termOne, year: currentYear));
+      await tester.enterText(inputOf('examForm.name'), 'Term 1 retest');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      verify(
+        () => repository.update(
+          termOne,
+          name: 'Term 1 retest',
+          type: ExamType.midTerm,
+          startDate: '2026-08-10',
+          endDate: '2026-08-14',
+        ),
+      ).called(1);
+      verifyNever(
+        () => repository.create(
+          any(),
+          name: any(named: 'name'),
+          type: any(named: 'type'),
+          startDate: any(named: 'startDate'),
+          endDate: any(named: 'endDate'),
+          academicYearId: any(named: 'academicYearId'),
+        ),
+      );
+    });
+  });
 }
