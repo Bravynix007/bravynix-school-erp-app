@@ -19,6 +19,8 @@ import 'package:bravynix_school_erp/features/events/presentation/view/event_form
 import 'package:bravynix_school_erp/features/events/presentation/view/event_page.dart';
 import 'package:bravynix_school_erp/features/events/presentation/view/events_page.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/component_gallery_page.dart';
+import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_band_form_page.dart';
+import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_bands_page.dart';
 import 'package:bravynix_school_erp/features/home/presentation/home_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_form_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_page.dart';
@@ -75,6 +77,10 @@ String? academicYearFormRedirect(Object? extra) => extra is AcademicYearFormArgs
 /// The period form needs the Institution and period the list passes as `extra`; opened any other way it goes back to
 /// the list.
 String? timeSlotFormRedirect(Object? extra) => extra is TimeSlotFormArgs ? null : AppRoutes.timeSlots;
+
+/// The grade band form needs the Institution and band the list passes as `extra`; opened any other way it goes back to
+/// the list.
+String? gradeBandFormRedirect(Object? extra) => extra is GradeBandFormArgs ? null : AppRoutes.gradeBands;
 
 /// The section timetable needs the section the list passes as `extra`; opened any other way it goes back home.
 String? sectionTimetableRedirect(Object? extra) => extra is SectionTimetableArgs ? null : AppRoutes.home;
@@ -218,6 +224,12 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.timeSlotForm,
         redirect: (_, state) => timeSlotFormRedirect(state.extra),
         builder: (_, state) => TimeSlotFormPage(args: state.extra! as TimeSlotFormArgs),
+      ),
+      GoRoute(path: AppRoutes.gradeBands, builder: (_, _) => const GradeBandsPage()),
+      GoRoute(
+        path: AppRoutes.gradeBandForm,
+        redirect: (_, state) => gradeBandFormRedirect(state.extra),
+        builder: (_, state) => GradeBandFormPage(args: state.extra! as GradeBandFormArgs),
       ),
       GoRoute(path: AppRoutes.subjects, builder: (_, _) => const SubjectsPage()),
       GoRoute(

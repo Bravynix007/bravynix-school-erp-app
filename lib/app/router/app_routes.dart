@@ -82,6 +82,11 @@ abstract final class AppRoutes {
   static const timeSlots = '/school-setup/period-timings';
   static const timeSlotForm = '/school-setup/period-timings/form';
 
+  /// Grade bands of the chosen Institution (GRD-01), and the form that adds or edits one (GRD-02, GRD-03), which takes the
+  /// Institution and the band as the route's `extra`: no endpoint reads one band, so the list hands it over.
+  static const gradeBands = '/school-setup/grade-bands';
+  static const gradeBandForm = '/school-setup/grade-bands/form';
+
   /// Subjects of the Society (SUB-01), and the form that adds or edits one (SUB-02, SUB-03), which takes the subject to
   /// edit as the route's `extra` (null to add): no endpoint reads one subject, so the list hands it over.
   static const subjects = '/school-setup/subjects';

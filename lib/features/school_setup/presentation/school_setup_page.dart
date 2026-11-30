@@ -65,6 +65,16 @@ class SchoolSetupPage extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 AppCard(
                   child: MenuListTile(
+                    key: const Key('schoolSetup.gradeBands'),
+                    icon: Icons.grade_outlined,
+                    title: l10n.gradeBandsTitle,
+                    subtitle: l10n.gradeBandsDetail,
+                    onTap: () => context.push(AppRoutes.gradeBands),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                AppCard(
+                  child: MenuListTile(
                     key: const Key('schoolSetup.classes'),
                     icon: Icons.class_outlined,
                     title: l10n.classesTitle,

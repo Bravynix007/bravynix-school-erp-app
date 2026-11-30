@@ -1663,6 +1663,204 @@ abstract class AppLocalizations {
   /// **'Another academic year of this Institution has this name.'**
   String get errorYearDuplicate;
 
+  /// No description provided for @gradeBandsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade bands'**
+  String get gradeBandsTitle;
+
+  /// No description provided for @gradeBandsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The grades report cards give, by percentage'**
+  String get gradeBandsDetail;
+
+  /// No description provided for @gradeBandsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No grade bands yet'**
+  String get gradeBandsEmptyTitle;
+
+  /// No description provided for @gradeBandsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the grades of this Institution. A result cannot be published until it has at least one.'**
+  String get gradeBandsEmptyMessage;
+
+  /// No description provided for @gradeBandsRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Each band covers a range of percent, both ends included, and no two bands may share a value. 81 to 90.99 and 91 to 100 sit side by side; 81 to 91 and 91 to 100 overlap.'**
+  String get gradeBandsRule;
+
+  /// No description provided for @gradeBandAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add grade band'**
+  String get gradeBandAdd;
+
+  /// No description provided for @gradeBandAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add grade band'**
+  String get gradeBandAddTitle;
+
+  /// No description provided for @gradeBandEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit grade band'**
+  String get gradeBandEditTitle;
+
+  /// No description provided for @gradeBandEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get gradeBandEdit;
+
+  /// No description provided for @gradeBandDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get gradeBandDeactivate;
+
+  /// No description provided for @gradeBandDeactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate {name}?'**
+  String gradeBandDeactivateTitle(String name);
+
+  /// No description provided for @gradeBandDeactivateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves the list and its name and range are free again. Results already published keep their grade.'**
+  String get gradeBandDeactivateMessage;
+
+  /// No description provided for @gradeBandDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade band deactivated'**
+  String get gradeBandDeactivated;
+
+  /// No description provided for @gradeBandSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade band saved'**
+  String get gradeBandSaved;
+
+  /// No description provided for @gradeBandRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}% to {max}%'**
+  String gradeBandRange(String min, String max);
+
+  /// No description provided for @gradeBandPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade point {point}'**
+  String gradeBandPoint(String point);
+
+  /// No description provided for @gradeBandName.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade'**
+  String get gradeBandName;
+
+  /// No description provided for @gradeBandNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'For example A1'**
+  String get gradeBandNameHelper;
+
+  /// No description provided for @gradeBandMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest percentage'**
+  String get gradeBandMin;
+
+  /// No description provided for @gradeBandRangeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'0 to 100'**
+  String get gradeBandRangeHelper;
+
+  /// No description provided for @gradeBandMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest percentage'**
+  String get gradeBandMax;
+
+  /// No description provided for @gradeBandPointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade point (optional)'**
+  String get gradeBandPointLabel;
+
+  /// No description provided for @gradeBandPointHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'0 to 10'**
+  String get gradeBandPointHelper;
+
+  /// No description provided for @gradeBandDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get gradeBandDescription;
+
+  /// No description provided for @gradeBandDescriptionHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'For example Good'**
+  String get gradeBandDescriptionHelper;
+
+  /// No description provided for @gradeBandSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get gradeBandSave;
+
+  /// No description provided for @errorGradeBandDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Another grade band of this Institution has this name.'**
+  String get errorGradeBandDuplicate;
+
+  /// No description provided for @errorGradeBandOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'This range shares a percentage with another grade band. Both ends of a range are in the band.'**
+  String get errorGradeBandOverlap;
+
+  /// No description provided for @errorGradeBandMinRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a percentage from 0 to 100.'**
+  String get errorGradeBandMinRange;
+
+  /// No description provided for @errorGradeBandMaxRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a percentage from 0 to 100, not below the lowest.'**
+  String get errorGradeBandMaxRange;
+
+  /// No description provided for @errorGradeBandPointRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a grade point from 0 to 10.'**
+  String get errorGradeBandPointRange;
+
+  /// No description provided for @errorGradeBandNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This grade band could not be found. It may have been deactivated.'**
+  String get errorGradeBandNotFound;
+
+  /// No description provided for @errorNumberInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number, such as 90 or 90.5.'**
+  String get errorNumberInvalid;
+
   /// No description provided for @timeSlotsTitle.
   ///
   /// In en, this message translates to:
