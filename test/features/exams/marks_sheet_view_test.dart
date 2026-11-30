@@ -136,7 +136,11 @@ void main() {
     testWidgets('Save draft sends what is typed and says so', (tester) async {
       reads(notStarted);
       when(
-        () => repository.save('p1', lines: any(named: 'lines'), version: any(named: 'version')),
+        () => repository.save(
+          'p1',
+          lines: any(named: 'lines'),
+          version: any(named: 'version'),
+        ),
       ).thenAnswer((_) async => sheetOf(SheetStatus.draft));
       await pump(tester);
       await tester.enterText(field('n1'), '40');
@@ -160,7 +164,11 @@ void main() {
     testWidgets('Submit saves and then submits, and the sheet shows as Submitted', (tester) async {
       reads(sheetOf(SheetStatus.draft));
       when(
-        () => repository.save('p1', lines: any(named: 'lines'), version: any(named: 'version')),
+        () => repository.save(
+          'p1',
+          lines: any(named: 'lines'),
+          version: any(named: 'version'),
+        ),
       ).thenAnswer((_) async => sheetOf(SheetStatus.draft, version: 2));
       when(() => repository.submit('m1', 2)).thenAnswer((_) async => sheetOf(SheetStatus.submitted, version: 3));
       await pump(tester);
@@ -199,7 +207,13 @@ void main() {
       await tester.tap(find.text('Save draft'));
       await tester.pumpAndSettle();
       expect(find.text('Above the most this paper is marked out of (100).'), findsOneWidget);
-      verifyNever(() => repository.save(any(), lines: any(named: 'lines'), version: any(named: 'version')));
+      verifyNever(
+        () => repository.save(
+          any(),
+          lines: any(named: 'lines'),
+          version: any(named: 'version'),
+        ),
+      );
     });
 
     testWidgets('a save with nothing to save says so', (tester) async {
@@ -217,7 +231,11 @@ void main() {
         return reads == 1 ? sheetOf(SheetStatus.draft) : sheetOf(SheetStatus.draft, version: 5);
       });
       when(
-        () => repository.save('p1', lines: any(named: 'lines'), version: any(named: 'version')),
+        () => repository.save(
+          'p1',
+          lines: any(named: 'lines'),
+          version: any(named: 'version'),
+        ),
       ).thenThrow(const ApiFailure(statusCode: 409, code: 'VERSION_CONFLICT', message: 'x'));
       await pump(tester);
       await tester.tap(find.text('Save draft'));
@@ -232,7 +250,11 @@ void main() {
     testWidgets('a mark that needs correcting is shown without a reload offer', (tester) async {
       reads(sheetOf(SheetStatus.draft));
       when(
-        () => repository.save('p1', lines: any(named: 'lines'), version: any(named: 'version')),
+        () => repository.save(
+          'p1',
+          lines: any(named: 'lines'),
+          version: any(named: 'version'),
+        ),
       ).thenThrow(
         const ApiFailure(
           statusCode: 400,
