@@ -1,7 +1,7 @@
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 
-/// The marks of a paper (EXM-11 to EXM-13, EXM-15 to EXM-17 and EXM-24). Methods throw [ApiFailure].
+/// The marks of a paper (EXM-11 to EXM-13, EXM-15 to EXM-17, EXM-24 and EXM-25). Methods throw [ApiFailure].
 abstract class MarksSheetsRepository {
   /// EXM-11: the live sheet of the paper with its roll, the students placed in the section on the paper's day; its
   /// `info` is null before the first save. 403 NOT_ASSIGNED for a teacher who is not the paper's; 404 for a removed paper.
@@ -19,6 +19,10 @@ abstract class MarksSheetsRepository {
   /// EXM-17: an Institution's sheets in [status] (Draft, Submitted or Locked), the longest-waiting first. 400 REQUIRED
   /// and 404 are not expected from the app; 403 for a role that does not verify.
   Future<List<SheetSummary>> sheets(String institutionId, {required SheetStatus status});
+
+  /// EXM-25: one sheet by its ID, in any state, as the list shows it; a notice names its sheet this way. 404 for a sheet
+  /// out of reach or whose paper was removed; 403 for a role that does not verify.
+  Future<SheetSummary> summary(String sheetId);
 
   /// EXM-15: Submitted to Locked, the admin who does it being "Verified By". 422 MARKS_INCOMPLETE and MARKS_ABOVE_MAX
   /// when the lines are not what a submit asks for; 409 VERSION_CONFLICT and INVALID_STATE.
