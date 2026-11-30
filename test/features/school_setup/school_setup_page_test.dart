@@ -10,6 +10,11 @@ import '../../helpers/pump_app.dart';
 
 void main() {
   testWidgets('lists the setup screens that exist', (tester) async {
+    // Tall enough to show every tile without scrolling.
+    tester.view
+      ..physicalSize = const Size(800, 2000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpApp(const SchoolSetupPage());
     expect(find.text('School setup'), findsOneWidget);
     expect(find.text('Institutions'), findsOneWidget);
@@ -17,6 +22,7 @@ void main() {
     expect(find.text('Period timings'), findsOneWidget);
     expect(find.text('Subjects'), findsOneWidget);
     expect(find.text('Grade bands'), findsOneWidget);
+    expect(find.text('Exams'), findsOneWidget);
     expect(find.text('Classes'), findsOneWidget);
   });
 
@@ -26,6 +32,7 @@ void main() {
     ('Period timings', 'timeSlots', AppRoutes.timeSlots),
     ('Subjects', 'subjects', AppRoutes.subjects),
     ('Grade bands', 'gradeBands', AppRoutes.gradeBands),
+    ('Exams', 'exams', AppRoutes.exams),
     ('Classes', 'classes', AppRoutes.classes),
     ('Teachers / Staff', 'staff', AppRoutes.staff),
     ('Students', 'students', AppRoutes.students),
@@ -33,7 +40,7 @@ void main() {
     testWidgets('opens the $name', (tester) async {
       // Tall enough to show every tile without scrolling.
       tester.view
-        ..physicalSize = const Size(800, 1600)
+        ..physicalSize = const Size(800, 2000)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final router = GoRouter(

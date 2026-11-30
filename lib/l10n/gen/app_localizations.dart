@@ -1663,6 +1663,234 @@ abstract class AppLocalizations {
   /// **'Another academic year of this Institution has this name.'**
   String get errorYearDuplicate;
 
+  /// No description provided for @examsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exams'**
+  String get examsTitle;
+
+  /// No description provided for @examsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam names of an academic year, with their kind and dates'**
+  String get examsDetail;
+
+  /// No description provided for @examsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No exams yet'**
+  String get examsEmptyTitle;
+
+  /// No description provided for @examsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the exams of this academic year, such as Term 1. Their datesheets, marks and results are built from them.'**
+  String get examsEmptyMessage;
+
+  /// No description provided for @examsFilterYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic year'**
+  String get examsFilterYear;
+
+  /// No description provided for @examsFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get examsFilterClear;
+
+  /// No description provided for @examsFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens choices'**
+  String get examsFilterHint;
+
+  /// No description provided for @examAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exam'**
+  String get examAdd;
+
+  /// No description provided for @examAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exam'**
+  String get examAddTitle;
+
+  /// No description provided for @examEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit exam'**
+  String get examEditTitle;
+
+  /// No description provided for @examEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get examEdit;
+
+  /// No description provided for @examDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get examDeactivate;
+
+  /// No description provided for @examDeactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate {name}?'**
+  String examDeactivateTitle(String name);
+
+  /// No description provided for @examDeactivateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves the list and its name is free again. An exam with papers cannot be deactivated until they are removed.'**
+  String get examDeactivateMessage;
+
+  /// No description provided for @examDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam deactivated'**
+  String get examDeactivated;
+
+  /// No description provided for @examSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam saved'**
+  String get examSaved;
+
+  /// No description provided for @examDates.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String examDates(String start, String end);
+
+  /// No description provided for @examDatesheetPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Datesheet published'**
+  String get examDatesheetPublished;
+
+  /// No description provided for @examYearNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic year {year}. The exam days must fall inside it.'**
+  String examYearNote(String year);
+
+  /// No description provided for @examName.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam name'**
+  String get examName;
+
+  /// No description provided for @examNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'For example Term 1'**
+  String get examNameHelper;
+
+  /// No description provided for @examType.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of exam'**
+  String get examType;
+
+  /// No description provided for @examStart.
+  ///
+  /// In en, this message translates to:
+  /// **'First day'**
+  String get examStart;
+
+  /// No description provided for @examEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day'**
+  String get examEnd;
+
+  /// No description provided for @examSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get examSave;
+
+  /// No description provided for @examTypeUnitTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit test'**
+  String get examTypeUnitTest;
+
+  /// No description provided for @examTypeMidTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid term'**
+  String get examTypeMidTerm;
+
+  /// No description provided for @examTypeFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Final'**
+  String get examTypeFinal;
+
+  /// No description provided for @examTypeQuarterly.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get examTypeQuarterly;
+
+  /// No description provided for @examTypeHalfYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Half yearly'**
+  String get examTypeHalfYearly;
+
+  /// No description provided for @examTypeAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual'**
+  String get examTypeAnnual;
+
+  /// No description provided for @errorExamDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Another exam of this academic year has this name.'**
+  String get errorExamDuplicate;
+
+  /// No description provided for @errorExamStartOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day inside the academic year.'**
+  String get errorExamStartOutside;
+
+  /// No description provided for @errorExamEndOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day inside the academic year, not before the first day.'**
+  String get errorExamEndOutside;
+
+  /// No description provided for @errorExamPaperOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'A paper of this exam falls outside these days. Move or remove the paper first.'**
+  String get errorExamPaperOutside;
+
+  /// No description provided for @errorExamInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This exam has papers. Remove them first.'**
+  String get errorExamInUse;
+
+  /// No description provided for @errorExamYearInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This academic year has been deactivated.'**
+  String get errorExamYearInactive;
+
+  /// No description provided for @errorExamNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This exam could not be found. It may have been deactivated.'**
+  String get errorExamNotFound;
+
   /// No description provided for @gradeBandsTitle.
   ///
   /// In en, this message translates to:
