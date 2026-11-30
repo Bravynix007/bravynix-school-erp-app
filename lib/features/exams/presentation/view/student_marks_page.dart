@@ -184,7 +184,7 @@ class _MarksFormState extends State<_MarksForm> {
                 : () => context.read<StudentMarksBloc>().add(StudentMarksSaveRequested(entries)),
             notice: failure == null
                 ? null
-                : InlineMessage.error(marksErrorText(l10n, failure), key: const Key('studentMarks.error')),
+                : InlineMessage.error(studentMarksErrorText(l10n, failure), key: const Key('studentMarks.error')),
           ),
         );
       },

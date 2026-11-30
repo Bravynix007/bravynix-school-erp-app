@@ -206,6 +206,20 @@ void main() {
     expect(back, isEmpty);
   });
 
+  testWidgets('says a cleared mark under its paper and above the button as a mark, not as a student without marks', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.enterText(field('p1'), '');
+    await tester.pump();
+    await tester.tap(save());
+    await tester.pumpAndSettle();
+    expect(find.text('Enter marks, or mark the student Absent.'), findsOneWidget);
+    expect(find.text('1 mark needs a look. They are shown below.'), findsOneWidget);
+    expect(find.textContaining('students'), findsNothing);
+    verifyNever(() => repository.saveStudentMarks(any(), any(), any()));
+  });
+
   testWidgets('says why a save was refused above the button, keeps what was typed and stays', (tester) async {
     when(() => repository.saveStudentMarks(any(), any(), any())).thenAnswer(
       (_) async => throw const ApiFailure(statusCode: 409, code: 'SHEET_NOT_EDITABLE', message: 'x'),
