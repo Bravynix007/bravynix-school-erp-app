@@ -34,6 +34,7 @@ void main() {
           inboxItemJson(target: {'type': 1, 'id': 'a1'}),
           inboxItemJson(id: 'n2', isRead: true, target: {'type': 99, 'id': 'x'}),
           inboxItemJson(id: 'n3', target: {'type': 2, 'id': 'd1', 'date': '2026-11-21'}),
+          inboxItemJson(id: 'n4', target: {'type': 9, 'id': 'm1'}),
         ],
         meta: {'limit': 20, 'nextCursor': 'c2', 'hasMore': true},
       ),
@@ -49,9 +50,11 @@ void main() {
     expect(page.items[1].target, isNull);
     // A diary entry says which day it is for, so the notice opens that day.
     expect(
-      page.items.last.target,
+      page.items[2].target,
       const NotificationTarget(type: NotificationTargetType.diary, id: 'd1', day: '2026-11-21'),
     );
+    // Marks submitted or changed names the sheet.
+    expect(page.items[3].target, const NotificationTarget(type: NotificationTargetType.marksSheet, id: 'm1'));
   });
 
   test('the last page has no cursor', () async {

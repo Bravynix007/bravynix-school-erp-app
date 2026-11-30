@@ -385,6 +385,8 @@
   "marksVerifyTitle": "Marks to verify",
   "marksVerifyFilter": "Show",
   "marksVerifyToVerify": "To verify",
+  "marksNoticeCancelledTitle": "This marks sheet was cancelled",
+  "marksNoticeCancelledMessage": "It was cancelled after the notice was sent, and its paper is free for a new sheet.",
   "marksVerifyEmptyTitle": "No sheets here",
   "marksVerifyEmptyMessage": "No marks sheet is in this state. Sheets teachers submit for checking appear under To verify.",
   "marksVerifyPaperDay": "Paper on {day}",

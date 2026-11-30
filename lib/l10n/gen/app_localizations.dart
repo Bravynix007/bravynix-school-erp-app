@@ -2143,6 +2143,18 @@ abstract class AppLocalizations {
   /// **'To verify'**
   String get marksVerifyToVerify;
 
+  /// No description provided for @marksNoticeCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This marks sheet was cancelled'**
+  String get marksNoticeCancelledTitle;
+
+  /// No description provided for @marksNoticeCancelledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It was cancelled after the notice was sent, and its paper is free for a new sheet.'**
+  String get marksNoticeCancelledMessage;
+
   /// No description provided for @marksVerifyEmptyTitle.
   ///
   /// In en, this message translates to:

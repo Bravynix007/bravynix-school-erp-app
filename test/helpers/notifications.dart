@@ -46,7 +46,6 @@ extension ReadInboxItem on InboxItem {
     body: body,
     isRead: true,
     senderDisplayName: senderDisplayName,
-    institutionId: institutionId,
     studentId: studentId,
     target: target,
   );

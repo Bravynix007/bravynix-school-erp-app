@@ -7,6 +7,8 @@ import 'package:bravynix_school_erp/core/device/app_device.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/marks_of_notice_page.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/push/domain/push_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +22,7 @@ import '../helpers/exam_papers.dart';
 import '../helpers/exams.dart';
 import '../helpers/fake_http.dart';
 import '../helpers/institutions.dart';
+import '../helpers/marks_sheets.dart';
 import '../helpers/notifications.dart';
 import '../helpers/timetable.dart';
 
@@ -332,6 +335,48 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('institutionScope.option.i2')));
     await tester.pumpAndSettle();
     expect(asked(), ['i1', 'i2']);
+  });
+
+  testWidgets('a notice about a marks sheet opens the marks of that sheet, whichever Institution it is of', (
+    tester,
+  ) async {
+    final adapter = await start(
+      tester,
+      tokens: const AuthTokens(accessToken: 'a', refreshToken: 'r'),
+      reply: (path) async => switch (path) {
+        'society/access-blocks' => okReply([]),
+        'me/push-device' => okReply(null),
+        'institutions' => okReply([summaryJson(), summaryJson(id: 'i2')]),
+        'notifications' => okReply(
+          [
+            inboxItemJson(target: {'type': 9, 'id': 'm1'}),
+          ],
+          meta: {'limit': 20, 'nextCursor': null, 'hasMore': false},
+        ),
+        'notifications/n1/read' => okReply(inboxItemJson(isRead: true)),
+        'marks-sheets/m1' => okReply(sheetSummaryJson(paperId: 'p9')),
+        'exam-papers/p9/marks-sheet' => okReply(sheetJson()),
+        _ => okReply({
+          'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': 'en'},
+          'contexts': [_owner('s1')],
+        }),
+      },
+    );
+    await tester.tap(find.byKey(const Key('home.bell')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('inbox.item.n1')));
+    await tester.pumpAndSettle();
+    // The notice names the sheet; its paper is read in the notice's place, and not the list of sheets.
+    expect(adapter.paths, containsAllInOrder(['/v1/marks-sheets/m1', '/v1/exam-papers/p9/marks-sheet']));
+    expect(adapter.paths, isNot(contains('/v1/marks-sheets')));
+    expect(find.byType(MarksSheetPage), findsOneWidget);
+    // The lookup is replaced by the sheet, so Back goes to the inbox and not to a lookup that has nothing to show.
+    expect(find.byType(MarksOfNoticePage), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(MarksSheetPage), findsNothing);
+    expect(find.byType(MarksOfNoticePage), findsNothing);
+    expect(find.byKey(const ValueKey('inbox.item.n1')), findsOneWidget);
   });
 
   testWidgets('a notice about an event opens it for the child the notice is about, not the one shown', (tester) async {

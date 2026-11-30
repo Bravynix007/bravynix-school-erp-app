@@ -170,17 +170,7 @@ class _List extends StatelessWidget {
         for (final item in state.items) ...[
           _ItemCard(
             item: item,
-            onTap: () {
-              bloc.add(InboxItemOpened(item.id));
-              final location = _locationOf(item);
-              if (location == null) return;
-              // A notice about one child opens the screens of that child, which read the child shown at the top; an
-              // event names its child itself.
-              if (item.target?.type != NotificationTargetType.event && item.studentId != null) {
-                context.read<ActiveChildBloc>().add(ActiveChildChosen(item.studentId!));
-              }
-              unawaited(context.push(location));
-            },
+            onTap: () => _open(context, bloc, item),
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
@@ -204,13 +194,27 @@ class _List extends StatelessWidget {
   }
 }
 
+/// Opens what a notice is about. A notice about one child opens the screens of that child, which read the child shown at
+/// the top (an event names its child itself); one about a marks sheet opens that sheet, which is read by its own ID.
+void _open(BuildContext context, InboxBloc bloc, InboxItem item) {
+  bloc.add(InboxItemOpened(item.id));
+  final location = _locationOf(item);
+  if (location == null) return;
+  if (item.target?.type != NotificationTargetType.event && item.studentId != null) {
+    context.read<ActiveChildBloc>().add(ActiveChildChosen(item.studentId!));
+  }
+  unawaited(context.push(location));
+}
+
 /// The screen a notice opens: an absent alert the child's attendance (it goes to guardians, who read the calendar), a
-/// diary entry the diary, an event the event, an exam notice the exam datesheet.
+/// diary entry the diary, an event the event, an exam notice the exam datesheet, and marks submitted or changed (sent to
+/// the Owners and Admins) the marks of that sheet.
 String? _locationOf(InboxItem item) => switch (item.target?.type) {
   NotificationTargetType.attendance => AppRoutes.attendanceCalendar,
   NotificationTargetType.diary => AppRoutes.diaryOn(item.target!.day),
   NotificationTargetType.event => AppRoutes.event(item.target!.id, studentId: item.studentId),
   NotificationTargetType.exam => AppRoutes.examScheduleOf(item.target!.id),
+  NotificationTargetType.marksSheet => AppRoutes.marksOf(item.target!.id),
   null => null,
 };
 
