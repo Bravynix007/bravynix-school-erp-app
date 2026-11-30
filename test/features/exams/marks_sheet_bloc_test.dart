@@ -73,6 +73,74 @@ void main() {
     );
 
     blocTest<MarksSheetBloc, MarksSheetState>(
+      'sends back the remark on a line, whether the student is marked or Absent, so a save does not wipe it',
+      build: build,
+      seed: () => MarksSheetReady(
+        sheetOf(
+          SheetStatus.draft,
+          version: 4,
+          lines: const [
+            MarkLine(enrolmentId: 'n1', isAbsent: false, marks: 40, remarks: 'Re-checked'),
+            MarkLine(enrolmentId: 'n2', isAbsent: true, remarks: 'Medical leave'),
+          ],
+        ),
+      ),
+      setUp: () => when(
+        () => repository.save('p1', lines: any(named: 'lines'), version: 4),
+      ).thenAnswer((_) async => sheetOf(SheetStatus.draft, version: 5)),
+      act: (bloc) => bloc.add(const MarksSaveRequested(typed)),
+      verify: (_) => verify(
+        () => repository.save(
+          'p1',
+          lines: const [
+            MarkLine(enrolmentId: 'n1', isAbsent: false, marks: 40, remarks: 'Re-checked'),
+            MarkLine(enrolmentId: 'n2', isAbsent: true, remarks: 'Medical leave'),
+            MarkLine(enrolmentId: 'n3', isAbsent: false, marks: 87.5),
+          ],
+          version: 4,
+        ),
+      ).called(1),
+    );
+
+    blocTest<MarksSheetBloc, MarksSheetState>(
+      'saves a correction of a Submitted sheet without submitting it again',
+      build: build,
+      seed: () => MarksSheetReady(sheetOf(SheetStatus.submitted, version: 3)),
+      setUp: () => when(
+        () => repository.save('p1', lines: typedLines, version: 3),
+      ).thenAnswer((_) async => sheetOf(SheetStatus.submitted, version: 4)),
+      act: (bloc) => bloc.add(const MarksSaveRequested(typed)),
+      expect: () => [
+        MarksSheetReady(sheetOf(SheetStatus.submitted, version: 3), work: MarksWork.saving),
+        MarksSheetReady(sheetOf(SheetStatus.submitted, version: 4), notice: MarksNotice.saved),
+      ],
+      verify: (_) => verifyNever(() => repository.submit(any(), any())),
+    );
+
+    blocTest<MarksSheetBloc, MarksSheetState>(
+      'does not save a correction of a Submitted sheet that leaves a student without marks, as the server would refuse it',
+      build: build,
+      seed: () => MarksSheetReady(sheetOf(SheetStatus.submitted, version: 3)),
+      act: (bloc) => bloc.add(
+        const MarksSaveRequested([
+          MarkEntry(enrolmentId: 'n1', marks: '40', isAbsent: false),
+          MarkEntry(enrolmentId: 'n2', marks: '', isAbsent: true),
+          MarkEntry(enrolmentId: 'n3', marks: '', isAbsent: false),
+        ]),
+      ),
+      expect: () => [
+        refusing(['mark.n3:REQUIRED']),
+      ],
+      verify: (_) => verifyNever(
+        () => repository.save(
+          any(),
+          lines: any(named: 'lines'),
+          version: any(named: 'version'),
+        ),
+      ),
+    );
+
+    blocTest<MarksSheetBloc, MarksSheetState>(
       'sends the version it read on a later save, and leaves a student with nothing typed out',
       build: build,
       seed: () => MarksSheetReady(sheetOf(SheetStatus.draft, version: 4)),

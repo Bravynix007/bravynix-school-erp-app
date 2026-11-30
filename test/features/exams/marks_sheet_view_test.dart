@@ -193,6 +193,31 @@ void main() {
       expect(find.text('Save draft'), findsNothing);
     });
 
+    testWidgets("a teacher's Save changes on a Submitted sheet saves it, and does not submit it again", (tester) async {
+      reads(sheetOf(SheetStatus.submitted, version: 3));
+      when(
+        () => repository.save('p1', lines: any(named: 'lines'), version: 3),
+      ).thenAnswer((_) async => sheetOf(SheetStatus.submitted, version: 4));
+      await pump(tester);
+      await tester.enterText(field('n1'), '41');
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      verify(
+        () => repository.save(
+          'p1',
+          lines: const [
+            MarkLine(enrolmentId: 'n1', isAbsent: false, marks: 41),
+            MarkLine(enrolmentId: 'n2', isAbsent: true),
+            MarkLine(enrolmentId: 'n3', isAbsent: false, marks: 87.5),
+          ],
+          version: 3,
+        ),
+      ).called(1);
+      verifyNever(() => repository.submit(any(), any()));
+      expect(find.text('Marks saved'), findsOneWidget);
+      expect(find.byKey(const Key('marks.error')), findsNothing);
+    });
+
     testWidgets('a student left empty stops the submit and is said under the student', (tester) async {
       reads(notStarted);
       await pump(tester);

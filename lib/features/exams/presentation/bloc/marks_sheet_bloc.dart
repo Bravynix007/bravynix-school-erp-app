@@ -152,7 +152,12 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
   Future<void> _onSave(List<MarkEntry> entries, {required bool submit, required Emitter<MarksSheetState> emit}) async {
     if (state case final MarksSheetReady ready when ready.work == MarksWork.none && ready.sheet.editable) {
       final sheet = ready.sheet;
-      final (lines, problem) = _lines(sheet, entries, requireAll: submit);
+      // A Submitted sheet is whole already: a correction of it leaves nobody without marks (the server refuses it else).
+      final (lines, problem) = _lines(
+        sheet,
+        entries,
+        requireAll: submit || sheet.info?.status == SheetStatus.submitted,
+      );
       if (problem != null) {
         emit(MarksSheetReady(sheet, failure: problem));
         return;
@@ -221,10 +226,13 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
   (List<MarkLine>, ApiFailure?) _lines(MarksSheet sheet, List<MarkEntry> entries, {required bool requireAll}) {
     final lines = <MarkLine>[];
     final errors = <FieldError>[];
+    // A save replaces each line whole, so a remark already on it goes back with it.
+    final remarks = {for (final line in sheet.lines) line.enrolmentId: line.remarks};
     for (final entry in entries) {
       final field = fieldOf(entry.enrolmentId);
+      final remark = remarks[entry.enrolmentId];
       if (entry.isAbsent) {
-        lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: true));
+        lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: true, remarks: remark));
         continue;
       }
       final typed = entry.marks.trim();
@@ -238,7 +246,7 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
       } else if (marks > sheet.paper.maxMarks) {
         errors.add(FieldError(field: field, code: 'MARKS_ABOVE_MAX', message: ''));
       } else {
-        lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: false, marks: marks));
+        lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: false, marks: marks, remarks: remark));
       }
     }
     if (errors.isNotEmpty) return (lines, ApiFailure.invalid(errors));
