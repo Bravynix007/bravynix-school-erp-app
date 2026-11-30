@@ -163,11 +163,25 @@ void main() {
       expect(adapter.requests.single.method, 'DELETE');
     });
 
+    test('publishes the datesheet with EXM-09, and reads the exam as it is then', () async {
+      final (:repository, :adapter) = build(() => okReply(examJson(datesheetPublishedAt: '2026-11-20T09:00:00.000Z')));
+      final exam = await repository.publishDatesheet('a/b');
+      expect(exam.datesheetPublishedAt, '2026-11-20T09:00:00.000Z');
+      expect(adapter.paths, ['/v1/exams/a%2Fb/datesheet/publish']);
+      expect(adapter.requests.single.method, 'POST');
+    });
+
     test('turns a refusal into an ApiFailure for the screen', () async {
-      for (final (status, code) in [(409, 'EXAM_IN_USE'), (409, 'PAPER_OUTSIDE_EXAM'), (404, 'NOT_FOUND')]) {
+      for (final (status, code) in [
+        (409, 'EXAM_IN_USE'),
+        (409, 'PAPER_OUTSIDE_EXAM'),
+        (404, 'NOT_FOUND'),
+        (409, 'DATESHEET_PUBLISHED'),
+        (422, 'DATESHEET_EMPTY'),
+      ]) {
         final (:repository, adapter: _) = build(() => errorReply(status, code));
         await expectLater(
-          repository.deactivate('e1'),
+          code.startsWith('DATESHEET') ? repository.publishDatesheet('e1') : repository.deactivate('e1'),
           throwsA(isA<ApiFailure>().having((failure) => failure.code, 'code', code)),
         );
       }

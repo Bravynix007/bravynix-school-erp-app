@@ -1014,6 +1014,210 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorExamNotFound => 'This exam could not be found. It may have been deactivated.';
 
   @override
+  String get examDatesheet => 'Datesheet';
+
+  @override
+  String get datesheetTitle => 'Datesheet';
+
+  @override
+  String datesheetExamLine(String exam, String start, String end) {
+    return '$exam: $start to $end';
+  }
+
+  @override
+  String get datesheetEmptyTitle => 'No papers yet';
+
+  @override
+  String get datesheetEmptyMessage =>
+      'Add the papers of this exam, section by section. Publish the datesheet when it is ready, so parents and teachers can read it.';
+
+  @override
+  String get datesheetNoMatchTitle => 'No papers for this section';
+
+  @override
+  String get datesheetNoMatchMessage => 'Clear the filter to see the papers of every section.';
+
+  @override
+  String get datesheetFilterSection => 'Section';
+
+  @override
+  String datesheetDayDate(String day, String date) {
+    return '$day, $date';
+  }
+
+  @override
+  String datesheetDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count papers',
+      one: '1 paper',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get datesheetPublish => 'Publish datesheet';
+
+  @override
+  String get datesheetPublishTitle => 'Publish the datesheet?';
+
+  @override
+  String get datesheetPublishMessage =>
+      'Parents and teachers are told, and parents can read it from then on. A datesheet is published once; a paper changed later tells them by itself.';
+
+  @override
+  String get paperAdd => 'Add paper';
+
+  @override
+  String get paperAddTitle => 'Add paper';
+
+  @override
+  String get paperEditTitle => 'Edit paper';
+
+  @override
+  String get paperEdit => 'Edit';
+
+  @override
+  String get paperRemove => 'Remove';
+
+  @override
+  String paperRemoveTitle(String subject) {
+    return 'Remove the $subject paper?';
+  }
+
+  @override
+  String get paperRemoveMessage =>
+      'It leaves the datesheet, and its section, time and room are free again. A paper with marks sent for checking or verified cannot be removed.';
+
+  @override
+  String get paperRemoved => 'Paper removed';
+
+  @override
+  String get paperSaved => 'Paper saved';
+
+  @override
+  String paperRoom(String room) {
+    return 'Room: $room';
+  }
+
+  @override
+  String paperMarks(int max, int passing) {
+    return 'Maximum $max, passing $passing';
+  }
+
+  @override
+  String paperTeacher(String name) {
+    return 'Subject teacher: $name';
+  }
+
+  @override
+  String paperInvigilator(String name) {
+    return 'Invigilator: $name';
+  }
+
+  @override
+  String paperExamNote(String exam, String start, String end) {
+    return '$exam runs from $start to $end. A paper must be on one of these days.';
+  }
+
+  @override
+  String get paperSection => 'Section';
+
+  @override
+  String get paperSubject => 'Subject';
+
+  @override
+  String get paperFixedNote =>
+      'The section and the subject cannot be changed. To change one, remove the paper and add another.';
+
+  @override
+  String get paperDate => 'Day';
+
+  @override
+  String get paperStart => 'Starts';
+
+  @override
+  String get paperEnd => 'Ends';
+
+  @override
+  String get paperRoomLabel => 'Room (optional)';
+
+  @override
+  String get paperMaxMarks => 'Maximum marks';
+
+  @override
+  String get paperMaxMarksHelper => '1 to 1,000';
+
+  @override
+  String get paperPassingMarks => 'Passing marks';
+
+  @override
+  String get paperPassingMarksHelper => 'Not above the maximum';
+
+  @override
+  String get paperTeacherLabel => 'Subject teacher (optional)';
+
+  @override
+  String get paperInvigilatorLabel => 'Invigilator (optional)';
+
+  @override
+  String get paperNone => 'None';
+
+  @override
+  String get paperSave => 'Save';
+
+  @override
+  String get paperNoOptionsTitle => 'Nothing to choose from yet';
+
+  @override
+  String get paperNoOptionsMessage =>
+      'A paper needs a section and a subject. Add the classes and sections of this Institution and the subjects of the school first.';
+
+  @override
+  String get errorPaperDuplicate => 'This section already has a paper for this subject in this exam.';
+
+  @override
+  String get errorPaperOverlap => 'This section has another paper at that time. Papers may touch but not overlap.';
+
+  @override
+  String get errorPaperInvigilatorBusy => 'That invigilator is on another paper at that time.';
+
+  @override
+  String get errorPaperRoomTaken => 'That room is in use at that time.';
+
+  @override
+  String get errorPaperHasMarks =>
+      'Marks are entered for this paper. Its day and maximum cannot change. A paper with marks sent for checking or verified cannot be removed.';
+
+  @override
+  String get errorPaperStaffElsewhere => 'That staff member is based at another Institution.';
+
+  @override
+  String get errorPaperStaffBlocked => 'That staff member\'s access is blocked.';
+
+  @override
+  String get errorPaperNotFound => 'This paper could not be found. It may have been removed.';
+
+  @override
+  String get errorPaperMaxMarks => 'Enter a maximum from 1 to 1,000.';
+
+  @override
+  String get errorPaperPassingAboveMax => 'Passing marks cannot be above the maximum.';
+
+  @override
+  String get errorPaperEndBeforeStart => 'The end must be after the start.';
+
+  @override
+  String get errorPaperDayOutside => 'Choose a day the exam runs.';
+
+  @override
+  String get errorDatesheetEmpty => 'Add at least one paper before publishing the datesheet.';
+
+  @override
+  String get errorDatesheetPublished => 'This datesheet is already published.';
+
+  @override
   String get gradeBandsTitle => 'Grade bands';
 
   @override

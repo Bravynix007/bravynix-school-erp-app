@@ -93,6 +93,11 @@ abstract final class AppRoutes {
   static const exams = '/school-setup/exams';
   static const examForm = '/school-setup/exams/form';
 
+  /// The datesheet of one exam (EXM-05) and the form that adds or edits a paper of it (EXM-06, EXM-07); both take what they
+  /// open as the route's `extra`, as no endpoint reads one exam or one paper.
+  static const datesheet = '/school-setup/exams/datesheet';
+  static const examPaperForm = '/school-setup/exams/datesheet/paper';
+
   /// Subjects of the Society (SUB-01), and the form that adds or edits one (SUB-02, SUB-03), which takes the subject to
   /// edit as the route's `extra` (null to add): no endpoint reads one subject, so the list hands it over.
   static const subjects = '/school-setup/subjects';

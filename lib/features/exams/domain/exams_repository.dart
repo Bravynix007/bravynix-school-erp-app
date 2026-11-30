@@ -30,4 +30,8 @@ abstract class ExamsRepository {
 
   /// EXM-04: deactivates the exam; its name is free again. 409 EXAM_IN_USE while it has an active paper.
   Future<void> deactivate(String id);
+
+  /// EXM-09: publishes the datesheet of the exam [id], to the parents and the teachers named on it; answers with the exam as it
+  /// is now. A datesheet is published once: 409 DATESHEET_PUBLISHED after, 422 DATESHEET_EMPTY without a paper.
+  Future<Exam> publishDatesheet(String id);
 }

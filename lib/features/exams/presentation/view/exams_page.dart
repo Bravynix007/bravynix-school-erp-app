@@ -92,6 +92,13 @@ class ExamsView extends StatelessWidget {
     if (saved ?? false) bloc.add(const ListRequested());
   }
 
+  /// The datesheet is read in the Exams list's own list again on the way back: publishing it changes the exam.
+  Future<void> _openDatesheet(BuildContext context, Exam exam) async {
+    final bloc = context.read<ExamsBloc>();
+    await context.push<void>(AppRoutes.datesheet, extra: exam);
+    bloc.add(const ListRequested());
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -143,6 +150,7 @@ class ExamsView extends StatelessWidget {
                       busy: state.busyId == exam.id,
                       locked: state.busyId != null,
                       onEdit: () => _openForm(context, exam: exam),
+                      onDatesheet: () => _openDatesheet(context, exam),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                   ],
@@ -201,7 +209,13 @@ class _YearFilter extends StatelessWidget {
 }
 
 class _ExamCard extends StatelessWidget {
-  const new({required this.exam, required this.busy, required this.locked, required this.onEdit});
+  const new({
+    required this.exam,
+    required this.busy,
+    required this.locked,
+    required this.onEdit,
+    required this.onDatesheet,
+  });
 
   final Exam exam;
 
@@ -211,6 +225,7 @@ class _ExamCard extends StatelessWidget {
   /// A change to any exam is on its way, so no card starts another.
   final bool locked;
   final VoidCallback onEdit;
+  final VoidCallback onDatesheet;
 
   @override
   Widget build(BuildContext context) {
@@ -241,6 +256,13 @@ class _ExamCard extends StatelessWidget {
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
+              AppButton(
+                key: ValueKey('exam.datesheet.${exam.id}'),
+                label: l10n.examDatesheet,
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.medium,
+                onPressed: locked ? null : onDatesheet,
+              ),
               AppButton(
                 key: ValueKey('exam.edit.${exam.id}'),
                 label: l10n.examEdit,
