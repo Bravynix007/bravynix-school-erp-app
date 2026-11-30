@@ -174,9 +174,14 @@ void main() {
     );
 
     blocTest<GradeBandFormBloc, GradeBandFormState>(
-      'refuses a percentage over 100, a highest below the lowest and a grade point over 10 without asking the server',
+      'refuses a percentage over 100, a highest below the lowest and a grade point over 10, without the server',
       build: () => GradeBandFormBloc(repository, 'i1'),
       act: (bloc) => bloc
+        ..add(
+          const GradeBandFormSubmitted(
+            GradeBandFields(name: 'A1', minPercentage: '90', maxPercentage: '100.5', gradePoint: '', description: ''),
+          ),
+        )
         ..add(
           const GradeBandFormSubmitted(
             GradeBandFields(
@@ -194,6 +199,11 @@ void main() {
           ),
         ),
       expect: () => [
+        isA<GradeBandFormEditing>().having(
+          (state) => state.failure?.fieldErrors.map((error) => '${error.field}:${error.code}').toList(),
+          'fields',
+          ['maxPercentage:OUT_OF_RANGE'],
+        ),
         isA<GradeBandFormEditing>().having(
           (state) => state.failure?.fieldErrors.map((error) => '${error.field}:${error.code}').toList(),
           'fields',
