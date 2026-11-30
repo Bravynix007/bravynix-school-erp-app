@@ -228,6 +228,28 @@ void main() {
     expect(fields.invigilatorId, 'f3');
   });
 
+  testWidgets('a paper whose teacher and invigilator have both left the staff list keeps both, shown by name', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const PaperFormEditing(PaperOptions(sections: [], subjects: [], staff: [])),
+      paper: mathsPaper,
+    );
+    expect(
+      find.descendant(of: find.byKey(const Key('paperForm.teacher')), matching: find.text('Kavya Nair')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: find.byKey(const Key('paperForm.invigilator')), matching: find.text('Dev Menon')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Save'));
+    final fields = submitted().fields;
+    expect(fields.subjectTeacherId, 'f1');
+    expect(fields.invigilatorId, 'f3');
+  });
+
   testWidgets('while saving, Save does nothing', (tester) async {
     await pump(tester, const PaperFormEditing(options, saving: true));
     final save = find.descendant(of: find.byType(StickyBottomActions), matching: find.byType(FilledButton));
