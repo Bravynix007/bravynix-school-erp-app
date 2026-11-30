@@ -174,6 +174,69 @@ void main() {
     );
 
     blocTest<GradeBandFormBloc, GradeBandFormState>(
+      'refuses a percentage over 100, a highest below the lowest and a grade point over 10 without asking the server',
+      build: () => GradeBandFormBloc(repository, 'i1'),
+      act: (bloc) => bloc
+        ..add(
+          const GradeBandFormSubmitted(
+            GradeBandFields(
+              name: 'A1',
+              minPercentage: '101',
+              maxPercentage: '100.5',
+              gradePoint: '10.5',
+              description: '',
+            ),
+          ),
+        )
+        ..add(
+          const GradeBandFormSubmitted(
+            GradeBandFields(name: 'A1', minPercentage: '60', maxPercentage: '59.99', gradePoint: '', description: ''),
+          ),
+        ),
+      expect: () => [
+        isA<GradeBandFormEditing>().having(
+          (state) => state.failure?.fieldErrors.map((error) => '${error.field}:${error.code}').toList(),
+          'fields',
+          ['minPercentage:OUT_OF_RANGE', 'maxPercentage:OUT_OF_RANGE', 'gradePoint:OUT_OF_RANGE'],
+        ),
+        isA<GradeBandFormEditing>().having(
+          (state) => state.failure?.fieldErrors.map((error) => '${error.field}:${error.code}').toList(),
+          'fields',
+          ['maxPercentage:OUT_OF_RANGE'],
+        ),
+      ],
+      verify: (_) => verifyNever(
+        () => repository.create(
+          any(),
+          name: any(named: 'name'),
+          minPercentage: any(named: 'minPercentage'),
+          maxPercentage: any(named: 'maxPercentage'),
+        ),
+      ),
+    );
+
+    blocTest<GradeBandFormBloc, GradeBandFormState>(
+      'takes 0 to 100 and a grade point up to 10, with a highest equal to the lowest',
+      build: () => GradeBandFormBloc(repository, 'i1'),
+      setUp: () => when(
+        () => repository.create(
+          any(),
+          name: any(named: 'name'),
+          minPercentage: any(named: 'minPercentage'),
+          maxPercentage: any(named: 'maxPercentage'),
+          gradePoint: any(named: 'gradePoint'),
+          description: any(named: 'description'),
+        ),
+      ).thenAnswer((_) async => topBand),
+      act: (bloc) => bloc.add(
+        const GradeBandFormSubmitted(
+          GradeBandFields(name: 'A1', minPercentage: '100', maxPercentage: '100', gradePoint: '10', description: ''),
+        ),
+      ),
+      expect: () => [const GradeBandFormEditing(saving: true), const GradeBandFormSaved(topBand)],
+    );
+
+    blocTest<GradeBandFormBloc, GradeBandFormState>(
       'names what is missing or not a number without asking the server',
       build: () => GradeBandFormBloc(repository, 'i1'),
       act: (bloc) => bloc
