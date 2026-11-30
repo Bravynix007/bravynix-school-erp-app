@@ -1002,6 +1002,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorExamDuplicate => 'Another exam of this academic year has this name.';
 
   @override
+  String get errorExamEndBeforeStart => 'The end day can\'t be before the start day.';
+
+  @override
   String get errorExamPaperOutside => 'A paper of this exam falls outside these days. Move or remove the paper first.';
 
   @override

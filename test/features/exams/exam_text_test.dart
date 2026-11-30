@@ -62,6 +62,14 @@ void main() {
       expect(examFieldError(l10n, failure('endDate', 'OUT_OF_RANGE'), 'endDate'), 'Server words');
     });
 
+    test('an end before the start, which the form itself found, is said in the app words', () {
+      const own = FieldError(field: 'endDate', code: 'OUT_OF_RANGE', message: '');
+      expect(
+        examFieldError(l10n, const ApiFailure.invalid([own]), 'endDate'),
+        "The end day can't be before the start day.",
+      );
+    });
+
     test('a field the refusal does not name has nothing to say', () {
       expect(examFieldError(l10n, failure('name', 'DUPLICATE'), 'startDate'), isNull);
     });

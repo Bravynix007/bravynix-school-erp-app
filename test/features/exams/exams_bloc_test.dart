@@ -209,6 +209,40 @@ void main() {
     );
 
     blocTest<ExamFormBloc, ExamFormState>(
+      'refuses an end day before the start day without asking the server, and takes the same day',
+      build: () => ExamFormBloc(repository, 'i1'),
+      setUp: () => when(
+        () => repository.create(
+          'i1',
+          name: 'Term 1',
+          type: ExamType.midTerm,
+          startDate: '2026-08-10',
+          endDate: '2026-08-10',
+        ),
+      ).thenAnswer((_) async => termOne),
+      act: (bloc) => bloc
+        ..add(
+          const ExamFormSubmitted(
+            ExamFields(name: 'Term 1', type: ExamType.midTerm, startDate: '2026-08-10', endDate: '2026-08-09'),
+          ),
+        )
+        ..add(
+          const ExamFormSubmitted(
+            ExamFields(name: 'Term 1', type: ExamType.midTerm, startDate: '2026-08-10', endDate: '2026-08-10'),
+          ),
+        ),
+      expect: () => [
+        isA<ExamFormEditing>().having(
+          (state) => [for (final error in state.failure!.fieldErrors) (error.field, error.code)],
+          'errors',
+          [('endDate', 'OUT_OF_RANGE')],
+        ),
+        const ExamFormEditing(saving: true),
+        const ExamFormSaved(termOne),
+      ],
+    );
+
+    blocTest<ExamFormBloc, ExamFormState>(
       'keeps the form, with the refusal, so it can be fixed and sent again',
       build: () => ExamFormBloc(repository, 'i1'),
       setUp: () => when(

@@ -1855,6 +1855,12 @@ abstract class AppLocalizations {
   /// **'Another exam of this academic year has this name.'**
   String get errorExamDuplicate;
 
+  /// No description provided for @errorExamEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end day can\'t be before the start day.'**
+  String get errorExamEndBeforeStart;
+
   /// No description provided for @errorExamPaperOutside.
   ///
   /// In en, this message translates to:

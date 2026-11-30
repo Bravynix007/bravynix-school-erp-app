@@ -82,6 +82,10 @@ class ExamFormBloc extends Bloc<ExamFormEvent, ExamFormState> {
         ..requireChoice('examType', fields.type)
         ..requireText('startDate', fields.startDate)
         ..requireText('endDate', fields.endDate);
+      // `YYYY-MM-DD` sorts as the days do, so the strings compare as dates.
+      if (fields.startDate.isNotEmpty && fields.endDate.isNotEmpty && fields.endDate.compareTo(fields.startDate) < 0) {
+        problems.add('endDate', 'OUT_OF_RANGE');
+      }
       if (problems.failure case final failure?) {
         emit(ExamFormEditing(failure: failure));
         return;
