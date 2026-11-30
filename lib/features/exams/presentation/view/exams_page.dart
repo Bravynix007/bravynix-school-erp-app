@@ -151,6 +151,7 @@ class ExamsView extends StatelessWidget {
                       locked: state.busyId != null,
                       onEdit: () => _openForm(context, exam: exam),
                       onDatesheet: () => _openDatesheet(context, exam),
+                      onResults: () => unawaited(context.push<void>(AppRoutes.examResults, extra: exam)),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                   ],
@@ -215,6 +216,7 @@ class _ExamCard extends StatelessWidget {
     required this.locked,
     required this.onEdit,
     required this.onDatesheet,
+    required this.onResults,
   });
 
   final Exam exam;
@@ -226,6 +228,7 @@ class _ExamCard extends StatelessWidget {
   final bool locked;
   final VoidCallback onEdit;
   final VoidCallback onDatesheet;
+  final VoidCallback onResults;
 
   @override
   Widget build(BuildContext context) {
@@ -262,6 +265,13 @@ class _ExamCard extends StatelessWidget {
                 variant: AppButtonVariant.secondary,
                 size: AppButtonSize.medium,
                 onPressed: locked ? null : onDatesheet,
+              ),
+              AppButton(
+                key: ValueKey('exam.results.${exam.id}'),
+                label: l10n.examResults,
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.medium,
+                onPressed: locked ? null : onResults,
               ),
               AppButton(
                 key: ValueKey('exam.edit.${exam.id}'),

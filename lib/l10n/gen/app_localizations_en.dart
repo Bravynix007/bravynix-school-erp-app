@@ -4153,4 +4153,125 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorEventNoInstitutions => 'There is no Institution to add an event to.';
+
+  @override
+  String get examResults => 'Results';
+
+  @override
+  String get resultsTitle => 'Exam results';
+
+  @override
+  String get resultsChooseTitle => 'Choose a section';
+
+  @override
+  String get resultsChooseMessage =>
+      'A result is published one section at a time. Choose a section to see its students.';
+
+  @override
+  String get resultsEmptyTitle => 'No students to show';
+
+  @override
+  String get resultsEmptyMessage => 'No student is placed in this section on the days of its papers.';
+
+  @override
+  String resultsSummary(int passed, int total) {
+    return '$passed of $total students passed';
+  }
+
+  @override
+  String resultsAverage(String percentage) {
+    return 'Class average: $percentage%';
+  }
+
+  @override
+  String resultsStudentMarks(String obtained, String total, String percentage) {
+    return 'Marks: $obtained/$total, Percentage: $percentage%';
+  }
+
+  @override
+  String get resultsNoMarks => 'No marks yet';
+
+  @override
+  String get resultsPassed => 'Passed';
+
+  @override
+  String get resultsFailed => 'Failed';
+
+  @override
+  String resultsGrade(String grade) {
+    return 'Grade $grade';
+  }
+
+  @override
+  String resultsPublishedOn(String date) {
+    return 'Published on $date';
+  }
+
+  @override
+  String get resultsPublishedNote => 'Parents of this section can see their child\'s result.';
+
+  @override
+  String get resultsBlockerNoPapers => 'This section has no paper in this exam. Add its papers on the datesheet first.';
+
+  @override
+  String get resultsBlockerNoGradeBands =>
+      'The school has no grade bands, so a result would carry no grade. Add them under Grade bands in School setup.';
+
+  @override
+  String get resultsBlockerSheets => 'These papers are not verified yet:';
+
+  @override
+  String resultsBlockerPaper(String subject, String status) {
+    return '$subject: $status';
+  }
+
+  @override
+  String get resultsPublish => 'Publish result';
+
+  @override
+  String get resultsPublishTitle => 'Publish this result?';
+
+  @override
+  String get resultsPublishMessage =>
+      'The marks are frozen as they are now, and the parents of this section are told. You can withdraw the result later if there is a mistake.';
+
+  @override
+  String get resultsWithdraw => 'Withdraw result';
+
+  @override
+  String get resultsWithdrawTitle => 'Withdraw this result?';
+
+  @override
+  String get resultsWithdrawMessage =>
+      'Parents stop seeing it at once and are not told. The reason is kept in the audit log.';
+
+  @override
+  String get resultsWithdrawReason => 'Reason';
+
+  @override
+  String get resultsWithdrawTooShort => 'Say why the result is withdrawn.';
+
+  @override
+  String get resultsPublishedDone => 'Result published';
+
+  @override
+  String get resultsWithdrawnDone => 'Result withdrawn';
+
+  @override
+  String get errorResultsNotFound => 'This exam or section could not be found. It may have been removed.';
+
+  @override
+  String get errorResultsAlreadyPublished => 'This section\'s result is already published.';
+
+  @override
+  String get errorResultsNoPapers => 'This section has no paper in this exam.';
+
+  @override
+  String get errorResultsSheetsNotLocked => 'Some papers are not verified yet, so the result cannot be published.';
+
+  @override
+  String get errorResultsNoGradeBands => 'The school has no grade bands, so the result cannot be published.';
+
+  @override
+  String get errorResultsWithdrawn => 'This result was already withdrawn.';
 }
