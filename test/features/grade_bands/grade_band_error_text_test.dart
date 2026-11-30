@@ -52,8 +52,23 @@ void main() {
 
     test('a field left empty reads as required, and any other refusal keeps the words the server gave', () {
       expect(gradeBandFieldError(l10n, failure('name', 'REQUIRED'), 'name'), 'This field is required.');
-      expect(gradeBandFieldError(l10n, failure('maxPercentage', 'OUT_OF_RANGE'), 'maxPercentage'), 'Server words');
+      expect(gradeBandFieldError(l10n, failure('startTime', 'INVALID_FORMAT'), 'startTime'), 'Server words');
       expect(gradeBandFieldError(l10n, failure('gradePoint', 'INVALID_NUMBER'), 'gradePoint'), contains('number'));
+    });
+
+    test('a percentage or grade point out of range is said in the app words', () {
+      expect(
+        gradeBandFieldError(l10n, failure('minPercentage', 'OUT_OF_RANGE'), 'minPercentage'),
+        'Enter a percentage from 0 to 100.',
+      );
+      expect(
+        gradeBandFieldError(l10n, failure('maxPercentage', 'OUT_OF_RANGE'), 'maxPercentage'),
+        'Enter a percentage from 0 to 100, not below the lowest.',
+      );
+      expect(
+        gradeBandFieldError(l10n, failure('gradePoint', 'OUT_OF_RANGE'), 'gradePoint'),
+        'Enter a grade point from 0 to 10.',
+      );
     });
 
     test('a field the refusal does not name has nothing to say', () {

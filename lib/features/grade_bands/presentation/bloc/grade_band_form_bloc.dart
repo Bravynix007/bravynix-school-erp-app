@@ -5,6 +5,10 @@ import 'package:bravynix_school_erp/features/grade_bands/domain/grade_band.dart'
 import 'package:bravynix_school_erp/features/grade_bands/domain/grade_bands_repository.dart';
 import 'package:equatable/equatable.dart';
 
+/// The most a percentage can be, and the most a grade point can be (API design 9.4).
+const maxPercentageLimit = 100;
+const maxGradePoint = 10;
+
 /// What the form holds, as typed: the percentages and the grade point are read when it is sent.
 class GradeBandFields extends Equatable {
   const new({
@@ -95,6 +99,13 @@ class GradeBandFormBloc extends Bloc<GradeBandFormEvent, GradeBandFormState> {
         if (text.trim().isNotEmpty && number == null) problems.add(field, 'INVALID_NUMBER');
       }
       if (fields.gradePoint.trim().isNotEmpty && point == null) problems.add('gradePoint', 'INVALID_NUMBER');
+      // What the API would refuse with OUT_OF_RANGE (API design 9.4): a percentage over 100, a highest below the lowest, and
+      // a grade point over 10. The fields take no minus sign, so none is below 0.
+      if (min != null && min > maxPercentageLimit) problems.add('minPercentage', 'OUT_OF_RANGE');
+      if (max != null && (max > maxPercentageLimit || (min != null && max < min))) {
+        problems.add('maxPercentage', 'OUT_OF_RANGE');
+      }
+      if (point != null && point > maxGradePoint) problems.add('gradePoint', 'OUT_OF_RANGE');
       if (problems.failure case final failure?) {
         emit(GradeBandFormEditing(failure: failure));
         return;

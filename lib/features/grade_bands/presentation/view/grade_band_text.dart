@@ -15,13 +15,17 @@ String gradeBandErrorText(AppLocalizations l10n, ApiFailure failure) => switch (
 };
 
 /// What to say under [field] for a refusal that names it, or null when it does not. The name taken and the overlap are
-/// said in the app's words; the rest (`OUT_OF_RANGE`, `INVALID_FORMAT`) keep the words the server gave.
+/// said in the app's words, and so is `OUT_OF_RANGE` on a percentage or the grade point, which the form also finds for
+/// itself; the rest (`INVALID_FORMAT`) keep the words the server gave.
 String? gradeBandFieldError(AppLocalizations l10n, ApiFailure failure, String field) {
   final error = failure.fieldError(field);
   if (error == null) return null;
-  return switch (error.code) {
-    'DUPLICATE' => l10n.errorGradeBandDuplicate,
-    'GRADE_BAND_OVERLAP' => l10n.errorGradeBandOverlap,
+  return switch ((field, error.code)) {
+    (_, 'DUPLICATE') => l10n.errorGradeBandDuplicate,
+    (_, 'GRADE_BAND_OVERLAP') => l10n.errorGradeBandOverlap,
+    ('minPercentage', 'OUT_OF_RANGE') => l10n.errorGradeBandMinRange,
+    ('maxPercentage', 'OUT_OF_RANGE') => l10n.errorGradeBandMaxRange,
+    ('gradePoint', 'OUT_OF_RANGE') => l10n.errorGradeBandPointRange,
     _ => fieldErrorText(l10n, error),
   };
 }

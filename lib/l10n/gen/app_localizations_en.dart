@@ -1111,6 +1111,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'This range shares a percentage with another grade band. Both ends of a range are in the band.';
 
   @override
+  String get errorGradeBandMinRange => 'Enter a percentage from 0 to 100.';
+
+  @override
+  String get errorGradeBandMaxRange => 'Enter a percentage from 0 to 100, not below the lowest.';
+
+  @override
+  String get errorGradeBandPointRange => 'Enter a grade point from 0 to 10.';
+
+  @override
   String get errorGradeBandNotFound => 'This grade band could not be found. It may have been deactivated.';
 
   @override

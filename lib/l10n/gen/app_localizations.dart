@@ -2053,6 +2053,24 @@ abstract class AppLocalizations {
   /// **'This range shares a percentage with another grade band. Both ends of a range are in the band.'**
   String get errorGradeBandOverlap;
 
+  /// No description provided for @errorGradeBandMinRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a percentage from 0 to 100.'**
+  String get errorGradeBandMinRange;
+
+  /// No description provided for @errorGradeBandMaxRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a percentage from 0 to 100, not below the lowest.'**
+  String get errorGradeBandMaxRange;
+
+  /// No description provided for @errorGradeBandPointRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a grade point from 0 to 10.'**
+  String get errorGradeBandPointRange;
+
   /// No description provided for @errorGradeBandNotFound.
   ///
   /// In en, this message translates to:
