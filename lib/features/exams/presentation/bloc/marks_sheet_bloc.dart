@@ -1,0 +1,194 @@
+import 'package:bloc/bloc.dart';
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
+import 'package:bravynix_school_erp/features/exams/domain/marks_sheets_repository.dart';
+import 'package:equatable/equatable.dart';
+
+/// What the screen is doing for the person: nothing, saving the marks, or saving them and submitting the sheet.
+enum MarksWork { none, saving, submitting }
+
+/// What went through, so the screen says so once.
+enum MarksNotice { saved, submitted }
+
+sealed class MarksSheetEvent extends Equatable {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// Reads the sheet; sent again on Try again and after a conflict.
+final class MarksSheetRequested extends MarksSheetEvent {
+  const new();
+}
+
+/// Save what is typed, as a Draft or as a correction of a Submitted sheet. A student left without marks is left out.
+final class MarksSaveRequested extends MarksSheetEvent {
+  const new(this.entries);
+
+  final List<MarkEntry> entries;
+
+  @override
+  List<Object?> get props => [entries];
+}
+
+/// Save what is typed and then submit the sheet, once every student has marks or is Absent.
+final class MarksSubmitRequested extends MarksSheetEvent {
+  const new(this.entries);
+
+  final List<MarkEntry> entries;
+
+  @override
+  List<Object?> get props => [entries];
+}
+
+sealed class MarksSheetState extends Equatable {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class MarksSheetLoading extends MarksSheetState {
+  const new();
+}
+
+class MarksSheetFailed extends MarksSheetState {
+  const new(this.failure);
+
+  final ApiFailure failure;
+
+  @override
+  List<Object?> get props => [failure];
+}
+
+/// The sheet as the server has it. [failure] is why the last save or submit was refused, and [notice] what went
+/// through; the marks typed stay on the screen either way.
+class MarksSheetReady extends MarksSheetState {
+  const new(this.sheet, {this.work = MarksWork.none, this.failure, this.notice});
+
+  final MarksSheet sheet;
+  final MarksWork work;
+  final ApiFailure? failure;
+  final MarksNotice? notice;
+
+  @override
+  List<Object?> get props => [sheet, work, failure, notice];
+}
+
+/// The marks of one paper: the roll, the marks and Absent of each student, saved as a Draft (EXM-12), corrected while
+/// Submitted, and submitted for checking (EXM-13). What is wrong with a mark is said under its student, as `mark.<enrolment
+/// ID>`, whether the form found it or the server did.
+class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
+  new(this._sheets, this.paperId) : super(const MarksSheetLoading()) {
+    on<MarksSheetRequested>(_onRequested);
+    on<MarksSaveRequested>((event, emit) => _onSave(event.entries, submit: false, emit: emit));
+    on<MarksSubmitRequested>((event, emit) => _onSave(event.entries, submit: true, emit: emit));
+  }
+
+  final MarksSheetsRepository _sheets;
+  final String paperId;
+
+  /// The field a mark's refusal is shown under.
+  static String fieldOf(String enrolmentId) => 'mark.$enrolmentId';
+
+  /// A save with nothing to save.
+  static const noMarksCode = 'MARKS_NONE';
+
+  Future<void> _onRequested(MarksSheetRequested event, Emitter<MarksSheetState> emit) async {
+    emit(const MarksSheetLoading());
+    try {
+      emit(MarksSheetReady(await _sheets.sheet(paperId)));
+    } on ApiFailure catch (failure) {
+      emit(MarksSheetFailed(failure));
+    }
+  }
+
+  Future<void> _onSave(List<MarkEntry> entries, {required bool submit, required Emitter<MarksSheetState> emit}) async {
+    if (state case final MarksSheetReady ready when ready.work == MarksWork.none && ready.sheet.editable) {
+      final sheet = ready.sheet;
+      // A Submitted sheet is whole already: a correction of it leaves nobody without marks (the server refuses it else).
+      final (lines, problem) = _lines(
+        sheet,
+        entries,
+        requireAll: submit || sheet.info?.status == SheetStatus.submitted,
+      );
+      if (problem != null) {
+        emit(MarksSheetReady(sheet, failure: problem));
+        return;
+      }
+      emit(MarksSheetReady(sheet, work: submit ? MarksWork.submitting : MarksWork.saving));
+      var saved = sheet;
+      try {
+        saved = await _sheets.save(paperId, lines: lines, version: sheet.info?.version);
+        if (submit && saved.info != null) {
+          saved = await _sheets.submit(saved.info!.id, saved.info!.version);
+          emit(MarksSheetReady(saved, notice: MarksNotice.submitted));
+          return;
+        }
+        emit(MarksSheetReady(saved, notice: MarksNotice.saved));
+      } on ApiFailure catch (failure) {
+        // A save that went through before the submit was refused is kept, so the next try sends the new version.
+        emit(MarksSheetReady(saved, failure: _underStudents(failure, lines)));
+      }
+    }
+  }
+
+  /// The lines to send, or what is wrong with what was typed. A student with nothing typed is left out of a Draft;
+  /// a submit needs every student marked.
+  (List<MarkLine>, ApiFailure?) _lines(MarksSheet sheet, List<MarkEntry> entries, {required bool requireAll}) {
+    final lines = <MarkLine>[];
+    final errors = <FieldError>[];
+    // A save replaces each line whole, so a remark already on it goes back with it.
+    final remarks = {for (final line in sheet.lines) line.enrolmentId: line.remarks};
+    for (final entry in entries) {
+      final field = fieldOf(entry.enrolmentId);
+      final remark = remarks[entry.enrolmentId];
+      if (entry.isAbsent) {
+        lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: true, remarks: remark));
+        continue;
+      }
+      final typed = entry.marks.trim();
+      if (typed.isEmpty) {
+        if (requireAll) errors.add(FieldError.required(field));
+        continue;
+      }
+      final marks = double.tryParse(typed);
+      if (marks == null) {
+        errors.add(FieldError(field: field, code: 'INVALID_NUMBER', message: ''));
+      } else if (marks > sheet.paper.maxMarks) {
+        errors.add(FieldError(field: field, code: 'MARKS_ABOVE_MAX', message: ''));
+      } else {
+        lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: false, marks: marks, remarks: remark));
+      }
+    }
+    if (errors.isNotEmpty) return (lines, ApiFailure.invalid(errors));
+    if (lines.isEmpty) return (lines, const ApiFailure(statusCode: 400, code: noMarksCode, message: ''));
+    return (lines, null);
+  }
+
+  /// The server names a line by its place in what was sent (`lines[2].obtainedMarks`): shown under its student.
+  ApiFailure _underStudents(ApiFailure failure, List<MarkLine> sent) {
+    final place = RegExp(r'^lines\[(\d+)\]\.');
+    var named = false;
+    final errors = <FieldError>[];
+    for (final error in failure.fieldErrors) {
+      final index = int.tryParse(place.firstMatch(error.field)?.group(1) ?? '');
+      if (index == null || index >= sent.length) {
+        errors.add(error);
+        continue;
+      }
+      named = true;
+      errors.add(FieldError(field: fieldOf(sent[index].enrolmentId), code: error.code, message: error.message));
+    }
+    if (!named) return failure;
+    return ApiFailure(
+      statusCode: failure.statusCode,
+      code: failure.code,
+      message: failure.message,
+      requestId: failure.requestId,
+      fieldErrors: errors,
+      details: failure.details,
+    );
+  }
+}

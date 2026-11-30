@@ -1975,6 +1975,222 @@ abstract class AppLocalizations {
   /// **'Exam: {name}'**
   String paperExamLine(String name);
 
+  /// No description provided for @marksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get marksTitle;
+
+  /// No description provided for @paperMarksEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter marks'**
+  String get paperMarksEnter;
+
+  /// No description provided for @paperMarksOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get paperMarksOpen;
+
+  /// No description provided for @marksSheetPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'{subject}, {exam}'**
+  String marksSheetPaper(String subject, String exam);
+
+  /// No description provided for @marksStatusNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get marksStatusNotStarted;
+
+  /// No description provided for @marksStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get marksStatusDraft;
+
+  /// No description provided for @marksStatusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get marksStatusSubmitted;
+
+  /// No description provided for @marksStatusLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get marksStatusLocked;
+
+  /// No description provided for @marksStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get marksStatusCancelled;
+
+  /// No description provided for @marksVerifiedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified by {name}'**
+  String marksVerifiedBy(String name);
+
+  /// No description provided for @marksSubmittedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This sheet is submitted for checking. A change you save is shown to the admins to check again.'**
+  String get marksSubmittedNote;
+
+  /// No description provided for @marksLockedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This sheet is locked. Its marks can no longer be changed.'**
+  String get marksLockedNote;
+
+  /// No description provided for @marksCancelledNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This sheet was cancelled. Its marks can no longer be changed.'**
+  String get marksCancelledNote;
+
+  /// No description provided for @marksStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'{roll}. {name}'**
+  String marksStudent(String roll, String name);
+
+  /// No description provided for @marksFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get marksFieldLabel;
+
+  /// No description provided for @marksOutOf.
+  ///
+  /// In en, this message translates to:
+  /// **'out of {max}'**
+  String marksOutOf(int max);
+
+  /// No description provided for @marksAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get marksAbsent;
+
+  /// No description provided for @marksSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get marksSaveDraft;
+
+  /// No description provided for @marksSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get marksSubmit;
+
+  /// No description provided for @marksSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get marksSaveChanges;
+
+  /// No description provided for @marksSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks saved'**
+  String get marksSaved;
+
+  /// No description provided for @marksSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks submitted for checking'**
+  String get marksSubmitted;
+
+  /// No description provided for @marksEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No students on the roll'**
+  String get marksEmptyTitle;
+
+  /// No description provided for @marksEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No student is placed in this section on the day of the paper.'**
+  String get marksEmptyMessage;
+
+  /// No description provided for @marksReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the marks again'**
+  String get marksReload;
+
+  /// No description provided for @errorMarksNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter marks for at least one student, or mark a student Absent.'**
+  String get errorMarksNone;
+
+  /// No description provided for @errorMarksIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter marks for all students. {count, plural, =1{1 student is} other{{count} students are}} still without marks.'**
+  String errorMarksIncomplete(int count);
+
+  /// No description provided for @errorMarksCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mark needs} other{{count} marks need}} a look. They are shown below.'**
+  String errorMarksCheck(int count);
+
+  /// No description provided for @errorMarksAboveMax.
+  ///
+  /// In en, this message translates to:
+  /// **'A mark is above the most this paper is marked out of.'**
+  String get errorMarksAboveMax;
+
+  /// No description provided for @errorMarksNotEditable.
+  ///
+  /// In en, this message translates to:
+  /// **'This sheet is locked or cancelled and can no longer be changed.'**
+  String get errorMarksNotEditable;
+
+  /// No description provided for @errorMarksNotAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the subject teacher of this paper can enter its marks.'**
+  String get errorMarksNotAssigned;
+
+  /// No description provided for @errorMarksPaperNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This paper could not be found. It may have been removed.'**
+  String get errorMarksPaperNotFound;
+
+  /// No description provided for @errorMarksNotInSection.
+  ///
+  /// In en, this message translates to:
+  /// **'A student is not in this section on the day of the paper.'**
+  String get errorMarksNotInSection;
+
+  /// No description provided for @errorMarksFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter marks, or mark the student Absent.'**
+  String get errorMarksFieldRequired;
+
+  /// No description provided for @errorMarksFieldAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'Above the most this paper is marked out of ({max}).'**
+  String errorMarksFieldAbove(int max);
+
+  /// No description provided for @errorMarksFieldNotInSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this section on the day of the paper.'**
+  String get errorMarksFieldNotInSection;
+
   /// No description provided for @paperDutyMarks.
   ///
   /// In en, this message translates to:

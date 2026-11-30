@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/list_bloc.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
@@ -23,6 +25,7 @@ import 'package:bravynix_school_erp/features/exams/presentation/bloc/child_dates
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/child_exams_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/my_papers_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exam_text.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_text.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_widgets.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_scope.dart';
@@ -177,6 +180,20 @@ class _MyPaperTile extends StatelessWidget {
                 ),
             ],
           ),
+          // The marks are the subject teacher's to enter; an invigilator only watches.
+          if (item.duties.contains(PaperDuty.marks)) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              key: ValueKey('myPapers.marks.${paper.id}'),
+              label: l10n.paperMarksEnter,
+              variant: AppButtonVariant.secondary,
+              size: AppButtonSize.medium,
+              onPressed: () => context.push(
+                AppRoutes.marksSheet,
+                extra: MarksSheetArgs(paperId: paper.id, subject: paper.subjectName, examName: item.examName),
+              ),
+            ),
+          ],
         ],
       ),
     );

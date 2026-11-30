@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
+import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
@@ -11,10 +13,13 @@ import 'package:bravynix_school_erp/features/exams/domain/exam_paper.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exam_papers_repository.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exams_repository.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exam_schedule_page.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
@@ -100,6 +105,51 @@ void main() {
       expect(find.byKey(const Key('myPapers.duty.p3.invigilate')), findsOneWidget);
       expect(find.text('You mark this paper'), findsNWidgets(2));
       expect(find.text('You invigilate'), findsNWidgets(2));
+    });
+
+    testWidgets('give Enter marks to the teacher who marks the paper, and open its marks', (tester) async {
+      when(() => papers.mine('i1')).thenAnswer((_) async => [both, watch]);
+      final session = _MockSessionBloc();
+      when(() => session.state).thenReturn(
+        const SessionAuthenticated(AuthSession(person: testPerson, contexts: [teacher], activeContext: teacher)),
+      );
+      tester.view
+        ..physicalSize = const Size(400, 1600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Object? opened;
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider<SessionBloc>.value(value: session, child: page()),
+          ),
+          GoRoute(
+            path: AppRoutes.marksSheet,
+            builder: (_, state) {
+              opened = state.extra;
+              return const Text('marks');
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      );
+      await tester.pumpAndSettle();
+      // An invigilator only watches: no marks button for the paper they do not mark.
+      expect(find.byKey(const Key('myPapers.marks.p3')), findsNothing);
+      await tester.tap(find.byKey(const Key('myPapers.marks.p1')));
+      await tester.pumpAndSettle();
+      expect(find.text('marks'), findsOneWidget);
+      final args = opened! as MarksSheetArgs;
+      expect((args.paperId, args.subject, args.examName), ('p1', mathsPaper.subjectName, 'Term 1'));
     });
 
     testWidgets('say so when there are none', (tester) async {

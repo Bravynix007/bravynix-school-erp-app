@@ -25,6 +25,7 @@ import 'package:bravynix_school_erp/features/exams/domain/exams_repository.dart'
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_publish_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_sections_bloc.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_form_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_text.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_widgets.dart';
@@ -275,6 +276,7 @@ class _Papers extends StatelessWidget {
       for (final paper in papers)
         _PaperTile(
           paper: paper,
+          examName: exam.name,
           busy: state.busyId == paper.id,
           // A change to any paper is on its way, so no tile starts another.
           locked: state.busyId != null,
@@ -326,9 +328,16 @@ class _PublishBar extends StatelessWidget {
 }
 
 class _PaperTile extends StatelessWidget {
-  const new({required this.paper, required this.busy, required this.locked, required this.onEdit});
+  const new({
+    required this.paper,
+    required this.examName,
+    required this.busy,
+    required this.locked,
+    required this.onEdit,
+  });
 
   final ExamPaper paper;
+  final String examName;
 
   /// A change to this paper is on its way.
   final bool busy;
@@ -366,6 +375,16 @@ class _PaperTile extends StatelessWidget {
                 variant: AppButtonVariant.secondary,
                 size: AppButtonSize.medium,
                 onPressed: locked ? null : onEdit,
+              ),
+              AppButton(
+                key: ValueKey('datesheet.marks.${paper.id}'),
+                label: l10n.paperMarksOpen,
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.medium,
+                onPressed: () => context.push(
+                  AppRoutes.marksSheet,
+                  extra: MarksSheetArgs(paperId: paper.id, subject: paper.subjectName, examName: examName),
+                ),
               ),
               AppButton(
                 key: ValueKey('datesheet.remove.${paper.id}'),

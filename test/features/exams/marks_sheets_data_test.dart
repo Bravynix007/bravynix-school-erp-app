@@ -1,0 +1,175 @@
+import 'package:bravynix_school_erp/app/config/app_config.dart';
+import 'package:bravynix_school_erp/core/device/app_device.dart';
+import 'package:bravynix_school_erp/core/network/api_events.dart';
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/network/dio_factory.dart';
+import 'package:bravynix_school_erp/core/storage/token_storage.dart';
+import 'package:bravynix_school_erp/features/exams/data/marks_sheet_models.dart';
+import 'package:bravynix_school_erp/features/exams/data/marks_sheets_repository_impl.dart';
+import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fake_http.dart';
+import '../../helpers/marks_sheets.dart';
+
+void main() {
+  const config = AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://api.test/v1');
+  const device = AppDevice(platform: DevicePlatform.android, appVersion: '1.4.2');
+
+  ({MarksSheetsRepositoryImpl repository, FakeHttpAdapter adapter}) build(FakeReply Function() reply) {
+    final adapter = FakeHttpAdapter((_) async => reply());
+    final api = createApiClient(
+      config: config,
+      device: device,
+      tokens: InMemoryTokenStorage(const AuthTokens(accessToken: 'a1', refreshToken: 'r1')),
+      events: ApiEvents(),
+      language: () => 'en',
+      adapter: adapter,
+    );
+    return (repository: MarksSheetsRepositoryImpl(api: api), adapter: adapter);
+  }
+
+  group('SheetStatus', () {
+    test('knows the four codes, and lets only a Draft and a Submitted sheet change', () {
+      expect([
+        for (final code in [0, 1, 2, 3]) SheetStatus.fromCode(code),
+      ], SheetStatus.values);
+      expect([for (final status in SheetStatus.values) status.editable], [false, true, true, false]);
+      expect(() => SheetStatus.fromCode(9), throwsStateError);
+    });
+  });
+
+  group('MarkEntry', () {
+    test('is marked when it has marks typed, or the student is Absent', () {
+      expect(const MarkEntry(enrolmentId: 'n1', marks: '', isAbsent: false).isMarked, isFalse);
+      expect(const MarkEntry(enrolmentId: 'n1', marks: '  ', isAbsent: false).isMarked, isFalse);
+      expect(const MarkEntry(enrolmentId: 'n1', marks: '0', isAbsent: false).isMarked, isTrue);
+      expect(const MarkEntry(enrolmentId: 'n1', marks: '', isAbsent: true).isMarked, isTrue);
+    });
+  });
+
+  group('models', () {
+    test('read a sheet with its roll, marks and Absent', () {
+      final sheet = MarksSheetModels.sheet(sheetJson());
+      expect(sheet, sheetOf(SheetStatus.draft));
+      expect(sheet.roster.map((student) => student.name), ['Asha Rao', 'Ravi Menon', 'Meera']);
+      expect(sheet.editable, isTrue);
+    });
+
+    test('read the remark on a line, which the screen does not edit but must not lose', () {
+      final sheet = MarksSheetModels.sheet(
+        sheetJson(
+          lines: [
+            {'studentEnrolmentId': 'n1', 'isAbsent': false, 'obtainedMarks': 40, 'remarks': 'Re-checked'},
+            {'studentEnrolmentId': 'n2', 'isAbsent': true, 'obtainedMarks': null, 'remarks': null},
+          ],
+        ),
+      );
+      expect(sheet.lines.map((line) => line.remarks), ['Re-checked', null]);
+    });
+
+    test('read a paper nobody has marked: no sheet yet, which can be started', () {
+      final sheet = MarksSheetModels.sheet(sheetJson(status: null, lines: []));
+      expect(sheet, notStarted);
+      expect(sheet.info, isNull);
+      expect(sheet.editable, isTrue);
+    });
+
+    test('read who verified a Locked sheet, which cannot be changed', () {
+      final sheet = MarksSheetModels.sheet(sheetJson(status: 3, lockedBy: 'Kavya Nair'));
+      expect(sheet.info!.status, SheetStatus.locked);
+      expect(sheet.info!.lockedBy, 'Kavya Nair');
+      expect(sheet.editable, isFalse);
+    });
+
+    test('refuse an answer they cannot read instead of showing wrong marks', () {
+      expect(() => MarksSheetModels.sheet('x'), throwsFormatException);
+      expect(() => MarksSheetModels.sheet({...sheetJson(), 'paper': null}), throwsFormatException);
+    });
+
+    test('send the lines whole, with the version only after the first save', () {
+      const lines = [
+        MarkLine(enrolmentId: 'n1', isAbsent: false, marks: 40),
+        MarkLine(enrolmentId: 'n2', isAbsent: true, remarks: 'Medical leave'),
+      ];
+      expect(MarksSheetModels.saveBody(lines, null), {
+        'lines': [
+          {'studentEnrolmentId': 'n1', 'isAbsent': false, 'obtainedMarks': 40.0, 'remarks': null},
+          {'studentEnrolmentId': 'n2', 'isAbsent': true, 'obtainedMarks': null, 'remarks': 'Medical leave'},
+        ],
+      });
+      expect(MarksSheetModels.saveBody(lines, 3), containsPair('version', 3));
+    });
+  });
+
+  group('repository', () {
+    test('reads the sheet of a paper from EXM-11, encoding the ID it puts in the path', () async {
+      final (:repository, :adapter) = build(() => okReply(sheetJson()));
+      expect(await repository.sheet('p/1'), sheetOf(SheetStatus.draft));
+      expect(adapter.requests.single.uri.toString(), 'http://api.test/v1/exam-papers/p%2F1/marks-sheet');
+    });
+
+    test('saves the lines with EXM-12, creating the Draft on the first save', () async {
+      final (:repository, :adapter) = build(() => okReply(sheetJson(), status: 201));
+      const lines = [MarkLine(enrolmentId: 'n1', isAbsent: false, marks: 40)];
+      await repository.save('p1', lines: lines);
+      expect(adapter.requests.single.method, 'PUT');
+      expect(adapter.paths, ['/v1/exam-papers/p1/marks-sheet']);
+      expect(adapter.requests.single.data, isNot(contains('version')));
+      await repository.save('p1', lines: lines, version: 2);
+      expect(adapter.requests.last.data, containsPair('version', 2));
+    });
+
+    test('sends back the remarks of the lines it read when it saves them, so a save does not wipe them', () async {
+      var reply = okReply(
+        sheetJson(
+          lines: [
+            {'studentEnrolmentId': 'n1', 'isAbsent': false, 'obtainedMarks': 40, 'remarks': 'Re-checked'},
+            {'studentEnrolmentId': 'n2', 'isAbsent': true, 'obtainedMarks': null, 'remarks': 'Medical leave'},
+          ],
+        ),
+      );
+      final (:repository, :adapter) = build(() => reply);
+      final read = await repository.sheet('p1');
+      reply = okReply(sheetJson());
+      await repository.save('p1', lines: read.lines, version: 1);
+      final sent = adapter.requests.last.data as Map<String, Object?>;
+      expect((sent['lines']! as List<Object?>).map((line) => (line! as Map<String, Object?>)['remarks']), [
+        'Re-checked',
+        'Medical leave',
+      ]);
+    });
+
+    test('submits a sheet with EXM-13, sending the version it read', () async {
+      final (:repository, :adapter) = build(() => okReply(sheetJson(status: 2, version: 3)));
+      expect((await repository.submit('m1', 2)).info!.status, SheetStatus.submitted);
+      expect(adapter.requests.single.method, 'POST');
+      expect(adapter.paths, ['/v1/marks-sheets/m1/submit']);
+      expect(adapter.requests.single.data, {'version': 2});
+    });
+
+    test('turns a refusal into an ApiFailure with the lines it names and what is missing', () async {
+      final (:repository, adapter: _) = build(
+        () => errorReply(
+          422,
+          'MARKS_INCOMPLETE',
+          extra: {
+            'data': {'missing': 2},
+            'errors': [
+              {'field': 'lines[1].obtainedMarks', 'code': 'MARKS_ABOVE_MAX', 'message': 'x'},
+            ],
+          },
+        ),
+      );
+      await expectLater(
+        repository.submit('m1', 2),
+        throwsA(
+          isA<ApiFailure>()
+              .having((failure) => failure.code, 'code', 'MARKS_INCOMPLETE')
+              .having((failure) => failure.details['missing'], 'missing', 2)
+              .having((failure) => failure.fieldErrors.single.field, 'field', 'lines[1].obtainedMarks'),
+        ),
+      );
+    });
+  });
+}

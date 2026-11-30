@@ -8,6 +8,7 @@ import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_b
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_publish_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_sections_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/datesheet_page.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_form_page.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -85,6 +86,13 @@ void main() {
           builder: (context, routeState) {
             opened.add(routeState.extra);
             return TextButton(onPressed: () => context.pop(saved), child: const Text('form'));
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.marksSheet,
+          builder: (context, routeState) {
+            opened.add(routeState.extra);
+            return const Text('marks');
           },
         ),
       ],
@@ -287,6 +295,15 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Add paper'));
       await tester.pumpAndSettle();
       expect((opened.single! as PaperFormArgs).paper, isNull);
+    });
+
+    testWidgets('Marks opens the marks of that paper, named with its exam', (tester) async {
+      final opened = await pumpWithForm(tester, const ListLoaded<ExamPaper>([mathsPaper, artPaper]), saved: false);
+      await tester.tap(find.byKey(const ValueKey('datesheet.marks.p2')));
+      await tester.pumpAndSettle();
+      expect(find.text('marks'), findsOneWidget);
+      final args = opened.single! as MarksSheetArgs;
+      expect((args.paperId, args.subject, args.examName), ('p2', artPaper.subjectName, 'Term 1'));
     });
 
     testWidgets('Edit hands over the paper, and leaves the papers alone when cancelled', (tester) async {
