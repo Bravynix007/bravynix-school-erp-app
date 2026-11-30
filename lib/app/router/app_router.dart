@@ -232,7 +232,10 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         builder: (_, state) => DiaryPage(day: state.uri.queryParameters['day']),
       ),
       GoRoute(path: AppRoutes.timetable, builder: (_, _) => const TimetablePage()),
-      GoRoute(path: AppRoutes.examSchedule, builder: (_, _) => const ExamSchedulePage()),
+      GoRoute(
+        path: AppRoutes.examSchedule,
+        builder: (_, state) => ExamSchedulePage(examId: state.uri.queryParameters['examId']),
+      ),
       GoRoute(path: AppRoutes.marksVerify, builder: (_, _) => const MarksToVerifyPage()),
       GoRoute(
         path: AppRoutes.marksSheet,

@@ -67,6 +67,7 @@ void main() {
       category: NotificationCategory.exam,
       target: const NotificationTarget(type: NotificationTargetType.exam, id: 'e1'),
     );
+    String? opened;
     when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [marks, exam]));
     tester.view
       ..physicalSize = const Size(400, 800)
@@ -87,7 +88,10 @@ void main() {
         ),
         GoRoute(
           path: AppRoutes.examSchedule,
-          builder: (context, _) => TextButton(onPressed: () => context.pop(), child: const Text('schedule')),
+          builder: (context, state) {
+            opened = state.uri.queryParameters['examId'];
+            return TextButton(onPressed: () => context.pop(), child: const Text('schedule'));
+          },
         ),
       ],
     );
@@ -108,6 +112,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('inbox.item.n8')));
     await tester.pumpAndSettle();
     expect(find.text('schedule'), findsOneWidget);
+    // The exam datesheet opens on the exam the notice is about.
+    expect(opened, 'e1');
   });
 
   testWidgets('shows the tabs of the role and asks for the one chosen', (tester) async {

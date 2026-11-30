@@ -67,6 +67,10 @@ abstract final class AppRoutes {
   static const marksSheet = '/exam-schedule/marks';
   static const marksVerify = '/marks-verify';
 
+  /// The exam datesheet opened on one exam, as a notice about that exam opens it.
+  static String examScheduleOf(String? examId) =>
+      examId == null ? examSchedule : '$examSchedule?examId=${Uri.encodeQueryComponent(examId)}';
+
   /// Attendance: the register of one section on one day, taken, corrected or voided (ATT-01 to ATT-06, ATT-09).
   static const attendance = '/attendance';
 
