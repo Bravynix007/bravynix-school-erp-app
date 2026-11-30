@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
-import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
@@ -171,7 +170,7 @@ class _List extends StatelessWidget {
         for (final item in state.items) ...[
           _ItemCard(
             item: item,
-            onTap: () => unawaited(_open(context, bloc, item)),
+            onTap: () => _open(context, bloc, item),
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
@@ -204,10 +203,6 @@ Future<void> _open(BuildContext context, InboxBloc bloc, InboxItem item) async {
   if (location == null) return;
   if (item.target?.type != NotificationTargetType.event && item.studentId != null) {
     context.read<ActiveChildBloc>().add(ActiveChildChosen(item.studentId!));
-  }
-  if (item.target?.type == NotificationTargetType.marksSheet && item.institutionId != null) {
-    await getIt<InstitutionChoiceStore>().write(item.institutionId!);
-    if (!context.mounted) return;
   }
   unawaited(context.push(location));
 }
