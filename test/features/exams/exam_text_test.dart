@@ -59,14 +59,25 @@ void main() {
 
     test('a field left empty reads as required, and any other refusal keeps the words the server gave', () {
       expect(examFieldError(l10n, failure('examType', 'REQUIRED'), 'examType'), 'This field is required.');
-      expect(examFieldError(l10n, failure('endDate', 'OUT_OF_RANGE'), 'endDate'), 'Server words');
+      expect(examFieldError(l10n, failure('examType', 'INVALID_CODE'), 'examType'), 'Server words');
     });
 
-    test('an end before the start, which the form itself found, is said in the app words', () {
+    test('a day the server refuses is said in the app words, whether outside the year or an end before the start', () {
+      expect(
+        examFieldError(l10n, failure('startDate', 'OUT_OF_RANGE'), 'startDate'),
+        'Pick a day inside the academic year.',
+      );
+      expect(
+        examFieldError(l10n, failure('endDate', 'OUT_OF_RANGE'), 'endDate'),
+        'Pick a day inside the academic year, not before the first day.',
+      );
+    });
+
+    test('an end before the start, which the form itself found, reads the same as the server refusing it', () {
       const own = FieldError(field: 'endDate', code: 'OUT_OF_RANGE', message: '');
       expect(
         examFieldError(l10n, const ApiFailure.invalid([own]), 'endDate'),
-        "The end day can't be before the start day.",
+        'Pick a day inside the academic year, not before the first day.',
       );
     });
 

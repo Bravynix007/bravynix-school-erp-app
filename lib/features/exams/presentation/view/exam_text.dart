@@ -26,14 +26,16 @@ String examErrorText(AppLocalizations l10n, ApiFailure failure) => switch (failu
   _ => apiErrorText(l10n, failure, notFound: l10n.errorExamNotFound),
 };
 
-/// What to say under [field] for a refusal that names it, or null when it does not. A taken name is said in the app's
-/// words, and so is an end before the start; the rest (`OUT_OF_RANGE` outside the year, `INVALID_CODE` on the kind)
-/// keep the words the server gave.
+/// What to say under [field] for a refusal that names it, or null when it does not. A taken name and a day that is not
+/// allowed (outside the year, or an end before the start: the form's own check and the server say the same) are said in
+/// the app's words; the rest (`INVALID_CODE` on the kind) keep the words the server gave.
 String? examFieldError(AppLocalizations l10n, ApiFailure failure, String field) {
   final error = failure.fieldError(field);
   if (error == null) return null;
-  if (error.code == 'DUPLICATE') return l10n.errorExamDuplicate;
-  // The form's own check names no reason (the server's refusal of a day outside the year does), so it is the end day.
-  if (field == 'endDate' && error.code == 'OUT_OF_RANGE' && error.message.isEmpty) return l10n.errorExamEndBeforeStart;
-  return fieldErrorText(l10n, error);
+  return switch ((field, error.code)) {
+    ('name', 'DUPLICATE') => l10n.errorExamDuplicate,
+    ('startDate', 'OUT_OF_RANGE') => l10n.errorExamStartOutside,
+    ('endDate', 'OUT_OF_RANGE') => l10n.errorExamEndOutside,
+    _ => fieldErrorText(l10n, error),
+  };
 }
