@@ -63,6 +63,10 @@ abstract final class AppRoutes {
   /// A teacher's papers to mark and invigilate and a parent's child's datesheet (EXM-10, EXM-05).
   static const examSchedule = '/exam-schedule';
 
+  /// The exam datesheet opened on one exam, as a notice about that exam opens it.
+  static String examScheduleOf(String? examId) =>
+      examId == null ? examSchedule : '$examSchedule?examId=${Uri.encodeQueryComponent(examId)}';
+
   /// Attendance: the register of one section on one day, taken, corrected or voided (ATT-01 to ATT-06, ATT-09).
   static const attendance = '/attendance';
 

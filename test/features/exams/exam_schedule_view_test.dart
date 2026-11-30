@@ -48,7 +48,8 @@ void main() {
   tearDown(getIt.reset);
 
   // 17 November 2026: Term 1 is over, Term 2 is next.
-  Widget page({DateTime? now}) => ExamSchedulePage(clock: () => now ?? DateTime.utc(2026, 11, 17, 4));
+  Widget page({DateTime? now, String? examId}) =>
+      ExamSchedulePage(clock: () => now ?? DateTime.utc(2026, 11, 17, 4), examId: examId);
 
   group("a teacher's papers", () {
     const teacher = AuthContext(
@@ -160,6 +161,7 @@ void main() {
       WidgetTester tester, {
       Stream<ActiveChildState>? changes,
       DateTime? now,
+      String? examId,
       double textScale = 1,
       Size size = const Size(400, 1600),
     }) async {
@@ -180,7 +182,7 @@ void main() {
             BlocProvider<SessionBloc>.value(value: session),
             BlocProvider<ActiveChildBloc>.value(value: children),
           ],
-          child: page(now: now),
+          child: page(now: now, examId: examId),
         ),
         textScale: textScale,
         size: size,
@@ -214,6 +216,20 @@ void main() {
       expect(find.text('Exam: Term 1'), findsOneWidget);
       expect(find.text('History'), findsOneWidget);
       verifyNever(() => papers.papersOfChild('e2', 's1'));
+    });
+
+    testWidgets('opens on the exam a notice names, not on the next one', (tester) async {
+      when(() => exams.examsOfChild('s1')).thenAnswer((_) async => [termOnePublished, termTwo]);
+      when(() => papers.papersOfChild('e1', 's1')).thenAnswer((_) async => [parentPaper(id: 'p9', subject: 'History')]);
+      await pump(tester, examId: 'e1');
+      expect(find.text('Exam: Term 1'), findsOneWidget);
+      expect(find.text('History'), findsOneWidget);
+      verifyNever(() => papers.papersOfChild('e2', 's1'));
+    });
+
+    testWidgets('opens on the next exam when the notice names an exam that is gone', (tester) async {
+      await pump(tester, examId: 'gone');
+      expect(find.text('Exam: Term 2'), findsOneWidget);
     });
 
     testWidgets('opens on the last exam of a year whose exams are all over', (tester) async {

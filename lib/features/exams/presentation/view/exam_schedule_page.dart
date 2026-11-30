@@ -35,10 +35,13 @@ import 'package:go_router/go_router.dart';
 /// under the Institution switcher; a parent reads the published datesheet of their child's section (EXM-05), under the
 /// child shown at the top, for the exam they pick.
 class ExamSchedulePage extends StatelessWidget {
-  const new({this.clock = DateTime.now, super.key});
+  const new({this.clock = DateTime.now, this.examId, super.key});
 
   /// What "today" is, for the exam a parent's list opens on.
   final DateTime Function() clock;
+
+  /// The exam a parent's list opens on, as a notice about it names it; the one running or next when null or unknown.
+  final String? examId;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +72,7 @@ class ExamSchedulePage extends StatelessWidget {
                             create: (_) =>
                                 ChildExamsBloc(getIt<ExamsRepository>(), child.selected.studentId)
                                   ..add(const ListRequested()),
-                            child: ChildExamsView(studentId: child.selected.studentId, today: clock()),
+                            child: ChildExamsView(studentId: child.selected.studentId, today: clock(), examId: examId),
                           )
                         : const SizedBox.shrink(),
                   )
@@ -182,20 +185,23 @@ class _MyPaperTile extends StatelessWidget {
 
 /// A parent's child's exams: the one chosen under the Exam pill (the one running or next, to start with) and its papers.
 class ChildExamsView extends StatefulWidget {
-  const new({required this.studentId, required this.today, super.key});
+  const new({required this.studentId, required this.today, this.examId, super.key});
 
   final String studentId;
 
   /// The school day (IST) of this instant picks the exam to open on.
   final DateTime today;
 
+  /// The exam to open on, as a notice names it.
+  final String? examId;
+
   @override
   State<ChildExamsView> createState() => _ChildExamsViewState();
 }
 
 class _ChildExamsViewState extends State<ChildExamsView> {
-  /// The exam the parent picked; null until they do, when the one running or next shows.
-  String? _picked;
+  /// The exam the parent picked, or the one a notice named; null until either, when the one running or next shows.
+  late String? _picked = widget.examId;
 
   /// The exam running today or the next to start, else the last: what a parent opens the screen to read.
   Exam _opening(List<Exam> exams) {

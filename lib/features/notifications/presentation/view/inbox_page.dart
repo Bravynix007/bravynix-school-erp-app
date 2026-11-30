@@ -210,7 +210,7 @@ String? _locationOf(InboxItem item) => switch (item.target?.type) {
   NotificationTargetType.attendance => AppRoutes.attendanceCalendar,
   NotificationTargetType.diary => AppRoutes.diaryOn(item.target!.day),
   NotificationTargetType.event => AppRoutes.event(item.target!.id, studentId: item.studentId),
-  NotificationTargetType.exam => AppRoutes.examSchedule,
+  NotificationTargetType.exam => AppRoutes.examScheduleOf(item.target!.id),
   null => null,
 };
 
