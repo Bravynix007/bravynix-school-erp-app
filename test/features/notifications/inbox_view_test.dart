@@ -62,7 +62,7 @@ void main() {
     verify(() => bloc.add(const InboxItemOpened('n1'))).called(1);
   });
 
-  testWidgets('a notice that marks were submitted opens the marks to verify, and one for an exam the exam schedule', (
+  testWidgets('a notice that marks were submitted opens that marks sheet, and one for an exam the exam schedule', (
     tester,
   ) async {
     final marks = inboxItem(
@@ -78,6 +78,7 @@ void main() {
       target: const NotificationTarget(type: NotificationTargetType.exam, id: 'e1'),
     );
     String? opened;
+    String? sheetOpened;
     when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [marks, exam]));
     tester.view
       ..physicalSize = const Size(400, 800)
@@ -93,8 +94,11 @@ void main() {
           ),
         ),
         GoRoute(
-          path: AppRoutes.marksVerify,
-          builder: (context, _) => TextButton(onPressed: () => context.pop(), child: const Text('verify')),
+          path: AppRoutes.marksOfNotice,
+          builder: (context, state) {
+            sheetOpened = state.uri.queryParameters['sheetId'];
+            return TextButton(onPressed: () => context.pop(), child: const Text('verify'));
+          },
         ),
         GoRoute(
           path: AppRoutes.examSchedule,
@@ -117,6 +121,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('inbox.item.n7')));
     await tester.pumpAndSettle();
     expect(find.text('verify'), findsOneWidget);
+    // The marks open on the sheet the notice names, not on the list.
+    expect(sheetOpened, 'm1');
     await tester.tap(find.text('verify'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('inbox.item.n8')));
@@ -126,7 +132,7 @@ void main() {
     expect(opened, 'e1');
   });
 
-  testWidgets('a notice about a marks sheet opens the marks of the Institution it came from', (tester) async {
+  testWidgets('a notice about a marks sheet opens the sheet in the Institution it came from', (tester) async {
     final marks = inboxItem(
       id: 'n7',
       title: 'Marks submitted',
@@ -157,7 +163,7 @@ void main() {
           ),
         ),
         GoRoute(
-          path: AppRoutes.marksVerify,
+          path: AppRoutes.marksOfNotice,
           builder: (context, _) {
             // The screen reads the remembered Institution when it opens, so it is written by then.
             unawaited(choice.read().then((id) => choiceWhenOpened = id));

@@ -67,6 +67,10 @@ abstract final class AppRoutes {
   static const marksSheet = '/exam-schedule/marks';
   static const marksVerify = '/marks-verify';
 
+  /// The marks sheet a notice names by its ID: read first, then opened as the marks of its paper (EXM-25, EXM-11).
+  static const marksOfNotice = '/marks-verify/sheet';
+  static String marksOf(String sheetId) => '$marksOfNotice?sheetId=${Uri.encodeQueryComponent(sheetId)}';
+
   /// The exam datesheet opened on one exam, as a notice about that exam opens it.
   static String examScheduleOf(String? examId) =>
       examId == null ? examSchedule : '$examSchedule?examId=${Uri.encodeQueryComponent(examId)}';

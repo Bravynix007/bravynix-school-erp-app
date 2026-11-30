@@ -37,6 +37,10 @@ class MarksSheetsRepositoryImpl implements MarksSheetsRepository {
     parse: (raw) => [for (final sheet in jsonList(raw)) MarksSheetModels.summary(sheet)],
   );
 
+  @override
+  Future<SheetSummary> summary(String sheetId) =>
+      _api.data('marks-sheets/${Uri.encodeComponent(sheetId)}', parse: MarksSheetModels.summary);
+
   Future<MarksSheet> _move(String sheetId, String step, Map<String, Object?> body) => _api.data(
     'marks-sheets/${Uri.encodeComponent(sheetId)}/$step',
     method: HttpMethod.post,
