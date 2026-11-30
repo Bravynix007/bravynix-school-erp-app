@@ -198,7 +198,11 @@ class _MarksFormState extends State<_MarksForm> {
                     label: l10n.marksFieldLabel,
                     controller: _marks[id],
                     enabled: sheet.editable && !absent && !working,
-                    suffix: Text(l10n.marksOutOf(sheet.paper.maxMarks)),
+                    // A suffix sits where an icon does: centred on the field's line and kept off its border.
+                    suffix: Padding(
+                      padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
+                      child: Center(widthFactor: 1, child: Text(l10n.marksOutOf(sheet.paper.maxMarks))),
+                    ),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: decimalInputFormatters(integerDigits: 4),
                     error: failure == null ? null : marksFieldError(l10n, failure, id, sheet.paper.maxMarks),
