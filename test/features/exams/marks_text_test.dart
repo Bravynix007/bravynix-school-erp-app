@@ -101,6 +101,10 @@ void main() {
       expect(marksNeedReading(refusal(409, 'INVALID_STATE')), isTrue);
     });
 
+    test('is one whose roll has grown since it was read (the server finds a student without marks)', () {
+      expect(marksNeedReading(refusal(422, 'MARKS_INCOMPLETE')), isTrue);
+    });
+
     test('is not a mark that needs correcting', () {
       expect(marksNeedReading(refusal(422, 'MARKS_ABOVE_MAX')), isFalse);
       expect(marksNeedReading(refusal(403, 'NOT_ASSIGNED')), isFalse);
