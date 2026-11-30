@@ -195,18 +195,37 @@ void main() {
     expect(tester.widget<TextField>(inputOf('paperForm.room')).controller!.text, hasLength(50));
   });
 
-  testWidgets('a section, subject or person that is no longer offered is chosen again, not sent', (tester) async {
+  testWidgets('a section or subject that is no longer offered is not sent', (tester) async {
     await pump(
       tester,
-      const PaperFormEditing(PaperOptions(sections: [], subjects: [art], staff: [])),
+      const PaperFormEditing(PaperOptions(sections: [], subjects: [art], staff: [kavya])),
       paper: mathsPaper,
     );
     await tester.tap(find.text('Save'));
     final fields = submitted().fields;
     expect(fields.sectionId, isNull);
     expect(fields.subjectId, isNull);
-    expect(fields.subjectTeacherId, isNull);
-    expect(fields.invigilatorId, isNull);
+  });
+
+  testWidgets("a paper's own people stay on it when they are no longer offered, shown by name", (tester) async {
+    // Kavya is offered; Dev Menon, the invigilator, has left the staff list.
+    await pump(
+      tester,
+      const PaperFormEditing(PaperOptions(sections: [], subjects: [], staff: [kavya])),
+      paper: mathsPaper,
+    );
+    expect(
+      find.descendant(of: find.byKey(const Key('paperForm.teacher')), matching: find.text('Kavya Nair')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: find.byKey(const Key('paperForm.invigilator')), matching: find.text('Dev Menon')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Save'));
+    final fields = submitted().fields;
+    expect(fields.subjectTeacherId, 'f1');
+    expect(fields.invigilatorId, 'f3');
   });
 
   testWidgets('while saving, Save does nothing', (tester) async {

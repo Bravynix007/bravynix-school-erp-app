@@ -355,6 +355,32 @@ void main() {
     );
 
     blocTest<PaperFormBloc, PaperFormState>(
+      'changes a paper whose section and subject are no longer offered, asking for neither',
+      build: () => make(existing: mathsPaper),
+      setUp: () => when(() => papers.change(mathsPaper, mathsDetails)).thenAnswer((_) async => mathsPaper),
+      act: (bloc) async {
+        await opened(bloc);
+        bloc.add(
+          PaperFormSubmitted(
+            PaperFields(
+              examDate: mathsDetails.examDate,
+              startTime: mathsDetails.startTime,
+              endTime: mathsDetails.endTime,
+              maxMarks: '${mathsDetails.maxMarks}',
+              passingMarks: '${mathsDetails.passingMarks}',
+              roomName: mathsDetails.roomName ?? '',
+              subjectTeacherId: mathsDetails.subjectTeacherId,
+              invigilatorId: mathsDetails.invigilatorId,
+            ),
+          ),
+        );
+      },
+      skip: 2,
+      expect: () => [const PaperFormEditing(options, saving: true), const PaperFormSaved(mathsPaper)],
+      verify: (_) => verify(() => papers.change(mathsPaper, mathsDetails)).called(1),
+    );
+
+    blocTest<PaperFormBloc, PaperFormState>(
       'names what is missing without asking the server',
       build: make,
       act: (bloc) async {
