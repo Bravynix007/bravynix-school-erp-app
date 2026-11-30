@@ -481,7 +481,7 @@ void main() {
               datesheetPublishedAt: '2099-08-01T09:00:00.000Z',
             ),
           ]),
-          'exams/e1/papers' => okReply([paperJson(subjectName: 'Mathematics', forParent: true)]),
+          'exams/e1/papers' => okReply([paperJson(forParent: true)]),
           'exams/e2/papers' => okReply([paperJson(id: 'p2', subjectName: 'Physics', forParent: true)]),
           _ => okReply({
             'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': 'en'},
