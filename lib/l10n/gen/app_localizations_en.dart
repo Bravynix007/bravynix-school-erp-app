@@ -1068,6 +1068,141 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get marksTitle => 'Marks';
+
+  @override
+  String get paperMarksEnter => 'Enter marks';
+
+  @override
+  String get paperMarksOpen => 'Marks';
+
+  @override
+  String marksSheetPaper(String subject, String exam) {
+    return '$subject, $exam';
+  }
+
+  @override
+  String get marksStatusNotStarted => 'Not started';
+
+  @override
+  String get marksStatusDraft => 'Draft';
+
+  @override
+  String get marksStatusSubmitted => 'Submitted';
+
+  @override
+  String get marksStatusLocked => 'Locked';
+
+  @override
+  String get marksStatusCancelled => 'Cancelled';
+
+  @override
+  String marksVerifiedBy(String name) {
+    return 'Verified by $name';
+  }
+
+  @override
+  String get marksSubmittedNote =>
+      'This sheet is submitted for checking. A change you save is shown to the admins to check again.';
+
+  @override
+  String get marksLockedNote => 'This sheet is locked. Its marks can no longer be changed.';
+
+  @override
+  String get marksCancelledNote => 'This sheet was cancelled. Its marks can no longer be changed.';
+
+  @override
+  String marksStudent(String roll, String name) {
+    return '$roll. $name';
+  }
+
+  @override
+  String get marksFieldLabel => 'Marks';
+
+  @override
+  String marksOutOf(int max) {
+    return 'out of $max';
+  }
+
+  @override
+  String get marksAbsent => 'Absent';
+
+  @override
+  String get marksSaveDraft => 'Save draft';
+
+  @override
+  String get marksSubmit => 'Submit';
+
+  @override
+  String get marksSaveChanges => 'Save changes';
+
+  @override
+  String get marksSaved => 'Marks saved';
+
+  @override
+  String get marksSubmitted => 'Marks submitted for checking';
+
+  @override
+  String get marksEmptyTitle => 'No students on the roll';
+
+  @override
+  String get marksEmptyMessage => 'No student is placed in this section on the day of the paper.';
+
+  @override
+  String get marksReload => 'Read the marks again';
+
+  @override
+  String get errorMarksNone => 'Enter marks for at least one student, or mark a student Absent.';
+
+  @override
+  String errorMarksIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students are',
+      one: '1 student is',
+    );
+    return 'Please enter marks for all students. $_temp0 still without marks.';
+  }
+
+  @override
+  String errorMarksCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marks need',
+      one: '1 mark needs',
+    );
+    return '$_temp0 a look. They are shown below.';
+  }
+
+  @override
+  String get errorMarksAboveMax => 'A mark is above the most this paper is marked out of.';
+
+  @override
+  String get errorMarksNotEditable => 'This sheet is locked or cancelled and can no longer be changed.';
+
+  @override
+  String get errorMarksNotAssigned => 'Only the subject teacher of this paper can enter its marks.';
+
+  @override
+  String get errorMarksPaperNotFound => 'This paper could not be found. It may have been removed.';
+
+  @override
+  String get errorMarksNotInSection => 'A student is not in this section on the day of the paper.';
+
+  @override
+  String get errorMarksFieldRequired => 'Enter marks, or mark the student Absent.';
+
+  @override
+  String errorMarksFieldAbove(int max) {
+    return 'Above the most this paper is marked out of ($max).';
+  }
+
+  @override
+  String get errorMarksFieldNotInSection => 'Not in this section on the day of the paper.';
+
+  @override
   String get paperDutyMarks => 'You mark this paper';
 
   @override

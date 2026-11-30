@@ -1,0 +1,102 @@
+import 'package:equatable/equatable.dart';
+
+/// Where a marks sheet stands (API design 10.15). A paper with no sheet yet has no status.
+enum SheetStatus {
+  cancelled(0),
+  draft(1),
+  submitted(2),
+  locked(3);
+
+  new(this.code);
+
+  final int code;
+
+  static SheetStatus fromCode(int code) => values.firstWhere((status) => status.code == code);
+
+  /// The marks can be changed while the sheet is a Draft or Submitted; Locked and Cancelled never change.
+  bool get editable => this == draft || this == submitted;
+}
+
+/// The sheet itself: what to send back to change it, where it stands and who verified it.
+class SheetInfo extends Equatable {
+  const new({required this.id, required this.version, required this.status, this.lockedBy});
+
+  final String id;
+  final int version;
+  final SheetStatus status;
+
+  /// "Verified By": the admin who locked the sheet.
+  final String? lockedBy;
+
+  @override
+  List<Object?> get props => [id, version, status, lockedBy];
+}
+
+/// The scale a sheet is marked on.
+class SheetPaper extends Equatable {
+  const new({required this.id, required this.maxMarks, required this.passingMarks});
+
+  final String id;
+  final int maxMarks;
+  final int passingMarks;
+
+  @override
+  List<Object?> get props => [id, maxMarks, passingMarks];
+}
+
+/// A student on the paper's roll, by the enrolment the marks are kept against.
+class RosterStudent extends Equatable {
+  const new({required this.enrolmentId, required this.rollNumber, required this.name});
+
+  final String enrolmentId;
+  final String rollNumber;
+  final String name;
+
+  @override
+  List<Object?> get props => [enrolmentId, rollNumber, name];
+}
+
+/// One student's mark: Absent with no marks, or marks.
+class MarkLine extends Equatable {
+  const new({required this.enrolmentId, required this.isAbsent, this.marks});
+
+  final String enrolmentId;
+  final bool isAbsent;
+
+  /// Two decimals at most; null exactly when [isAbsent].
+  final double? marks;
+
+  @override
+  List<Object?> get props => [enrolmentId, isAbsent, marks];
+}
+
+/// A paper's marks sheet with its roll (EXM-11): [info] is null until the first save, when no student has a line yet.
+class MarksSheet extends Equatable {
+  const new({required this.info, required this.paper, required this.roster, required this.lines});
+
+  final SheetInfo? info;
+  final SheetPaper paper;
+  final List<RosterStudent> roster;
+  final List<MarkLine> lines;
+
+  /// Whether the marks can be entered or changed: a sheet not started yet can, as can a Draft and a Submitted one.
+  bool get editable => info?.status.editable ?? true;
+
+  @override
+  List<Object?> get props => [info, paper, roster, lines];
+}
+
+/// What a person typed for one student: [marks] as typed, empty when none, and whether the student is Absent.
+class MarkEntry extends Equatable {
+  const new({required this.enrolmentId, required this.marks, required this.isAbsent});
+
+  final String enrolmentId;
+  final String marks;
+  final bool isAbsent;
+
+  /// Marked, one way or the other: Absent, or with marks typed.
+  bool get isMarked => isAbsent || marks.trim().isNotEmpty;
+
+  @override
+  List<Object?> get props => [enrolmentId, marks, isAbsent];
+}
