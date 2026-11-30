@@ -48,7 +48,7 @@ void main() {
   tearDown(getIt.reset);
 
   // 17 November 2026: Term 1 is over, Term 2 is next.
-  Widget page() => ExamSchedulePage(clock: () => DateTime.utc(2026, 11, 17, 4));
+  Widget page({DateTime? now}) => ExamSchedulePage(clock: () => now ?? DateTime.utc(2026, 11, 17, 4));
 
   group("a teacher's papers", () {
     const teacher = AuthContext(
@@ -159,6 +159,7 @@ void main() {
     Future<void> pump(
       WidgetTester tester, {
       Stream<ActiveChildState>? changes,
+      DateTime? now,
       double textScale = 1,
       Size size = const Size(400, 1600),
     }) async {
@@ -179,7 +180,7 @@ void main() {
             BlocProvider<SessionBloc>.value(value: session),
             BlocProvider<ActiveChildBloc>.value(value: children),
           ],
-          child: page(),
+          child: page(now: now),
         ),
         textScale: textScale,
         size: size,
@@ -203,6 +204,22 @@ void main() {
       expect(find.text('Maximum 100, passing 35'), findsOneWidget);
       expect(find.textContaining('Subject teacher'), findsNothing);
       expect(find.textContaining('Invigilator'), findsNothing);
+      verifyNever(() => papers.papersOfChild('e1', 's1'));
+    });
+
+    testWidgets('opens on an exam on its last day, not on the one after it', (tester) async {
+      when(() => exams.examsOfChild('s1')).thenAnswer((_) async => [termOnePublished, termTwo]);
+      when(() => papers.papersOfChild('e1', 's1')).thenAnswer((_) async => [parentPaper(id: 'p9', subject: 'History')]);
+      await pump(tester, now: DateTime.utc(2026, 8, 14, 4));
+      expect(find.text('Exam: Term 1'), findsOneWidget);
+      expect(find.text('History'), findsOneWidget);
+      verifyNever(() => papers.papersOfChild('e2', 's1'));
+    });
+
+    testWidgets('opens on the last exam of a year whose exams are all over', (tester) async {
+      when(() => exams.examsOfChild('s1')).thenAnswer((_) async => [termOnePublished, termTwo]);
+      await pump(tester, now: DateTime.utc(2026, 12, 20, 4));
+      expect(find.text('Exam: Term 2'), findsOneWidget);
       verifyNever(() => papers.papersOfChild('e1', 's1'));
     });
 
