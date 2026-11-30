@@ -60,6 +60,9 @@ abstract final class AppRoutes {
   static const sectionTimetable = '/timetable/section';
   static const timetableEntryForm = '/timetable/entry';
 
+  /// A teacher's papers to mark and invigilate and a parent's child's datesheet (EXM-10, EXM-05).
+  static const examSchedule = '/exam-schedule';
+
   /// Attendance: the register of one section on one day, taken, corrected or voided (ATT-01 to ATT-06, ATT-09).
   static const attendance = '/attendance';
 

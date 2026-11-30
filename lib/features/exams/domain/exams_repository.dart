@@ -7,6 +7,10 @@ abstract class ExamsRepository {
   /// current year (422 CURRENT_YEAR_REQUIRED when it has none); 404 for a year of another Institution.
   Future<List<Exam>> exams(String institutionId, {String? academicYearId});
 
+  /// EXM-01 for a parent: the active exams of the current year of their child [studentId]'s Institution. 404 for any
+  /// other child, 403 CHILD_ACCESS_BLOCKED.
+  Future<List<Exam>> examsOfChild(String studentId);
+
   /// EXM-02: in the year [academicYearId], or the current one. 409 DUPLICATE on the name, 400 OUT_OF_RANGE on the date
   /// that falls outside the year or an end before the start, 422 REFERENCE_INACTIVE for a deactivated year.
   Future<Exam> create(

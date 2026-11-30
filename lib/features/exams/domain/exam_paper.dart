@@ -80,6 +80,23 @@ class ExamPaper extends Equatable {
   ];
 }
 
+/// What a staff member does on a paper: marks it as its subject teacher, or invigilates it.
+enum PaperDuty { marks, invigilate }
+
+/// One paper of a staff member's duties (EXM-10): the paper, the exam it belongs to and what the person does on it.
+class MyPaper extends Equatable {
+  const new({required this.paper, required this.examName, required this.duties});
+
+  final ExamPaper paper;
+  final String examName;
+
+  /// One or both, in the order the API gives them.
+  final List<PaperDuty> duties;
+
+  @override
+  List<Object?> get props => [paper, examName, duties];
+}
+
 /// What a person fills in for a paper (EXM-06, EXM-07): [examDate], the two times, the marks, and, left empty (null),
 /// no room, teacher or invigilator.
 class PaperDetails extends Equatable {

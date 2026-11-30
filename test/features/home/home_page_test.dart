@@ -145,6 +145,11 @@ void main() {
       expect(find.byKey(const Key('home.quick.attendance')), findsOneWidget);
     });
 
+    testWidgets("a parent's home has the exams tile, which reads their child's datesheet", (tester) async {
+      await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
+      expect(find.byKey(const Key('home.quick.exams')), findsOneWidget);
+    });
+
     testWidgets("a parent's home has the diary tile, which reads their child's diary", (tester) async {
       await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
       expect(find.byKey(const Key('home.quick.diary')), findsOneWidget);
@@ -181,6 +186,29 @@ void main() {
         const AuthContext(role: RoleCode.institutionAdmin, societyId: 's1', societyName: 'North Trust'),
       );
       expect(find.byKey(const Key('home.quick.timetable')), findsNothing);
+    });
+  });
+
+  group('the exams tile', () {
+    Future<void> pumpAs(WidgetTester tester, AuthContext active) {
+      final session = _MockSessionBloc();
+      when(() => session.state).thenReturn(
+        SessionAuthenticated(AuthSession(person: testPerson, contexts: [active], activeContext: active)),
+      );
+      return tester.pumpApp(BlocProvider<SessionBloc>.value(value: session, child: const HomePage()));
+    }
+
+    testWidgets('is there for a teacher, who reads the papers they mark and invigilate', (tester) async {
+      await pumpAs(tester, const AuthContext(role: RoleCode.teacherStaff, societyId: 's1', societyName: 'North Trust'));
+      expect(find.byKey(const Key('home.quick.exams')), findsOneWidget);
+    });
+
+    testWidgets('is not there for an Admin, who sets exams up from School setup', (tester) async {
+      await pumpAs(
+        tester,
+        const AuthContext(role: RoleCode.institutionAdmin, societyId: 's1', societyName: 'North Trust'),
+      );
+      expect(find.byKey(const Key('home.quick.exams')), findsNothing);
     });
   });
 

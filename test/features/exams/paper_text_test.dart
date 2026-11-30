@@ -20,6 +20,14 @@ void main() {
     expect(datesheet(403, 'FORBIDDEN'), "You don't have access to this.");
   });
 
+  test("says a teacher's missing staff record in words, and any other refusal as for the exams", () {
+    String mine(int status, String code) =>
+        myPapersErrorText(l10n, ApiFailure(statusCode: status, code: code, message: 'server words'));
+    expect(mine(404, 'NOT_FOUND'), 'You have no staff record at this school, so there are no papers to show.');
+    expect(mine(422, 'CURRENT_YEAR_REQUIRED'), contains('no current academic year'));
+    expect(mine(403, 'FORBIDDEN'), "You don't have access to this.");
+  });
+
   test("says in the app's own words what a clash or a wrong person means", () {
     expect(paper(409, 'DUPLICATE'), 'This section already has a paper for this subject in this exam.');
     expect(paper(409, 'PAPER_OVERLAP'), contains('another paper at that time'));

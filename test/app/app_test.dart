@@ -16,6 +16,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import '../helpers/attendance.dart';
 import '../helpers/diary.dart';
 import '../helpers/events.dart';
+import '../helpers/exams.dart';
 import '../helpers/fake_http.dart';
 import '../helpers/institutions.dart';
 import '../helpers/notifications.dart';
@@ -405,6 +406,13 @@ void main() {
             'Exercise 4.2, questions 1 to 5.',
             {'studentId': 's2', 'date': '2026-11-10'},
           ),
+          (
+            "an exam notice opens the exams of the child it is about, under that child's datesheet",
+            {'type': 4, 'id': 'e1'},
+            'exams',
+            'Exam datesheet',
+            {'studentId': 's2'},
+          ),
         ]) {
       testWidgets(name, (tester) async {
         final adapter = await start(
@@ -420,6 +428,7 @@ void main() {
             'notifications/n1/read' => okReply(inboxItemJson(isRead: true)),
             'students/s2/attendance' => okReply(calendarJson()),
             'diary-entries' => okReply([diaryJson()]),
+            'exams' => okReply([examJson()]),
             _ => okReply({
               'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': 'en'},
               'contexts': [

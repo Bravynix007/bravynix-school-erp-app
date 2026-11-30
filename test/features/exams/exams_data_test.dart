@@ -125,6 +125,12 @@ void main() {
       expect(adapter.requests.last.uri.toString(), 'http://api.test/v1/exams?institutionId=i1&academicYearId=y0');
     });
 
+    test("lists a parent's child's exams from EXM-01 by the child alone", () async {
+      final (:repository, :adapter) = build(() => okReply([examJson()]));
+      expect(await repository.examsOfChild('s1'), [termOne]);
+      expect(adapter.requests.last.uri.toString(), 'http://api.test/v1/exams?studentId=s1');
+    });
+
     test('adds an exam with EXM-02', () async {
       final (:repository, :adapter) = build(() => okReply(examJson(), status: 201));
       expect(

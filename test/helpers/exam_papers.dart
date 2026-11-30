@@ -54,6 +54,13 @@ const scienceBPaper = ExamPaper(
   version: 1,
 );
 
+/// What EXM-10 answers for a paper the caller teaches and invigilates, and one they only invigilate.
+Map<String, Object?> myPaperJson({String id = 'p1', List<String> duties = const ['subjectTeacher', 'invigilator']}) => {
+  ...paperJson(id: id),
+  'exam': {'id': 'e1', 'name': 'Term 1'},
+  'duties': duties,
+};
+
 const mathsDetails = PaperDetails(
   examDate: '2026-08-10',
   startTime: '09:00',
@@ -94,3 +101,19 @@ Map<String, Object?> paperJson({
   'version': version,
   'createdBy': {'id': 'p1', 'displayName': 'A. Rao'},
 };
+
+/// A paper as a parent reads it: no section names and nobody named, with a room.
+ExamPaper parentPaper({String id = 'p1', String subject = 'Mathematics', String examDate = '2026-08-10'}) => ExamPaper(
+  id: id,
+  examId: 'e2',
+  sectionId: 'e1',
+  subjectId: 'u1',
+  subjectName: subject,
+  examDate: examDate,
+  startTime: '09:00',
+  endTime: '11:00',
+  roomName: '12A',
+  maxMarks: 100,
+  passingMarks: 35,
+  version: 2,
+);

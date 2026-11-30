@@ -1,6 +1,7 @@
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/field_error_text.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/exam_text.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 
 /// Copy for the codes the datesheet's endpoints add (API design 10.4, 12.6): EXM-09's 422 DATESHEET_EMPTY and 409
@@ -12,6 +13,11 @@ String datesheetErrorText(AppLocalizations l10n, ApiFailure failure) => switch (
   'PAPER_HAS_MARKS' => l10n.errorPaperHasMarks,
   _ => apiErrorText(l10n, failure, notFound: l10n.errorPaperNotFound),
 };
+
+/// Copy for a teacher's papers (EXM-10): 404 is the caller having no staff record at the school; the rest reads as for
+/// the exams (no current year, no access).
+String myPapersErrorText(AppLocalizations l10n, ApiFailure failure) =>
+    failure.code == 'NOT_FOUND' ? l10n.errorMyPapersNotFound : examErrorText(l10n, failure);
 
 /// What a conflict or a missing reference says; null for any other code.
 String? _paperRefusal(AppLocalizations l10n, String code) => switch (code) {

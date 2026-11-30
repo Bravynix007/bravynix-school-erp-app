@@ -34,6 +34,24 @@ abstract final class ExamPaperModels {
 
   static List<ExamPaper> papers(Object? raw) => [for (final item in jsonList(raw)) paper(item)];
 
+  static MyPaper myPaper(Object? raw) {
+    final json = jsonObject(raw);
+    return MyPaper(
+      paper: paper(json),
+      examName: jsonObject(json['exam'])['name'] as String,
+      duties: [
+        for (final duty in jsonList(json['duties']))
+          switch (duty) {
+            'subjectTeacher' => PaperDuty.marks,
+            'invigilator' => PaperDuty.invigilate,
+            _ => null,
+          },
+      ].nonNulls.toList(),
+    );
+  }
+
+  static List<MyPaper> myPapers(Object? raw) => [for (final item in jsonList(raw)) myPaper(item)];
+
   /// EXM-06: what is not filled in is left out, and the API's defaults apply.
   static Map<String, Object?> addBody({
     required String sectionId,

@@ -18,6 +18,10 @@ class ExamsRepositoryImpl implements ExamsRepository {
   );
 
   @override
+  Future<List<Exam>> examsOfChild(String studentId) =>
+      _api.data('exams', query: {'studentId': studentId}, parse: ExamModels.exams);
+
+  @override
   Future<Exam> create(
     String institutionId, {
     required String name,

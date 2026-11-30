@@ -16,8 +16,6 @@ import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
-import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
-import 'package:bravynix_school_erp/core/widgets/timetable_day_card.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exam.dart';
@@ -29,9 +27,9 @@ import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_p
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_sections_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_form_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_text.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/paper_widgets.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
 import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
-import 'package:bravynix_school_erp/features/timetable/presentation/view/day_name.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -210,7 +208,6 @@ class _Papers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
     return BlocBuilder<DatesheetBloc, ListState<ExamPaper>>(
       builder: (context, state) => switch (state) {
         ListLoading<ExamPaper>() => SkeletonCards(semanticLabel: l10n.loading, heights: const [72, 72, 72]),
@@ -254,7 +251,7 @@ class _Papers extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             for (final day in {for (final paper in items) paper.examDate}) ...[
-              _dayCard(context, l10n, locale, day, [
+              _dayCard(context, day, [
                 for (final paper in items)
                   if (paper.examDate == day) paper,
               ], state),
@@ -268,31 +265,22 @@ class _Papers extends StatelessWidget {
 
   Widget _dayCard(
     BuildContext context,
-    AppLocalizations l10n,
-    String locale,
     String day,
     List<ExamPaper> papers,
     ListLoaded<ExamPaper> state,
-  ) => TimetableDayCard(
+  ) => PaperDayCard(
     key: ValueKey('datesheet.day.$day'),
-    title: l10n.datesheetDayDate(dayName(locale, Formatters.parseDay(day)!.weekday), Formatters.schoolDate(day)),
-    summary: l10n.datesheetDayCount(papers.length),
-    initiallyOpen: true,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final paper in papers) ...[
-          _PaperTile(
-            paper: paper,
-            busy: state.busyId == paper.id,
-            // A change to any paper is on its way, so no tile starts another.
-            locked: state.busyId != null,
-            onEdit: () => openForm(paper),
-          ),
-          if (paper != papers.last) const SizedBox(height: AppSpacing.xs),
-        ],
-      ],
-    ),
+    day: day,
+    papers: [
+      for (final paper in papers)
+        _PaperTile(
+          paper: paper,
+          busy: state.busyId == paper.id,
+          // A change to any paper is on its way, so no tile starts another.
+          locked: state.busyId != null,
+          onEdit: () => openForm(paper),
+        ),
+    ],
   );
 }
 
@@ -366,7 +354,7 @@ class _PaperTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(paper.subjectName, style: text.titleSmall),
-          for (final line in lines) _Line(line),
+          for (final line in lines) PaperLine(line),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
@@ -406,21 +394,5 @@ class _PaperTile extends StatelessWidget {
       destructive: true,
     );
     if (confirmed ?? false) bloc.add(PaperRemoved(paper));
-  }
-}
-
-/// One line of a paper. A word wider than the card at a large text size is drawn smaller, never broken in half.
-class _Line extends StatelessWidget {
-  const new(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium;
-    return LayoutBuilder(
-      builder: (context, constraints) =>
-          Text(text, style: style, textScaler: fitWordScaler(context, text, style, constraints.maxWidth)),
-    );
   }
 }

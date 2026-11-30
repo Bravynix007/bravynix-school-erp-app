@@ -26,7 +26,8 @@ enum InboxTab {
 enum NotificationTargetType {
   attendance(1),
   diary(2),
-  event(3);
+  event(3),
+  exam(4);
 
   new(this.code);
 
@@ -58,6 +59,7 @@ enum NotificationCategory {
   attendance(1),
   diary(2),
   event(3),
+  exam(4),
   other(0);
 
   new(this.code);
