@@ -1,11 +1,15 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/inbox_item.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/bloc/inbox_bloc.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/view/inbox_page.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
@@ -46,6 +50,64 @@ void main() {
     await pump(tester, InboxLoaded(InboxTab.onlyForYou, [unread]));
     await tester.tap(find.byKey(const ValueKey('inbox.item.n1')));
     verify(() => bloc.add(const InboxItemOpened('n1'))).called(1);
+  });
+
+  testWidgets('a notice that marks were submitted opens the marks to verify, and one for an exam the exam schedule', (
+    tester,
+  ) async {
+    final marks = inboxItem(
+      id: 'n7',
+      title: 'Marks submitted',
+      category: NotificationCategory.exam,
+      target: const NotificationTarget(type: NotificationTargetType.marksSheet, id: 'm1'),
+    );
+    final exam = inboxItem(
+      id: 'n8',
+      title: 'Exam datesheet published',
+      category: NotificationCategory.exam,
+      target: const NotificationTarget(type: NotificationTargetType.exam, id: 'e1'),
+    );
+    when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [marks, exam]));
+    tester.view
+      ..physicalSize = const Size(400, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => BlocProvider<InboxBloc>.value(
+            value: bloc,
+            child: const Scaffold(body: InboxView(tabs: parentTabs)),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.marksVerify,
+          builder: (context, _) => TextButton(onPressed: () => context.pop(), child: const Text('verify')),
+        ),
+        GoRoute(
+          path: AppRoutes.examSchedule,
+          builder: (context, _) => TextButton(onPressed: () => context.pop(), child: const Text('schedule')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('inbox.item.n7')));
+    await tester.pumpAndSettle();
+    expect(find.text('verify'), findsOneWidget);
+    await tester.tap(find.text('verify'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('inbox.item.n8')));
+    await tester.pumpAndSettle();
+    expect(find.text('schedule'), findsOneWidget);
   });
 
   testWidgets('shows the tabs of the role and asks for the one chosen', (tester) async {
