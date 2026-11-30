@@ -186,10 +186,14 @@ void main() {
         () => okReply({
           'studentId': 's1',
           'academicYearId': 'y1',
+          'years': resultYearsJson,
           'results': [cardJson()],
         }),
       );
-      expect(await repository.studentResults('s1'), [publishedCard]);
+      final read = await repository.studentResults('s1');
+      expect(read.cards, [publishedCard]);
+      // The years of the Institution come with the cards, so a parent can go back through them.
+      expect(read.years, resultYears);
       expect(adapter.requests.single.uri.path, '/v1/students/s1/results');
       expect(adapter.requests.single.uri.queryParameters, isEmpty);
     });
@@ -199,10 +203,11 @@ void main() {
         () => okReply({
           'studentId': 's1',
           'academicYearId': 'y0',
+          'years': resultYearsJson,
           'results': [cardJson(publishedAt: null, passed: null)],
         }),
       );
-      final cards = await repository.studentResults('s1', academicYearId: 'y0');
+      final cards = (await repository.studentResults('s1', academicYearId: 'y0')).cards;
       expect(adapter.requests.single.uri.queryParameters, {'academicYearId': 'y0'});
       expect(cards.single.publishedAt, isNull);
       expect(cards.single.isPassed, isNull);
@@ -210,9 +215,9 @@ void main() {
 
     test('has no cards for a student with no result', () async {
       final (:repository, adapter: _) = build(
-        () => okReply({'studentId': 's1', 'academicYearId': 'y1', 'results': <Object?>[]}),
+        () => okReply({'studentId': 's1', 'academicYearId': 'y1', 'years': resultYearsJson, 'results': <Object?>[]}),
       );
-      expect(await repository.studentResults('s1'), isEmpty);
+      expect((await repository.studentResults('s1')).cards, isEmpty);
     });
 
     test('lets a refusal through with its code', () async {

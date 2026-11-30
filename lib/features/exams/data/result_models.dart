@@ -67,26 +67,37 @@ abstract final class ResultModels {
     return SubjectResult(
       subjectName: json['subject'] as String,
       maxMarks: (json['maxMarks'] as num).toInt(),
-      passingMarks: (json['passingMarks'] as num).toInt(),
       isAbsent: json['isAbsent'] as bool,
       obtainedMarks: (json['obtainedMarks'] as num?)?.toDouble(),
       verifiedBy: json['verifiedBy'] as String?,
     );
   }
 
-  /// EXM-23: the cards of one student, whatever the year.
-  static List<ResultCard> cards(Object? raw) => [
-    for (final card in jsonList(jsonObject(raw)['results']))
-      ResultCard(
-        examId: jsonObject(jsonObject(card)['exam'])['id'] as String,
-        examName: jsonObject(jsonObject(card)['exam'])['name'] as String,
-        totalObtained: (jsonObject(card)['totalObtained'] as num).toDouble(),
-        totalMax: (jsonObject(card)['totalMax'] as num).toDouble(),
-        percentage: (jsonObject(card)['percentage'] as num).toDouble(),
-        gradeName: jsonObject(card)['gradeName'] as String?,
-        isPassed: jsonObject(card)['isPassed'] as bool?,
-        publishedAt: jsonObject(card)['publishedAt'] as String?,
-        subjects: [for (final subject in jsonList(jsonObject(card)['subjects'])) _subject(subject)],
-      ),
-  ];
+  /// EXM-23: the years to choose among, and the cards of one student in the year read.
+  static StudentResults student(Object? raw) {
+    final json = jsonObject(raw);
+    return StudentResults(
+      years: [
+        for (final year in jsonList(json['years']))
+          ResultYear(
+            id: jsonObject(year)['id'] as String,
+            name: jsonObject(year)['name'] as String,
+            isCurrent: jsonObject(year)['isCurrent'] as bool,
+          ),
+      ],
+      cards: [
+        for (final card in jsonList(json['results']))
+          ResultCard(
+            examName: jsonObject(jsonObject(card)['exam'])['name'] as String,
+            totalObtained: (jsonObject(card)['totalObtained'] as num).toDouble(),
+            totalMax: (jsonObject(card)['totalMax'] as num).toDouble(),
+            percentage: (jsonObject(card)['percentage'] as num).toDouble(),
+            gradeName: jsonObject(card)['gradeName'] as String?,
+            isPassed: jsonObject(card)['isPassed'] as bool?,
+            publishedAt: jsonObject(card)['publishedAt'] as String?,
+            subjects: [for (final subject in jsonList(jsonObject(card)['subjects'])) _subject(subject)],
+          ),
+      ],
+    );
+  }
 }

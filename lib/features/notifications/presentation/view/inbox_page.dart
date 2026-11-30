@@ -195,9 +195,9 @@ class _List extends StatelessWidget {
   }
 }
 
-/// Opens what a notice is about. A notice about one child opens the screens of that child, which read the child shown at
-/// the top (an event names its child itself); one about a marks sheet opens the marks of the Institution it came from,
-/// not the one last worked in.
+/// Opens what a notice is about. A notice about one child opens the screens of that child, which read the child shown
+/// at the top (an event names its child itself); one about a marks sheet opens the marks of the Institution it came
+/// from, not the one last worked in.
 Future<void> _open(BuildContext context, InboxBloc bloc, InboxItem item) async {
   bloc.add(InboxItemOpened(item.id));
   final location = _locationOf(item);

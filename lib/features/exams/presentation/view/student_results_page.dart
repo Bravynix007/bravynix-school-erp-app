@@ -12,13 +12,10 @@ import 'package:bravynix_school_erp/core/widgets/key_value_row.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
-import 'package:bravynix_school_erp/features/academic_years/domain/academic_year.dart';
-import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
 import 'package:bravynix_school_erp/features/children/presentation/view/child_panel.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exam_result.dart';
 import 'package:bravynix_school_erp/features/exams/domain/results_repository.dart';
-import 'package:bravynix_school_erp/features/exams/presentation/bloc/exam_years_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/student_results_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/result_text.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_result_text.dart';
@@ -27,13 +24,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Which student the results screen opens for, what to call them, and whose years it offers.
+/// Which student the results screen opens for, and what to call them.
 class StudentResultsArgs {
-  const new({required this.studentId, required this.name, required this.institutionId});
+  const new({required this.studentId, required this.name});
 
   final String studentId;
   final String name;
-  final String institutionId;
 }
 
 /// A parent's "Results": the published results of the child shown at the top (EXM-23).
@@ -99,17 +95,8 @@ class StudentResultsPage extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: MultiBlocProvider(
-              providers: [
-                BlocProvider(
-                  create: (_) =>
-                      StudentResultsBloc(getIt<ResultsRepository>(), args.studentId)..add(const ListRequested()),
-                ),
-                BlocProvider(
-                  create: (_) =>
-                      ExamYearsBloc(getIt<AcademicYearsRepository>(), args.institutionId)..add(const ListRequested()),
-                ),
-              ],
+            child: BlocProvider(
+              create: (_) => StudentResultsBloc(getIt<ResultsRepository>(), args.studentId)..add(const ListRequested()),
               child: const StudentResultsView(),
             ),
           ),
@@ -166,47 +153,42 @@ class StudentResultsView extends StatelessWidget {
   }
 }
 
-/// The year pill, for staff, once the years are read; a parent has no years to choose among.
+/// The year pill, once the years are read: a parent too can go back to any year of their child's Institution.
 class _YearFilter extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final results = context.read<StudentResultsBloc>();
-    // The pill follows the list: a year chosen is shown as soon as the list starts to read it.
-    context.watch<StudentResultsBloc>();
-    final years = context.watch<ExamYearsBloc?>();
-    if (years == null) return const SizedBox.shrink();
-    return BlocBuilder<ExamYearsBloc, ListState<AcademicYear>>(
-      builder: (context, state) {
-        if (state is! ListLoaded<AcademicYear> || state.items.isEmpty) return const SizedBox.shrink();
-        final shown =
-            state.items.where((year) => year.id == results.yearId).firstOrNull ??
-            state.items.where((year) => year.isCurrent).firstOrNull;
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, AppSpacing.xs, AppSpacing.screenMargin, 0),
-          child: AppFilterBar(
-            clearLabel: l10n.examsFilterClear,
-            pillHint: l10n.examsFilterHint,
-            filters: [
-              AppFilter(
-                label: l10n.examsFilterYear,
-                value: shown?.name,
-                onTap: () => unawaited(_pick(context, results, state.items, shown)),
-              ),
-            ],
+    // The pill follows the list: a year chosen is shown as soon as the list starts to read it, and the years are those
+    // of the last read.
+    final results = context.watch<StudentResultsBloc>();
+    final years = results.years;
+    if (years.isEmpty) return const SizedBox.shrink();
+    final shown =
+        years.where((year) => year.id == results.yearId).firstOrNull ??
+        years.where((year) => year.isCurrent).firstOrNull;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, AppSpacing.xs, AppSpacing.screenMargin, 0),
+      child: AppFilterBar(
+        clearLabel: l10n.examsFilterClear,
+        pillHint: l10n.examsFilterHint,
+        filters: [
+          AppFilter(
+            label: l10n.examsFilterYear,
+            value: shown?.name,
+            onTap: () => unawaited(_pick(context, results, years, shown)),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 
   Future<void> _pick(
     BuildContext context,
     StudentResultsBloc results,
-    List<AcademicYear> years,
-    AcademicYear? shown,
+    List<ResultYear> years,
+    ResultYear? shown,
   ) async {
     final chosen = await showChoiceSheet(
       context,

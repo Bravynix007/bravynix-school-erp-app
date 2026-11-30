@@ -117,7 +117,7 @@ class _Details extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         StudentAttendanceTile(studentId: student.id, name: student.fullName),
         const SizedBox(height: AppSpacing.xs),
-        StudentResultsTile(studentId: student.id, name: student.fullName, institutionId: student.institutionId),
+        StudentResultsTile(studentId: student.id, name: student.fullName),
         const SizedBox(height: AppSpacing.md),
         BlocProvider(
           create: (_) =>

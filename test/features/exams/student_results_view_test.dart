@@ -1,9 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
-import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
+import 'package:bravynix_school_erp/features/exams/domain/exam_result.dart';
 import 'package:bravynix_school_erp/features/exams/domain/results_repository.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_results_page.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +11,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../helpers/academic_years.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
@@ -22,18 +21,13 @@ class _MockActiveChildBloc extends MockBloc<ActiveChildEvent, ActiveChildState> 
 /// A student's result cards (EXM-23): a parent's for the child shown, and the school's from the student's profile.
 void main() {
   late MockResultsRepository repository;
-  late MockAcademicYearsRepository years;
   setUp(() {
     repository = MockResultsRepository();
-    years = MockAcademicYearsRepository();
-    getIt
-      ..registerSingleton<ResultsRepository>(repository)
-      ..registerSingleton<AcademicYearsRepository>(years);
-    when(() => years.years('i1')).thenAnswer((_) async => [earlierYear, currentYear]);
+    getIt.registerSingleton<ResultsRepository>(repository);
   });
   tearDown(getIt.reset);
 
-  const args = StudentResultsArgs(studentId: 's1', name: 'Asha Rao', institutionId: 'i1');
+  const args = StudentResultsArgs(studentId: 's1', name: 'Asha Rao');
 
   Future<void> pumpStaff(WidgetTester tester, {double textScale = 1, Size size = const Size(400, 1800)}) async {
     await tester.pumpAppScaled(
@@ -48,7 +42,7 @@ void main() {
     testWidgets('show the exam, the totals, the grade, the pass, when it was published and each subject', (
       tester,
     ) async {
-      when(() => repository.studentResults('s1')).thenAnswer((_) async => [publishedCard]);
+      when(() => repository.studentResults('s1')).thenAnswer((_) async => resultsOf([publishedCard]));
       await pumpStaff(tester);
       expect(find.text('Asha Rao'), findsOneWidget);
       expect(find.text('Term 1'), findsOneWidget);
@@ -65,8 +59,24 @@ void main() {
       expect(find.text('Not published yet'), findsNothing);
     });
 
+    testWidgets('say Failed, and not Passed, for a result the student did not pass', (tester) async {
+      const failedCard = ResultCard(
+        examName: 'Term 3',
+        totalObtained: 30,
+        totalMax: 100,
+        percentage: 30,
+        isPassed: false,
+        publishedAt: '2026-10-20T08:30:00.000Z',
+        subjects: [],
+      );
+      when(() => repository.studentResults('s1')).thenAnswer((_) async => resultsOf([failedCard]));
+      await pumpStaff(tester);
+      expect(find.text('Failed'), findsOneWidget);
+      expect(find.text('Passed'), findsNothing);
+    });
+
     testWidgets('say when a result is not published yet, as the school sees the marks stand', (tester) async {
-      when(() => repository.studentResults('s1')).thenAnswer((_) async => [liveCard]);
+      when(() => repository.studentResults('s1')).thenAnswer((_) async => resultsOf([liveCard]));
       await pumpStaff(tester);
       expect(find.text('Term 2'), findsOneWidget);
       expect(find.text('Not published yet'), findsOneWidget);
@@ -76,7 +86,7 @@ void main() {
     });
 
     testWidgets('say when there is no result yet', (tester) async {
-      when(() => repository.studentResults('s1')).thenAnswer((_) async => []);
+      when(() => repository.studentResults('s1')).thenAnswer((_) async => resultsOf([]));
       await pumpStaff(tester);
       expect(find.byKey(const Key('studentResults.empty')), findsOneWidget);
       expect(find.text('No results yet'), findsOneWidget);
@@ -87,7 +97,7 @@ void main() {
       when(() => repository.studentResults('s1')).thenAnswer((_) async {
         attempts++;
         if (attempts == 1) throw const ApiFailure(statusCode: 422, code: 'CURRENT_YEAR_REQUIRED', message: 'x');
-        return [publishedCard];
+        return resultsOf([publishedCard]);
       });
       await pumpStaff(tester);
       expect(find.byKey(const Key('studentResults.failed')), findsOneWidget);
@@ -112,9 +122,9 @@ void main() {
 
   group("the school's year pill", () {
     testWidgets('shows the current year, and reads the year chosen, then another', (tester) async {
-      when(() => repository.studentResults('s1')).thenAnswer((_) async => [publishedCard]);
-      when(() => repository.studentResults('s1', academicYearId: 'y0')).thenAnswer((_) async => []);
-      when(() => repository.studentResults('s1', academicYearId: 'y1')).thenAnswer((_) async => [liveCard]);
+      when(() => repository.studentResults('s1')).thenAnswer((_) async => resultsOf([publishedCard]));
+      when(() => repository.studentResults('s1', academicYearId: 'y0')).thenAnswer((_) async => resultsOf([]));
+      when(() => repository.studentResults('s1', academicYearId: 'y1')).thenAnswer((_) async => resultsOf([liveCard]));
       await pumpStaff(tester);
       expect(find.text('Academic year: 2026-2027'), findsOneWidget);
       await tester.tap(find.text('Academic year: 2026-2027'));
@@ -132,11 +142,10 @@ void main() {
       verify(() => repository.studentResults('s1', academicYearId: 'y1')).called(1);
     });
 
-    testWidgets('is left out when the years cannot be read', (tester) async {
-      when(() => years.years('i1')).thenAnswer(
-        (_) async => throw const ApiFailure(statusCode: 403, code: 'FORBIDDEN', message: 'x'),
-      );
-      when(() => repository.studentResults('s1')).thenAnswer((_) async => [publishedCard]);
+    testWidgets('is left out when the Institution has no year to offer', (tester) async {
+      when(
+        () => repository.studentResults('s1'),
+      ).thenAnswer((_) async => resultsOf([publishedCard], years: const []));
       await pumpStaff(tester);
       expect(find.textContaining('Academic year'), findsNothing);
       expect(find.text('Term 1'), findsOneWidget);
@@ -172,18 +181,34 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets("read the shown child's results and have no year to choose", (tester) async {
-      when(() => repository.studentResults('s1')).thenAnswer((_) async => [publishedCard]);
+    testWidgets("read the shown child's results of the current year", (tester) async {
+      when(() => repository.studentResults('s1')).thenAnswer((_) async => resultsOf([publishedCard]));
       await pumpParent(tester);
       expect(find.text('Exam results'), findsOneWidget);
       expect(find.text('Term 1'), findsOneWidget);
-      expect(find.textContaining('Academic year'), findsNothing);
-      verifyNever(() => years.years(any()));
+      expect(find.text('Academic year: 2026-2027'), findsOneWidget);
+    });
+
+    testWidgets("can go back to every year of their child's Institution", (tester) async {
+      when(() => repository.studentResults('s1')).thenAnswer((_) async => resultsOf([publishedCard]));
+      when(() => repository.studentResults('s1', academicYearId: 'y0')).thenAnswer((_) async => resultsOf([liveCard]));
+      await pumpParent(tester);
+      await tester.tap(find.text('Academic year: 2026-2027'));
+      await tester.pumpAndSettle();
+      // Each year the Institution offers is there to choose.
+      for (final year in resultYears) {
+        expect(find.byKey(ValueKey('resultYear.option.${year.id}')), findsOneWidget);
+      }
+      await tester.tap(find.byKey(const ValueKey('resultYear.option.y0')));
+      await tester.pumpAndSettle();
+      expect(find.text('Academic year: 2025-2026'), findsOneWidget);
+      expect(find.text('Term 2'), findsOneWidget);
+      verify(() => repository.studentResults('s1', academicYearId: 'y0')).called(1);
     });
 
     testWidgets("read the other child's when the child changes, and none of the last child's", (tester) async {
-      when(() => repository.studentResults('s1')).thenAnswer((_) async => [publishedCard]);
-      when(() => repository.studentResults('s2')).thenAnswer((_) async => [liveCard]);
+      when(() => repository.studentResults('s1')).thenAnswer((_) async => resultsOf([publishedCard]));
+      when(() => repository.studentResults('s2')).thenAnswer((_) async => resultsOf([liveCard]));
       await pumpParent(
         tester,
         changes: Stream.value(const ActiveChildReady(children: [diyaChild, meeraChild], selected: meeraChild)),
@@ -200,7 +225,7 @@ void main() {
       ('one not published', [liveCard]),
     ]) {
       testWidgets('$name is not clipped', (tester) async {
-        when(() => repository.studentResults('s1')).thenAnswer((_) async => cards);
+        when(() => repository.studentResults('s1')).thenAnswer((_) async => resultsOf(cards));
         await pumpStaff(tester, textScale: 2, size: const Size(320, 2400));
         expect(tester.takeException(), isNull);
         expect(clippedParagraphs(tester, unbreakable: 320 - 6 * 16), isEmpty);

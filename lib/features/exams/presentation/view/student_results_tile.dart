@@ -7,11 +7,10 @@ import 'package:go_router/go_router.dart';
 
 /// The row on a student's profile that opens their exam results, for staff.
 class StudentResultsTile extends StatelessWidget {
-  const new({required this.studentId, required this.name, required this.institutionId, super.key});
+  const new({required this.studentId, required this.name, super.key});
 
   final String studentId;
   final String name;
-  final String institutionId;
 
   @override
   Widget build(BuildContext context) => MenuListTile(
@@ -20,7 +19,7 @@ class StudentResultsTile extends StatelessWidget {
     title: AppLocalizations.of(context).resultsTitle,
     onTap: () => context.push(
       AppRoutes.studentResults,
-      extra: StudentResultsArgs(studentId: studentId, name: name, institutionId: institutionId),
+      extra: StudentResultsArgs(studentId: studentId, name: name),
     ),
   );
 }

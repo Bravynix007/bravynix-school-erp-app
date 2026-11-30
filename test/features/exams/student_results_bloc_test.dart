@@ -18,20 +18,23 @@ void main() {
   blocTest<StudentResultsBloc, ListState<ResultCard>>(
     'reads the results of the current year',
     build: build,
-    setUp: () => when(() => repository.studentResults('s1')).thenAnswer((_) async => [publishedCard, liveCard]),
+    setUp: () =>
+        when(() => repository.studentResults('s1')).thenAnswer((_) async => resultsOf([publishedCard, liveCard])),
     act: (bloc) => bloc.add(const ListRequested()),
     expect: () => [
       const ListLoading<ResultCard>(),
       const ListLoaded<ResultCard>([publishedCard, liveCard]),
     ],
+    // The years to choose among come with the cards, for a parent as for staff.
+    verify: (bloc) => expect(bloc.years, resultYears),
   );
 
   blocTest<StudentResultsBloc, ListState<ResultCard>>(
     'reads the year chosen, and the current one again when none is',
     build: build,
     setUp: () {
-      when(() => repository.studentResults('s1')).thenAnswer((_) async => [publishedCard]);
-      when(() => repository.studentResults('s1', academicYearId: 'y0')).thenAnswer((_) async => []);
+      when(() => repository.studentResults('s1')).thenAnswer((_) async => resultsOf([publishedCard]));
+      when(() => repository.studentResults('s1', academicYearId: 'y0')).thenAnswer((_) async => resultsOf([]));
     },
     act: (bloc) async {
       bloc.add(const ResultYearChosen('y0'));

@@ -16,7 +16,7 @@ void main() {
         GoRoute(
           path: '/',
           builder: (_, _) => const Scaffold(
-            body: StudentResultsTile(studentId: 's1', name: 'Asha Rao', institutionId: 'i1'),
+            body: StudentResultsTile(studentId: 's1', name: 'Asha Rao'),
           ),
         ),
         GoRoute(
@@ -42,12 +42,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(opened?.studentId, 's1');
     expect(opened?.name, 'Asha Rao');
-    expect(opened?.institutionId, 'i1');
   });
 
   test('the results of a student need the student the profile passes, or go home', () {
     expect(
-      studentResultsRedirect(const StudentResultsArgs(studentId: 's1', name: 'Asha', institutionId: 'i1')),
+      studentResultsRedirect(const StudentResultsArgs(studentId: 's1', name: 'Asha')),
       isNull,
     );
     expect(studentResultsRedirect(null), AppRoutes.home);

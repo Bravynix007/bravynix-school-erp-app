@@ -35,9 +35,9 @@ class ResultsRepositoryImpl implements ResultsRepository {
   );
 
   @override
-  Future<List<ResultCard>> studentResults(String studentId, {String? academicYearId}) => _api.data(
+  Future<StudentResults> studentResults(String studentId, {String? academicYearId}) => _api.data(
     'students/${Uri.encodeComponent(studentId)}/results',
     query: {'academicYearId': ?academicYearId},
-    parse: ResultModels.cards,
+    parse: ResultModels.student,
   );
 }
