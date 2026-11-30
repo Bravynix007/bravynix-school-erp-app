@@ -1891,6 +1891,354 @@ abstract class AppLocalizations {
   /// **'This exam could not be found. It may have been deactivated.'**
   String get errorExamNotFound;
 
+  /// No description provided for @examDatesheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Datesheet'**
+  String get examDatesheet;
+
+  /// No description provided for @datesheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Datesheet'**
+  String get datesheetTitle;
+
+  /// No description provided for @datesheetExamLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{exam}: {start} to {end}'**
+  String datesheetExamLine(String exam, String start, String end);
+
+  /// No description provided for @datesheetEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No papers yet'**
+  String get datesheetEmptyTitle;
+
+  /// No description provided for @datesheetEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the papers of this exam, section by section. Publish the datesheet when it is ready, so parents and teachers can read it.'**
+  String get datesheetEmptyMessage;
+
+  /// No description provided for @datesheetNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No papers for this section'**
+  String get datesheetNoMatchTitle;
+
+  /// No description provided for @datesheetNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the filter to see the papers of every section.'**
+  String get datesheetNoMatchMessage;
+
+  /// No description provided for @datesheetFilterSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get datesheetFilterSection;
+
+  /// No description provided for @datesheetDayDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {date}'**
+  String datesheetDayDate(String day, String date);
+
+  /// No description provided for @datesheetDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 paper} other{{count} papers}}'**
+  String datesheetDayCount(int count);
+
+  /// No description provided for @datesheetPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish datesheet'**
+  String get datesheetPublish;
+
+  /// No description provided for @datesheetPublishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish the datesheet?'**
+  String get datesheetPublishTitle;
+
+  /// No description provided for @datesheetPublishMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents and teachers are told, and parents can read it from then on. A datesheet is published once; a paper changed later tells them by itself.'**
+  String get datesheetPublishMessage;
+
+  /// No description provided for @paperAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add paper'**
+  String get paperAdd;
+
+  /// No description provided for @paperAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add paper'**
+  String get paperAddTitle;
+
+  /// No description provided for @paperEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit paper'**
+  String get paperEditTitle;
+
+  /// No description provided for @paperEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get paperEdit;
+
+  /// No description provided for @paperRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get paperRemove;
+
+  /// No description provided for @paperRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the {subject} paper?'**
+  String paperRemoveTitle(String subject);
+
+  /// No description provided for @paperRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves the datesheet, and its section, time and room are free again. A paper with marks sent for checking or verified cannot be removed.'**
+  String get paperRemoveMessage;
+
+  /// No description provided for @paperRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper removed'**
+  String get paperRemoved;
+
+  /// No description provided for @paperSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper saved'**
+  String get paperSaved;
+
+  /// No description provided for @paperRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Room: {room}'**
+  String paperRoom(String room);
+
+  /// No description provided for @paperMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum {max}, passing {passing}'**
+  String paperMarks(int max, int passing);
+
+  /// No description provided for @paperTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject teacher: {name}'**
+  String paperTeacher(String name);
+
+  /// No description provided for @paperInvigilator.
+  ///
+  /// In en, this message translates to:
+  /// **'Invigilator: {name}'**
+  String paperInvigilator(String name);
+
+  /// No description provided for @paperExamNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{exam} runs from {start} to {end}. A paper must be on one of these days.'**
+  String paperExamNote(String exam, String start, String end);
+
+  /// No description provided for @paperSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get paperSection;
+
+  /// No description provided for @paperSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get paperSubject;
+
+  /// No description provided for @paperFixedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The section and the subject cannot be changed. To change one, remove the paper and add another.'**
+  String get paperFixedNote;
+
+  /// No description provided for @paperDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get paperDate;
+
+  /// No description provided for @paperStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get paperStart;
+
+  /// No description provided for @paperEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get paperEnd;
+
+  /// No description provided for @paperRoomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Room (optional)'**
+  String get paperRoomLabel;
+
+  /// No description provided for @paperMaxMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum marks'**
+  String get paperMaxMarks;
+
+  /// No description provided for @paperMaxMarksHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 1,000'**
+  String get paperMaxMarksHelper;
+
+  /// No description provided for @paperPassingMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Passing marks'**
+  String get paperPassingMarks;
+
+  /// No description provided for @paperPassingMarksHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Not above the maximum'**
+  String get paperPassingMarksHelper;
+
+  /// No description provided for @paperTeacherLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject teacher (optional)'**
+  String get paperTeacherLabel;
+
+  /// No description provided for @paperInvigilatorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invigilator (optional)'**
+  String get paperInvigilatorLabel;
+
+  /// No description provided for @paperNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get paperNone;
+
+  /// No description provided for @paperSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get paperSave;
+
+  /// No description provided for @paperNoOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to choose from yet'**
+  String get paperNoOptionsTitle;
+
+  /// No description provided for @paperNoOptionsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A paper needs a section and a subject. Add the classes and sections of this Institution and the subjects of the school first.'**
+  String get paperNoOptionsMessage;
+
+  /// No description provided for @errorPaperDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This section already has a paper for this subject in this exam.'**
+  String get errorPaperDuplicate;
+
+  /// No description provided for @errorPaperOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'This section has another paper at that time. Papers may touch but not overlap.'**
+  String get errorPaperOverlap;
+
+  /// No description provided for @errorPaperInvigilatorBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'That invigilator is on another paper at that time.'**
+  String get errorPaperInvigilatorBusy;
+
+  /// No description provided for @errorPaperRoomTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That room is in use at that time.'**
+  String get errorPaperRoomTaken;
+
+  /// No description provided for @errorPaperHasMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks are entered for this paper. Its day and maximum cannot change. A paper with marks sent for checking or verified cannot be removed.'**
+  String get errorPaperHasMarks;
+
+  /// No description provided for @errorPaperStaffElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'That staff member is based at another Institution.'**
+  String get errorPaperStaffElsewhere;
+
+  /// No description provided for @errorPaperStaffBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'That staff member\'s access is blocked.'**
+  String get errorPaperStaffBlocked;
+
+  /// No description provided for @errorPaperNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This paper could not be found. It may have been removed.'**
+  String get errorPaperNotFound;
+
+  /// No description provided for @errorPaperMaxMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a maximum from 1 to 1,000.'**
+  String get errorPaperMaxMarks;
+
+  /// No description provided for @errorPaperPassingAboveMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Passing marks cannot be above the maximum.'**
+  String get errorPaperPassingAboveMax;
+
+  /// No description provided for @errorPaperEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end must be after the start.'**
+  String get errorPaperEndBeforeStart;
+
+  /// No description provided for @errorPaperDayOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day the exam runs.'**
+  String get errorPaperDayOutside;
+
+  /// No description provided for @errorDatesheetEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one paper before publishing the datesheet.'**
+  String get errorDatesheetEmpty;
+
+  /// No description provided for @errorDatesheetPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'This datesheet is already published.'**
+  String get errorDatesheetPublished;
+
   /// No description provided for @gradeBandsTitle.
   ///
   /// In en, this message translates to:

@@ -18,8 +18,11 @@ import 'package:bravynix_school_erp/features/diary/presentation/view/diary_page.
 import 'package:bravynix_school_erp/features/events/presentation/view/event_form_page.dart';
 import 'package:bravynix_school_erp/features/events/presentation/view/event_page.dart';
 import 'package:bravynix_school_erp/features/events/presentation/view/events_page.dart';
+import 'package:bravynix_school_erp/features/exams/domain/exam.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/datesheet_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exam_form_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exams_page.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/paper_form_page.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/component_gallery_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_band_form_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_bands_page.dart';
@@ -87,6 +90,13 @@ String? gradeBandFormRedirect(Object? extra) => extra is GradeBandFormArgs ? nul
 /// The exam form needs the Institution, exam and year the list passes as `extra`; opened any other way it goes back to
 /// the list.
 String? examFormRedirect(Object? extra) => extra is ExamFormArgs ? null : AppRoutes.exams;
+
+/// The datesheet needs the exam the list passes as `extra`; opened any other way it goes back to the exams.
+String? datesheetRedirect(Object? extra) => extra is Exam ? null : AppRoutes.exams;
+
+/// The paper form needs the exam, and the paper to change, that the datesheet passes as `extra`; opened any other way it
+/// goes back to the exams.
+String? examPaperFormRedirect(Object? extra) => extra is PaperFormArgs ? null : AppRoutes.exams;
 
 /// The section timetable needs the section the list passes as `extra`; opened any other way it goes back home.
 String? sectionTimetableRedirect(Object? extra) => extra is SectionTimetableArgs ? null : AppRoutes.home;
@@ -242,6 +252,16 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.examForm,
         redirect: (_, state) => examFormRedirect(state.extra),
         builder: (_, state) => ExamFormPage(args: state.extra! as ExamFormArgs),
+      ),
+      GoRoute(
+        path: AppRoutes.datesheet,
+        redirect: (_, state) => datesheetRedirect(state.extra),
+        builder: (_, state) => DatesheetPage(exam: state.extra! as Exam),
+      ),
+      GoRoute(
+        path: AppRoutes.examPaperForm,
+        redirect: (_, state) => examPaperFormRedirect(state.extra),
+        builder: (_, state) => PaperFormPage(args: state.extra! as PaperFormArgs),
       ),
       GoRoute(path: AppRoutes.subjects, builder: (_, _) => const SubjectsPage()),
       GoRoute(

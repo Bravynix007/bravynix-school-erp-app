@@ -1,11 +1,11 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
-import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_date_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_switch_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/clock_time_picker.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/stale_copy_guard.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -68,17 +68,8 @@ class _TimeSlotFormViewState extends State<TimeSlotFormView> {
   }
 
   Future<void> _pick(String current, ValueChanged<String> chosen) async {
-    final parts = current.split(':');
-    final initial = parts.length == 2
-        ? TimeOfDay(hour: int.tryParse(parts[0]) ?? 8, minute: int.tryParse(parts[1]) ?? 0)
-        : const TimeOfDay(hour: 8, minute: 0);
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: initial,
-      builder: (context, child) =>
-          MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!),
-    );
-    if (picked != null) setState(() => chosen(Formatters.clockTime(picked.hour, picked.minute)));
+    final picked = await pickClockTime(context, current: current);
+    if (picked != null) setState(() => chosen(picked));
   }
 
   @override

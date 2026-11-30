@@ -282,6 +282,47 @@ void main() {
     });
   });
 
+  testWidgets("Datesheet opens the exam's datesheet, and reads the exams again on the way back", (tester) async {
+    final opened = <Object?>[];
+    when(() => bloc.state).thenReturn(const ListLoaded<Exam>([termOne, termTwo]));
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => view()),
+        GoRoute(
+          path: AppRoutes.datesheet,
+          builder: (context, routeState) {
+            opened.add(routeState.extra);
+            return TextButton(onPressed: () => context.pop(), child: const Text('datesheet'));
+          },
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('exam.datesheet.e2')));
+    await tester.pumpAndSettle();
+    expect(opened.single, termTwo);
+    verifyNever(() => bloc.add(const ListRequested()));
+    await tester.tap(find.text('datesheet'));
+    await tester.pumpAndSettle();
+    verify(() => bloc.add(const ListRequested())).called(1);
+  });
+
+  testWidgets("while a change is on its way, no exam's datesheet opens", (tester) async {
+    await pump(tester, const ListLoaded<Exam>([termOne], busyId: 'e1'));
+    final button = tester.widget<OutlinedButton>(
+      find.descendant(of: find.byKey(const ValueKey('exam.datesheet.e1')), matching: find.byType(OutlinedButton)),
+    );
+    expect(button.onPressed, isNull);
+  });
+
   testWidgets('reads whole at a large text scale on a small phone', (tester) async {
     await pump(tester, const ListLoaded<Exam>([termOne, termTwo]), textScale: 2);
     expect(tester.takeException(), isNull);

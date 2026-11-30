@@ -55,4 +55,8 @@ class ExamsRepositoryImpl implements ExamsRepository {
 
   @override
   Future<void> deactivate(String id) => _api.data(_path(id), method: HttpMethod.delete, parse: (_) {});
+
+  @override
+  Future<Exam> publishDatesheet(String id) =>
+      _api.data('${_path(id)}/datesheet/publish', method: HttpMethod.post, parse: ExamModels.exam);
 }
