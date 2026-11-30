@@ -152,7 +152,7 @@ void main() {
     expect(find.byKey(const Key('examForm.error')), findsNothing);
   });
 
-  testWidgets('says a date outside the year under it with the server words, and a taken name in the app words', (
+  testWidgets('says a date outside the year under it in the app words, and a taken name in the app words', (
     tester,
   ) async {
     await pump(
@@ -170,7 +170,7 @@ void main() {
     );
     Finder under(String key, String text) =>
         find.descendant(of: find.byKey(Key(key)), matching: find.textContaining(text));
-    expect(under('examForm.end', 'After the year ends.'), findsOneWidget);
+    expect(under('examForm.end', 'inside the academic year'), findsOneWidget);
     expect(under('examForm.name', 'has this name'), findsOneWidget);
     expect(find.byKey(const Key('examForm.error')), findsNothing);
   });
@@ -185,7 +185,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('examForm.end')),
-        matching: find.text("The end day can't be before the start day."),
+        matching: find.text('Pick a day inside the academic year, not before the first day.'),
       ),
       findsOneWidget,
     );
