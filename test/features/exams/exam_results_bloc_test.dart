@@ -148,6 +148,30 @@ void main() {
         const ExamResultsFailed(ApiFailure(statusCode: 0, code: ApiFailure.networkError, message: 'x')),
       ],
     );
+
+    blocTest<ExamResultsBloc, ExamResultsState>(
+      'keeps the section shown with the refusal when the publishing was refused and the read after it failed',
+      build: build,
+      setUp: () {
+        reads();
+        when(() => repository.publish('e1', 'sec1')).thenAnswer((_) async {
+          when(() => repository.results('e1', 'sec1')).thenThrow(
+            const ApiFailure(statusCode: 0, code: ApiFailure.networkError, message: 'x'),
+          );
+          throw conflict;
+        });
+      },
+      act: (bloc) async {
+        bloc.add(const ResultsRequested());
+        await bloc.stream.firstWhere((state) => state is ExamResultsReady);
+        bloc.add(const ResultsPublishRequested());
+      },
+      skip: 2,
+      expect: () => [
+        const ExamResultsReady(sectionResult, readyPreview, work: ResultsWork.publishing),
+        const ExamResultsReady(sectionResult, readyPreview, failure: conflict),
+      ],
+    );
   });
 
   group('withdrawing', () {

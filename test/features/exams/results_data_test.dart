@@ -48,15 +48,8 @@ void main() {
     });
   });
 
-  group('ResultStudent', () {
-    test('has a result once it has a percentage', () {
-      expect(asha.hasResult, isTrue);
-      expect(meera.hasResult, isFalse);
-    });
-  });
-
   group('results (EXM-19)', () {
-    test('asks for one section and reads the papers and the students', () async {
+    test('asks for one section and reads whether it has papers, and the students', () async {
       final (:repository, :adapter) = build(
         () => okReply(
           resultJson(
@@ -80,22 +73,14 @@ void main() {
       final result = await repository.results('e1', 'sec1');
       expect(adapter.requests.single.uri.path, '/v1/exams/e1/results');
       expect(adapter.requests.single.uri.queryParameters, {'sectionId': 'sec1'});
-      expect(result.sectionId, 'sec1');
-      expect(result.papers, [
-        const ResultPaper(
-          id: 'p1',
-          subjectName: 'Mathematics',
-          maxMarks: 100,
-          passingMarks: 35,
-          sheetStatus: SheetStatus.locked,
-        ),
-      ]);
+      expect(result.hasPapers, isTrue);
       expect(result.students, [asha, meera]);
     });
 
-    test('keeps a paper with no sheet as one with no status', () async {
-      final (:repository, adapter: _) = build(() => okReply(resultJson(sheetStatus: null)));
-      expect((await repository.results('e1', 'sec1')).papers.single.sheetStatus, isNull);
+    test('reads a section the exam has no paper for as one with no paper', () async {
+      final (:repository, adapter: _) = build(() => okReply(resultJson(hasPaper: false, students: [])));
+      final result = await repository.results('e1', 'sec1');
+      expect([result.hasPapers, result.students], [isFalse, isEmpty]);
     });
 
     test('encodes the exam id in the path', () async {

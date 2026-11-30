@@ -25,9 +25,7 @@ const ravi = ResultStudent(
 /// A student with no mark on any paper yet.
 const meera = ResultStudent(studentId: 's3', rollNumber: '10', name: 'Meera', totalObtained: 0, totalMax: 0);
 
-const maths = ResultPaper(id: 'p1', subjectName: 'Mathematics', maxMarks: 100, passingMarks: 35);
-
-const sectionResult = SectionResult(sectionId: 'sec1', papers: [maths], students: [asha, ravi, meera]);
+const sectionResult = SectionResult(hasPapers: true, students: [asha, ravi, meera]);
 
 /// A result that can be published: nothing stands in the way and nothing is out.
 const readyPreview = PublishPreview(totalStudents: 2, passedStudents: 1, classAveragePercentage: 62.9, blockers: []);
@@ -81,18 +79,19 @@ Map<String, Object?> resultStudentJson({
   ],
 };
 
-Map<String, Object?> resultJson({List<Map<String, Object?>>? students, int? sheetStatus = 3}) => {
+Map<String, Object?> resultJson({List<Map<String, Object?>>? students, bool hasPaper = true}) => {
   'exam': {'id': 'e1', 'name': 'Term 1', 'examType': 2},
   'sectionId': 'sec1',
   'papers': [
-    {
-      'id': 'p1',
-      'subject': {'id': 'u1', 'name': 'Mathematics'},
-      'examDate': '2026-08-10',
-      'maxMarks': 100,
-      'passingMarks': 35,
-      'sheetStatus': sheetStatus,
-    },
+    if (hasPaper)
+      {
+        'id': 'p1',
+        'subject': {'id': 'u1', 'name': 'Mathematics'},
+        'examDate': '2026-08-10',
+        'maxMarks': 100,
+        'passingMarks': 35,
+        'sheetStatus': 3,
+      },
   ],
   'students': students ?? [resultStudentJson()],
 };

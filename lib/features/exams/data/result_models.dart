@@ -6,17 +6,6 @@ import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 abstract final class ResultModels {
   static SheetStatus? _status(Object? code) => code == null ? null : SheetStatus.fromCode((code as num).toInt());
 
-  static ResultPaper _paper(Object? raw) {
-    final json = jsonObject(raw);
-    return ResultPaper(
-      id: json['id'] as String,
-      subjectName: jsonObject(json['subject'])['name'] as String,
-      maxMarks: (json['maxMarks'] as num).toInt(),
-      passingMarks: (json['passingMarks'] as num).toInt(),
-      sheetStatus: _status(json['sheetStatus']),
-    );
-  }
-
   static ResultStudent _student(Object? raw) {
     final json = jsonObject(raw);
     return ResultStudent(
@@ -34,8 +23,7 @@ abstract final class ResultModels {
   static SectionResult result(Object? raw) {
     final json = jsonObject(raw);
     return SectionResult(
-      sectionId: json['sectionId'] as String,
-      papers: [for (final paper in jsonList(json['papers'])) _paper(paper)],
+      hasPapers: jsonList(json['papers']).isNotEmpty,
       students: [for (final student in jsonList(json['students'])) _student(student)],
     );
   }
@@ -43,7 +31,7 @@ abstract final class ResultModels {
   static Blocker? _blocker(Object? raw) {
     final json = jsonObject(raw);
     final code = BlockerCode.of(json['code'] as String);
-    // A blocker this app does not know still stops a publish, so it is not dropped silently: the server's refusal speaks.
+    // A blocker this app does not know is left out: it still stops a publish, and the server's refusal then says why.
     if (code == null) return null;
     return Blocker(
       code,
