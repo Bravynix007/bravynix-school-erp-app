@@ -4284,4 +4284,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorResultsWithdrawn => 'This result was already withdrawn.';
+
+  @override
+  String get studentResultsNotPublished => 'Not published yet';
+
+  @override
+  String get studentResultsEmptyTitle => 'No results yet';
+
+  @override
+  String get studentResultsEmptyMessage => 'A result shows here once the school publishes it.';
+
+  @override
+  String studentResultsSubjectMarks(String obtained, int max) {
+    return '$obtained/$max';
+  }
+
+  @override
+  String get studentResultsAbsent => 'Absent';
+
+  @override
+  String studentResultsVerifiedBy(String name) {
+    return 'Verified by $name';
+  }
+
+  @override
+  String get errorStudentResultsNotFound => 'This student could not be found.';
+
+  @override
+  String get errorStudentResultsNotAssigned => 'You can read the results only of students in your sections.';
+
+  @override
+  String get errorStudentResultsNoYear =>
+      'The school has not set a current academic year yet, so there are no results to show.';
 }

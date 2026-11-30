@@ -145,6 +145,11 @@ void main() {
       expect(find.byKey(const Key('home.quick.attendance')), findsOneWidget);
     });
 
+    testWidgets("a parent's home has the results tile, which reads their child's results", (tester) async {
+      await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
+      expect(find.byKey(const Key('home.quick.results')), findsOneWidget);
+    });
+
     testWidgets("a parent's home has the exams tile, which reads their child's datesheet", (tester) async {
       await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
       expect(find.byKey(const Key('home.quick.exams')), findsOneWidget);
@@ -243,6 +248,27 @@ void main() {
     testWidgets('is not there for a teacher, who enters marks from their papers', (tester) async {
       await pumpAs(tester, const AuthContext(role: RoleCode.teacherStaff, societyId: 's1', societyName: 'North Trust'));
       expect(find.byKey(const Key('home.quick.marksVerify')), findsNothing);
+    });
+  });
+
+  group('the results tile', () {
+    setUp(() {
+      final blocks = MockBlocksRepository();
+      when(blocks.societyBlocks).thenAnswer((_) async => []);
+      getIt.registerSingleton<BlocksRepository>(blocks);
+    });
+    tearDown(getIt.reset);
+
+    testWidgets('is not there for the school side, who read a result from the student', (tester) async {
+      for (final role in [RoleCode.societyOwner, RoleCode.institutionAdmin, RoleCode.teacherStaff]) {
+        final session = _MockSessionBloc();
+        final active = AuthContext(role: role, societyId: 's1', societyName: 'North Trust');
+        when(() => session.state).thenReturn(
+          SessionAuthenticated(AuthSession(person: testPerson, contexts: [active], activeContext: active)),
+        );
+        await tester.pumpApp(BlocProvider<SessionBloc>.value(value: session, child: const HomePage()));
+        expect(find.byKey(const Key('home.quick.results')), findsNothing, reason: '$role');
+      }
     });
   });
 

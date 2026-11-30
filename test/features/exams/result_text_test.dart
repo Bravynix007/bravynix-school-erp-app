@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exam_result.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/result_text.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/student_result_text.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,6 +56,21 @@ void main() {
       expect(text(BlockerCode.noGradeBands), contains('grade bands'));
       expect(text(BlockerCode.sheetsNotLocked), 'These papers are not verified yet:');
       expect(text(BlockerCode.alreadyPublished), isNull);
+    });
+  });
+
+  group("what a student's results are refused with", () {
+    test("is said in the app's own words", () {
+      String text(int status, String code) =>
+          studentResultsErrorText(l10n, ApiFailure(statusCode: status, code: code, message: 'server words'));
+      expect(
+        text(422, 'CURRENT_YEAR_REQUIRED'),
+        'The school has not set a current academic year yet, so there are no results to show.',
+      );
+      expect(text(403, 'NOT_ASSIGNED'), 'You can read the results only of students in your sections.');
+      expect(text(404, 'NOT_FOUND'), 'This student could not be found.');
+      expect(text(403, 'CHILD_ACCESS_BLOCKED'), isNot('server words'));
+      expect(text(403, 'FORBIDDEN'), "You don't have access to this.");
     });
   });
 }

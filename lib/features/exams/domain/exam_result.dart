@@ -125,3 +125,85 @@ class PublishPreview extends Equatable {
   @override
   List<Object?> get props => [totalStudents, passedStudents, classAveragePercentage, publication, blockers];
 }
+
+/// One subject on a student's result card: the marks, or Absent, and who verified the paper's marks.
+class SubjectResult extends Equatable {
+  const new({
+    required this.subjectName,
+    required this.maxMarks,
+    required this.isAbsent,
+    this.obtainedMarks,
+    this.verifiedBy,
+  });
+
+  final String subjectName;
+  final int maxMarks;
+  final bool isAbsent;
+  final double? obtainedMarks;
+
+  /// "Verified By": the admin who locked the paper's marks; null while they are not yet locked.
+  final String? verifiedBy;
+
+  @override
+  List<Object?> get props => [subjectName, maxMarks, isAbsent, obtainedMarks, verifiedBy];
+}
+
+/// A student's result of one exam and section (EXM-23). A parent reads only published ones, as they were frozen; staff
+/// also read one that is not published yet, as the marks stand, which has no [publishedAt].
+class ResultCard extends Equatable {
+  const new({
+    required this.examName,
+    required this.totalObtained,
+    required this.totalMax,
+    required this.percentage,
+    required this.subjects,
+    this.gradeName,
+    this.isPassed,
+    this.publishedAt,
+  });
+
+  final String examName;
+  final double totalObtained;
+  final double totalMax;
+  final double percentage;
+  final String? gradeName;
+  final bool? isPassed;
+  final String? publishedAt;
+  final List<SubjectResult> subjects;
+
+  @override
+  List<Object?> get props => [
+    examName,
+    totalObtained,
+    totalMax,
+    percentage,
+    gradeName,
+    isPassed,
+    publishedAt,
+    subjects,
+  ];
+}
+
+/// A year of a student's Institution to read the results of (EXM-23).
+class ResultYear extends Equatable {
+  const new({required this.id, required this.name, required this.isCurrent});
+
+  final String id;
+  final String name;
+  final bool isCurrent;
+
+  @override
+  List<Object?> get props => [id, name, isCurrent];
+}
+
+/// A student's result cards of one year, and the years of their Institution to choose among, so a parent can go back
+/// through every one (EXM-23).
+class StudentResults extends Equatable {
+  const new({required this.years, required this.cards});
+
+  final List<ResultYear> years;
+  final List<ResultCard> cards;
+
+  @override
+  List<Object?> get props => [years, cards];
+}

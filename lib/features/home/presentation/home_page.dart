@@ -79,6 +79,14 @@ class HomePage extends StatelessWidget {
                   label: l10n.examsTitle,
                   onTap: () => context.push(AppRoutes.examSchedule),
                 ),
+              // A parent reads their child's published results.
+              if (active?.role == RoleCode.studentParent)
+                QuickAccessTile(
+                  key: const Key('home.quick.results'),
+                  icon: Icons.emoji_events_outlined,
+                  label: l10n.resultsTitle,
+                  onTap: () => context.push(AppRoutes.childResults),
+                ),
               // An Owner or an Admin checks and locks the marks teachers have submitted.
               if (active?.role == RoleCode.societyOwner || active?.role == RoleCode.institutionAdmin)
                 QuickAccessTile(

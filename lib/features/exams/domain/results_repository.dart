@@ -15,4 +15,10 @@ abstract class ResultsRepository {
 
   /// EXM-22: takes the result away from the parents, saying why. 409 INVALID_STATE once it is withdrawn.
   Future<void> withdraw(String publicationId, String reason);
+
+  /// EXM-23: a student's result cards of the year [academicYearId], or the Institution's current one (422
+  /// CURRENT_YEAR_REQUIRED when it has none), the earliest exam first, with the years of their Institution to choose
+  /// among. A parent reads only published results of their own child (404 for any other, 403 CHILD_ACCESS_BLOCKED);
+  /// staff also read the ones not yet published.
+  Future<StudentResults> studentResults(String studentId, {String? academicYearId});
 }

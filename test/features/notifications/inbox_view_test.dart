@@ -122,6 +122,44 @@ void main() {
     expect(opened, 'e1');
   });
 
+  testWidgets("a notice that a result was published opens the child's results", (tester) async {
+    final result = inboxItem(
+      id: 'n9',
+      title: 'Exam result published',
+      category: NotificationCategory.exam,
+      target: const NotificationTarget(type: NotificationTargetType.result, id: 'pub1'),
+    );
+    when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [result]));
+    tester.view
+      ..physicalSize = const Size(400, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => BlocProvider<InboxBloc>.value(
+            value: bloc,
+            child: const Scaffold(body: InboxView(tabs: parentTabs)),
+          ),
+        ),
+        GoRoute(path: AppRoutes.childResults, builder: (_, _) => const Text('results')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('inbox.item.n9')));
+    await tester.pumpAndSettle();
+    expect(find.text('results'), findsOneWidget);
+  });
+
   testWidgets('shows the tabs of the role and asks for the one chosen', (tester) async {
     await pump(tester, InboxLoaded(InboxTab.onlyForYou, [unread]));
     expect(find.text('All students'), findsOneWidget);

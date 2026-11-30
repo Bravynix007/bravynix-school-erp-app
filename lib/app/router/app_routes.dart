@@ -108,6 +108,11 @@ abstract final class AppRoutes {
   static const exams = '/school-setup/exams';
   static const examForm = '/school-setup/exams/form';
 
+  /// A parent's results of the child shown at the top (EXM-23), and a student's for staff, which takes the student, their
+  /// name and Institution as the route's `extra`.
+  static const childResults = '/exam-results';
+  static const studentResults = '/exam-results/student';
+
   /// The results of one exam, a section at a time (EXM-19 to EXM-22); it takes the exam as `extra`.
   static const examResults = '/school-setup/exams/results';
 

@@ -109,3 +109,78 @@ Map<String, Object?> previewJson({
   'publication': publication,
   'blockers': blockers,
 };
+
+Map<String, Object?> cardJson({String? publishedAt = '2026-10-20T08:30:00.000Z', bool? passed = true}) => {
+  'exam': {'id': 'e1', 'name': 'Term 1', 'examType': 2},
+  'publishedAt': publishedAt,
+  'totalObtained': 180,
+  'totalMax': 200,
+  'percentage': 90,
+  'gradeName': 'A1',
+  'isPassed': passed,
+  'subjects': [
+    {
+      'subject': 'Mathematics',
+      'maxMarks': 100,
+      'passingMarks': 35,
+      'obtainedMarks': 92.5,
+      'isAbsent': false,
+      'verifiedBy': 'R. Nair',
+    },
+    {
+      'subject': 'Physics',
+      'maxMarks': 100,
+      'passingMarks': 35,
+      'obtainedMarks': null,
+      'isAbsent': true,
+      'verifiedBy': null,
+    },
+  ],
+};
+
+const mathsSubject = SubjectResult(
+  subjectName: 'Mathematics',
+  maxMarks: 100,
+  isAbsent: false,
+  obtainedMarks: 92.5,
+  verifiedBy: 'R. Nair',
+);
+const physicsAbsent = SubjectResult(subjectName: 'Physics', maxMarks: 100, isAbsent: true);
+
+const publishedCard = ResultCard(
+  examName: 'Term 1',
+  totalObtained: 180,
+  totalMax: 200,
+  percentage: 90,
+  gradeName: 'A1',
+  isPassed: true,
+  publishedAt: '2026-10-20T08:30:00.000Z',
+  subjects: [mathsSubject, physicsAbsent],
+);
+
+/// What staff read for an exam whose result is not published: as the marks stand.
+const liveCard = ResultCard(
+  examName: 'Term 2',
+  totalObtained: 40,
+  totalMax: 100,
+  percentage: 40,
+  subjects: [
+    SubjectResult(subjectName: 'Mathematics', maxMarks: 100, isAbsent: false, obtainedMarks: 40),
+  ],
+);
+
+/// The years of the student's Institution, as EXM-23 offers them: the current one and an earlier one.
+const resultYears = [
+  ResultYear(id: 'y1', name: '2026-2027', isCurrent: true),
+  ResultYear(id: 'y0', name: '2025-2026', isCurrent: false),
+];
+
+/// What EXM-23 answers: the [cards] of the year read, with the years to choose among.
+StudentResults resultsOf(List<ResultCard> cards, {List<ResultYear> years = resultYears}) =>
+    StudentResults(years: years, cards: cards);
+
+/// The years of EXM-23's answer, as [resultYears] reads them.
+const List<Map<String, Object>> resultYearsJson = [
+  {'id': 'y1', 'name': '2026-2027', 'isCurrent': true},
+  {'id': 'y0', 'name': '2025-2026', 'isCurrent': false},
+];
