@@ -194,4 +194,48 @@ void main() {
       );
     });
   });
+
+  group("a student's results (EXM-23)", () {
+    test('reads the cards, with a subject that was Absent and the paper that is not verified', () async {
+      final (:repository, :adapter) = build(
+        () => okReply({
+          'studentId': 's1',
+          'academicYearId': 'y1',
+          'results': [cardJson()],
+        }),
+      );
+      expect(await repository.studentResults('s1'), [publishedCard]);
+      expect(adapter.requests.single.uri.path, '/v1/students/s1/results');
+      expect(adapter.requests.single.uri.queryParameters, isEmpty);
+    });
+
+    test('asks for the year chosen, and reads a card that is not published', () async {
+      final (:repository, :adapter) = build(
+        () => okReply({
+          'studentId': 's1',
+          'academicYearId': 'y0',
+          'results': [cardJson(publishedAt: null, passed: null)],
+        }),
+      );
+      final cards = await repository.studentResults('s1', academicYearId: 'y0');
+      expect(adapter.requests.single.uri.queryParameters, {'academicYearId': 'y0'});
+      expect(cards.single.publishedAt, isNull);
+      expect(cards.single.isPassed, isNull);
+    });
+
+    test('has no cards for a student with no result', () async {
+      final (:repository, adapter: _) = build(
+        () => okReply({'studentId': 's1', 'academicYearId': 'y1', 'results': <Object?>[]}),
+      );
+      expect(await repository.studentResults('s1'), isEmpty);
+    });
+
+    test('lets a refusal through with its code', () async {
+      final (:repository, adapter: _) = build(() => errorReply(422, 'CURRENT_YEAR_REQUIRED'));
+      await expectLater(
+        repository.studentResults('s1'),
+        throwsA(isA<ApiFailure>().having((failure) => failure.code, 'code', 'CURRENT_YEAR_REQUIRED')),
+      );
+    });
+  });
 }

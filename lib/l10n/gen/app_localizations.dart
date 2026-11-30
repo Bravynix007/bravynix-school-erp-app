@@ -7548,6 +7548,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This result was already withdrawn.'**
   String get errorResultsWithdrawn;
+
+  /// No description provided for @studentResultsNotPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Not published yet'**
+  String get studentResultsNotPublished;
+
+  /// No description provided for @studentResultsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No results yet'**
+  String get studentResultsEmptyTitle;
+
+  /// No description provided for @studentResultsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A result shows here once the school publishes it.'**
+  String get studentResultsEmptyMessage;
+
+  /// No description provided for @studentResultsSubjectMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'{obtained}/{max}'**
+  String studentResultsSubjectMarks(String obtained, int max);
+
+  /// No description provided for @studentResultsAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get studentResultsAbsent;
+
+  /// No description provided for @studentResultsVerifiedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified by {name}'**
+  String studentResultsVerifiedBy(String name);
+
+  /// No description provided for @errorStudentResultsNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This student could not be found.'**
+  String get errorStudentResultsNotFound;
+
+  /// No description provided for @errorStudentResultsNotAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'You can read the results only of students in your sections.'**
+  String get errorStudentResultsNotAssigned;
+
+  /// No description provided for @errorStudentResultsNoYear.
+  ///
+  /// In en, this message translates to:
+  /// **'The school has not set a current academic year yet, so there are no results to show.'**
+  String get errorStudentResultsNoYear;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

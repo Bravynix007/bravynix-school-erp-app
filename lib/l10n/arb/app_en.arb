@@ -1395,5 +1395,16 @@
   "errorResultsNoPapers": "This section has no paper in this exam.",
   "errorResultsSheetsNotLocked": "Some papers are not verified yet, so the result cannot be published.",
   "errorResultsNoGradeBands": "The school has no grade bands, so the result cannot be published.",
-  "errorResultsWithdrawn": "This result was already withdrawn."
+  "errorResultsWithdrawn": "This result was already withdrawn.",
+  "studentResultsNotPublished": "Not published yet",
+  "studentResultsEmptyTitle": "No results yet",
+  "studentResultsEmptyMessage": "A result shows here once the school publishes it.",
+  "studentResultsSubjectMarks": "{obtained}/{max}",
+  "@studentResultsSubjectMarks": { "placeholders": { "obtained": { "type": "String" }, "max": { "type": "int" } } },
+  "studentResultsAbsent": "Absent",
+  "studentResultsVerifiedBy": "Verified by {name}",
+  "@studentResultsVerifiedBy": { "placeholders": { "name": { "type": "String" } } },
+  "errorStudentResultsNotFound": "This student could not be found.",
+  "errorStudentResultsNotAssigned": "You can read the results only of students in your sections.",
+  "errorStudentResultsNoYear": "The school has not set a current academic year yet, so there are no results to show."
 }

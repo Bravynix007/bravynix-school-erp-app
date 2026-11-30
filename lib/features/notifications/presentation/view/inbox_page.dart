@@ -205,13 +205,14 @@ class _List extends StatelessWidget {
 }
 
 /// The screen a notice opens: an absent alert the child's attendance (it goes to guardians, who read the calendar), a
-/// diary entry the diary, an event the event, an exam notice the exam datesheet, and marks submitted or changed (sent to
+/// diary entry the diary, an event the event, an exam notice the exam datesheet, a published result the child's results, and marks submitted or changed (sent to
 /// the Owners and Admins) the marks to verify.
 String? _locationOf(InboxItem item) => switch (item.target?.type) {
   NotificationTargetType.attendance => AppRoutes.attendanceCalendar,
   NotificationTargetType.diary => AppRoutes.diaryOn(item.target!.day),
   NotificationTargetType.event => AppRoutes.event(item.target!.id, studentId: item.studentId),
   NotificationTargetType.exam => AppRoutes.examScheduleOf(item.target!.id),
+  NotificationTargetType.result => AppRoutes.childResults,
   NotificationTargetType.marksSheet => AppRoutes.marksVerify,
   null => null,
 };

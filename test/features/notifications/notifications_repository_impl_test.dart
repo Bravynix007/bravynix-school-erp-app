@@ -35,6 +35,7 @@ void main() {
           inboxItemJson(id: 'n2', isRead: true, target: {'type': 99, 'id': 'x'}),
           inboxItemJson(id: 'n3', target: {'type': 2, 'id': 'd1', 'date': '2026-11-21'}),
           inboxItemJson(id: 'n4', target: {'type': 9, 'id': 'm1'}),
+          inboxItemJson(id: 'n5', target: {'type': 5, 'id': 'pub1'}),
         ],
         meta: {'limit': 20, 'nextCursor': 'c2', 'hasMore': true},
       ),
@@ -55,6 +56,8 @@ void main() {
     );
     // Marks submitted or changed names the sheet.
     expect(page.items[3].target, const NotificationTarget(type: NotificationTargetType.marksSheet, id: 'm1'));
+    // A published result names the publication.
+    expect(page.items[4].target, const NotificationTarget(type: NotificationTargetType.result, id: 'pub1'));
   });
 
   test('the last page has no cursor', () async {

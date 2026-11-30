@@ -110,3 +110,65 @@ Map<String, Object?> previewJson({
   'publication': publication,
   'blockers': blockers,
 };
+
+Map<String, Object?> cardJson({String? publishedAt = '2026-10-20T08:30:00.000Z', bool? passed = true}) => {
+  'exam': {'id': 'e1', 'name': 'Term 1', 'examType': 2},
+  'publishedAt': publishedAt,
+  'totalObtained': 180,
+  'totalMax': 200,
+  'percentage': 90,
+  'gradeName': 'A1',
+  'isPassed': passed,
+  'subjects': [
+    {
+      'subject': 'Mathematics',
+      'maxMarks': 100,
+      'passingMarks': 35,
+      'obtainedMarks': 92.5,
+      'isAbsent': false,
+      'verifiedBy': 'R. Nair',
+    },
+    {
+      'subject': 'Physics',
+      'maxMarks': 100,
+      'passingMarks': 35,
+      'obtainedMarks': null,
+      'isAbsent': true,
+      'verifiedBy': null,
+    },
+  ],
+};
+
+const mathsSubject = SubjectResult(
+  subjectName: 'Mathematics',
+  maxMarks: 100,
+  passingMarks: 35,
+  isAbsent: false,
+  obtainedMarks: 92.5,
+  verifiedBy: 'R. Nair',
+);
+const physicsAbsent = SubjectResult(subjectName: 'Physics', maxMarks: 100, passingMarks: 35, isAbsent: true);
+
+const publishedCard = ResultCard(
+  examId: 'e1',
+  examName: 'Term 1',
+  totalObtained: 180,
+  totalMax: 200,
+  percentage: 90,
+  gradeName: 'A1',
+  isPassed: true,
+  publishedAt: '2026-10-20T08:30:00.000Z',
+  subjects: [mathsSubject, physicsAbsent],
+);
+
+/// What staff read for an exam whose result is not published: as the marks stand.
+const liveCard = ResultCard(
+  examId: 'e2',
+  examName: 'Term 2',
+  totalObtained: 40,
+  totalMax: 100,
+  percentage: 40,
+  subjects: [
+    SubjectResult(subjectName: 'Mathematics', maxMarks: 100, passingMarks: 35, isAbsent: false, obtainedMarks: 40),
+  ],
+);

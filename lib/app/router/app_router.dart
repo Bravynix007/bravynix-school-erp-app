@@ -27,6 +27,7 @@ import 'package:bravynix_school_erp/features/exams/presentation/view/exams_page.
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_to_verify_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_form_page.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/student_results_page.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/component_gallery_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_band_form_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_bands_page.dart';
@@ -100,6 +101,9 @@ String? datesheetRedirect(Object? extra) => extra is Exam ? null : AppRoutes.exa
 
 /// The results need the exam the list passes as `extra`; opened any other way they go back to the exams.
 String? examResultsRedirect(Object? extra) => extra is Exam ? null : AppRoutes.exams;
+
+/// A student's results for staff need the student the profile passes as `extra`; opened any other way they go back home.
+String? studentResultsRedirect(Object? extra) => extra is StudentResultsArgs ? null : AppRoutes.home;
 
 /// The marks of a paper need the paper the screen that opens them passes as `extra`; opened any other way they go back
 /// home.
@@ -278,6 +282,12 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.datesheet,
         redirect: (_, state) => datesheetRedirect(state.extra),
         builder: (_, state) => DatesheetPage(exam: state.extra! as Exam),
+      ),
+      GoRoute(path: AppRoutes.childResults, builder: (_, _) => const ChildResultsPage()),
+      GoRoute(
+        path: AppRoutes.studentResults,
+        redirect: (_, state) => studentResultsRedirect(state.extra),
+        builder: (_, state) => StudentResultsPage(args: state.extra! as StudentResultsArgs),
       ),
       GoRoute(
         path: AppRoutes.examResults,

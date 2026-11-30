@@ -73,4 +73,32 @@ abstract final class ResultModels {
       blockers: [for (final blocker in jsonList(json['blockers'])) ?_blocker(blocker)],
     );
   }
+
+  static SubjectResult _subject(Object? raw) {
+    final json = jsonObject(raw);
+    return SubjectResult(
+      subjectName: json['subject'] as String,
+      maxMarks: (json['maxMarks'] as num).toInt(),
+      passingMarks: (json['passingMarks'] as num).toInt(),
+      isAbsent: json['isAbsent'] as bool,
+      obtainedMarks: (json['obtainedMarks'] as num?)?.toDouble(),
+      verifiedBy: json['verifiedBy'] as String?,
+    );
+  }
+
+  /// EXM-23: the cards of one student, whatever the year.
+  static List<ResultCard> cards(Object? raw) => [
+    for (final card in jsonList(jsonObject(raw)['results']))
+      ResultCard(
+        examId: jsonObject(jsonObject(card)['exam'])['id'] as String,
+        examName: jsonObject(jsonObject(card)['exam'])['name'] as String,
+        totalObtained: (jsonObject(card)['totalObtained'] as num).toDouble(),
+        totalMax: (jsonObject(card)['totalMax'] as num).toDouble(),
+        percentage: (jsonObject(card)['percentage'] as num).toDouble(),
+        gradeName: jsonObject(card)['gradeName'] as String?,
+        isPassed: jsonObject(card)['isPassed'] as bool?,
+        publishedAt: jsonObject(card)['publishedAt'] as String?,
+        subjects: [for (final subject in jsonList(jsonObject(card)['subjects'])) _subject(subject)],
+      ),
+  ];
 }

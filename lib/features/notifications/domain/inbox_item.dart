@@ -28,6 +28,7 @@ enum NotificationTargetType {
   diary(2),
   event(3),
   exam(4),
+  result(5),
   marksSheet(9);
 
   new(this.code);
