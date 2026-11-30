@@ -21,6 +21,7 @@ import 'package:bravynix_school_erp/features/events/presentation/view/events_pag
 import 'package:bravynix_school_erp/features/exams/domain/exam.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/datesheet_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exam_form_page.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/exam_results_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exam_schedule_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exams_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_of_notice_page.dart';
@@ -97,6 +98,9 @@ String? examFormRedirect(Object? extra) => extra is ExamFormArgs ? null : AppRou
 
 /// The datesheet needs the exam the list passes as `extra`; opened any other way it goes back to the exams.
 String? datesheetRedirect(Object? extra) => extra is Exam ? null : AppRoutes.exams;
+
+/// The results need the exam the list passes as `extra`; opened any other way they go back to the exams.
+String? examResultsRedirect(Object? extra) => extra is Exam ? null : AppRoutes.exams;
 
 /// The marks of a paper need the paper the screen that opens them passes as `extra`; opened any other way they go back
 /// home.
@@ -279,6 +283,11 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.datesheet,
         redirect: (_, state) => datesheetRedirect(state.extra),
         builder: (_, state) => DatesheetPage(exam: state.extra! as Exam),
+      ),
+      GoRoute(
+        path: AppRoutes.examResults,
+        redirect: (_, state) => examResultsRedirect(state.extra),
+        builder: (_, state) => ExamResultsPage(exam: state.extra! as Exam),
       ),
       GoRoute(
         path: AppRoutes.examPaperForm,

@@ -7350,6 +7350,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There is no Institution to add an event to.'**
   String get errorEventNoInstitutions;
+
+  /// No description provided for @examResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get examResults;
+
+  /// No description provided for @resultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam results'**
+  String get resultsTitle;
+
+  /// No description provided for @resultsChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a section'**
+  String get resultsChooseTitle;
+
+  /// No description provided for @resultsChooseMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A result is published one section at a time. Choose a section to see its students.'**
+  String get resultsChooseMessage;
+
+  /// No description provided for @resultsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No students to show'**
+  String get resultsEmptyTitle;
+
+  /// No description provided for @resultsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No student is placed in this section on the days of its papers.'**
+  String get resultsEmptyMessage;
+
+  /// No description provided for @resultsNoPapersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add its papers on the datesheet first, then come back for its results.'**
+  String get resultsNoPapersMessage;
+
+  /// No description provided for @resultsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{passed} of {total} students passed'**
+  String resultsSummary(int passed, int total);
+
+  /// No description provided for @resultsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Class average: {percentage}%'**
+  String resultsAverage(String percentage);
+
+  /// No description provided for @resultsStudentMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks: {obtained}/{total}, Percentage: {percentage}%'**
+  String resultsStudentMarks(String obtained, String total, String percentage);
+
+  /// No description provided for @resultsNoMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'No marks yet'**
+  String get resultsNoMarks;
+
+  /// No description provided for @resultsPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get resultsPassed;
+
+  /// No description provided for @resultsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get resultsFailed;
+
+  /// No description provided for @resultsGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade {grade}'**
+  String resultsGrade(String grade);
+
+  /// No description provided for @resultsPublishedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Published on {date}'**
+  String resultsPublishedOn(String date);
+
+  /// No description provided for @resultsPublishedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents of this section can see their child\'s result.'**
+  String get resultsPublishedNote;
+
+  /// No description provided for @resultsBlockerNoPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'This section has no paper in this exam. Add its papers on the datesheet first.'**
+  String get resultsBlockerNoPapers;
+
+  /// No description provided for @resultsBlockerNoGradeBands.
+  ///
+  /// In en, this message translates to:
+  /// **'The school has no grade bands, so a result would carry no grade. Add them under Grade bands in School setup.'**
+  String get resultsBlockerNoGradeBands;
+
+  /// No description provided for @resultsBlockerSheets.
+  ///
+  /// In en, this message translates to:
+  /// **'These papers are not verified yet:'**
+  String get resultsBlockerSheets;
+
+  /// No description provided for @resultsBlockerPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'{subject}: {status}'**
+  String resultsBlockerPaper(String subject, String status);
+
+  /// No description provided for @resultsPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish result'**
+  String get resultsPublish;
+
+  /// No description provided for @resultsPublishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish this result?'**
+  String get resultsPublishTitle;
+
+  /// No description provided for @resultsPublishMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The marks are frozen as they are now, and the parents of this section are told. You can withdraw the result later if there is a mistake.'**
+  String get resultsPublishMessage;
+
+  /// No description provided for @resultsWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw result'**
+  String get resultsWithdraw;
+
+  /// No description provided for @resultsWithdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this result?'**
+  String get resultsWithdrawTitle;
+
+  /// No description provided for @resultsWithdrawMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents stop seeing it at once and are not told. The reason is kept in the audit log.'**
+  String get resultsWithdrawMessage;
+
+  /// No description provided for @resultsWithdrawReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get resultsWithdrawReason;
+
+  /// No description provided for @resultsWithdrawTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Say why the result is withdrawn.'**
+  String get resultsWithdrawTooShort;
+
+  /// No description provided for @resultsPublishedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Result published'**
+  String get resultsPublishedDone;
+
+  /// No description provided for @resultsWithdrawnDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Result withdrawn'**
+  String get resultsWithdrawnDone;
+
+  /// No description provided for @errorResultsNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This exam or section could not be found. It may have been removed.'**
+  String get errorResultsNotFound;
+
+  /// No description provided for @errorResultsAlreadyPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'This section\'s result is already published.'**
+  String get errorResultsAlreadyPublished;
+
+  /// No description provided for @errorResultsNoPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'This section has no paper in this exam.'**
+  String get errorResultsNoPapers;
+
+  /// No description provided for @errorResultsSheetsNotLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Some papers are not verified yet, so the result cannot be published.'**
+  String get errorResultsSheetsNotLocked;
+
+  /// No description provided for @errorResultsNoGradeBands.
+  ///
+  /// In en, this message translates to:
+  /// **'The school has no grade bands, so the result cannot be published.'**
+  String get errorResultsNoGradeBands;
+
+  /// No description provided for @errorResultsWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'This result was already withdrawn.'**
+  String get errorResultsWithdrawn;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

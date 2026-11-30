@@ -315,6 +315,43 @@ void main() {
     verify(() => bloc.add(const ListRequested())).called(1);
   });
 
+  testWidgets("Results opens that exam's results", (tester) async {
+    final opened = <Object?>[];
+    when(() => bloc.state).thenReturn(const ListLoaded<Exam>([termOne, termTwo]));
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => view()),
+        GoRoute(
+          path: AppRoutes.examResults,
+          builder: (_, routeState) {
+            opened.add(routeState.extra);
+            return const Text('results');
+          },
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('exam.results.e2')));
+    await tester.pumpAndSettle();
+    expect(opened.single, termTwo);
+  });
+
+  testWidgets("while a change is on its way, no exam's results open", (tester) async {
+    await pump(tester, const ListLoaded<Exam>([termOne], busyId: 'e1'));
+    final button = tester.widget<OutlinedButton>(
+      find.descendant(of: find.byKey(const ValueKey('exam.results.e1')), matching: find.byType(OutlinedButton)),
+    );
+    expect(button.onPressed, isNull);
+  });
+
   testWidgets("while a change is on its way, no exam's datesheet opens", (tester) async {
     await pump(tester, const ListLoaded<Exam>([termOne], busyId: 'e1'));
     final button = tester.widget<OutlinedButton>(
