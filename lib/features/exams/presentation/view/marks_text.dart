@@ -5,9 +5,14 @@ import 'package:bravynix_school_erp/features/exams/presentation/bloc/marks_sheet
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 
 /// Whether the refusal is the whole sheet being out of date or closed: the marks on screen are not what the server
-/// holds, so the person reads them again.
+/// holds, so the person reads them again. The form checks every student on screen has marks before it submits or
+/// locks, so the server's MARKS_INCOMPLETE means the roll has grown since the sheet was read: the new student shows
+/// only once it is read again.
 bool marksNeedReading(ApiFailure failure) =>
-    failure.code == 'VERSION_CONFLICT' || failure.code == 'SHEET_NOT_EDITABLE' || failure.code == 'INVALID_STATE';
+    failure.code == 'VERSION_CONFLICT' ||
+    failure.code == 'SHEET_NOT_EDITABLE' ||
+    failure.code == 'INVALID_STATE' ||
+    failure.code == 'MARKS_INCOMPLETE';
 
 /// Copy for what EXM-11 to EXM-13, EXM-15, EXM-16 and EXM-24 refuse with (API design 10.14, 10.15): a save with nothing to save, a mark above the
 /// maximum, students still without marks, a sheet that is locked or cancelled, a teacher who is not the paper's, and 404
