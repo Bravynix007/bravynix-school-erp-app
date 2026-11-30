@@ -1152,6 +1152,111 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marksReload => 'Read the marks again';
 
   @override
+  String get marksVerifyTitle => 'Marks to verify';
+
+  @override
+  String get marksVerifyFilter => 'Show';
+
+  @override
+  String get marksVerifyToVerify => 'To verify';
+
+  @override
+  String get marksVerifyEmptyTitle => 'No sheets here';
+
+  @override
+  String get marksVerifyEmptyMessage =>
+      'No marks sheet is in this state. Sheets teachers submit for checking appear under To verify.';
+
+  @override
+  String marksVerifyPaperDay(String day) {
+    return 'Paper on $day';
+  }
+
+  @override
+  String marksVerifyStudents(int count, int absent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students',
+      one: '1 student',
+    );
+    return '$_temp0, $absent absent';
+  }
+
+  @override
+  String marksVerifyEnteredBy(String name) {
+    return 'Entered by $name';
+  }
+
+  @override
+  String marksVerifySubmittedBy(String name, String when) {
+    return 'Submitted by $name on $when';
+  }
+
+  @override
+  String get marksLock => 'Verify and lock';
+
+  @override
+  String get marksLockTitle => 'Lock this sheet?';
+
+  @override
+  String get marksLockMessage =>
+      'The marks become final and your name is shown as the one who verified them. Only the Society Owner can open the sheet again.';
+
+  @override
+  String get marksLockedDone => 'Sheet locked';
+
+  @override
+  String get marksSaveBeforeLock => 'Save your changes before you lock the sheet.';
+
+  @override
+  String get marksCancelSheet => 'Cancel sheet';
+
+  @override
+  String get marksCancelTitle => 'Cancel this sheet?';
+
+  @override
+  String get marksCancelMessage =>
+      'The marks are kept in the record, and the paper starts again with a blank sheet. A sheet that is locked cannot be cancelled.';
+
+  @override
+  String get marksCancelReason => 'Why is it cancelled?';
+
+  @override
+  String get marksCancelReasonShort => 'Say why the sheet is cancelled.';
+
+  @override
+  String get marksCancelConfirm => 'Cancel sheet';
+
+  @override
+  String get marksKeep => 'Keep sheet';
+
+  @override
+  String get marksCancelledDone => 'Sheet cancelled';
+
+  @override
+  String get marksUnlock => 'Unlock sheet';
+
+  @override
+  String get marksUnlockTitle => 'Unlock this sheet?';
+
+  @override
+  String get marksUnlockMessage =>
+      'The sheet goes back to Submitted so the marks can be corrected, and an admin locks it again. It cannot be unlocked while the section\'s result is published.';
+
+  @override
+  String get marksUnlockReason => 'Why is it unlocked?';
+
+  @override
+  String get marksUnlockReasonShort => 'Say why the sheet is unlocked.';
+
+  @override
+  String get marksUnlockConfirm => 'Unlock';
+
+  @override
+  String get marksUnlockedDone => 'Sheet unlocked';
+
+  @override
   String get errorMarksNone => 'Enter marks for at least one student, or mark a student Absent.';
 
   @override
@@ -1178,6 +1283,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorMarksAboveMax => 'A mark is above the most this paper is marked out of.';
+
+  @override
+  String get errorMarksStateChanged =>
+      'This sheet is not where it was when you opened it. Read it again to see where it stands.';
+
+  @override
+  String get errorMarksResultPublished =>
+      'The result of this section is published, so its marks cannot be unlocked. Withdraw the published result first.';
 
   @override
   String get errorMarksNotEditable => 'This sheet is locked or cancelled and can no longer be changed.';

@@ -72,3 +72,50 @@ Map<String, Object?> sheetJson({
         {'studentEnrolmentId': 'n3', 'isAbsent': false, 'obtainedMarks': 87.5, 'remarks': null},
       ],
 };
+
+/// A row of EXM-17: Mathematics of Class 1 · Section A, submitted by Anna Rao.
+Map<String, Object?> sheetSummaryJson({
+  String id = 'm1',
+  int status = 2,
+  String paperId = 'p1',
+  String subject = 'Mathematics',
+  String? submittedAt = '2026-08-12T05:00:00.000Z',
+}) => {
+  'id': id,
+  'version': 3,
+  'institutionId': 'i1',
+  'sheetStatus': status,
+  'exam': {'id': 'e1', 'name': 'Term 1'},
+  'paper': {
+    'id': paperId,
+    'subject': {'id': 'u1', 'name': subject},
+    'sectionId': 'sec1',
+    'sectionName': 'Section A',
+    'className': 'Class 1',
+    'examDate': '2026-08-10',
+    'maxMarks': 100,
+    'passingMarks': 35,
+  },
+  'enteredBy': {'id': 'p2', 'displayName': 'Anna Rao'},
+  'submittedAt': submittedAt,
+  'submittedBy': submittedAt == null ? null : {'id': 'p2', 'displayName': 'Anna Rao'},
+  'studentCount': 30,
+  'absentCount': 2,
+};
+
+const submittedMaths = SheetSummary(
+  id: 'm1',
+  paperId: 'p1',
+  version: 3,
+  status: SheetStatus.submitted,
+  examName: 'Term 1',
+  subjectName: 'Mathematics',
+  examDate: '2026-08-10',
+  maxMarks: 100,
+  studentCount: 30,
+  absentCount: 2,
+  sectionLabel: 'Class 1 · Section A',
+  enteredBy: 'Anna Rao',
+  submittedAt: '2026-08-12T05:00:00.000Z',
+  submittedBy: 'Anna Rao',
+);

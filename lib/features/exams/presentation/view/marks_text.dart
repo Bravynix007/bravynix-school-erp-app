@@ -6,9 +6,10 @@ import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 
 /// Whether the refusal is the whole sheet being out of date or closed: the marks on screen are not what the server
 /// holds, so the person reads them again.
-bool marksNeedReading(ApiFailure failure) => failure.code == 'VERSION_CONFLICT' || failure.code == 'SHEET_NOT_EDITABLE';
+bool marksNeedReading(ApiFailure failure) =>
+    failure.code == 'VERSION_CONFLICT' || failure.code == 'SHEET_NOT_EDITABLE' || failure.code == 'INVALID_STATE';
 
-/// Copy for what EXM-11 to EXM-13 refuse with (API design 10.14, 10.15): a save with nothing to save, a mark above the
+/// Copy for what EXM-11 to EXM-13, EXM-15, EXM-16 and EXM-24 refuse with (API design 10.14, 10.15): a save with nothing to save, a mark above the
 /// maximum, students still without marks, a sheet that is locked or cancelled, a teacher who is not the paper's, and 404
 /// for a paper out of reach; the rest reads as everywhere else. A refusal that names marks (`mark.<enrolment ID>`) is
 /// summed up here, and each is said under its student by [marksFieldError].
@@ -25,6 +26,8 @@ String marksErrorText(AppLocalizations l10n, ApiFailure failure) {
     'MARKS_INCOMPLETE' => l10n.errorMarksIncomplete((failure.details['missing'] as num?)?.toInt() ?? 0),
     'MARKS_ABOVE_MAX' => l10n.errorMarksAboveMax,
     'SHEET_NOT_EDITABLE' => l10n.errorMarksNotEditable,
+    'INVALID_STATE' => l10n.errorMarksStateChanged,
+    'RESULT_PUBLISHED' => l10n.errorMarksResultPublished,
     'STUDENT_NOT_IN_SECTION' => l10n.errorMarksNotInSection,
     'NOT_ASSIGNED' => l10n.errorMarksNotAssigned,
     _ => apiErrorText(l10n, failure, notFound: l10n.errorMarksPaperNotFound),

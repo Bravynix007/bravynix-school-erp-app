@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/features/exams/data/marks_sheet_models.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheets_repository.dart';
@@ -28,4 +29,29 @@ class MarksSheetsRepositoryImpl implements MarksSheetsRepository {
     body: {'version': version},
     parse: MarksSheetModels.sheet,
   );
+
+  @override
+  Future<List<SheetSummary>> sheets(String institutionId, {required SheetStatus status}) => _api.data(
+    'marks-sheets',
+    query: {'institutionId': institutionId, 'status': status.code},
+    parse: (raw) => [for (final sheet in jsonList(raw)) MarksSheetModels.summary(sheet)],
+  );
+
+  Future<MarksSheet> _move(String sheetId, String step, Map<String, Object?> body) => _api.data(
+    'marks-sheets/${Uri.encodeComponent(sheetId)}/$step',
+    method: HttpMethod.post,
+    body: body,
+    parse: MarksSheetModels.sheet,
+  );
+
+  @override
+  Future<MarksSheet> lock(String sheetId, int version) => _move(sheetId, 'lock', {'version': version});
+
+  @override
+  Future<MarksSheet> cancel(String sheetId, int version, String reason) =>
+      _move(sheetId, 'cancel', {'version': version, 'reason': reason});
+
+  @override
+  Future<MarksSheet> unlock(String sheetId, int version, String reason) =>
+      _move(sheetId, 'unlock', {'version': version, 'reason': reason});
 }

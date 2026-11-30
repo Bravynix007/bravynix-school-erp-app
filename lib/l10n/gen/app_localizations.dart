@@ -2125,6 +2125,180 @@ abstract class AppLocalizations {
   /// **'Read the marks again'**
   String get marksReload;
 
+  /// No description provided for @marksVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks to verify'**
+  String get marksVerifyTitle;
+
+  /// No description provided for @marksVerifyFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get marksVerifyFilter;
+
+  /// No description provided for @marksVerifyToVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'To verify'**
+  String get marksVerifyToVerify;
+
+  /// No description provided for @marksVerifyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No sheets here'**
+  String get marksVerifyEmptyTitle;
+
+  /// No description provided for @marksVerifyEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No marks sheet is in this state. Sheets teachers submit for checking appear under To verify.'**
+  String get marksVerifyEmptyMessage;
+
+  /// No description provided for @marksVerifyPaperDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper on {day}'**
+  String marksVerifyPaperDay(String day);
+
+  /// No description provided for @marksVerifyStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 student} other{{count} students}}, {absent} absent'**
+  String marksVerifyStudents(int count, int absent);
+
+  /// No description provided for @marksVerifyEnteredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered by {name}'**
+  String marksVerifyEnteredBy(String name);
+
+  /// No description provided for @marksVerifySubmittedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted by {name} on {when}'**
+  String marksVerifySubmittedBy(String name, String when);
+
+  /// No description provided for @marksLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify and lock'**
+  String get marksLock;
+
+  /// No description provided for @marksLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock this sheet?'**
+  String get marksLockTitle;
+
+  /// No description provided for @marksLockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The marks become final and your name is shown as the one who verified them. Only the Society Owner can open the sheet again.'**
+  String get marksLockMessage;
+
+  /// No description provided for @marksLockedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet locked'**
+  String get marksLockedDone;
+
+  /// No description provided for @marksSaveBeforeLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your changes before you lock the sheet.'**
+  String get marksSaveBeforeLock;
+
+  /// No description provided for @marksCancelSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel sheet'**
+  String get marksCancelSheet;
+
+  /// No description provided for @marksCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this sheet?'**
+  String get marksCancelTitle;
+
+  /// No description provided for @marksCancelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The marks are kept in the record, and the paper starts again with a blank sheet. A sheet that is locked cannot be cancelled.'**
+  String get marksCancelMessage;
+
+  /// No description provided for @marksCancelReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is it cancelled?'**
+  String get marksCancelReason;
+
+  /// No description provided for @marksCancelReasonShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Say why the sheet is cancelled.'**
+  String get marksCancelReasonShort;
+
+  /// No description provided for @marksCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel sheet'**
+  String get marksCancelConfirm;
+
+  /// No description provided for @marksKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep sheet'**
+  String get marksKeep;
+
+  /// No description provided for @marksCancelledDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet cancelled'**
+  String get marksCancelledDone;
+
+  /// No description provided for @marksUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock sheet'**
+  String get marksUnlock;
+
+  /// No description provided for @marksUnlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock this sheet?'**
+  String get marksUnlockTitle;
+
+  /// No description provided for @marksUnlockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The sheet goes back to Submitted so the marks can be corrected, and an admin locks it again. It cannot be unlocked while the section\'s result is published.'**
+  String get marksUnlockMessage;
+
+  /// No description provided for @marksUnlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is it unlocked?'**
+  String get marksUnlockReason;
+
+  /// No description provided for @marksUnlockReasonShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Say why the sheet is unlocked.'**
+  String get marksUnlockReasonShort;
+
+  /// No description provided for @marksUnlockConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get marksUnlockConfirm;
+
+  /// No description provided for @marksUnlockedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet unlocked'**
+  String get marksUnlockedDone;
+
   /// No description provided for @errorMarksNone.
   ///
   /// In en, this message translates to:
@@ -2148,6 +2322,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A mark is above the most this paper is marked out of.'**
   String get errorMarksAboveMax;
+
+  /// No description provided for @errorMarksStateChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This sheet is not where it was when you opened it. Read it again to see where it stands.'**
+  String get errorMarksStateChanged;
+
+  /// No description provided for @errorMarksResultPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'The result of this section is published, so its marks cannot be unlocked. Withdraw the published result first.'**
+  String get errorMarksResultPublished;
 
   /// No description provided for @errorMarksNotEditable.
   ///

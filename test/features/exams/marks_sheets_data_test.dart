@@ -116,6 +116,51 @@ void main() {
       expect(adapter.requests.single.data, {'version': 2});
     });
 
+    test("lists an Institution's sheets by status with EXM-17", () async {
+      final (:repository, :adapter) = build(
+        () => okReply([sheetSummaryJson(), sheetSummaryJson(id: 'm2', paperId: 'p2')]),
+      );
+      final sheets = await repository.sheets('i1', status: SheetStatus.submitted);
+      expect(sheets.first, submittedMaths);
+      expect(sheets.map((sheet) => sheet.paperId), ['p1', 'p2']);
+      expect(adapter.requests.single.method, 'GET');
+      expect(adapter.paths, ['/v1/marks-sheets']);
+      expect(adapter.requests.single.uri.queryParameters, {'institutionId': 'i1', 'status': '2'});
+    });
+
+    test('reads a listed sheet that has no section names or submitter, as a Draft has none', () {
+      final json = sheetSummaryJson(status: 1, submittedAt: null);
+      (json['paper']! as Map<String, Object?>)
+        ..remove('sectionName')
+        ..remove('className');
+      json['enteredBy'] = null;
+      final sheet = MarksSheetModels.summary(json);
+      expect(sheet.status, SheetStatus.draft);
+      expect([sheet.sectionLabel, sheet.enteredBy, sheet.submittedAt, sheet.submittedBy], everyElement(isNull));
+    });
+
+    test(
+      'locks, cancels and unlocks a sheet with EXM-15, EXM-16 and EXM-24, sending the version and the reason',
+      () async {
+        final (:repository, :adapter) = build(() => okReply(sheetJson(status: 3, version: 4, lockedBy: 'Priya Nair')));
+        final locked = await repository.lock('m1', 3);
+        expect(locked.info!.status, SheetStatus.locked);
+        await repository.cancel('m1', 3, 'Wrong paper');
+        await repository.unlock('m1', 4, 'A mark was wrong');
+        expect(adapter.requests.map((request) => request.method), ['POST', 'POST', 'POST']);
+        expect(adapter.paths, [
+          '/v1/marks-sheets/m1/lock',
+          '/v1/marks-sheets/m1/cancel',
+          '/v1/marks-sheets/m1/unlock',
+        ]);
+        expect(adapter.requests.map((request) => request.data), [
+          {'version': 3},
+          {'version': 3, 'reason': 'Wrong paper'},
+          {'version': 4, 'reason': 'A mark was wrong'},
+        ]);
+      },
+    );
+
     test('turns a refusal into an ApiFailure with the lines it names and what is missing', () async {
       final (:repository, adapter: _) = build(
         () => errorReply(

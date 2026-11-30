@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/marks_sheet_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
@@ -20,11 +21,16 @@ void main() {
   setUpAll(() => registerFallbackValue(<MarkLine>[]));
   setUp(() => repository = MockMarksSheetsRepository());
 
-  Future<void> pump(WidgetTester tester, {double textScale = 1, Size size = const Size(400, 1800)}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    RoleCode role = RoleCode.teacherStaff,
+    double textScale = 1,
+    Size size = const Size(400, 1800),
+  }) async {
     await tester.pumpAppScaled(
       BlocProvider(
         create: (_) => MarksSheetBloc(repository, 'p1')..add(const MarksSheetRequested()),
-        child: const MarksSheetView(args: args),
+        child: MarksSheetView(args: args, role: role),
       ),
       textScale: textScale,
       size: size,
@@ -312,6 +318,213 @@ void main() {
       await tester.tap(find.text('Submit'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('marks.error')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(clippedParagraphs(tester, unbreakable: 320 - 6 * 16), isEmpty);
+    });
+  });
+
+  group('verifying, for an Owner or an Admin', () {
+    Future<void> pumpAdmin(WidgetTester tester, {RoleCode role = RoleCode.institutionAdmin}) =>
+        pump(tester, role: role);
+
+    testWidgets('a Submitted sheet is locked, not submitted again, and Save changes is the second button', (
+      tester,
+    ) async {
+      reads(sheetOf(SheetStatus.submitted, version: 3));
+      await pumpAdmin(tester);
+      expect(find.text('Verify and lock'), findsOneWidget);
+      expect(find.text('Save changes'), findsOneWidget);
+      expect(find.text('Submit'), findsNothing);
+      expect(find.byKey(const Key('marks.cancel')), findsOneWidget);
+    });
+
+    testWidgets('a teacher sees no lock and no cancel on a Submitted sheet', (tester) async {
+      reads(sheetOf(SheetStatus.submitted));
+      await pump(tester);
+      expect(find.text('Verify and lock'), findsNothing);
+      expect(find.byKey(const Key('marks.cancel')), findsNothing);
+      expect(find.text('Save changes'), findsOneWidget);
+    });
+
+    testWidgets('Verify and lock asks first, then locks and shows who verified it', (tester) async {
+      reads(sheetOf(SheetStatus.submitted, version: 3));
+      when(
+        () => repository.lock('m1', 3),
+      ).thenAnswer((_) async => sheetOf(SheetStatus.locked, version: 4, lockedBy: 'Priya Nair'));
+      await pumpAdmin(tester);
+      await tester.tap(find.text('Verify and lock'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lock this sheet?'), findsOneWidget);
+      verifyNever(() => repository.lock(any(), any()));
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      verifyNever(() => repository.lock(any(), any()));
+      await tester.tap(find.text('Verify and lock'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Verify and lock')));
+      await tester.pumpAndSettle();
+      verify(() => repository.lock('m1', 3)).called(1);
+      expect(find.text('Sheet locked'), findsOneWidget);
+      expect(find.text('Verified by Priya Nair'), findsOneWidget);
+      expect(find.text('Verify and lock'), findsNothing);
+    });
+
+    testWidgets('a change not saved yet must be saved before the sheet is locked', (tester) async {
+      reads(sheetOf(SheetStatus.submitted, version: 3));
+      await pumpAdmin(tester);
+      expect(find.byKey(const Key('marks.saveFirst')), findsNothing);
+      await tester.enterText(field('n1'), '41');
+      await tester.pump();
+      expect(find.byKey(const Key('marks.saveFirst')), findsOneWidget);
+      expect(find.text('Save your changes before you lock the sheet.'), findsOneWidget);
+      await tester.tap(find.text('Verify and lock'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Lock this sheet?'), findsNothing);
+      // Typing the saved marks back, or an Absent switch put back, is no change.
+      await tester.enterText(field('n1'), '40');
+      await tester.pump();
+      expect(find.byKey(const Key('marks.saveFirst')), findsNothing);
+      await tester.tap(absent('n1'));
+      await tester.pump();
+      expect(find.byKey(const Key('marks.saveFirst')), findsOneWidget);
+    });
+
+    testWidgets('says why a lock was refused, with a reload when the sheet moved on', (tester) async {
+      reads(sheetOf(SheetStatus.submitted, version: 3));
+      when(
+        () => repository.lock('m1', 3),
+      ).thenThrow(const ApiFailure(statusCode: 409, code: 'VERSION_CONFLICT', message: 'x'));
+      await pumpAdmin(tester);
+      await tester.tap(find.text('Verify and lock'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Verify and lock')));
+      await tester.pumpAndSettle();
+      expect(find.text('Someone else changed this. Your changes were not saved.'), findsOneWidget);
+      expect(find.byKey(const Key('marks.reload')), findsOneWidget);
+    });
+
+    testWidgets('Cancel sheet asks for a reason, sends it, and starts the paper over with a blank sheet', (
+      tester,
+    ) async {
+      var cancelled = false;
+      when(() => repository.sheet('p1')).thenAnswer((_) async => cancelled ? notStarted : sheetOf(SheetStatus.draft));
+      when(() => repository.cancel('m1', 1, 'Entered on the wrong paper')).thenAnswer((_) async {
+        cancelled = true;
+        return sheetOf(SheetStatus.cancelled);
+      });
+      await pumpAdmin(tester);
+      await tester.tap(find.byKey(const Key('marks.cancel')));
+      await tester.pumpAndSettle();
+      expect(find.text('Cancel this sheet?'), findsOneWidget);
+      // An empty reason is not sent.
+      await tester.tap(find.byKey(const Key('marksCancel.confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('Say why the sheet is cancelled.'), findsOneWidget);
+      verifyNever(() => repository.cancel(any(), any(), any()));
+      await tester.enterText(
+        find.descendant(of: find.byKey(const Key('marksCancel.reason')), matching: find.byType(TextField)),
+        '  Entered on the wrong paper  ',
+      );
+      await tester.tap(find.byKey(const Key('marksCancel.confirm')));
+      await tester.pumpAndSettle();
+      verify(() => repository.cancel('m1', 1, 'Entered on the wrong paper')).called(1);
+      expect(find.text('Sheet cancelled'), findsOneWidget);
+      expect(find.text('Not started'), findsOneWidget);
+      expect(typedIn(tester, 'n1'), '');
+      expect(find.byKey(const Key('marks.cancel')), findsNothing);
+    });
+
+    testWidgets('Keep sheet closes the reason and cancels nothing', (tester) async {
+      reads(sheetOf(SheetStatus.draft));
+      await pumpAdmin(tester);
+      await tester.tap(find.byKey(const Key('marks.cancel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('marksCancel.cancel')));
+      await tester.pumpAndSettle();
+      expect(find.text('Cancel this sheet?'), findsNothing);
+      verifyNever(() => repository.cancel(any(), any(), any()));
+    });
+
+    testWidgets('a sheet not started has nothing to cancel', (tester) async {
+      reads(notStarted);
+      await pumpAdmin(tester);
+      expect(find.byKey(const Key('marks.cancel')), findsNothing);
+    });
+
+    testWidgets('a Locked sheet gives an Admin nothing to press, and the Owner Unlock', (tester) async {
+      reads(sheetOf(SheetStatus.locked, version: 4, lockedBy: 'Priya Nair'));
+      await pumpAdmin(tester);
+      expect(find.text('Unlock sheet'), findsNothing);
+      expect(find.byKey(const Key('marks.cancel')), findsNothing);
+      await pumpAdmin(tester, role: RoleCode.societyOwner);
+      expect(find.text('Unlock sheet'), findsOneWidget);
+      expect(find.byKey(const Key('marks.cancel')), findsNothing);
+    });
+
+    testWidgets('the Owner unlocks with a reason, and the sheet is Submitted for the teacher to correct', (
+      tester,
+    ) async {
+      reads(sheetOf(SheetStatus.locked, version: 4, lockedBy: 'Priya Nair'));
+      when(
+        () => repository.unlock('m1', 4, 'A mark was wrong'),
+      ).thenAnswer((_) async => sheetOf(SheetStatus.submitted, version: 5));
+      await pumpAdmin(tester, role: RoleCode.societyOwner);
+      await tester.tap(find.text('Unlock sheet'));
+      await tester.pumpAndSettle();
+      expect(find.text('Unlock this sheet?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('marksUnlock.confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('Say why the sheet is unlocked.'), findsOneWidget);
+      await tester.enterText(
+        find.descendant(of: find.byKey(const Key('marksUnlock.reason')), matching: find.byType(TextField)),
+        'A mark was wrong',
+      );
+      await tester.tap(find.byKey(const Key('marksUnlock.confirm')));
+      await tester.pumpAndSettle();
+      verify(() => repository.unlock('m1', 4, 'A mark was wrong')).called(1);
+      expect(find.text('Sheet unlocked'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byKey(const Key('marks.status')), matching: find.text('Submitted')),
+        findsOneWidget,
+      );
+      // The Owner is an admin too: Verify and lock is there to lock it again.
+      expect(find.text('Verify and lock'), findsOneWidget);
+    });
+
+    testWidgets('says the result is published when the unlock is refused, and the sheet stays Locked', (tester) async {
+      reads(sheetOf(SheetStatus.locked, version: 4));
+      when(
+        () => repository.unlock('m1', 4, 'A mark was wrong'),
+      ).thenThrow(const ApiFailure(statusCode: 409, code: 'RESULT_PUBLISHED', message: 'x'));
+      await pumpAdmin(tester, role: RoleCode.societyOwner);
+      await tester.tap(find.text('Unlock sheet'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(of: find.byKey(const Key('marksUnlock.reason')), matching: find.byType(TextField)),
+        'A mark was wrong',
+      );
+      await tester.tap(find.byKey(const Key('marksUnlock.confirm')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('The result of this section is published'), findsOneWidget);
+      expect(find.byKey(const Key('marks.reload')), findsNothing);
+      expect(find.text('Unlock sheet'), findsOneWidget);
+    });
+
+    testWidgets('a Cancelled sheet is read only for everyone', (tester) async {
+      reads(sheetOf(SheetStatus.cancelled));
+      await pumpAdmin(tester, role: RoleCode.societyOwner);
+      expect(find.text('Unlock sheet'), findsNothing);
+      expect(find.text('Verify and lock'), findsNothing);
+      expect(find.byKey(const Key('marks.cancel')), findsNothing);
+    });
+
+    testWidgets('reads whole at a large text scale on a small phone', (tester) async {
+      reads(sheetOf(SheetStatus.submitted, version: 3));
+      await pump(tester, role: RoleCode.societyOwner, textScale: 2, size: const Size(320, 1800));
+      expect(tester.takeException(), isNull);
+      expect(clippedParagraphs(tester, unbreakable: 320 - 6 * 16), isEmpty);
+      await tester.tap(find.byKey(const Key('marks.cancel')));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(clippedParagraphs(tester, unbreakable: 320 - 6 * 16), isEmpty);
     });

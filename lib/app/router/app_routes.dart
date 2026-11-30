@@ -65,6 +65,7 @@ abstract final class AppRoutes {
 
   /// The marks of one paper (EXM-11 to EXM-13), which takes the paper and its names as the route's `extra`.
   static const marksSheet = '/exam-schedule/marks';
+  static const marksVerify = '/marks-verify';
 
   /// Attendance: the register of one section on one day, taken, corrected or voided (ATT-01 to ATT-06, ATT-09).
   static const attendance = '/attendance';

@@ -150,6 +150,11 @@ void main() {
       expect(find.byKey(const Key('home.quick.exams')), findsOneWidget);
     });
 
+    testWidgets("a parent's home has no marks to verify tile", (tester) async {
+      await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
+      expect(find.byKey(const Key('home.quick.marksVerify')), findsNothing);
+    });
+
     testWidgets("a parent's home has the diary tile, which reads their child's diary", (tester) async {
       await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
       expect(find.byKey(const Key('home.quick.diary')), findsOneWidget);
@@ -209,6 +214,35 @@ void main() {
         const AuthContext(role: RoleCode.institutionAdmin, societyId: 's1', societyName: 'North Trust'),
       );
       expect(find.byKey(const Key('home.quick.exams')), findsNothing);
+    });
+  });
+
+  group('the marks to verify tile', () {
+    Future<void> pumpAs(WidgetTester tester, AuthContext active) {
+      final session = _MockSessionBloc();
+      when(() => session.state).thenReturn(
+        SessionAuthenticated(AuthSession(person: testPerson, contexts: [active], activeContext: active)),
+      );
+      return tester.pumpApp(BlocProvider<SessionBloc>.value(value: session, child: const HomePage()));
+    }
+
+    setUp(() {
+      final blocks = MockBlocksRepository();
+      when(blocks.societyBlocks).thenAnswer((_) async => []);
+      getIt.registerSingleton<BlocksRepository>(blocks);
+    });
+    tearDown(getIt.reset);
+
+    testWidgets('is there for an Owner and an Admin, who check and lock the marks', (tester) async {
+      for (final role in [RoleCode.societyOwner, RoleCode.institutionAdmin]) {
+        await pumpAs(tester, AuthContext(role: role, societyId: 's1', societyName: 'North Trust'));
+        expect(find.byKey(const Key('home.quick.marksVerify')), findsOneWidget, reason: '$role');
+      }
+    });
+
+    testWidgets('is not there for a teacher, who enters marks from their papers', (tester) async {
+      await pumpAs(tester, const AuthContext(role: RoleCode.teacherStaff, societyId: 's1', societyName: 'North Trust'));
+      expect(find.byKey(const Key('home.quick.marksVerify')), findsNothing);
     });
   });
 

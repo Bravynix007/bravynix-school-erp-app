@@ -28,6 +28,8 @@ void main() {
       expect(text(422, 'STUDENT_NOT_IN_SECTION'), 'A student is not in this section on the day of the paper.');
       expect(text(409, 'VERSION_CONFLICT'), 'Someone else changed this. Your changes were not saved.');
       expect(text(403, 'FORBIDDEN'), "You don't have access to this.");
+      expect(text(409, 'INVALID_STATE'), contains('not where it was when you opened it'));
+      expect(text(409, 'RESULT_PUBLISHED'), contains('The result of this section is published'));
     });
 
     test('counts the students still without marks, from the refusal that names them', () {
@@ -75,11 +77,13 @@ void main() {
     test('is one that is out of date or closed', () {
       expect(marksNeedReading(refusal(409, 'VERSION_CONFLICT')), isTrue);
       expect(marksNeedReading(refusal(409, 'SHEET_NOT_EDITABLE')), isTrue);
+      expect(marksNeedReading(refusal(409, 'INVALID_STATE')), isTrue);
     });
 
     test('is not a mark that needs correcting', () {
       expect(marksNeedReading(refusal(422, 'MARKS_ABOVE_MAX')), isFalse);
       expect(marksNeedReading(refusal(403, 'NOT_ASSIGNED')), isFalse);
+      expect(marksNeedReading(refusal(409, 'RESULT_PUBLISHED')), isFalse);
     });
   });
 

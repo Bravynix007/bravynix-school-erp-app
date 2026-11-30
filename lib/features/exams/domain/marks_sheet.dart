@@ -100,3 +100,61 @@ class MarkEntry extends Equatable {
   @override
   List<Object?> get props => [enrolmentId, marks, isAbsent];
 }
+
+/// A sheet as the admin's list shows it (EXM-17): which paper and exam, who entered and submitted it, and how many
+/// students it holds.
+class SheetSummary extends Equatable {
+  const new({
+    required this.id,
+    required this.paperId,
+    required this.version,
+    required this.status,
+    required this.examName,
+    required this.subjectName,
+    required this.examDate,
+    required this.maxMarks,
+    required this.studentCount,
+    required this.absentCount,
+    this.sectionLabel,
+    this.enteredBy,
+    this.submittedAt,
+    this.submittedBy,
+  });
+
+  final String id;
+  final String paperId;
+  final int version;
+  final SheetStatus status;
+  final String examName;
+  final String subjectName;
+  final String examDate;
+  final int maxMarks;
+
+  /// The sheet's lines, and those that are Absent.
+  final int studentCount;
+  final int absentCount;
+
+  /// "Class 5 · A".
+  final String? sectionLabel;
+  final String? enteredBy;
+  final String? submittedAt;
+  final String? submittedBy;
+
+  @override
+  List<Object?> get props => [
+    id,
+    paperId,
+    version,
+    status,
+    examName,
+    subjectName,
+    examDate,
+    maxMarks,
+    studentCount,
+    absentCount,
+    sectionLabel,
+    enteredBy,
+    submittedAt,
+    submittedBy,
+  ];
+}
