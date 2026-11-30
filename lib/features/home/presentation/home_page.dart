@@ -71,6 +71,14 @@ class HomePage extends StatelessWidget {
                   label: l10n.timetableTitle,
                   onTap: () => context.push(AppRoutes.timetable),
                 ),
+              // A teacher reads the papers they mark and invigilate and a parent their child's datesheet.
+              if (active?.role == RoleCode.teacherStaff || active?.role == RoleCode.studentParent)
+                QuickAccessTile(
+                  key: const Key('home.quick.exams'),
+                  icon: Icons.assignment_outlined,
+                  label: l10n.examsTitle,
+                  onTap: () => context.push(AppRoutes.examSchedule),
+                ),
               // An Owner, an Admin or a teacher takes registers; a parent reads their child's calendar.
               if (active != null)
                 QuickAccessTile(

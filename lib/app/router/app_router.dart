@@ -21,6 +21,7 @@ import 'package:bravynix_school_erp/features/events/presentation/view/events_pag
 import 'package:bravynix_school_erp/features/exams/domain/exam.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/datesheet_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exam_form_page.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/exam_schedule_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exams_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_form_page.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/component_gallery_page.dart';
@@ -225,6 +226,10 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         builder: (_, state) => DiaryPage(day: state.uri.queryParameters['day']),
       ),
       GoRoute(path: AppRoutes.timetable, builder: (_, _) => const TimetablePage()),
+      GoRoute(
+        path: AppRoutes.examSchedule,
+        builder: (_, state) => ExamSchedulePage(examId: state.uri.queryParameters['examId']),
+      ),
       GoRoute(
         path: AppRoutes.sectionTimetable,
         redirect: (_, state) => sectionTimetableRedirect(state.extra),

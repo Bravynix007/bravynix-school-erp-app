@@ -1939,6 +1939,96 @@ abstract class AppLocalizations {
   /// **'Section'**
   String get datesheetFilterSection;
 
+  /// No description provided for @examScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam datesheet'**
+  String get examScheduleTitle;
+
+  /// No description provided for @myPapersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My papers and invigilation'**
+  String get myPapersTitle;
+
+  /// No description provided for @myPapersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No papers for you'**
+  String get myPapersEmptyTitle;
+
+  /// No description provided for @myPapersEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The papers you mark or invigilate this year show here as soon as the school adds them.'**
+  String get myPapersEmptyMessage;
+
+  /// No description provided for @errorMyPapersNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no staff record at this school, so there are no papers to show.'**
+  String get errorMyPapersNotFound;
+
+  /// No description provided for @paperExamLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam: {name}'**
+  String paperExamLine(String name);
+
+  /// No description provided for @paperDutyMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'You mark this paper'**
+  String get paperDutyMarks;
+
+  /// No description provided for @paperDutyInvigilate.
+  ///
+  /// In en, this message translates to:
+  /// **'You invigilate'**
+  String get paperDutyInvigilate;
+
+  /// No description provided for @childExamsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No exams yet'**
+  String get childExamsEmptyTitle;
+
+  /// No description provided for @childExamsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The school has not added an exam for this year.'**
+  String get childExamsEmptyMessage;
+
+  /// No description provided for @childExamFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam'**
+  String get childExamFilter;
+
+  /// No description provided for @childDatesheetNotOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Datesheet not out yet'**
+  String get childDatesheetNotOutTitle;
+
+  /// No description provided for @childDatesheetNotOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are told when the school publishes it.'**
+  String get childDatesheetNotOutMessage;
+
+  /// No description provided for @childDatesheetNoPapersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No papers for this class'**
+  String get childDatesheetNoPapersTitle;
+
+  /// No description provided for @childDatesheetNoPapersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The datesheet is out but has no paper for this child\'s class.'**
+  String get childDatesheetNoPapersMessage;
+
   /// No description provided for @datesheetDayDate.
   ///
   /// In en, this message translates to:

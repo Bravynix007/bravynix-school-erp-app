@@ -16,6 +16,17 @@ class ExamPapersRepositoryImpl implements ExamPapersRepository {
       _api.data(_papersOf(examId), query: {'sectionId': ?sectionId}, parse: ExamPaperModels.papers);
 
   @override
+  Future<List<ExamPaper>> papersOfChild(String examId, String studentId) =>
+      _api.data(_papersOf(examId), query: {'studentId': studentId}, parse: ExamPaperModels.papers);
+
+  @override
+  Future<List<MyPaper>> mine(String institutionId) => _api.data(
+    'exam-papers',
+    query: {'institutionId': institutionId, 'mine': true},
+    parse: ExamPaperModels.myPapers,
+  );
+
+  @override
   Future<ExamPaper> add(
     String examId, {
     required String sectionId,

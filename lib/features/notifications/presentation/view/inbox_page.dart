@@ -205,11 +205,12 @@ class _List extends StatelessWidget {
 }
 
 /// The screen a notice opens: an absent alert the child's attendance (it goes to guardians, who read the calendar), a
-/// diary entry the diary, an event the event.
+/// diary entry the diary, an event the event, an exam notice the exam datesheet.
 String? _locationOf(InboxItem item) => switch (item.target?.type) {
   NotificationTargetType.attendance => AppRoutes.attendanceCalendar,
   NotificationTargetType.diary => AppRoutes.diaryOn(item.target!.day),
   NotificationTargetType.event => AppRoutes.event(item.target!.id, studentId: item.studentId),
+  NotificationTargetType.exam => AppRoutes.examScheduleOf(item.target!.id),
   null => null,
 };
 
@@ -223,6 +224,7 @@ class _ItemCard extends StatelessWidget {
     NotificationCategory.attendance => Icons.fact_check_outlined,
     NotificationCategory.diary => Icons.menu_book_outlined,
     NotificationCategory.event => Icons.event_outlined,
+    NotificationCategory.exam => Icons.assignment_outlined,
     NotificationCategory.other => Icons.notifications_none,
   };
 

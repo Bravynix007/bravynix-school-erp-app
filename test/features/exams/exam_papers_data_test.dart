@@ -64,6 +64,17 @@ void main() {
       expect(paper.roomName, '12A');
     });
 
+    test("read a teacher's papers with their exam and duties, leaving out a duty they do not know", () {
+      final mine = ExamPaperModels.myPapers([
+        myPaperJson(),
+        myPaperJson(id: 'p2', duties: ['invigilator', 'something new']),
+      ]);
+      expect(mine.map((item) => item.paper.id), ['p1', 'p2']);
+      expect(mine.first.examName, 'Term 1');
+      expect(mine.first.duties, [PaperDuty.marks, PaperDuty.invigilate]);
+      expect(mine.last.duties, [PaperDuty.invigilate]);
+    });
+
     test('refuse an answer they cannot read instead of showing a wrong paper', () {
       expect(() => ExamPaperModels.paper('x'), throwsFormatException);
       expect(() => ExamPaperModels.papers({'a': 1}), throwsFormatException);
@@ -131,6 +142,19 @@ void main() {
   });
 
   group('repository', () {
+    test("lists a child's papers from EXM-05 by the child alone", () async {
+      final (:repository, :adapter) = build(() => okReply([paperJson(forParent: true)]));
+      final papers = await repository.papersOfChild('e1', 's1');
+      expect(papers.single.sectionName, isNull);
+      expect(adapter.requests.last.uri.toString(), 'http://api.test/v1/exams/e1/papers?studentId=s1');
+    });
+
+    test("lists the caller's own papers from EXM-10 for an Institution", () async {
+      final (:repository, :adapter) = build(() => okReply([myPaperJson()]));
+      expect((await repository.mine('i1')).single.duties, [PaperDuty.marks, PaperDuty.invigilate]);
+      expect(adapter.requests.last.uri.toString(), 'http://api.test/v1/exam-papers?institutionId=i1&mine=true');
+    });
+
     test('lists the papers of an exam from EXM-05, and of one section when it is named', () async {
       final (:repository, :adapter) = build(() => okReply([paperJson()]));
       expect(await repository.papers('e1'), [mathsPaper]);

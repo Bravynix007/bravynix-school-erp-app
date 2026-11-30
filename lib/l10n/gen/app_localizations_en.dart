@@ -1047,6 +1047,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get datesheetFilterSection => 'Section';
 
   @override
+  String get examScheduleTitle => 'Exam datesheet';
+
+  @override
+  String get myPapersTitle => 'My papers and invigilation';
+
+  @override
+  String get myPapersEmptyTitle => 'No papers for you';
+
+  @override
+  String get myPapersEmptyMessage =>
+      'The papers you mark or invigilate this year show here as soon as the school adds them.';
+
+  @override
+  String get errorMyPapersNotFound => 'You have no staff record at this school, so there are no papers to show.';
+
+  @override
+  String paperExamLine(String name) {
+    return 'Exam: $name';
+  }
+
+  @override
+  String get paperDutyMarks => 'You mark this paper';
+
+  @override
+  String get paperDutyInvigilate => 'You invigilate';
+
+  @override
+  String get childExamsEmptyTitle => 'No exams yet';
+
+  @override
+  String get childExamsEmptyMessage => 'The school has not added an exam for this year.';
+
+  @override
+  String get childExamFilter => 'Exam';
+
+  @override
+  String get childDatesheetNotOutTitle => 'Datesheet not out yet';
+
+  @override
+  String get childDatesheetNotOutMessage => 'You are told when the school publishes it.';
+
+  @override
+  String get childDatesheetNoPapersTitle => 'No papers for this class';
+
+  @override
+  String get childDatesheetNoPapersMessage => 'The datesheet is out but has no paper for this child\'s class.';
+
+  @override
   String datesheetDayDate(String day, String date) {
     return '$day, $date';
   }

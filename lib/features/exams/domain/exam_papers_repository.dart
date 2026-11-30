@@ -7,6 +7,14 @@ abstract class ExamPapersRepository {
   /// an exam out of the caller's reach.
   Future<List<ExamPaper>> papers(String examId, {String? sectionId});
 
+  /// EXM-05 for a parent: the papers of [examId] for the section of their child [studentId], `[]` until the datesheet is
+  /// published. 404 for another child or an exam of another Institution; 403 CHILD_ACCESS_BLOCKED.
+  Future<List<ExamPaper>> papersOfChild(String examId, String studentId);
+
+  /// EXM-10: the papers of the Institution's current year that the caller marks or invigilates, in the order they are
+  /// sat, whether or not the datesheet is published. 404 for a caller without a staff record.
+  Future<List<MyPaper>> mine(String institutionId);
+
   /// EXM-06: a paper of [subjectId] for [sectionId]. 400 OUT_OF_RANGE on a day the exam does not run, an end that is not
   /// after the start or passing marks above the maximum; 422 REFERENCE_INACTIVE, STAFF_NOT_AT_INSTITUTION,
   /// STAFF_BLOCKED and SUBJECT_NOT_TAUGHT; 409 DUPLICATE (the section has a paper of the subject), PAPER_OVERLAP,

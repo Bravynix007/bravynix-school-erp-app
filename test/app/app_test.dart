@@ -16,6 +16,8 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import '../helpers/attendance.dart';
 import '../helpers/diary.dart';
 import '../helpers/events.dart';
+import '../helpers/exam_papers.dart';
+import '../helpers/exams.dart';
 import '../helpers/fake_http.dart';
 import '../helpers/institutions.dart';
 import '../helpers/notifications.dart';
@@ -405,6 +407,13 @@ void main() {
             'Exercise 4.2, questions 1 to 5.',
             {'studentId': 's2', 'date': '2026-11-10'},
           ),
+          (
+            "an exam notice opens the exams of the child it is about, under that child's datesheet",
+            {'type': 4, 'id': 'e1'},
+            'exams',
+            'Exam datesheet',
+            {'studentId': 's2'},
+          ),
         ]) {
       testWidgets(name, (tester) async {
         final adapter = await start(
@@ -420,6 +429,7 @@ void main() {
             'notifications/n1/read' => okReply(inboxItemJson(isRead: true)),
             'students/s2/attendance' => okReply(calendarJson()),
             'diary-entries' => okReply([diaryJson()]),
+            'exams' => okReply([examJson()]),
             _ => okReply({
               'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': 'en'},
               'contexts': [
@@ -447,6 +457,53 @@ void main() {
         }
       });
     }
+
+    testWidgets('an exam notice shows the exam it names, not the one the datesheet would open on', (tester) async {
+      final adapter = await start(
+        tester,
+        tokens: const AuthTokens(accessToken: 'a', refreshToken: 'r'),
+        reply: (requested) async => switch (requested) {
+          'notifications' => okReply(
+            [
+              inboxItemJson(target: {'type': 4, 'id': 'e1'})..['studentId'] = 's2',
+            ],
+            meta: {'limit': 20, 'nextCursor': null, 'hasMore': false},
+          ),
+          'notifications/n1/read' => okReply(inboxItemJson(isRead: true)),
+          // Term 1 is over and Term 2 is next, so with no notice the datesheet opens on Term 2.
+          'exams' => okReply([
+            examJson(datesheetPublishedAt: '2026-08-01T09:00:00.000Z'),
+            examJson(
+              id: 'e2',
+              name: 'Term 2',
+              startDate: '2099-08-10',
+              endDate: '2099-08-14',
+              datesheetPublishedAt: '2099-08-01T09:00:00.000Z',
+            ),
+          ]),
+          'exams/e1/papers' => okReply([paperJson(forParent: true)]),
+          'exams/e2/papers' => okReply([paperJson(id: 'p2', subjectName: 'Physics', forParent: true)]),
+          _ => okReply({
+            'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': 'en'},
+            'contexts': [
+              {
+                'roleCode': 5,
+                'isBlocked': false,
+                'children': [child('s1', 'Diya', 'Green Valley School'), child('s2', 'Arun', 'Lake View School')],
+              },
+            ],
+          }),
+        },
+      );
+      await tester.tap(find.byKey(const Key('home.bell')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('inbox.item.n1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Mathematics'), findsOneWidget);
+      expect(find.text('Physics'), findsNothing);
+      expect(adapter.paths, contains('/v1/exams/e1/papers'));
+      expect(adapter.paths, isNot(contains('/v1/exams/e2/papers')));
+    });
   });
 
   group('notifications', () {
