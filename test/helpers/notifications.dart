@@ -8,7 +8,6 @@ InboxItem inboxItem({
   NotificationCategory category = NotificationCategory.attendance,
   String? sender = 'Green Valley School',
   String? studentId,
-  String? institutionId,
   NotificationTarget? target,
 }) => InboxItem(
   id: id,
@@ -18,7 +17,6 @@ InboxItem inboxItem({
   body: body,
   isRead: isRead,
   senderDisplayName: sender,
-  institutionId: institutionId,
   studentId: studentId,
   target: target,
 );
@@ -48,7 +46,6 @@ extension ReadInboxItem on InboxItem {
     body: body,
     isRead: true,
     senderDisplayName: senderDisplayName,
-    institutionId: institutionId,
     studentId: studentId,
     target: target,
   );

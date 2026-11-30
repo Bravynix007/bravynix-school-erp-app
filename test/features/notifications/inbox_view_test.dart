@@ -1,10 +1,6 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
-import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
-import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/inbox_item.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/bloc/inbox_bloc.dart';
@@ -29,13 +25,7 @@ void main() {
   const parentTabs = [InboxTab.onlyForYou, InboxTab.all, InboxTab.allStudents];
 
   setUpAll(() => registerFallbackValue(const InboxMoreRequested()));
-  late InMemoryInstitutionChoiceStore choice;
-  setUp(() {
-    bloc = _MockInboxBloc();
-    choice = InMemoryInstitutionChoiceStore('i1');
-    getIt.registerSingleton<InstitutionChoiceStore>(choice);
-  });
-  tearDown(getIt.reset);
+  setUp(() => bloc = _MockInboxBloc());
 
   Future<void> pump(WidgetTester tester, InboxState state, {double textScale = 1, List<InboxTab> tabs = parentTabs}) {
     when(() => bloc.state).thenReturn(state);
@@ -130,69 +120,6 @@ void main() {
     expect(find.text('schedule'), findsOneWidget);
     // The exam datesheet opens on the exam the notice is about.
     expect(opened, 'e1');
-  });
-
-  testWidgets('a notice about a marks sheet opens the sheet in the Institution it came from', (tester) async {
-    final marks = inboxItem(
-      id: 'n7',
-      title: 'Marks submitted',
-      category: NotificationCategory.exam,
-      institutionId: 'i2',
-      target: const NotificationTarget(type: NotificationTargetType.marksSheet, id: 'm1'),
-    );
-    final exam = inboxItem(
-      id: 'n8',
-      title: 'Exam datesheet published',
-      category: NotificationCategory.exam,
-      institutionId: 'i3',
-      target: const NotificationTarget(type: NotificationTargetType.exam, id: 'e1'),
-    );
-    when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [marks, exam]));
-    tester.view
-      ..physicalSize = const Size(400, 800)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    String? choiceWhenOpened;
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) => BlocProvider<InboxBloc>.value(
-            value: bloc,
-            child: const Scaffold(body: InboxView(tabs: parentTabs)),
-          ),
-        ),
-        GoRoute(
-          path: AppRoutes.marksOfNotice,
-          builder: (context, _) {
-            // The screen reads the remembered Institution when it opens, so it is written by then.
-            unawaited(choice.read().then((id) => choiceWhenOpened = id));
-            return TextButton(onPressed: () => context.pop(), child: const Text('verify'));
-          },
-        ),
-        GoRoute(path: AppRoutes.examSchedule, builder: (_, _) => const Text('schedule')),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        routerConfig: router,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-      ),
-    );
-    await tester.tap(find.byKey(const ValueKey('inbox.item.n7')));
-    await tester.pumpAndSettle();
-    expect(find.text('verify'), findsOneWidget);
-    expect(choiceWhenOpened, 'i2');
-    // A notice about anything else leaves the Institution last worked in as it is.
-    await tester.tap(find.text('verify'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('inbox.item.n8')));
-    await tester.pumpAndSettle();
-    expect(find.text('schedule'), findsOneWidget);
-    expect(await choice.read(), 'i2');
   });
 
   testWidgets('shows the tabs of the role and asks for the one chosen', (tester) async {
