@@ -4,11 +4,12 @@ import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheets_repository.dart';
 import 'package:equatable/equatable.dart';
 
-/// What the screen is doing for the person: nothing, saving the marks, or saving them and submitting the sheet.
-enum MarksWork { none, saving, submitting }
+/// What the screen is doing for the person: nothing, saving the marks, saving them and submitting the sheet, or an
+/// admin's step on the sheet (verify and lock, cancel, and the Owner's unlock).
+enum MarksWork { none, saving, submitting, locking, cancelling, unlocking }
 
 /// What went through, so the screen says so once.
-enum MarksNotice { saved, submitted }
+enum MarksNotice { saved, submitted, locked, cancelled, unlocked }
 
 sealed class MarksSheetEvent extends Equatable {
   const new();
@@ -40,6 +41,31 @@ final class MarksSubmitRequested extends MarksSheetEvent {
 
   @override
   List<Object?> get props => [entries];
+}
+
+/// An admin verifies the sheet: Submitted to Locked, with the admin as "Verified By" (EXM-15).
+final class MarksLockRequested extends MarksSheetEvent {
+  const new();
+}
+
+/// An admin cancels a Draft or Submitted sheet, saying why (EXM-16); the paper is free for a new Draft.
+final class MarksCancelRequested extends MarksSheetEvent {
+  const new(this.reason);
+
+  final String reason;
+
+  @override
+  List<Object?> get props => [reason];
+}
+
+/// The Society Owner takes a Locked sheet back to Submitted, saying why (EXM-24).
+final class MarksUnlockRequested extends MarksSheetEvent {
+  const new(this.reason);
+
+  final String reason;
+
+  @override
+  List<Object?> get props => [reason];
 }
 
 sealed class MarksSheetState extends Equatable {
@@ -84,6 +110,25 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
     on<MarksSheetRequested>(_onRequested);
     on<MarksSaveRequested>((event, emit) => _onSave(event.entries, submit: false, emit: emit));
     on<MarksSubmitRequested>((event, emit) => _onSave(event.entries, submit: true, emit: emit));
+    on<MarksLockRequested>(
+      (event, emit) => _step(
+        emit,
+        MarksWork.locking,
+        MarksNotice.locked,
+        (info) => info.status == SheetStatus.submitted,
+        (info) => _sheets.lock(info.id, info.version),
+      ),
+    );
+    on<MarksUnlockRequested>(
+      (event, emit) => _step(
+        emit,
+        MarksWork.unlocking,
+        MarksNotice.unlocked,
+        (info) => info.status == SheetStatus.locked,
+        (info) => _sheets.unlock(info.id, info.version, event.reason),
+      ),
+    );
+    on<MarksCancelRequested>(_onCancel);
   }
 
   final MarksSheetsRepository _sheets;
@@ -130,6 +175,48 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
       } on ApiFailure catch (failure) {
         // A save that went through before the submit was refused is kept, so the next try sends the new version.
         emit(MarksSheetReady(saved, failure: _underStudents(failure, lines)));
+      }
+    }
+  }
+
+  /// One step of an admin on the sheet: [allowed] says whether the sheet is where the step starts, and [run] takes it. A
+  /// refusal is kept above the buttons with the sheet as it was.
+  Future<void> _step(
+    Emitter<MarksSheetState> emit,
+    MarksWork work,
+    MarksNotice notice,
+    bool Function(SheetInfo info) allowed,
+    Future<MarksSheet> Function(SheetInfo info) run,
+  ) async {
+    if (state case final MarksSheetReady ready when ready.work == MarksWork.none) {
+      final info = ready.sheet.info;
+      if (info == null || !allowed(info)) return;
+      emit(MarksSheetReady(ready.sheet, work: work));
+      try {
+        emit(MarksSheetReady(await run(info), notice: notice));
+      } on ApiFailure catch (failure) {
+        emit(MarksSheetReady(ready.sheet, failure: failure));
+      }
+    }
+  }
+
+  /// A cancelled sheet leaves the paper with no live sheet, so the paper is read again: a blank sheet to start over.
+  Future<void> _onCancel(MarksCancelRequested event, Emitter<MarksSheetState> emit) async {
+    if (state case final MarksSheetReady ready when ready.work == MarksWork.none) {
+      final info = ready.sheet.info;
+      if (info == null || !info.status.editable) return;
+      emit(MarksSheetReady(ready.sheet, work: MarksWork.cancelling));
+      try {
+        await _sheets.cancel(info.id, info.version, event.reason);
+      } on ApiFailure catch (failure) {
+        emit(MarksSheetReady(ready.sheet, failure: failure));
+        return;
+      }
+      emit(const MarksSheetLoading());
+      try {
+        emit(MarksSheetReady(await _sheets.sheet(paperId), notice: MarksNotice.cancelled));
+      } on ApiFailure catch (failure) {
+        emit(MarksSheetFailed(failure));
       }
     }
   }

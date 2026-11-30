@@ -1,7 +1,7 @@
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 
-/// The marks of a paper (EXM-11 to EXM-13). Methods throw [ApiFailure].
+/// The marks of a paper (EXM-11 to EXM-13, EXM-15 to EXM-17 and EXM-24). Methods throw [ApiFailure].
 abstract class MarksSheetsRepository {
   /// EXM-11: the live sheet of the paper with its roll, the students placed in the section on the paper's day; its
   /// `info` is null before the first save. 403 NOT_ASSIGNED for a teacher who is not the paper's; 404 for a removed paper.
@@ -15,4 +15,20 @@ abstract class MarksSheetsRepository {
   /// EXM-13: Draft to Submitted. 422 MARKS_INCOMPLETE (with `missing`) and MARKS_ABOVE_MAX; 409 VERSION_CONFLICT and
   /// INVALID_STATE.
   Future<MarksSheet> submit(String sheetId, int version);
+
+  /// EXM-17: an Institution's sheets in [status] (Draft, Submitted or Locked), the longest-waiting first. 400 REQUIRED
+  /// and 404 are not expected from the app; 403 for a role that does not verify.
+  Future<List<SheetSummary>> sheets(String institutionId, {required SheetStatus status});
+
+  /// EXM-15: Submitted to Locked, the admin who does it being "Verified By". 422 MARKS_INCOMPLETE and MARKS_ABOVE_MAX
+  /// when the lines are not what a submit asks for; 409 VERSION_CONFLICT and INVALID_STATE.
+  Future<MarksSheet> lock(String sheetId, int version);
+
+  /// EXM-16: Draft or Submitted to Cancelled, with [reason]; the paper is free for a new Draft. 409 VERSION_CONFLICT
+  /// and INVALID_STATE (a Locked sheet is final).
+  Future<MarksSheet> cancel(String sheetId, int version, String reason);
+
+  /// EXM-24: a Society Owner takes a Locked sheet back to Submitted, with [reason]. 409 VERSION_CONFLICT,
+  /// INVALID_STATE and RESULT_PUBLISHED (while the section's result of the exam is published); 403 for anyone else.
+  Future<MarksSheet> unlock(String sheetId, int version, String reason);
 }

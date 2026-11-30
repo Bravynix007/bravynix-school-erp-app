@@ -1,7 +1,7 @@
 import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 
-/// JSON → domain for EXM-11 to EXM-13. Unknown fields are ignored, as /v1 only ever adds fields (API design 5.2).
+/// JSON → domain for EXM-11 to EXM-13, EXM-15 to EXM-17 and EXM-24. Unknown fields are ignored, as /v1 only ever adds fields (API design 5.2).
 abstract final class MarksSheetModels {
   static SheetInfo? _info(Object? raw) {
     if (raw == null) return null;
@@ -62,4 +62,28 @@ abstract final class MarksSheetModels {
         },
     ],
   };
+
+  static String? _name(Object? person) => person == null ? null : jsonObject(person)['displayName'] as String;
+
+  /// One row of EXM-17.
+  static SheetSummary summary(Object? raw) {
+    final json = jsonObject(raw);
+    final paper = jsonObject(json['paper']);
+    final className = paper['className'] as String?;
+    final sectionName = paper['sectionName'] as String?;
+    return SheetSummary(
+      id: json['id'] as String,
+      paperId: paper['id'] as String,
+      status: SheetStatus.fromCode((json['sheetStatus'] as num).toInt()),
+      examName: jsonObject(json['exam'])['name'] as String,
+      subjectName: jsonObject(paper['subject'])['name'] as String,
+      examDate: paper['examDate'] as String,
+      studentCount: (json['studentCount'] as num).toInt(),
+      absentCount: (json['absentCount'] as num).toInt(),
+      sectionLabel: sectionName == null ? null : [?className, sectionName].join(' · '),
+      enteredBy: _name(json['enteredBy']),
+      submittedAt: json['submittedAt'] as String?,
+      submittedBy: _name(json['submittedBy']),
+    );
+  }
 }

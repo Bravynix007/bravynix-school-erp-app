@@ -24,6 +24,7 @@ import 'package:bravynix_school_erp/features/exams/presentation/view/exam_form_p
 import 'package:bravynix_school_erp/features/exams/presentation/view/exam_schedule_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/exams_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/marks_to_verify_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_form_page.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/component_gallery_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_band_form_page.dart';
@@ -235,6 +236,7 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.examSchedule,
         builder: (_, state) => ExamSchedulePage(examId: state.uri.queryParameters['examId']),
       ),
+      GoRoute(path: AppRoutes.marksVerify, builder: (_, _) => const MarksToVerifyPage()),
       GoRoute(
         path: AppRoutes.marksSheet,
         redirect: (_, state) => marksSheetRedirect(state.extra),

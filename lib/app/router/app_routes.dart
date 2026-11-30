@@ -65,6 +65,7 @@ abstract final class AppRoutes {
 
   /// The marks of one paper (EXM-11 to EXM-13), which takes the paper and its names as the route's `extra`.
   static const marksSheet = '/exam-schedule/marks';
+  static const marksVerify = '/marks-verify';
 
   /// The exam datesheet opened on one exam, as a notice about that exam opens it.
   static String examScheduleOf(String? examId) =>
