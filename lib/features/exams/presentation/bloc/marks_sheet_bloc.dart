@@ -140,6 +140,15 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
   /// A save with nothing to save.
   static const noMarksCode = 'MARKS_NONE';
 
+  /// A mark as typed: its number, or what is wrong with it under [field] (not a number, or above what the paper is marked
+  /// out of). Both marks screens check a mark this way.
+  static (double?, FieldError?) checkedMark(String typed, int maxMarks, String field) {
+    final marks = double.tryParse(typed);
+    if (marks == null) return (null, FieldError(field: field, code: 'INVALID_NUMBER', message: ''));
+    if (marks > maxMarks) return (null, FieldError(field: field, code: 'MARKS_ABOVE_MAX', message: ''));
+    return (marks, null);
+  }
+
   Future<void> _onRequested(MarksSheetRequested event, Emitter<MarksSheetState> emit) async {
     emit(const MarksSheetLoading());
     try {
@@ -240,11 +249,9 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
         if (requireAll) errors.add(FieldError.required(field));
         continue;
       }
-      final marks = double.tryParse(typed);
-      if (marks == null) {
-        errors.add(FieldError(field: field, code: 'INVALID_NUMBER', message: ''));
-      } else if (marks > sheet.paper.maxMarks) {
-        errors.add(FieldError(field: field, code: 'MARKS_ABOVE_MAX', message: ''));
+      final (marks, error) = checkedMark(typed, sheet.paper.maxMarks, field);
+      if (error != null) {
+        errors.add(error);
       } else {
         lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: false, marks: marks, remarks: remark));
       }

@@ -1,10 +1,7 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
-import 'package:bravynix_school_erp/core/widgets/app_switch_tile.dart';
-import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
-import 'package:bravynix_school_erp/core/widgets/decimal_input.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -12,6 +9,7 @@ import 'package:bravynix_school_erp/features/exams/domain/exam_result.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheets_repository.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/student_marks_bloc.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/marks_input.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_text.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/result_text.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -69,18 +67,12 @@ class _MarksForm extends StatefulWidget {
 
 class _MarksFormState extends State<_MarksForm> {
   late final Map<String, TextEditingController> _marks = {
-    for (final paper in widget.args.papers) paper.paperId: TextEditingController(text: _typed(paper.marks)),
+    for (final paper in widget.args.papers) paper.paperId: TextEditingController(text: typedMarks(paper.marks)),
   };
   late final Set<String> _absent = {
     for (final paper in widget.args.papers)
       if (paper.isAbsent) paper.paperId,
   };
-
-  /// 40.0 as "40" and 87.5 as "87.5".
-  static String _typed(double? marks) {
-    if (marks == null) return '';
-    return marks == marks.roundToDouble() ? marks.toInt().toString() : marks.toString();
-  }
 
   @override
   void initState() {
@@ -100,11 +92,8 @@ class _MarksFormState extends State<_MarksForm> {
 
   /// Whether what is typed for the paper is not what the student holds on it: "40.0" and "40" are the same mark.
   bool _changed(PaperMark paper) {
-    final text = _marks[paper.paperId]!.text.trim();
     if (_absent.contains(paper.paperId) != paper.isAbsent) return true;
-    if (paper.isAbsent) return false;
-    if (text.isEmpty || paper.marks == null) return text.isEmpty != (paper.marks == null);
-    return double.tryParse(text) != paper.marks;
+    return !paper.isAbsent && !sameMarks(_marks[paper.paperId]!.text, paper.marks);
   }
 
   /// The papers whose marks were changed; only these are sent, so no other paper is touched.
@@ -169,27 +158,17 @@ class _MarksFormState extends State<_MarksForm> {
                             child: Text(l10n.studentMarksLockedNote, style: Theme.of(context).textTheme.bodyMedium),
                           ),
                         const SizedBox(height: AppSpacing.xs),
-                        AppTextField(
-                          key: ValueKey('studentMarks.field.${paper.paperId}'),
-                          label: l10n.marksFieldLabel,
-                          controller: _marks[paper.paperId],
-                          enabled: !paper.locked && !_absent.contains(paper.paperId) && !working,
-                          // A suffix sits where an icon does: centred on the field's line and kept off its border.
-                          suffix: Padding(
-                            padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
-                            child: Center(widthFactor: 1, child: Text(l10n.marksOutOf(paper.maxMarks))),
-                          ),
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: decimalInputFormatters(integerDigits: 4),
-                          error: failure == null ? null : marksFieldError(l10n, failure, paper.paperId, paper.maxMarks),
-                        ),
-                        AppSwitchTile(
-                          key: ValueKey('studentMarks.absent.${paper.paperId}'),
-                          title: l10n.marksAbsent,
-                          value: _absent.contains(paper.paperId),
-                          onChanged: paper.locked || working
+                        MarksInput(
+                          fieldKey: ValueKey('studentMarks.field.${paper.paperId}'),
+                          absentKey: ValueKey('studentMarks.absent.${paper.paperId}'),
+                          controller: _marks[paper.paperId]!,
+                          maxMarks: paper.maxMarks,
+                          absent: _absent.contains(paper.paperId),
+                          enabled: !paper.locked && !working,
+                          onAbsent: paper.locked || working
                               ? null
                               : (value) => _setAbsent(paper.paperId, absent: value),
+                          error: failure == null ? null : marksFieldError(l10n, failure, paper.paperId, paper.maxMarks),
                         ),
                       ],
                     ),

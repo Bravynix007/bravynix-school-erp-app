@@ -3,6 +3,7 @@ import 'package:bravynix_school_erp/app/router/app_router.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/features/exams/domain/exam_result.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheets_repository.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_marks_page.dart';
@@ -34,7 +35,12 @@ void main() {
   );
 
   /// The page opened from a screen that records what it goes back with.
-  Future<List<bool?>> pump(WidgetTester tester, {double textScale = 1, Size size = const Size(400, 1800)}) async {
+  Future<List<bool?>> pump(
+    WidgetTester tester, {
+    StudentMarksArgs open = args,
+    double textScale = 1,
+    Size size = const Size(400, 1800),
+  }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
@@ -45,7 +51,7 @@ void main() {
         GoRoute(
           path: '/',
           builder: (context, _) => TextButton(
-            onPressed: () async => back.add(await context.push<bool>(AppRoutes.studentMarks, extra: args)),
+            onPressed: () async => back.add(await context.push<bool>(AppRoutes.studentMarks, extra: open)),
             child: const Text('open'),
           ),
         ),
@@ -109,6 +115,43 @@ void main() {
     );
     expect(find.text('Verified and locked, so its marks are not changed here.'), findsOneWidget);
     expect(find.text('Not started'), findsOneWidget);
+  });
+
+  testWidgets('does not let the mark of a Locked paper be typed over, though it is not Absent', (tester) async {
+    const lockedWithMark = PaperMark(
+      paperId: 'p3',
+      subjectName: 'Physics',
+      maxMarks: 100,
+      isAbsent: false,
+      status: SheetStatus.locked,
+      marks: 60,
+    );
+    await pump(
+      tester,
+      open: const StudentMarksArgs(
+        examId: 'e1',
+        studentId: 's1',
+        name: 'Asha Rao',
+        papers: [ashaMathsMark, lockedWithMark],
+      ),
+    );
+    expect(tester.widget<EditableText>(field('p3')).controller.text, '60');
+    expect(
+      tester
+          .widget<TextField>(
+            find.descendant(of: find.byKey(const ValueKey('studentMarks.field.p3')), matching: find.byType(TextField)),
+          )
+          .enabled,
+      isFalse,
+    );
+    expect(
+      tester
+          .widget<TextField>(
+            find.descendant(of: find.byKey(const ValueKey('studentMarks.field.p1')), matching: find.byType(TextField)),
+          )
+          .enabled,
+      isTrue,
+    );
   });
 
   testWidgets('offers Save only once something is changed, and sends only the papers changed, then goes back', (

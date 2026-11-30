@@ -42,6 +42,20 @@ void main() {
     );
 
     blocTest<StudentMarksBloc, StudentMarksState>(
+      'saves once for a second request that comes while the first is on its way',
+      build: build,
+      setUp: () => when(() => repository.saveStudentMarks(any(), any(), any())).thenAnswer(
+        (_) => Future<void>.delayed(const Duration(milliseconds: 10)),
+      ),
+      act: (bloc) => bloc
+        ..add(const StudentMarksSaveRequested([PaperEntry(paperId: 'p1', marks: '90', isAbsent: false)]))
+        ..add(const StudentMarksSaveRequested([PaperEntry(paperId: 'p1', marks: '90', isAbsent: false)])),
+      wait: const Duration(milliseconds: 50),
+      expect: () => [const StudentMarksSaving(), const StudentMarksSaved()],
+      verify: (_) => verify(() => repository.saveStudentMarks(any(), any(), any())).called(1),
+    );
+
+    blocTest<StudentMarksBloc, StudentMarksState>(
       'leaves a paper with no mark and nothing typed as it is, and never sends a Locked paper',
       build: build,
       setUp: saves,

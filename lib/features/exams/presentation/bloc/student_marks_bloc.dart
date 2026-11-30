@@ -98,11 +98,9 @@ class StudentMarksBloc extends Bloc<StudentMarksEvent, StudentMarksState> {
         if (paper.isAbsent || paper.marks != null) errors.add(FieldError.required(field));
         continue;
       }
-      final marks = double.tryParse(typed);
-      if (marks == null) {
-        errors.add(FieldError(field: field, code: 'INVALID_NUMBER', message: ''));
-      } else if (marks > paper.maxMarks) {
-        errors.add(FieldError(field: field, code: 'MARKS_ABOVE_MAX', message: ''));
+      final (marks, error) = MarksSheetBloc.checkedMark(typed, paper.maxMarks, field);
+      if (error != null) {
+        errors.add(error);
       } else {
         lines.add(PaperMarkLine(paperId: entry.paperId, isAbsent: false, marks: marks));
       }
