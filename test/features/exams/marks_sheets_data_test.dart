@@ -179,6 +179,22 @@ void main() {
       expect([sheet.sectionLabel, sheet.enteredBy, sheet.submittedAt, sheet.submittedBy], everyElement(isNull));
     });
 
+    test("saves one student's marks across papers with EXM-18, naming the papers and sending no remark", () async {
+      final (:repository, :adapter) = build(() => okReply({'examId': 'e1', 'studentId': 's1', 'marks': <Object?>[]}));
+      await repository.saveStudentMarks('e1', 's1', const [
+        PaperMarkLine(paperId: 'p1', isAbsent: false, marks: 42.5),
+        PaperMarkLine(paperId: 'p2', isAbsent: true),
+      ]);
+      expect(adapter.requests.single.method, 'PUT');
+      expect(adapter.paths, ['/v1/exams/e1/students/s1/marks']);
+      expect(adapter.requests.single.data, {
+        'marks': [
+          {'examPaperId': 'p1', 'isAbsent': false, 'obtainedMarks': 42.5},
+          {'examPaperId': 'p2', 'isAbsent': true, 'obtainedMarks': null},
+        ],
+      });
+    });
+
     test(
       'locks, cancels and unlocks a sheet with EXM-15, EXM-16 and EXM-24, sending the version and the reason',
       () async {

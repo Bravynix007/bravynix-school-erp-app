@@ -1,6 +1,31 @@
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 import 'package:equatable/equatable.dart';
 
+/// One paper of a section as its result lists it (EXM-19). A paper with no live marks sheet has no [sheetStatus].
+class ResultPaper extends Equatable {
+  const new({required this.id, required this.subjectName, required this.maxMarks, this.sheetStatus});
+
+  final String id;
+  final String subjectName;
+  final int maxMarks;
+  final SheetStatus? sheetStatus;
+
+  @override
+  List<Object?> get props => [id, subjectName, maxMarks, sheetStatus];
+}
+
+/// A student's mark on one paper: Absent, or the marks obtained (EXM-19).
+class ResultMark extends Equatable {
+  const new({required this.paperId, required this.isAbsent, this.obtainedMarks});
+
+  final String paperId;
+  final bool isAbsent;
+  final double? obtainedMarks;
+
+  @override
+  List<Object?> get props => [paperId, isAbsent, obtainedMarks];
+}
+
 /// One student of the section with what the marks come to as they stand (EXM-19). Everything after the totals is null
 /// until the student has a mark on a paper.
 class ResultStudent extends Equatable {
@@ -10,6 +35,7 @@ class ResultStudent extends Equatable {
     required this.name,
     required this.totalObtained,
     required this.totalMax,
+    this.marks = const [],
     this.percentage,
     this.gradeName,
     this.isPassed,
@@ -20,24 +46,76 @@ class ResultStudent extends Equatable {
   final String name;
   final double totalObtained;
   final double totalMax;
+
+  /// The papers the student has a mark on.
+  final List<ResultMark> marks;
   final double? percentage;
   final String? gradeName;
   final bool? isPassed;
 
   @override
-  List<Object?> get props => [studentId, rollNumber, name, totalObtained, totalMax, percentage, gradeName, isPassed];
+  List<Object?> get props => [
+    studentId,
+    rollNumber,
+    name,
+    totalObtained,
+    totalMax,
+    marks,
+    percentage,
+    gradeName,
+    isPassed,
+  ];
 }
 
-/// A section's results as the marks stand now: its students by roll number, and whether the exam has a paper for the
-/// section at all (without one it has no roll to show either).
-class SectionResult extends Equatable {
-  const new({required this.hasPapers, required this.students});
+/// A paper of an exam in one student's marks to edit, with the mark the student holds on it now (EXM-18).
+class PaperMark extends Equatable {
+  const new({
+    required this.paperId,
+    required this.subjectName,
+    required this.maxMarks,
+    required this.isAbsent,
+    this.status,
+    this.marks,
+  });
 
-  final bool hasPapers;
-  final List<ResultStudent> students;
+  final String paperId;
+  final String subjectName;
+  final int maxMarks;
+
+  /// Where the paper's marks stand; null when it has no live sheet yet, which a first mark starts as a Draft.
+  final SheetStatus? status;
+  final bool isAbsent;
+  final double? marks;
+
+  /// A Locked paper is verified and final: its mark is not edited here.
+  bool get locked => status == SheetStatus.locked;
 
   @override
-  List<Object?> get props => [hasPapers, students];
+  List<Object?> get props => [paperId, subjectName, maxMarks, isAbsent, status, marks];
+}
+
+/// A section's results as the marks stand now: its papers and its students by roll number.
+class SectionResult extends Equatable {
+  const new({required this.papers, required this.students});
+
+  final List<ResultPaper> papers;
+  final List<ResultStudent> students;
+
+  /// The student's mark on each paper of the exam, in the papers' order, a paper with no mark included.
+  List<PaperMark> marksOf(ResultStudent student) => [
+    for (final paper in papers)
+      PaperMark(
+        paperId: paper.id,
+        subjectName: paper.subjectName,
+        maxMarks: paper.maxMarks,
+        status: paper.sheetStatus,
+        isAbsent: student.marks.any((mark) => mark.paperId == paper.id && mark.isAbsent),
+        marks: student.marks.where((mark) => mark.paperId == paper.id).firstOrNull?.obtainedMarks,
+      ),
+  ];
+
+  @override
+  List<Object?> get props => [papers, students];
 }
 
 /// Why a result cannot be published yet (EXM-20).

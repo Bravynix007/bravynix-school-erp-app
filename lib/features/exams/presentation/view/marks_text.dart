@@ -39,6 +39,13 @@ String marksErrorText(AppLocalizations l10n, ApiFailure failure) {
   };
 }
 
+/// [marksErrorText] for one student's marks, where a refusal names papers and not students: a paper left blank is a mark
+/// to look at, not a student still without marks.
+String studentMarksErrorText(AppLocalizations l10n, ApiFailure failure) {
+  final marks = failure.fieldErrors.where((error) => error.field.startsWith('mark.')).length;
+  return marks > 0 ? l10n.errorMarksCheck(marks) : marksErrorText(l10n, failure);
+}
+
 /// What to say under a student for a refusal that names them, or null when it does not.
 String? marksFieldError(AppLocalizations l10n, ApiFailure failure, String enrolmentId, int maxMarks) {
   final error = failure.fieldError(MarksSheetBloc.fieldOf(enrolmentId));

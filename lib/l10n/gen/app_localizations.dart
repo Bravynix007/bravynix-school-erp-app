@@ -7387,6 +7387,30 @@ abstract class AppLocalizations {
   /// **'No student is placed in this section on the days of its papers.'**
   String get resultsEmptyMessage;
 
+  /// No description provided for @studentMarksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit marks'**
+  String get studentMarksTitle;
+
+  /// No description provided for @studentMarksSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save marks'**
+  String get studentMarksSave;
+
+  /// No description provided for @studentMarksEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit marks'**
+  String get studentMarksEdit;
+
+  /// No description provided for @studentMarksLockedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified and locked, so its marks are not changed here.'**
+  String get studentMarksLockedNote;
+
   /// No description provided for @resultsNoPapersMessage.
   ///
   /// In en, this message translates to:

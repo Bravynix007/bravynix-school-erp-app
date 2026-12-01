@@ -7,6 +7,7 @@ const asha = ResultStudent(
   name: 'Asha Rao',
   totalObtained: 580,
   totalMax: 620,
+  marks: [ResultMark(paperId: 'p1', isAbsent: false, obtainedMarks: 580)],
   percentage: 93.55,
   gradeName: 'A1',
   isPassed: true,
@@ -25,7 +26,10 @@ const ravi = ResultStudent(
 /// A student with no mark on any paper yet.
 const meera = ResultStudent(studentId: 's3', rollNumber: '10', name: 'Meera', totalObtained: 0, totalMax: 0);
 
-const sectionResult = SectionResult(hasPapers: true, students: [asha, ravi, meera]);
+/// The paper EXM-19 lists for the section: Mathematics, verified and locked.
+const maths = ResultPaper(id: 'p1', subjectName: 'Mathematics', maxMarks: 100, sheetStatus: SheetStatus.locked);
+
+const sectionResult = SectionResult(papers: [maths], students: [asha, ravi, meera]);
 
 /// A result that can be published: nothing stands in the way and nothing is out.
 const readyPreview = PublishPreview(totalStudents: 2, passedStudents: 1, classAveragePercentage: 62.9, blockers: []);
@@ -75,7 +79,7 @@ Map<String, Object?> resultStudentJson({
   'gradeName': grade,
   'isPassed': passed,
   'marks': [
-    {'examPaperId': 'p1', 'isAbsent': false, 'obtainedMarks': obtained},
+    if (percentage != null) {'examPaperId': 'p1', 'isAbsent': false, 'obtainedMarks': obtained},
   ],
 };
 
@@ -184,3 +188,50 @@ const List<Map<String, Object>> resultYearsJson = [
   {'id': 'y1', 'name': '2026-2027', 'isCurrent': true},
   {'id': 'y0', 'name': '2025-2026', 'isCurrent': false},
 ];
+
+/// Mathematics still with the checkers, Science with no sheet yet, and Physics verified: the papers of one exam as
+/// EXM-19 lists them while a result is being put together.
+const mathsSubmitted = ResultPaper(
+  id: 'p1',
+  subjectName: 'Mathematics',
+  maxMarks: 100,
+  sheetStatus: SheetStatus.submitted,
+);
+const scienceNoSheet = ResultPaper(id: 'p2', subjectName: 'Science', maxMarks: 50);
+const physicsLocked = ResultPaper(id: 'p3', subjectName: 'Physics', maxMarks: 100, sheetStatus: SheetStatus.locked);
+
+/// Asha has 80 in Mathematics, was Absent for Physics and has no mark in Science.
+const ashaWorking = ResultStudent(
+  studentId: 's1',
+  rollNumber: '1',
+  name: 'Asha Rao',
+  totalObtained: 80,
+  totalMax: 200,
+  marks: [
+    ResultMark(paperId: 'p1', isAbsent: false, obtainedMarks: 80),
+    ResultMark(paperId: 'p3', isAbsent: true),
+  ],
+  percentage: 40,
+  gradeName: 'D',
+  isPassed: false,
+);
+
+const workingSection = SectionResult(papers: [mathsSubmitted, scienceNoSheet, physicsLocked], students: [ashaWorking]);
+
+/// What [workingSection] gives for Asha to edit.
+const ashaMathsMark = PaperMark(
+  paperId: 'p1',
+  subjectName: 'Mathematics',
+  maxMarks: 100,
+  isAbsent: false,
+  status: SheetStatus.submitted,
+  marks: 80,
+);
+const ashaScienceMark = PaperMark(paperId: 'p2', subjectName: 'Science', maxMarks: 50, isAbsent: false);
+const ashaPhysicsMark = PaperMark(
+  paperId: 'p3',
+  subjectName: 'Physics',
+  maxMarks: 100,
+  isAbsent: true,
+  status: SheetStatus.locked,
+);

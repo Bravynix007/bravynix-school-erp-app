@@ -48,6 +48,13 @@ void main() {
     });
   });
 
+  group('SectionResult.marksOf', () {
+    test("gives the student's mark on each paper in the papers' order, with the papers they have no mark on", () {
+      expect(workingSection.marksOf(ashaWorking), [ashaMathsMark, ashaScienceMark, ashaPhysicsMark]);
+      expect([ashaMathsMark.locked, ashaScienceMark.locked, ashaPhysicsMark.locked], [false, false, true]);
+    });
+  });
+
   group('results (EXM-19)', () {
     test('asks for one section and reads whether it has papers, and the students', () async {
       final (:repository, :adapter) = build(
@@ -73,14 +80,14 @@ void main() {
       final result = await repository.results('e1', 'sec1');
       expect(adapter.requests.single.uri.path, '/v1/exams/e1/results');
       expect(adapter.requests.single.uri.queryParameters, {'sectionId': 'sec1'});
-      expect(result.hasPapers, isTrue);
+      expect(result.papers, [maths]);
       expect(result.students, [asha, meera]);
     });
 
     test('reads a section the exam has no paper for as one with no paper', () async {
       final (:repository, adapter: _) = build(() => okReply(resultJson(hasPaper: false, students: [])));
       final result = await repository.results('e1', 'sec1');
-      expect([result.hasPapers, result.students], [isFalse, isEmpty]);
+      expect([result.papers, result.students], [isEmpty, isEmpty]);
     });
 
     test('encodes the exam id in the path', () async {

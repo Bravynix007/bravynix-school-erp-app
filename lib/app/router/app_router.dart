@@ -28,6 +28,7 @@ import 'package:bravynix_school_erp/features/exams/presentation/view/marks_of_no
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_to_verify_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_form_page.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/student_marks_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_results_page.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/component_gallery_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_band_form_page.dart';
@@ -102,6 +103,10 @@ String? datesheetRedirect(Object? extra) => extra is Exam ? null : AppRoutes.exa
 
 /// The results need the exam the list passes as `extra`; opened any other way they go back to the exams.
 String? examResultsRedirect(Object? extra) => extra is Exam ? null : AppRoutes.exams;
+
+/// One student's marks need the exam, the student and their papers, which the results pass as `extra`; opened any other
+/// way they go back home.
+String? studentMarksRedirect(Object? extra) => extra is StudentMarksArgs ? null : AppRoutes.home;
 
 /// A student's results for staff need the student the profile passes as `extra`; opened any other way they go back home.
 String? studentResultsRedirect(Object? extra) => extra is StudentResultsArgs ? null : AppRoutes.home;
@@ -298,6 +303,11 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.examResults,
         redirect: (_, state) => examResultsRedirect(state.extra),
         builder: (_, state) => ExamResultsPage(exam: state.extra! as Exam),
+      ),
+      GoRoute(
+        path: AppRoutes.studentMarks,
+        redirect: (_, state) => studentMarksRedirect(state.extra),
+        builder: (_, state) => StudentMarksPage(args: state.extra! as StudentMarksArgs),
       ),
       GoRoute(
         path: AppRoutes.examPaperForm,

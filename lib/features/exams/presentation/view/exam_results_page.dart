@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/list_bloc.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_dialog.dart';
 import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
@@ -24,6 +26,7 @@ import 'package:bravynix_school_erp/features/exams/domain/results_repository.dar
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_sections_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/exam_results_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/result_text.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/student_marks_page.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
 import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -180,7 +183,7 @@ class SectionResultsView extends StatelessWidget {
           onAction: () => context.read<ExamResultsBloc>().add(const ResultsRequested()),
         ),
         // A section with no paper in the exam has no roll either, so it is said before an empty roll would be.
-        ExamResultsReady(:final result) when !result.hasPapers => StatePanel.empty(
+        ExamResultsReady(:final result) when result.papers.isEmpty => StatePanel.empty(
           key: const Key('results.noPapers'),
           title: l10n.errorResultsNoPapers,
           message: l10n.resultsNoPapersMessage,
@@ -228,6 +231,26 @@ class _Loaded extends StatelessWidget {
     if (reason != null) bloc.add(ResultsWithdrawRequested(reason));
   }
 
+  /// The student's marks on the papers of the exam open for correcting; the section is read again once they are saved.
+  Future<void> _edit(BuildContext context, ResultStudent student) async {
+    final bloc = context.read<ExamResultsBloc>();
+    final saved = await context.push<bool>(
+      AppRoutes.studentMarks,
+      extra: StudentMarksArgs(
+        examId: bloc.examId,
+        studentId: student.studentId,
+        name: student.name,
+        papers: ready.result.marksOf(student),
+      ),
+    );
+    if (saved ?? false) {
+      bloc.add(const ResultsRequested());
+      if (context.mounted) {
+        AppSnackbar.show(context, message: AppLocalizations.of(context).marksSaved, kind: AppSnackbarKind.success);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -248,7 +271,13 @@ class _Loaded extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
             ],
           for (final student in ready.result.students) ...[
-            _StudentCard(student: student),
+            _StudentCard(
+              student: student,
+              // A paper not yet Locked can still be corrected; once every one is, the marks are final.
+              onEdit: working || ready.result.marksOf(student).every((paper) => paper.locked)
+                  ? null
+                  : () => unawaited(_edit(context, student)),
+            ),
             const SizedBox(height: AppSpacing.xs),
           ],
         ],
@@ -335,9 +364,12 @@ class _BlockerCard extends StatelessWidget {
 
 /// One student: the roll number and name, and "Marks: 580/620, Percentage: 92%" with the grade and pass.
 class _StudentCard extends StatelessWidget {
-  const new({required this.student});
+  const new({required this.student, required this.onEdit});
 
   final ResultStudent student;
+
+  /// Correcting the student's marks; null when every paper is final or the section is busy.
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -375,6 +407,17 @@ class _StudentCard extends StatelessWidget {
               ],
             ),
           ],
+          if (onEdit != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppButton(
+                key: ValueKey('results.edit.${student.studentId}'),
+                label: l10n.studentMarksEdit,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.medium,
+                onPressed: onEdit,
+              ),
+            ),
         ],
       ),
     );

@@ -140,6 +140,15 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
   /// A save with nothing to save.
   static const noMarksCode = 'MARKS_NONE';
 
+  /// A mark as typed: its number, or what is wrong with it under [field] (not a number, or above what the paper is marked
+  /// out of). Both marks screens check a mark this way.
+  static (double?, FieldError?) checkedMark(String typed, int maxMarks, String field) {
+    final marks = double.tryParse(typed);
+    if (marks == null) return (null, FieldError(field: field, code: 'INVALID_NUMBER', message: ''));
+    if (marks > maxMarks) return (null, FieldError(field: field, code: 'MARKS_ABOVE_MAX', message: ''));
+    return (marks, null);
+  }
+
   Future<void> _onRequested(MarksSheetRequested event, Emitter<MarksSheetState> emit) async {
     emit(const MarksSheetLoading());
     try {
@@ -240,11 +249,9 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
         if (requireAll) errors.add(FieldError.required(field));
         continue;
       }
-      final marks = double.tryParse(typed);
-      if (marks == null) {
-        errors.add(FieldError(field: field, code: 'INVALID_NUMBER', message: ''));
-      } else if (marks > sheet.paper.maxMarks) {
-        errors.add(FieldError(field: field, code: 'MARKS_ABOVE_MAX', message: ''));
+      final (marks, error) = checkedMark(typed, sheet.paper.maxMarks, field);
+      if (error != null) {
+        errors.add(error);
       } else {
         lines.add(MarkLine(enrolmentId: entry.enrolmentId, isAbsent: false, marks: marks, remarks: remark));
       }
@@ -255,18 +262,22 @@ class MarksSheetBloc extends Bloc<MarksSheetEvent, MarksSheetState> {
   }
 
   /// The server names a line by its place in what was sent (`lines[2].obtainedMarks`): shown under its student.
-  ApiFailure _underStudents(ApiFailure failure, List<MarkLine> sent) {
-    final place = RegExp(r'^lines\[(\d+)\]\.');
+  ApiFailure _underStudents(ApiFailure failure, List<MarkLine> sent) =>
+      namedUnder(failure, RegExp(r'^lines\[(\d+)\]\.'), [for (final line in sent) fieldOf(line.enrolmentId)]);
+
+  /// [failure] with each refusal that names an item by its place in what was sent (matched by [place], whose first group
+  /// is the number) said under that item's field in [fields] instead.
+  static ApiFailure namedUnder(ApiFailure failure, RegExp place, List<String> fields) {
     var named = false;
     final errors = <FieldError>[];
     for (final error in failure.fieldErrors) {
       final index = int.tryParse(place.firstMatch(error.field)?.group(1) ?? '');
-      if (index == null || index >= sent.length) {
+      if (index == null || index >= fields.length) {
         errors.add(error);
         continue;
       }
       named = true;
-      errors.add(FieldError(field: fieldOf(sent[index].enrolmentId), code: error.code, message: error.message));
+      errors.add(FieldError(field: fields[index], code: error.code, message: error.message));
     }
     if (!named) return failure;
     return ApiFailure(

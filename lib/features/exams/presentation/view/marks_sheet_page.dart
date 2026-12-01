@@ -7,10 +7,7 @@ import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_dialog.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
-import 'package:bravynix_school_erp/core/widgets/app_switch_tile.dart';
-import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
-import 'package:bravynix_school_erp/core/widgets/decimal_input.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/reason_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
@@ -22,6 +19,7 @@ import 'package:bravynix_school_erp/features/auth/presentation/session/session_b
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheets_repository.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/marks_sheet_bloc.dart';
+import 'package:bravynix_school_erp/features/exams/presentation/view/marks_input.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_text.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_widgets.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -155,7 +153,7 @@ class _MarksFormState extends State<_MarksForm> {
     final lines = {for (final line in widget.ready.sheet.lines) line.enrolmentId: line};
     _marks = {
       for (final student in widget.ready.sheet.roster)
-        student.enrolmentId: TextEditingController(text: _typed(lines[student.enrolmentId]?.marks)),
+        student.enrolmentId: TextEditingController(text: typedMarks(lines[student.enrolmentId]?.marks)),
     };
     _absent = {
       for (final line in lines.values)
@@ -175,22 +173,9 @@ class _MarksFormState extends State<_MarksForm> {
     for (final student in widget.ready.sheet.roster) {
       final line = lines[student.enrolmentId];
       if ((line?.isAbsent ?? false) != _absent.contains(student.enrolmentId)) return true;
-      if (!_sameMarks(_marks[student.enrolmentId]!.text, line?.marks)) return true;
+      if (!sameMarks(_marks[student.enrolmentId]!.text, line?.marks)) return true;
     }
     return false;
-  }
-
-  /// Typed "40.0", "040" and "40.50" are the 40 and 40.5 the sheet holds: numbers are compared, not text.
-  static bool _sameMarks(String typed, double? saved) {
-    final text = typed.trim();
-    if (text.isEmpty || saved == null) return text.isEmpty && saved == null;
-    return double.tryParse(text) == saved;
-  }
-
-  /// 40.0 as "40" and 87.5 as "87.5".
-  static String _typed(double? marks) {
-    if (marks == null) return '';
-    return marks == marks.roundToDouble() ? marks.toInt().toString() : marks.toString();
   }
 
   void _release() {
@@ -261,25 +246,15 @@ class _MarksFormState extends State<_MarksForm> {
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  AppTextField(
-                    key: ValueKey('marks.field.$id'),
-                    label: l10n.marksFieldLabel,
-                    controller: _marks[id],
-                    enabled: sheet.editable && !absent && !working,
-                    // A suffix sits where an icon does: centred on the field's line and kept off its border.
-                    suffix: Padding(
-                      padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
-                      child: Center(widthFactor: 1, child: Text(l10n.marksOutOf(sheet.paper.maxMarks))),
-                    ),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: decimalInputFormatters(integerDigits: 4),
+                  MarksInput(
+                    fieldKey: ValueKey('marks.field.$id'),
+                    absentKey: ValueKey('marks.absent.$id'),
+                    controller: _marks[id]!,
+                    maxMarks: sheet.paper.maxMarks,
+                    absent: absent,
+                    enabled: sheet.editable && !working,
+                    onAbsent: sheet.editable && !working ? (value) => _setAbsent(id, absent: value) : null,
                     error: failure == null ? null : marksFieldError(l10n, failure, id, sheet.paper.maxMarks),
-                  ),
-                  AppSwitchTile(
-                    key: ValueKey('marks.absent.$id'),
-                    title: l10n.marksAbsent,
-                    value: absent,
-                    onChanged: sheet.editable && !working ? (value) => _setAbsent(id, absent: value) : null,
                   ),
                 ],
               ),
