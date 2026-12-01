@@ -1,0 +1,195 @@
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/photo_viewer.dart';
+import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
+import 'package:bravynix_school_erp/features/files/domain/file_purpose.dart';
+import 'package:bravynix_school_erp/features/files/presentation/bloc/file_upload_bloc.dart';
+import 'package:bravynix_school_erp/features/people/presentation/bloc/profile_photo_bloc.dart';
+import 'package:bravynix_school_erp/features/people/presentation/view/profile_photo_section.dart';
+import 'package:bravynix_school_erp/features/staff/data/staff_models.dart';
+import 'package:bravynix_school_erp/features/staff/domain/staff_member.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../helpers/clipped_text.dart';
+import '../../helpers/files.dart';
+import '../../helpers/mocks.dart';
+import '../../helpers/network_images.dart';
+import '../../helpers/pump_app.dart';
+import '../../helpers/staff.dart';
+
+void main() {
+  late MockFilesRepository files;
+  late MockStaffRepository staff;
+  late FakeFilePicking picking;
+  late List<StaffMember> changed;
+
+  final link = Uri.parse('https://store.test/get/p1');
+  final withPhoto = kavyaWith();
+  final withoutPhoto = StaffModels.member({...memberJson(), 'photoFileId': null});
+  final withNewPhoto = StaffModels.member({...memberJson(), 'photoFileId': 'f1', 'version': 5});
+
+  setUpAll(() => registerFallbackValue(photo));
+  setUp(() {
+    files = MockFilesRepository();
+    staff = MockStaffRepository();
+    picking = FakeFilePicking(result: photo);
+    changed = [];
+    when(() => files.downloadLink('p1')).thenAnswer((_) async => link);
+    when(() => files.downloadLink('f1')).thenAnswer((_) async => link);
+  });
+
+  /// The section as a profile places it: [canChange] gives it the upload and the words for a change.
+  Future<void> pump(WidgetTester tester, StaffMember member, {bool canChange = true, double textScale = 1}) async {
+    final photos = ProfilePhotoBloc<StaffMember>(
+      files,
+      member,
+      photoOf: (member) => member.photoFileId,
+      save: canChange ? (member, fileId) => staff.setPhoto(member.id, fileId) : null,
+    )..add(const ProfilePhotoRequested());
+    final section = ProfilePhotoSection<StaffMember>(
+      name: 'Kavya Nair',
+      editing: canChange
+          ? ProfilePhotoEditing(
+              picking: picking,
+              errorText: (failure) => 'refused: ${failure.code}',
+              onChanged: (_, member) => changed.add(member),
+            )
+          : null,
+    );
+    await tester.pumpAppScaled(
+      Scaffold(
+        body: SingleChildScrollView(
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: photos),
+              if (canChange)
+                BlocProvider(
+                  create: (_) => FileUploadBloc(files, purpose: FilePurpose.staffPhoto, institutionId: 'i1'),
+                ),
+            ],
+            child: section,
+          ),
+        ),
+      ),
+      textScale: textScale,
+    );
+    await tester.pump();
+  }
+
+  /// Lets the picture be read, which happens outside the test's own clock.
+  Future<void> settlePicture(WidgetTester tester) async {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows the initials and nothing to change on a profile that only looks, without a photo', (
+    tester,
+  ) async {
+    await pump(tester, withoutPhoto, canChange: false);
+    expect(find.text('KN'), findsOneWidget);
+    expect(find.byKey(const Key('profilePhoto.choose')), findsNothing);
+    expect(find.byKey(const Key('profilePhoto.avatar')), findsNothing);
+    verifyNever(() => files.downloadLink(any()));
+  });
+
+  testWidgets('opens the photo full screen to zoom, and closes it again', (tester) async {
+    await withNetworkImages(() async {
+      await pump(tester, withPhoto, canChange: false);
+      await settlePicture(tester);
+      expect(find.bySemanticsLabel('Photo of Kavya Nair'), findsWidgets);
+      await tester.tap(find.byKey(const Key('profilePhoto.avatar')));
+      await settlePicture(tester);
+      expect(find.byType(PhotoViewer), findsOneWidget);
+      expect(
+        tester.widget<InteractiveViewer>(find.byKey(const Key('photoViewer.zoom'))).maxScale,
+        PhotoViewer.maxScale,
+      );
+      await tester.tap(find.byKey(const Key('photoViewer.close')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PhotoViewer), findsNothing);
+    });
+  });
+
+  testWidgets('adds a photo: chosen from the gallery, uploaded as a staff photo, then set on the record', (
+    tester,
+  ) async {
+    when(
+      () => files.upload(
+        any(),
+        purpose: FilePurpose.staffPhoto,
+        institutionId: 'i1',
+        onProgress: any(named: 'onProgress'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer((_) async => uploadedPhoto);
+    when(() => staff.setPhoto('f1', 'f1')).thenAnswer((_) async => withNewPhoto);
+    await withNetworkImages(() async {
+      await pump(tester, withoutPhoto);
+      expect(find.text('Add photo'), findsOneWidget);
+      expect(find.byKey(const Key('profilePhoto.remove')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('profilePhoto.choose')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('photo.gallery')));
+      await settlePicture(tester);
+
+      verify(() => staff.setPhoto('f1', 'f1')).called(1);
+      expect(changed, [withNewPhoto]);
+      expect(find.text('Change photo'), findsOneWidget);
+      expect(find.byKey(const Key('profilePhoto.remove')), findsOneWidget);
+    });
+  });
+
+  testWidgets('takes the photo off', (tester) async {
+    when(() => staff.setPhoto('f1', null)).thenAnswer((_) async => withoutPhoto);
+    await withNetworkImages(() async {
+      await pump(tester, withPhoto);
+      await settlePicture(tester);
+      await tester.tap(find.byKey(const Key('profilePhoto.remove')));
+      await settlePicture(tester);
+      verify(() => staff.setPhoto('f1', null)).called(1);
+      expect(changed, [withoutPhoto]);
+      expect(find.text('KN'), findsOneWidget);
+      expect(find.text('Add photo'), findsOneWidget);
+    });
+  });
+
+  testWidgets('says why a change was refused: a photo the record cannot take, and the profile own words', (
+    tester,
+  ) async {
+    var answer = const ApiFailure(statusCode: 400, code: 'VALIDATION_FAILED', message: 'x');
+    when(() => staff.setPhoto('f1', null)).thenAnswer((_) async => throw answer);
+    await withNetworkImages(() async {
+      await pump(tester, withPhoto);
+      await settlePicture(tester);
+      await tester.tap(find.byKey(const Key('profilePhoto.remove')));
+      await settlePicture(tester);
+      expect(find.text('This photo could not be used. Choose another one.'), findsOneWidget);
+
+      answer = const ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: 'x');
+      await tester.tap(find.byKey(const Key('profilePhoto.remove')));
+      await settlePicture(tester);
+      expect(find.widgetWithText(InlineMessage, 'refused: NOT_FOUND'), findsOneWidget);
+    });
+  });
+
+  testWidgets('says the phone would not give a photo', (tester) async {
+    picking.failure = const FilePickFailure(PhotoSource.camera);
+    await pump(tester, withoutPhoto);
+    await tester.tap(find.byKey(const Key('profilePhoto.avatar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('photo.camera')));
+    await tester.pumpAndSettle();
+    expect(find.byType(InlineMessage), findsOneWidget);
+    verifyNever(() => staff.setPhoto(any(), any()));
+  });
+
+  testWidgets('reads whole at a large text scale on a small phone', (tester) async {
+    await pump(tester, withoutPhoto, textScale: 2);
+    expect(clippedParagraphs(tester), isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+}

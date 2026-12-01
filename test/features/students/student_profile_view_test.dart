@@ -5,6 +5,8 @@ import 'package:bravynix_school_erp/core/device/screen_protection.dart';
 import 'package:bravynix_school_erp/core/model/phone.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
+import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/people/domain/place_names.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_profile.dart';
 import 'package:bravynix_school_erp/features/students/domain/students_repository.dart';
@@ -19,6 +21,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
+import '../../helpers/files.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/screen_protection.dart';
@@ -37,14 +40,19 @@ ApiFailure _failure(int status, String code) => ApiFailure(statusCode: status, c
 void main() {
   late _MockProfileBloc bloc;
   late MockStudentsRepository students;
+  late MockFilesRepository files;
   setUpAll(() => registerFallbackValue(const StudentProfileRequested()));
   setUp(() {
     bloc = _MockProfileBloc();
     when(() => bloc.id).thenReturn('p1');
     // The parent access card and the identity numbers make their own blocs from the repository.
     students = MockStudentsRepository();
+    files = MockFilesRepository();
+    when(() => files.downloadLink(any())).thenThrow(photoLinkRefused);
     getIt
       ..registerSingleton<StudentsRepository>(students)
+      ..registerSingleton<FilesRepository>(files)
+      ..registerSingleton<FilePicking>(FakeFilePicking())
       ..registerSingleton<ScreenProtection>(RecordingScreenProtection());
   });
   tearDown(getIt.reset);
@@ -98,6 +106,17 @@ void main() {
     expect(find.text('Emergency contact'), findsOneWidget);
     expect(find.text('Blocked'), findsNothing);
     expect(find.text('Deactivated'), findsNothing);
+  });
+
+  testWidgets('offers to add a photo to an active student', (tester) async {
+    await pump(tester, const StudentProfileLoaded(_ashaProfile));
+    expect(find.text('Add photo'), findsOneWidget);
+  });
+
+  testWidgets('offers no photo change for a deactivated student, and shows the initials', (tester) async {
+    await pump(tester, const StudentProfileLoaded(StudentProfile(balaRecord)));
+    expect(find.byKey(const Key('profilePhoto.choose')), findsNothing);
+    expect(find.text('B'), findsOneWidget);
   });
 
   testWidgets('shows only what a minimal record has, says it is deactivated and blocked, and what is not set', (

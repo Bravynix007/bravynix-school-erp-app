@@ -51,6 +51,8 @@ void main() {
   setUp(() {
     bloc = _MockProfileBloc();
     staff = MockStaffRepository();
+    final files = MockFilesRepository();
+    when(() => files.downloadLink(any())).thenThrow(photoLinkRefused);
     final subjects = MockSubjectsRepository();
     final institutions = MockInstitutionsRepository();
     when(subjects.subjects).thenAnswer((_) async => const []);
@@ -72,7 +74,7 @@ void main() {
     when(() => documents.staffDocuments(any())).thenAnswer((_) async => [degreeCertificate]);
     getIt
       ..registerSingleton<DocumentsRepository>(documents)
-      ..registerSingleton<FilesRepository>(MockFilesRepository())
+      ..registerSingleton<FilesRepository>(files)
       ..registerSingleton<FileOpening>(MockFileOpening())
       ..registerSingleton<FilePicking>(FakeFilePicking())
       ..registerSingleton<StaffRepository>(staff)

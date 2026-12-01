@@ -402,6 +402,17 @@ void main() {
       expect(adapter.requests.last.uri.path, '/v1/staff/f%2F1/unblock');
     });
 
+    test('set the photo with PUT (STF-16), and take it off with null', () async {
+      final (:repository, :adapter) = build(() => okReply(memberJson()));
+      final member = await repository.setPhoto('f/1', 'p1');
+      expect(adapter.requests.single.method, 'PUT');
+      expect(adapter.requests.single.uri.path, '/v1/staff/f%2F1/photo');
+      expect(bodyOf(adapter.requests.single), {'photoFileId': 'p1'});
+      expect(member.photoFileId, 'p1');
+      await repository.setPhoto('f1', null);
+      expect(bodyOf(adapter.requests.last), {'photoFileId': null});
+    });
+
     test('send the whole list of subjects with PUT, an empty list too', () async {
       final (:repository, :adapter) = build(() => okReply(access()));
       final member = await repository.setSubjects('f1', ['u1', 'u2']);

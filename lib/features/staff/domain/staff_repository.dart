@@ -32,6 +32,11 @@ abstract class StaffRepository {
   /// STF-07: lifts the block, with the same answer and errors as [block] (409 `INVALID_STATE` when not blocked).
   Future<StaffMember> unblock(String id);
 
+  /// STF-16: sets the photo to [photoFileId], a photo uploaded for the home Institution (purpose 4), or takes it off for
+  /// null. An Owner or Admin changes anyone's; a teacher only their own. Answers the record as STF-03 reads it. 400
+  /// `VALIDATION_FAILED` for a file that is not such a photo; 404 for a record deactivated, or not the teacher's own.
+  Future<StaffMember> setPhoto(String id, String? photoFileId);
+
   /// STF-08: the whole list of subjects they can teach (at most 50; an empty list clears it). 422 `REFERENCE_INACTIVE`
   /// for a subject that is deactivated and new to them, 409 `SUBJECT_ASSIGNED` for dropping one they are assigned to
   /// teach.

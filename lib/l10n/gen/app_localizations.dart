@@ -3973,6 +3973,30 @@ abstract class AppLocalizations {
   /// **'Uploading photo'**
   String get filesUploadingPhoto;
 
+  /// No description provided for @profilePhotoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of {name}'**
+  String profilePhotoOf(String name);
+
+  /// No description provided for @profilePhotoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the photo full screen'**
+  String get profilePhotoOpen;
+
+  /// No description provided for @photoViewerClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close photo'**
+  String get photoViewerClose;
+
+  /// No description provided for @errorPhotoNotUsable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo could not be used. Choose another one.'**
+  String get errorPhotoNotUsable;
+
   /// No description provided for @errorFileEmpty.
   ///
   /// In en, this message translates to:

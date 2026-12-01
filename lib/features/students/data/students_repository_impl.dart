@@ -51,6 +51,14 @@ class StudentsRepositoryImpl implements StudentsRepository {
   );
 
   @override
+  Future<StudentRecord> setPhoto(String id, int version, String? photoFileId) => _api.data(
+    'students/${Uri.encodeComponent(id)}',
+    method: HttpMethod.patch,
+    body: {'version': version, 'photoFileId': photoFileId},
+    parse: StudentModels.record,
+  );
+
+  @override
   Future<StudentRecord> block(String id) =>
       _api.data('students/${Uri.encodeComponent(id)}/block', method: HttpMethod.post, parse: StudentModels.record);
 

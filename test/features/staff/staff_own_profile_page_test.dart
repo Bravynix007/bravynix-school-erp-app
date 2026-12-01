@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/documents/domain/documents_repository.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
+import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/masters/domain/master_entry.dart';
 import 'package:bravynix_school_erp/features/masters/domain/masters_repository.dart';
@@ -13,6 +14,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
 import '../../helpers/documents.dart';
+import '../../helpers/files.dart';
 import '../../helpers/institutions.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
@@ -36,6 +38,7 @@ void main() {
     when(() => staff.member('f1')).thenAnswer((_) async => kavyaMember);
     when(() => documents.staffDocuments('f1')).thenAnswer((_) async => [degreeCertificate]);
     when(() => files.downloadLink('fl2')).thenAnswer((_) async => Uri.parse('https://store.test/get/token'));
+    when(() => files.downloadLink('p1')).thenThrow(photoLinkRefused);
     when(() => opening.open(any())).thenAnswer((_) async => true);
     when(() => masters.entries(MasterType.designations)).thenAnswer((_) async => [designationEntry]);
     when(() => masters.entries(MasterType.classCategories)).thenAnswer((_) async => [lowerPrimary]);
@@ -47,7 +50,8 @@ void main() {
       ..registerSingleton<MastersRepository>(masters)
       ..registerSingleton<DocumentsRepository>(documents)
       ..registerSingleton<FilesRepository>(files)
-      ..registerSingleton<FileOpening>(opening);
+      ..registerSingleton<FileOpening>(opening)
+      ..registerSingleton<FilePicking>(FakeFilePicking());
   });
   tearDown(getIt.reset);
 
@@ -60,7 +64,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the record of the teacher, with no way to change it and no identity card', (tester) async {
+  testWidgets('shows the record of the teacher, with no way to change it but the photo, and no identity card', (
+    tester,
+  ) async {
     await pump(tester);
     expect(find.text('My details'), findsOneWidget);
     expect(find.text('Kavya Nair'), findsOneWidget);
@@ -68,6 +74,9 @@ void main() {
     expect(find.text('kavya.nair@example.com'), findsOneWidget);
     expect(find.byKey(const Key('staffProfile.edit')), findsNothing);
     expect(find.text('Identity'), findsNothing);
+    // The one thing a teacher changes here is their photo (STF-16).
+    expect(find.byKey(const Key('profilePhoto.choose')), findsOneWidget);
+    verify(() => files.downloadLink('p1')).called(1);
     verify(() => staff.member('f1')).called(1);
   });
 

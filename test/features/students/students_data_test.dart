@@ -375,6 +375,16 @@ void main() {
   group('STU-04', () {
     const mobile = Phone(countryCode: '91', number: '9876501234');
 
+    test('sets the photo alone with the version, or takes it off with null, and answers the record', () async {
+      final (:repository, :adapter) = build(() => okReply(studentJson()));
+      expect(await repository.setPhoto('a/b', 3, 'f2'), ashaRecord);
+      final request = adapter.requests.single;
+      expect([request.method, request.uri.path], ['PATCH', '/v1/students/a%2Fb']);
+      expect(bodyOf(request), {'version': 3, 'photoFileId': 'f2'});
+      await repository.setPhoto('p1', 4, null);
+      expect(bodyOf(adapter.requests.last), {'version': 4, 'photoFileId': null});
+    });
+
     test('sends every personal field with the version, null for what is empty, and answers the record', () async {
       final (:repository, :adapter) = build(() => okReply(studentJson()));
       final record = await repository.update('p1', 3, const StudentDraft(firstName: 'Asha', mobile: mobile));

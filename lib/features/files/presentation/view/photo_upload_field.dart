@@ -4,12 +4,41 @@ import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/menu_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/photo_upload_tile.dart';
+import 'package:bravynix_school_erp/features/files/domain/chosen_file.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/presentation/bloc/file_upload_bloc.dart';
 import 'package:bravynix_school_erp/features/files/presentation/view/file_error_text.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+/// Asks whether the photo comes from the camera or the gallery, then takes it there. Null when the person changes their
+/// mind; [FilePickFailure] when the phone would not give one (no permission, no camera).
+Future<ChosenFile?> choosePhoto(BuildContext context, FilePicking picking) async {
+  final l10n = AppLocalizations.of(context);
+  final source = await showAppBottomSheet<PhotoSource>(
+    context: context,
+    title: l10n.filesPhotoSourceTitle,
+    builder: (sheet) => Column(
+      children: [
+        MenuListTile(
+          key: const Key('photo.camera'),
+          icon: Icons.photo_camera_outlined,
+          title: l10n.filesTakePhoto,
+          onTap: () => Navigator.of(sheet).pop(PhotoSource.camera),
+        ),
+        MenuListTile(
+          key: const Key('photo.gallery'),
+          icon: Icons.photo_library_outlined,
+          title: l10n.filesChooseFromGallery,
+          onTap: () => Navigator.of(sheet).pop(PhotoSource.gallery),
+        ),
+      ],
+    ),
+  );
+  if (source == null || !context.mounted) return null;
+  return await picking.photo(source);
+}
 
 /// Picks a photo from the camera or the gallery and sends it, with progress, an error that says what to do, and a way to
 /// send it again. The form reads the file's ID from [onChanged]: the ID once the server has checked the photo, and null
@@ -46,31 +75,9 @@ class _PhotoUploadFieldState extends State<PhotoUploadField> {
   FilePickFailure? _pickFailure;
 
   Future<void> _choose() async {
-    final l10n = AppLocalizations.of(context);
     final bloc = context.read<FileUploadBloc>();
-    final source = await showAppBottomSheet<PhotoSource>(
-      context: context,
-      title: l10n.filesPhotoSourceTitle,
-      builder: (sheet) => Column(
-        children: [
-          MenuListTile(
-            key: const Key('photo.camera'),
-            icon: Icons.photo_camera_outlined,
-            title: l10n.filesTakePhoto,
-            onTap: () => Navigator.of(sheet).pop(PhotoSource.camera),
-          ),
-          MenuListTile(
-            key: const Key('photo.gallery'),
-            icon: Icons.photo_library_outlined,
-            title: l10n.filesChooseFromGallery,
-            onTap: () => Navigator.of(sheet).pop(PhotoSource.gallery),
-          ),
-        ],
-      ),
-    );
-    if (source == null || !mounted) return;
     try {
-      final photo = await widget.picking.photo(source);
+      final photo = await choosePhoto(context, widget.picking);
       // The screen may have gone while the phone's picker was open, and its upload with it.
       if (!mounted) return;
       setState(() => _pickFailure = null);

@@ -57,6 +57,14 @@ class StaffRepositoryImpl implements StaffRepository {
       _api.data('${_path(id)}/unblock', method: HttpMethod.post, parse: StaffModels.member);
 
   @override
+  Future<StaffMember> setPhoto(String id, String? photoFileId) => _api.data(
+    '${_path(id)}/photo',
+    method: HttpMethod.put,
+    body: {'photoFileId': photoFileId},
+    parse: StaffModels.member,
+  );
+
+  @override
   Future<StaffMember> setSubjects(String id, List<String> subjectIds) => _api.data(
     '${_path(id)}/subjects',
     method: HttpMethod.put,

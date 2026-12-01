@@ -15,7 +15,10 @@ import 'package:bravynix_school_erp/features/classroom/domain/classroom.dart';
 import 'package:bravynix_school_erp/features/classroom/presentation/bloc/classroom_student_bloc.dart';
 import 'package:bravynix_school_erp/features/classroom/presentation/view/classroom_error_text.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_results_tile.dart';
+import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
+import 'package:bravynix_school_erp/features/people/presentation/bloc/profile_photo_bloc.dart';
 import 'package:bravynix_school_erp/features/people/presentation/view/personal_rows.dart';
+import 'package:bravynix_school_erp/features/people/presentation/view/profile_photo_section.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
 import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_frame.dart';
@@ -70,7 +73,15 @@ class ClassroomStudentView extends StatelessWidget {
             actionLabel: l10n.retry,
             onAction: () => context.read<ClassroomStudentBloc>().add(const ClassroomStudentRequested()),
           ),
-          ClassroomStudentLoaded(:final entry) => _Details(entry: entry),
+          // The teacher sees the photo and does not change it (STU-04 is the Admin's).
+          ClassroomStudentLoaded(:final entry) => BlocProvider(
+            create: (_) => ProfilePhotoBloc<ClassroomStudent>(
+              getIt<FilesRepository>(),
+              entry.student,
+              photoOf: (student) => student.photoFileId,
+            )..add(const ProfilePhotoRequested()),
+            child: _Details(entry: entry),
+          ),
         },
       ),
     );
@@ -100,6 +111,8 @@ class _Details extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              ProfilePhotoSection<ClassroomStudent>(name: student.fullName),
+              const SizedBox(height: AppSpacing.sm),
               Semantics(
                 header: true,
                 child: Text(student.fullName, style: text.headlineSmall),
