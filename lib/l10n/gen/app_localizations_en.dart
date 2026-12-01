@@ -2224,6 +2224,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesUploadingPhoto => 'Uploading photo';
 
   @override
+  String profilePhotoOf(String name) {
+    return 'Photo of $name';
+  }
+
+  @override
+  String get profilePhotoOpen => 'Open the photo full screen';
+
+  @override
+  String get photoViewerClose => 'Close photo';
+
+  @override
+  String get errorPhotoNotUsable => 'This photo could not be used. Choose another one.';
+
+  @override
   String get errorFileEmpty => 'This file is empty. Choose another one.';
 
   @override

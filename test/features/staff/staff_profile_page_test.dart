@@ -79,6 +79,7 @@ void main() {
     picking = FakeFilePicking(result: pdf);
     when(() => documents.staffDocuments('f1')).thenAnswer((_) async => [degreeCertificate]);
     when(() => files.downloadLink('fl2')).thenAnswer((_) async => Uri.parse('https://store.test/get/token'));
+    when(() => files.downloadLink('p1')).thenThrow(photoLinkRefused);
     when(() => opening.open(any())).thenAnswer((_) async => true);
     when(
       () => teaching.assignments(

@@ -8,6 +8,7 @@ import 'package:bravynix_school_erp/features/auth/presentation/session/session_b
 import 'package:bravynix_school_erp/features/classroom/presentation/bloc/classroom_student_bloc.dart';
 import 'package:bravynix_school_erp/features/classroom/presentation/view/classroom_error_text.dart';
 import 'package:bravynix_school_erp/features/classroom/presentation/view/classroom_student_page.dart';
+import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,7 +47,9 @@ void main() {
     achievements = MockAchievementsRepository();
     when(() => session.state).thenReturn(const SessionAuthenticated(_teacher));
     when(() => achievements.stars('p1')).thenAnswer((_) async => twoStars);
-    getIt.registerSingleton<AchievementsRepository>(achievements);
+    getIt
+      ..registerSingleton<AchievementsRepository>(achievements)
+      ..registerSingleton<FilesRepository>(MockFilesRepository());
   });
   tearDown(getIt.reset);
 
@@ -82,6 +85,9 @@ void main() {
     // Their attendance and their results are read from here.
     expect(find.byKey(const Key('student.attendance')), findsOneWidget);
     expect(find.byKey(const Key('student.results')), findsOneWidget);
+    // The photo is shown, as the initials while there is none, and only an Admin changes it.
+    expect(find.text('AR'), findsOneWidget);
+    expect(find.byKey(const Key('profilePhoto.choose')), findsNothing);
   });
 
   testWidgets('shows the stars, and offers to take back only the ones this teacher gave', (tester) async {

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/files/domain/chosen_file.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/domain/uploaded_file.dart';
@@ -92,3 +93,7 @@ class FakeFilePicking implements FilePicking {
     return result;
   }
 }
+
+/// FIL-03 for a photo the caller may not open (404): a profile shows the initials and loads no picture, so a test that is
+/// not about the photo needs no network.
+const photoLinkRefused = ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: 'Not found');

@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 enum AvatarSize {
   small(32),
   medium(40),
-  large(56);
+  large(56),
+
+  /// The head of a profile.
+  profile(96);
 
   new(this.dimension);
 
@@ -32,9 +35,11 @@ class AppAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final textStyle = size == AvatarSize.large
-        ? Theme.of(context).textTheme.titleMedium
-        : Theme.of(context).textTheme.labelMedium;
+    final textStyle = switch (size) {
+      AvatarSize.profile => Theme.of(context).textTheme.headlineSmall,
+      AvatarSize.large => Theme.of(context).textTheme.titleMedium,
+      AvatarSize.small || AvatarSize.medium => Theme.of(context).textTheme.labelMedium,
+    };
     return Semantics(
       label: name,
       image: true,
@@ -43,6 +48,8 @@ class AppAvatar extends StatelessWidget {
           radius: size.dimension / 2,
           backgroundColor: scheme.primaryContainer,
           foregroundImage: image,
+          // A picture that cannot be loaded leaves the initials.
+          onForegroundImageError: image == null ? null : (_, _) {},
           child: Text(initialsOf(name), style: textStyle?.copyWith(color: scheme.onPrimaryContainer)),
         ),
       ),

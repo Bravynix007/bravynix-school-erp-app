@@ -11,12 +11,19 @@ import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/student_attendance_tile.dart';
+import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_results_tile.dart';
+import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
+import 'package:bravynix_school_erp/features/files/domain/file_purpose.dart';
+import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
+import 'package:bravynix_school_erp/features/files/presentation/bloc/file_upload_bloc.dart';
 import 'package:bravynix_school_erp/features/masters/domain/masters_repository.dart';
 import 'package:bravynix_school_erp/features/people/presentation/bloc/access_block_bloc.dart';
+import 'package:bravynix_school_erp/features/people/presentation/bloc/profile_photo_bloc.dart';
 import 'package:bravynix_school_erp/features/people/presentation/view/person_names.dart';
 import 'package:bravynix_school_erp/features/people/presentation/view/personal_rows.dart';
+import 'package:bravynix_school_erp/features/people/presentation/view/profile_photo_section.dart';
 import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_profile.dart';
 import 'package:bravynix_school_erp/features/students/domain/students_repository.dart';
@@ -32,8 +39,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// School setup → Students → one student (STU-03): who they are, where they sit, their guardians and the identity
-/// numbers, the Aadhaar masked.
+/// School setup → Students → one student (STU-03): their photo, who they are, where they sit, their guardians and the
+/// identity numbers, the Aadhaar masked.
 class StudentProfilePage extends StatelessWidget {
   const new({required this.id, super.key});
 
@@ -94,15 +101,39 @@ class StudentProfileView extends StatelessWidget {
             actionLabel: l10n.retry,
             onAction: () => context.read<StudentProfileBloc>().add(const StudentProfileRequested()),
           ),
-          StudentProfileLoaded(:final profile) => BlocProvider(
-            // The profile reads again (Try again, an edit) with a new record, so the block is made anew with it.
-            create: (_) => AccessBlockBloc<StudentRecord>(
-              profile.record,
-              isBlocked: (record) => record.isBlocked,
-              block: (record) => getIt<StudentsRepository>().block(record.id),
-              unblock: (record) => getIt<StudentsRepository>().unblock(record.id),
-              read: (record) => getIt<StudentsRepository>().student(record.id),
-            ),
+          // The profile reads again (Try again, an edit) with a new record, so the blocs are made anew with it.
+          StudentProfileLoaded(:final profile) => MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) => AccessBlockBloc<StudentRecord>(
+                  profile.record,
+                  isBlocked: (record) => record.isBlocked,
+                  block: (record) => getIt<StudentsRepository>().block(record.id),
+                  unblock: (record) => getIt<StudentsRepository>().unblock(record.id),
+                  read: (record) => getIt<StudentsRepository>().student(record.id),
+                ),
+              ),
+              // The photo of a deactivated student is not changed (STU-04 is 404).
+              BlocProvider(
+                create: (_) => ProfilePhotoBloc<StudentRecord>(
+                  getIt<FilesRepository>(),
+                  profile.record,
+                  photoOf: (record) => record.photoFileId,
+                  save: profile.record.isActive
+                      ? (record, fileId) => getIt<StudentsRepository>().setPhoto(record.id, record.version, fileId)
+                      : null,
+                  read: (record) => getIt<StudentsRepository>().student(record.id),
+                )..add(const ProfilePhotoRequested()),
+              ),
+              if (profile.record.isActive)
+                BlocProvider(
+                  create: (_) => FileUploadBloc(
+                    getIt<FilesRepository>(),
+                    purpose: FilePurpose.studentPhoto,
+                    institutionId: profile.record.institutionId,
+                  ),
+                ),
+            ],
             child: _Details(profile: profile),
           ),
         },
@@ -133,6 +164,16 @@ class _Details extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              ProfilePhotoSection<StudentRecord>(
+                name: record.fullName,
+                editing: ProfilePhotoEditing(
+                  picking: getIt<FilePicking>(),
+                  errorText: (failure) => apiErrorText(l10n, failure, notFound: l10n.errorStudentNotFound),
+                  onChanged: (context, record) =>
+                      context.read<StudentProfileBloc>().add(StudentProfileRecordChanged(record)),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               Semantics(
                 header: true,
                 child: Text(record.fullName, style: text.headlineSmall),

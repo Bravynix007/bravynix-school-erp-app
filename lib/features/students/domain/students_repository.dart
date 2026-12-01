@@ -26,6 +26,12 @@ abstract class StudentsRepository {
   /// reads them. 404 for a student already deactivated; 409 `VERSION_CONFLICT` and `ADMISSION_NO_TAKEN`.
   Future<StudentRecord> update(String id, int version, StudentDraft draft);
 
+  /// STU-04 with the photo alone: sets it to [photoFileId], a photo uploaded for the student's Institution (purpose 3),
+  /// or takes it off for null; nothing else changes. [version] is the one that was read. The answer is the student as
+  /// STU-03 reads them. 404 for a student already deactivated; 409 `VERSION_CONFLICT`; 400 `VALIDATION_FAILED` for a
+  /// file that is not such a photo.
+  Future<StudentRecord> setPhoto(String id, int version, String? photoFileId);
+
   /// STU-06: stops the guardians' access to this child only. The answer is the student as STU-03 reads them, with
   /// `isBlocked`. 404 for a student already deactivated; 409 `INVALID_STATE` when already blocked; 403 `FORBIDDEN`.
   Future<StudentRecord> block(String id);

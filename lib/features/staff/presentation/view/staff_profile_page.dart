@@ -27,9 +27,11 @@ import 'package:bravynix_school_erp/features/institutions/domain/institutions_re
 import 'package:bravynix_school_erp/features/masters/domain/masters_repository.dart';
 import 'package:bravynix_school_erp/features/people/presentation/bloc/access_block_bloc.dart';
 import 'package:bravynix_school_erp/features/people/presentation/bloc/identity_number_bloc.dart';
+import 'package:bravynix_school_erp/features/people/presentation/bloc/profile_photo_bloc.dart';
 import 'package:bravynix_school_erp/features/people/presentation/view/aadhaar_card.dart';
 import 'package:bravynix_school_erp/features/people/presentation/view/person_names.dart';
 import 'package:bravynix_school_erp/features/people/presentation/view/personal_rows.dart';
+import 'package:bravynix_school_erp/features/people/presentation/view/profile_photo_section.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
 import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
 import 'package:bravynix_school_erp/features/staff/domain/staff_member.dart';
@@ -133,6 +135,7 @@ class StaffProfileView extends StatelessWidget {
                 // there when the person comes back from another tab. They are made when their tab is first opened.
                 StaffProfileLoaded(:final profile, :final tab) => MultiBlocProvider(
                   providers: [
+                    ...staffPhotoProviders(profile.member),
                     BlocProvider(
                       create: (_) => StaffAccessBloc(
                         getIt<StaffRepository>(),
@@ -316,6 +319,26 @@ String staffProfileTabLabel(AppLocalizations l10n, StaffProfileTab tab) => switc
   StaffProfileTab.settings => l10n.staffTabSettings,
 };
 
+/// The photo of [member] on their profile (STF-03, STF-16): an Owner or Admin, and the staff member themselves, change
+/// it. Provided above the tabs, so an upload goes on while another tab is open.
+List<BlocProvider> staffPhotoProviders(StaffMember member) => [
+  BlocProvider<ProfilePhotoBloc<StaffMember>>(
+    create: (_) => ProfilePhotoBloc<StaffMember>(
+      getIt<FilesRepository>(),
+      member,
+      photoOf: (member) => member.photoFileId,
+      save: (member, fileId) => getIt<StaffRepository>().setPhoto(member.id, fileId),
+    )..add(const ProfilePhotoRequested()),
+  ),
+  BlocProvider<FileUploadBloc>(
+    create: (_) => FileUploadBloc(
+      getIt<FilesRepository>(),
+      purpose: FilePurpose.staffPhoto,
+      institutionId: member.homeInstitutionId,
+    ),
+  ),
+];
+
 /// The personal tab: who the staff member is, how to reach them, their identity number, employment, education and
 /// emergency contacts. [own] is a staff member reading their own record (a teacher, STF-03): the API leaves the Aadhaar
 /// number out, so there is no identity card.
@@ -338,6 +361,16 @@ class StaffDetails extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              ProfilePhotoSection<StaffMember>(
+                name: member.fullName,
+                editing: ProfilePhotoEditing(
+                  picking: getIt<FilePicking>(),
+                  errorText: (failure) => staffErrorText(l10n, failure),
+                  onChanged: (context, member) =>
+                      context.read<StaffProfileBloc>().add(StaffProfileMemberChanged(member)),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               Semantics(
                 header: true,
                 child: Text(member.fullName, style: text.headlineSmall),
