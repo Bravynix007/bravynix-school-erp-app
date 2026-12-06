@@ -67,3 +67,14 @@ String studentFeesErrorText(AppLocalizations l10n, ApiFailure failure) => switch
   'FILE_NOT_READY' => l10n.errorFeeReceiptNotReady,
   _ => apiErrorText(l10n, failure, notFound: l10n.errorFeeStudentNotFound),
 };
+
+/// Copy for the codes FEE-08 to FEE-11 add (API design 10.19): 422 `DISCOUNT_EXCEEDS_TOTAL`, `INSTALMENTS_DONT_ADD_UP`,
+/// `WOULD_OVERPAY` and `REFERENCE_INACTIVE` (a closed year's fees are not changed); 409 `VERSION_CONFLICT` is not worded
+/// here, as the sheet closes and the tab says it read the fees again. The rest reads as for the tab.
+String feeAdjustErrorText(AppLocalizations l10n, ApiFailure failure) => switch (failure.code) {
+  'DISCOUNT_EXCEEDS_TOTAL' => l10n.errorFeeDiscountExceedsTotal,
+  'INSTALMENTS_DONT_ADD_UP' => l10n.errorFeeInstalmentsDontAdd,
+  'WOULD_OVERPAY' => l10n.errorFeeAccountWouldOverpay,
+  'REFERENCE_INACTIVE' => l10n.errorFeeYearClosed,
+  _ => studentFeesErrorText(l10n, failure),
+};

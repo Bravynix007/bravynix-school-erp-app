@@ -243,6 +243,59 @@ void main() {
       expect(adapter.requests.single.method, 'DELETE');
     });
 
+    test('sets the extra concession with FEE-08, with the version it read and the note trimmed', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      expect(await repository.setConcession(feeAccount, amount: '500.00', note: '  Sibling  '), feeAccount);
+      final request = adapter.requests.single;
+      expect(request.method, 'PUT');
+      expect(request.uri.path, '/v1/fee-accounts/${feeAccount.id}/concession');
+      expect(request.data, {
+        'version': feeAccount.version,
+        'additionalConcessionAmount': '500.00',
+        'concessionNote': 'Sibling',
+      });
+    });
+
+    test('leaves the note out of FEE-08 when it is blank', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      await repository.setConcession(feeAccount, amount: '0.00', note: '   ');
+      expect(adapter.requests.single.data, {'version': feeAccount.version, 'additionalConcessionAmount': '0.00'});
+    });
+
+    test('reverts the concession with FEE-09, sending the version in the query', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      await repository.revertConcession(feeAccount);
+      final request = adapter.requests.single;
+      expect(request.method, 'DELETE');
+      expect(request.uri.path, '/v1/fee-accounts/${feeAccount.id}/concession');
+      expect(request.uri.query, 'version=${feeAccount.version}');
+    });
+
+    test('sets a category discount with FEE-10, encoding the category in the path', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      await repository.setLineDiscount(feeAccount, 'c/1', '250.00');
+      final request = adapter.requests.single;
+      expect(request.method, 'PUT');
+      expect(request.uri.path, '/v1/fee-accounts/${feeAccount.id}/lines/c%2F1/discount');
+      expect(request.data, {'version': feeAccount.version, 'discountAmount': '250.00'});
+    });
+
+    test('sets every instalment with FEE-11, by its number', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      final amounts = [for (final _ in feeAccount.instalments) '1.00'];
+      await repository.setInstalments(feeAccount, amounts);
+      final request = adapter.requests.single;
+      expect(request.method, 'PUT');
+      expect(request.uri.path, '/v1/fee-accounts/${feeAccount.id}/instalments');
+      expect(request.data, {
+        'version': feeAccount.version,
+        'instalments': [
+          for (final instalment in feeAccount.instalments)
+            {'instalmentNo': instalment.instalmentNo, 'amountDue': '1.00'},
+        ],
+      });
+    });
+
     test('turns a refusal into a failure with its code and details', () async {
       final (:repository, adapter: _) = build(
         () => errorReply(

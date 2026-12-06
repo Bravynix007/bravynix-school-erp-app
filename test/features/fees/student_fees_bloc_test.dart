@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/bloc/student_fees_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -155,6 +156,59 @@ void main() {
       await subscription.cancel();
       await bloc.close();
     });
+  });
+
+  group('after a change in a Modify Fees sheet', () {
+    const changed = FeeAccount(
+      id: 'a1',
+      version: 5,
+      academicYearId: 'y1',
+      summary: FeeAccountSummary(
+        totalPayableAmount: '37000.00',
+        paidAmount: '20000.00',
+        balanceAmount: '17000.00',
+        paymentStatus: FeePaymentStatus.partiallyPaid,
+      ),
+      breakdown: FeeBreakdown(
+        lines: [],
+        baseAmount: '42000.00',
+        categoryDiscountAmount: '2500.00',
+        additionalConcessionAmount: '2500.00',
+      ),
+      instalments: [],
+      receipts: [],
+    );
+
+    blocTest<StudentFeesBloc, StudentFeesState>(
+      'shows the account the server answered, with the years kept, and reads nothing again',
+      build: build,
+      seed: () => loaded,
+      act: (bloc) => bloc.add(const StudentFeesAccountChanged(changed)),
+      expect: () => [
+        const StudentFeesLoaded(changed, [currentYear, earlierYear], 'y1'),
+      ],
+      verify: (_) => verifyNever(() => repository.account(any(), academicYearId: any(named: 'academicYearId'))),
+    );
+
+    blocTest<StudentFeesBloc, StudentFeesState>(
+      'ignores a change that arrives while no account is shown',
+      build: build,
+      act: (bloc) => bloc.add(const StudentFeesAccountChanged(changed)),
+      expect: () => <StudentFeesState>[],
+    );
+
+    blocTest<StudentFeesBloc, StudentFeesState>(
+      'reads the year shown again when someone else changed the fees',
+      build: build,
+      setUp: () => when(() => repository.account('p1', academicYearId: 'y0')).thenAnswer((_) async => feeAccount),
+      seed: () => const StudentFeesLoaded(feeAccount, [currentYear, earlierYear], 'y0'),
+      act: (bloc) => bloc.add(const StudentFeesRefreshed()),
+      expect: () => [
+        const StudentFeesLoading(),
+        const StudentFeesLoaded(feeAccount, [currentYear, earlierYear], 'y1'),
+      ],
+      verify: (_) => verify(() => repository.account('p1', academicYearId: 'y0')).called(1),
+    );
   });
 
   group('opening a receipt', () {

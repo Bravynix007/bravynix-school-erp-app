@@ -8424,6 +8424,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The receipt is still being prepared. Try again in a few seconds.'**
   String get errorFeeReceiptNotReady;
+
+  /// No description provided for @feesModify.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify Fees'**
+  String get feesModify;
+
+  /// No description provided for @feesModifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this student an additional discount.'**
+  String get feesModifyHint;
+
+  /// No description provided for @feesAdditionalDiscountField.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional discount (₹)'**
+  String get feesAdditionalDiscountField;
+
+  /// No description provided for @feesConcessionNoteField.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get feesConcessionNoteField;
+
+  /// No description provided for @feesNewTotalPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'New Total Payable'**
+  String get feesNewTotalPayable;
+
+  /// No description provided for @feesAdjustSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get feesAdjustSave;
+
+  /// No description provided for @feesProblemExceedsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount cannot exceed total fee'**
+  String get feesProblemExceedsTotal;
+
+  /// No description provided for @feesRevert.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert'**
+  String get feesRevert;
+
+  /// No description provided for @feesRevertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert the additional discount?'**
+  String get feesRevertTitle;
+
+  /// No description provided for @feesRevertMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The additional discount and its note are removed, and the Total Payable goes back up. Receipts already issued stay as they are.'**
+  String get feesRevertMessage;
+
+  /// No description provided for @feesRevertConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert discount'**
+  String get feesRevertConfirm;
+
+  /// No description provided for @feesLineDiscountEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit discount'**
+  String get feesLineDiscountEdit;
+
+  /// No description provided for @feesLineDiscountEditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit discount for {category}'**
+  String feesLineDiscountEditLabel(String category);
+
+  /// No description provided for @feesLineDiscountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount for {category}'**
+  String feesLineDiscountTitle(String category);
+
+  /// No description provided for @feesLineDiscountField.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount for this student (₹)'**
+  String get feesLineDiscountField;
+
+  /// No description provided for @feesLineDiscountMost.
+  ///
+  /// In en, this message translates to:
+  /// **'The most you can give: {amount}'**
+  String feesLineDiscountMost(String amount);
+
+  /// No description provided for @feesInstalmentsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit amounts'**
+  String get feesInstalmentsEdit;
+
+  /// No description provided for @feesInstalmentsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit instalments'**
+  String get feesInstalmentsEditTitle;
+
+  /// No description provided for @feesInstalmentsEditMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the Total Payable between the instalments. The due dates stay as the structure has them.'**
+  String get feesInstalmentsEditMessage;
+
+  /// No description provided for @feesInstalmentAmountField.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment {number} amount (₹)'**
+  String feesInstalmentAmountField(int number);
+
+  /// No description provided for @feesInstalmentsAddUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The instalments add up to the Total Payable.'**
+  String get feesInstalmentsAddUp;
+
+  /// No description provided for @feesInstalmentsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to share: {amount}'**
+  String feesInstalmentsLeft(String amount);
+
+  /// No description provided for @feesInstalmentsOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String feesInstalmentsOver(String amount);
+
+  /// No description provided for @feesAdjustSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees updated successfully'**
+  String get feesAdjustSaved;
+
+  /// No description provided for @feesRevertSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional discount reverted successfully'**
+  String get feesRevertSaved;
+
+  /// No description provided for @feesAdjustOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else changed these fees. They were read again.'**
+  String get feesAdjustOutdated;
+
+  /// No description provided for @errorFeeDiscountExceedsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount cannot exceed total fee'**
+  String get errorFeeDiscountExceedsTotal;
+
+  /// No description provided for @errorFeeInstalmentsDontAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'The instalments must add up to the Total Payable.'**
+  String get errorFeeInstalmentsDontAdd;
+
+  /// No description provided for @errorFeeAccountWouldOverpay.
+  ///
+  /// In en, this message translates to:
+  /// **'This student has already paid more than the new Total Payable. Cancel a receipt, or give a smaller discount.'**
+  String get errorFeeAccountWouldOverpay;
+
+  /// No description provided for @errorFeeYearClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This academic year is closed, so its fees cannot be changed.'**
+  String get errorFeeYearClosed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -31,6 +31,21 @@ final class StudentFeesYearChosen extends StudentFeesEvent {
   List<Object?> get props => [yearId];
 }
 
+/// A change made in a Modify Fees sheet gave the account as the server now has it.
+final class StudentFeesAccountChanged extends StudentFeesEvent {
+  const new(this.account);
+
+  final FeeAccount account;
+
+  @override
+  List<Object?> get props => [account];
+}
+
+/// Read the year shown again, as someone else changed the fees meanwhile (409 `VERSION_CONFLICT`).
+final class StudentFeesRefreshed extends StudentFeesEvent {
+  const new();
+}
+
 /// View or download a receipt: its PDF link is asked for and handed to the phone.
 final class StudentFeesReceiptOpened extends StudentFeesEvent {
   const new(this.receiptId);
@@ -104,6 +119,15 @@ class StudentFeesBloc extends Bloc<StudentFeesEvent, StudentFeesState> {
   new(this._fees, this._opening, this.studentId, {this._loadYears}) : super(const StudentFeesLoading()) {
     on<StudentFeesRequested>((event, emit) => _read(emit, null));
     on<StudentFeesYearChosen>((event, emit) => _read(emit, event.yearId));
+    on<StudentFeesRefreshed>((event, emit) {
+      final shown = state;
+      return _read(emit, shown is StudentFeesLoaded ? shown.yearId : null);
+    });
+    on<StudentFeesAccountChanged>((event, emit) {
+      if (state case final StudentFeesLoaded loaded) {
+        emit(StudentFeesLoaded(event.account, loaded.years, event.account.academicYearId));
+      }
+    });
     on<StudentFeesReceiptOpened>(_onReceiptOpened);
   }
 

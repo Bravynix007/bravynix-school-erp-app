@@ -56,4 +56,21 @@ abstract class FeesRepository {
 
   /// FEE-15: the five-minute link to the receipt's PDF. 409 `FILE_NOT_READY` (with `retryAfter`) while it is made.
   Future<Uri> receiptLink(String receiptId);
+
+  /// FEE-08: sets the additional discount ("Modify Fees"), with the version that was read; `0.00` takes it and its
+  /// note off. Answers the account as the admin reads it. 422 `DISCOUNT_EXCEEDS_TOTAL`, 422 `WOULD_OVERPAY`, 422
+  /// `REFERENCE_INACTIVE` (a closed year), 409 `VERSION_CONFLICT`.
+  Future<FeeAccount> setConcession(FeeAccount account, {required String amount, String? note});
+
+  /// FEE-09: takes the additional discount and its note off. 409 `VERSION_CONFLICT`, 422 `REFERENCE_INACTIVE`.
+  Future<FeeAccount> revertConcession(FeeAccount account);
+
+  /// FEE-10: what this student is given off one category, over the structure's own discount; `0.00` removes it. 422
+  /// `DISCOUNT_EXCEEDS_TOTAL`, `WOULD_OVERPAY` and `REFERENCE_INACTIVE`, 409 `VERSION_CONFLICT`, 404 for a category the
+  /// account has no line for.
+  Future<FeeAccount> setLineDiscount(FeeAccount account, String categoryId, String amount);
+
+  /// FEE-11: the amount of every instalment of the account, in order. 422 `INSTALMENTS_DONT_ADD_UP` unless they add up
+  /// to the total payable, 422 `REFERENCE_INACTIVE`, 409 `VERSION_CONFLICT`.
+  Future<FeeAccount> setInstalments(FeeAccount account, List<String> amounts);
 }

@@ -188,4 +188,20 @@ abstract final class FeeModels {
       cancelReason: json['cancelReason'] as String?,
     );
   }
+
+  /// FEE-08's body: a note left out clears the old one, so a blank note is not sent.
+  static Map<String, Object?> concessionBody(int version, String amount, String? note) => {
+    'version': version,
+    'additionalConcessionAmount': amount,
+    if (note != null && note.trim().isNotEmpty) 'concessionNote': note.trim(),
+  };
+
+  /// FEE-11's body: each instalment of the account once, with its new amount.
+  static Map<String, Object?> instalmentsBody(FeeAccount account, List<String> amounts) => {
+    'version': account.version,
+    'instalments': [
+      for (final (index, instalment) in account.instalments.indexed)
+        {'instalmentNo': instalment.instalmentNo, 'amountDue': amounts[index]},
+    ],
+  };
 }

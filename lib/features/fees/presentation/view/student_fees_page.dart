@@ -8,6 +8,7 @@ import 'package:bravynix_school_erp/core/widgets/amount_text.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
@@ -21,6 +22,7 @@ import 'package:bravynix_school_erp/features/children/presentation/view/child_pa
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/bloc/student_fees_bloc.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fee_adjust_sheets.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_error_text.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_payment_chip.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
@@ -74,7 +76,8 @@ class StudentFeesPage extends StatelessWidget {
                 args.studentId,
                 loadYears: institutionId == null ? null : () => getIt<AcademicYearsRepository>().years(institutionId),
               )..add(const StudentFeesRequested()),
-              child: const StudentFeesView(),
+              // The API refuses a teacher, so the tab says so; an Owner or an Admin may also change the fees.
+              child: const StudentFeesView(canManage: true),
             ),
           ),
         ],
@@ -119,9 +122,12 @@ class ChildFeesPage extends StatelessWidget {
   }
 }
 
-/// The year pill and the account of that year: the summary, the instalments, the receipts and the full breakdown.
+/// The year pill and the account of that year: the summary, the instalments, the receipts and the full breakdown. With
+/// [canManage] an Owner or an Admin also gets Modify Fees, a discount for one category and the instalment amounts.
 class StudentFeesView extends StatelessWidget {
-  const new({super.key});
+  const new({this.canManage = false, super.key});
+
+  final bool canManage;
 
   @override
   Widget build(BuildContext context) {
@@ -147,16 +153,17 @@ class StudentFeesView extends StatelessWidget {
           actionLabel: l10n.retry,
           onAction: () => context.read<StudentFeesBloc>().add(const StudentFeesRequested()),
         ),
-        final StudentFeesLoaded loaded => _Loaded(loaded: loaded),
+        final StudentFeesLoaded loaded => _Loaded(loaded: loaded, canManage: canManage),
       },
     );
   }
 }
 
 class _Loaded extends StatelessWidget {
-  const new({required this.loaded});
+  const new({required this.loaded, required this.canManage});
 
   final StudentFeesLoaded loaded;
+  final bool canManage;
 
   @override
   Widget build(BuildContext context) {
@@ -173,9 +180,29 @@ class _Loaded extends StatelessWidget {
             message: l10n.feesTabNoStructureMessage,
           )
         else ...[
+          if (canManage) ...[
+            AppButton(
+              key: const Key('studentFees.modify'),
+              label: l10n.feesModify,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => unawaited(_change(context, () => showFeeConcessionSheet(context, account))),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           _Summary(summary: account.summary),
           const SizedBox(height: AppSpacing.md),
           SectionHeader(title: l10n.feesInstalmentsTitle),
+          if (canManage)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AppButton(
+                key: const Key('studentFees.editInstalments'),
+                label: l10n.feesInstalmentsEdit,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.medium,
+                onPressed: () => unawaited(_change(context, () => showFeeInstalmentsSheet(context, account))),
+              ),
+            ),
           const SizedBox(height: AppSpacing.xs),
           for (final instalment in account.instalments) ...[
             _InstalmentCard(instalment: instalment),
@@ -202,7 +229,7 @@ class _Loaded extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           SectionHeader(title: l10n.feesBreakdownFullTitle),
           const SizedBox(height: AppSpacing.xs),
-          _Breakdown(account: account),
+          _Breakdown(account: account, canManage: canManage),
         ],
       ],
     );
@@ -395,9 +422,10 @@ class _ReceiptCard extends StatelessWidget {
 
 /// Each category with its base amount, the discounts and the final amount, then the totals (PRD 8.3).
 class _Breakdown extends StatelessWidget {
-  const new({required this.account});
+  const new({required this.account, required this.canManage});
 
   final FeeAccount account;
+  final bool canManage;
 
   @override
   Widget build(BuildContext context) {
@@ -416,6 +444,23 @@ class _Breakdown extends StatelessWidget {
               Text(l10n.feesLineStructureDiscount(formatRupees(line.structureDiscountAmount)), style: text.bodySmall),
             if (!isZeroAmount(line.studentDiscountAmount))
               Text(l10n.feesLineStudentDiscount(formatRupees(line.studentDiscountAmount)), style: text.bodySmall),
+            if (canManage)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Semantics(
+                  label: l10n.feesLineDiscountEditLabel(line.name),
+                  excludeSemantics: true,
+                  button: true,
+                  child: AppButton(
+                    key: ValueKey('studentFees.lineDiscount.${line.categoryId}'),
+                    label: l10n.feesLineDiscountEdit,
+                    variant: AppButtonVariant.text,
+                    size: AppButtonSize.medium,
+                    onPressed: () =>
+                        unawaited(_change(context, () => showFeeLineDiscountSheet(context, account, line))),
+                  ),
+                ),
+              ),
           ],
           const Divider(),
           AmountSplitRow(label: l10n.feesBaseFee, amount: breakdown.baseAmount),
@@ -425,6 +470,18 @@ class _Breakdown extends StatelessWidget {
             amount: breakdown.additionalConcessionAmount,
             note: breakdown.concessionNote == null ? null : l10n.feesConcessionNote(breakdown.concessionNote!),
           ),
+          if (canManage && !isZeroAmount(breakdown.additionalConcessionAmount))
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AppButton(
+                key: const Key('studentFees.revert'),
+                label: l10n.feesRevert,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.medium,
+                onPressed: () =>
+                    unawaited(_change(context, () => showFeeRevertSheet(context, account), reverted: true)),
+              ),
+            ),
           const Divider(),
           AmountSplitRow(label: l10n.feesTotalPayable, amount: summary.totalPayableAmount, emphasis: true),
           AmountSplitRow(label: l10n.feesTotalPaid, amount: summary.paidAmount),
@@ -432,5 +489,31 @@ class _Breakdown extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Opens a Modify Fees sheet, and shows what it made: the account it answers, or, when someone else changed the fees
+/// first, the fees read again.
+Future<void> _change(
+  BuildContext context,
+  Future<FeeSheetResult?> Function() open, {
+  bool reverted = false,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final bloc = context.read<StudentFeesBloc>();
+  final result = await open();
+  if (!context.mounted || bloc.isClosed) return;
+  switch (result) {
+    case FeeSheetSaved(:final account):
+      AppSnackbar.show(
+        context,
+        message: reverted ? l10n.feesRevertSaved : l10n.feesAdjustSaved,
+        kind: AppSnackbarKind.success,
+      );
+      bloc.add(StudentFeesAccountChanged(account));
+    case FeeSheetOutdated():
+      AppSnackbar.show(context, message: l10n.feesAdjustOutdated);
+      bloc.add(const StudentFeesRefreshed());
+    case null:
   }
 }
