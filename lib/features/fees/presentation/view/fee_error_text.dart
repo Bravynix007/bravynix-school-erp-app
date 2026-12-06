@@ -59,3 +59,11 @@ FeeFormProblems feeProblemsOf(ApiFailure failure) {
 /// The fields a refusal can name that the form shows (anything else is said above the form).
 bool feeFieldsShown(ApiFailure failure) =>
     failure.fieldErrors.isNotEmpty && feeProblemsOf(failure).length == failure.fieldErrors.length;
+
+/// Copy for a student's Fees tab and its receipts (FEE-07, FEE-15): 403 for a teacher, 403 `CHILD_ACCESS_BLOCKED` and 423
+/// `SECTION_BLOCKED` for a blocked child, 404 for a student, year or receipt the caller does not reach, and 409
+/// `FILE_NOT_READY` while the receipt's PDF is made. The rest reads as everywhere else.
+String studentFeesErrorText(AppLocalizations l10n, ApiFailure failure) => switch (failure.code) {
+  'FILE_NOT_READY' => l10n.errorFeeReceiptNotReady,
+  _ => apiErrorText(l10n, failure, notFound: l10n.errorFeeStudentNotFound),
+};

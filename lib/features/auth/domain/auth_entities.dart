@@ -59,6 +59,7 @@ class LinkedChild extends Equatable {
     required this.firstName,
     required this.institutionName,
     required this.isBlocked,
+    this.feesOnly = false,
     this.lastName,
     this.className,
     this.sectionName,
@@ -76,6 +77,9 @@ class LinkedChild extends Equatable {
   /// The child's profile is blocked, or its Institution has its students blocked: the child's data answers 403.
   final bool isBlocked;
 
+  /// The child has left and still owes fees: the parent reads their Fees tab and nothing else (API design 6.3).
+  final bool feesOnly;
+
   /// First and last name, as the child is called in a list.
   String get fullName => [firstName, lastName].whereType<String>().where((part) => part.isNotEmpty).join(' ');
 
@@ -83,7 +87,16 @@ class LinkedChild extends Equatable {
   String get classSection => [className, sectionName].whereType<String>().where((part) => part.isNotEmpty).join(' - ');
 
   @override
-  List<Object?> get props => [studentId, firstName, lastName, institutionName, className, sectionName, isBlocked];
+  List<Object?> get props => [
+    studentId,
+    firstName,
+    lastName,
+    institutionName,
+    className,
+    sectionName,
+    isBlocked,
+    feesOnly,
+  ];
 }
 
 /// One role the person can act in, with its scope (API design 6.3).

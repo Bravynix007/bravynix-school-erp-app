@@ -51,6 +51,7 @@ abstract final class AuthModels {
               className: child['className'] as String?,
               sectionName: child['sectionName'] as String?,
               isBlocked: child['isBlocked'] as bool? ?? false,
+              feesOnly: child['feesOnly'] as bool? ?? false,
             ),
       ],
     );

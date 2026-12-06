@@ -63,7 +63,27 @@ void main() {
     final child = session.contexts.last.children.single;
     expect(child.fullName, 'Diya Shetty');
     expect(child.classSection, '7th - A');
+    expect(child.feesOnly, isFalse);
     expect(session.activeContext, isNull);
+  });
+
+  test('a child who has left and still owes is for the Fees tab only', () {
+    final child = AuthModels.context({
+      'roleCode': 5,
+      'children': [
+        {
+          'studentId': 's1',
+          'firstName': 'Diya',
+          'institutionName': 'Green Valley School',
+          'className': null,
+          'sectionName': null,
+          'isBlocked': false,
+          'feesOnly': true,
+        },
+      ],
+    })!.children.single;
+    expect(child.feesOnly, isTrue);
+    expect(child.classSection, isEmpty);
   });
 
   test('a child with no placement yet has no class, and one with no section shows the class alone', () {

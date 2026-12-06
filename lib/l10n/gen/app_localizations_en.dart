@@ -4620,4 +4620,155 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorFeeNotFound => 'This fees structure, class or year could not be found.';
+
+  @override
+  String get feesTabTitle => 'Fees';
+
+  @override
+  String get feesTabNotAuthorized => 'You are not authorized to view this page';
+
+  @override
+  String get feesTabNoStructureTitle => 'No fees for this year';
+
+  @override
+  String get feesTabNoStructureMessage => 'No fees structure applies to this student in the chosen year.';
+
+  @override
+  String get feesSummaryTitle => 'Fees summary';
+
+  @override
+  String get feesTotalPayable => 'Total Payable';
+
+  @override
+  String get feesPaidLabel => 'Paid';
+
+  @override
+  String get feesBalance => 'Balance';
+
+  @override
+  String get feesInstalmentsTitle => 'Instalments';
+
+  @override
+  String feesInstalmentNumber(int number) {
+    return 'Instalment $number';
+  }
+
+  @override
+  String get feesInstalmentAmount => 'Amount';
+
+  @override
+  String feesInstalmentDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String feesInstalmentPaidOf(String paid, String due) {
+    return '$paid paid of $due';
+  }
+
+  @override
+  String get feesInstalmentPaid => 'Paid';
+
+  @override
+  String get feesInstalmentPartiallyPaid => 'Partially paid';
+
+  @override
+  String get feesInstalmentOverdue => 'Overdue';
+
+  @override
+  String get feesInstalmentDueSoon => 'Due';
+
+  @override
+  String get feesInstalmentUpcoming => 'Upcoming';
+
+  @override
+  String get feesReceiptsTitle => 'Paid receipts';
+
+  @override
+  String get feesReceiptsEmpty => 'No payments have been recorded yet.';
+
+  @override
+  String get feesReceiptCancelled => 'Cancelled';
+
+  @override
+  String get feesReceiptDownload => 'Download receipt';
+
+  @override
+  String feesReceiptDownloadLabel(String number) {
+    return 'Download receipt $number';
+  }
+
+  @override
+  String get feesReceiptPreparing => 'The receipt is being prepared.';
+
+  @override
+  String feesReceiptReference(String number) {
+    return 'Reference $number';
+  }
+
+  @override
+  String feesReceiptNote(String note) {
+    return 'Note: $note';
+  }
+
+  @override
+  String feesReceiptCancelReason(String reason) {
+    return 'Cancelled: $reason';
+  }
+
+  @override
+  String feesReceiptMeta(String mode, String date) {
+    return '$mode · $date';
+  }
+
+  @override
+  String get feesModeCash => 'Cash';
+
+  @override
+  String get feesModeBankTransfer => 'Bank transfer';
+
+  @override
+  String get feesModeUpi => 'UPI';
+
+  @override
+  String get feesModeCheque => 'Cheque';
+
+  @override
+  String get feesModeOnline => 'Online';
+
+  @override
+  String get feesBreakdownFullTitle => 'Full breakdown';
+
+  @override
+  String get feesBaseFee => 'Total Base Fee';
+
+  @override
+  String get feesCategoryDiscounts => 'Category Discounts';
+
+  @override
+  String get feesAdditionalDiscount => 'Additional Discount';
+
+  @override
+  String feesConcessionNote(String note) {
+    return 'Note: $note';
+  }
+
+  @override
+  String feesLineStructureDiscount(String amount) {
+    return 'Category discount $amount';
+  }
+
+  @override
+  String feesLineStudentDiscount(String amount) {
+    return 'Discount for this student $amount';
+  }
+
+  @override
+  String get feesTotalPaid => 'Total Paid';
+
+  @override
+  String get errorFeeStudentNotFound => 'This student\'s fees could not be found.';
+
+  @override
+  String get errorFeeReceiptNotReady => 'The receipt is still being prepared. Try again in a few seconds.';
 }
