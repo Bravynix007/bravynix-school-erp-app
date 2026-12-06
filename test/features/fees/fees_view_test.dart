@@ -1,0 +1,435 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/bloc/fees_bloc.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fee_structure_form_page.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fees_page.dart';
+import 'package:bravynix_school_erp/features/students/domain/student.dart';
+import 'package:bravynix_school_erp/features/students/presentation/bloc/student_filters_bloc.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../helpers/clipped_text.dart';
+import '../../helpers/fees.dart';
+import '../../helpers/pump_app.dart';
+import '../../helpers/students.dart';
+
+class _MockFeesBloc extends MockBloc<FeesEvent, FeesState> implements FeesBloc;
+
+class _MockFiltersBloc extends MockBloc<StudentFiltersEvent, StudentFiltersState> implements StudentFiltersBloc;
+
+const _filter = StudentFilter(academicYearId: 'y1', classId: 'c1');
+
+FeesLoaded _loaded({
+  FeeStructure? structure = feeStructure,
+  FeeSummary summary = feeSummary,
+  List<FeeStudentRow> students = const [ashaFees, balaFees],
+  bool hasMore = false,
+  bool loadingMore = false,
+  ApiFailure? moreFailure,
+  bool deleting = false,
+  ApiFailure? deleteFailure,
+}) => FeesLoaded(
+  _filter,
+  structure,
+  summary,
+  students,
+  hasMore: hasMore,
+  loadingMore: loadingMore,
+  moreFailure: moreFailure,
+  deleting: deleting,
+  deleteFailure: deleteFailure,
+);
+
+void main() {
+  late _MockFeesBloc bloc;
+  late _MockFiltersBloc filters;
+  setUpAll(() {
+    registerFallbackValue(const FeesRefreshed());
+    registerFallbackValue(const StudentFiltersStarted());
+  });
+  setUp(() {
+    bloc = _MockFeesBloc();
+    filters = _MockFiltersBloc();
+    when(() => bloc.institutionId).thenReturn('i1');
+    when(() => bloc.isClosed).thenReturn(false);
+    when(() => filters.state).thenReturn(const StudentFiltersReady(studentOptions, filter: _filter));
+  });
+
+  Widget screen() => Scaffold(
+    body: MultiBlocProvider(
+      providers: [
+        BlocProvider<FeesBloc>.value(value: bloc),
+        BlocProvider<StudentFiltersBloc>.value(value: filters),
+      ],
+      child: const FeesView(),
+    ),
+  );
+
+  Future<void> pump(
+    WidgetTester tester,
+    FeesState state, {
+    double textScale = 1,
+    Size size = const Size(400, 1400),
+  }) {
+    when(() => bloc.state).thenReturn(state);
+    return tester.pumpAppScaled(screen(), textScale: textScale, size: size);
+  }
+
+  Finder button(String key) =>
+      find.descendant(of: find.byKey(ValueKey(key)), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+
+  group('shows', () {
+    testWidgets('the breakdown with each category, its discount and the total, and the tiles', (tester) async {
+      await pump(tester, _loaded());
+      final card = find.byKey(const Key('fees.breakdown'));
+      expect(find.descendant(of: card, matching: find.text('Fees Breakdown')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('Whole class')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('Tuition')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('Transport')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.textContaining('₹2,000.00')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('₹38,000.00')), findsOneWidget);
+      final tiles = find.byKey(const Key('fees.tiles'));
+      expect(find.descendant(of: tiles, matching: find.text('Total Students')), findsOneWidget);
+      expect(find.descendant(of: tiles, matching: find.text('2')), findsOneWidget);
+      expect(find.descendant(of: tiles, matching: find.text('₹76,000.00')), findsOneWidget);
+      expect(find.descendant(of: tiles, matching: find.text('₹20,000.00')), findsOneWidget);
+      expect(find.descendant(of: tiles, matching: find.text('₹56,000.00')), findsOneWidget);
+    });
+
+    testWidgets('a section structure as one for the whole section', (tester) async {
+      await pump(tester, _loaded(structure: sectionFeeStructure));
+      expect(find.text('Whole section'), findsOneWidget);
+    });
+
+    testWidgets('each student with what they paid and what is pending, and a status', (tester) async {
+      await pump(tester, _loaded());
+      final asha = find.byKey(const ValueKey('fees.student.p1'));
+      expect(find.descendant(of: asha, matching: find.text('Asha Rao')), findsOneWidget);
+      expect(find.descendant(of: asha, matching: find.text('Section A · Roll 7 · Admission ID A-101')), findsOneWidget);
+      expect(find.descendant(of: asha, matching: find.text('Partially paid')), findsOneWidget);
+      expect(find.descendant(of: asha, matching: find.text('Paid ₹20,000.00')), findsOneWidget);
+      expect(find.descendant(of: asha, matching: find.text('Pending ₹18,000.00')), findsOneWidget);
+    });
+
+    testWidgets('a student no structure bills as having none', (tester) async {
+      await pump(tester, _loaded());
+      final bala = find.byKey(const ValueKey('fees.student.p2'));
+      expect(find.descendant(of: bala, matching: find.text('Bala')), findsOneWidget);
+      expect(find.descendant(of: bala, matching: find.text('Section A · Roll 8')), findsOneWidget);
+      expect(find.descendant(of: bala, matching: find.text('No fees structure')), findsOneWidget);
+      expect(find.descendant(of: bala, matching: find.textContaining('Paid')), findsNothing);
+    });
+
+    testWidgets('the three payment statuses', (tester) async {
+      FeeStudentRow row(String id, FeePaymentStatus status) => FeeStudentRow(
+        studentId: id,
+        firstName: id,
+        lastName: null,
+        rollNumber: '1',
+        account: FeeAccountBrief(
+          id: 'a$id',
+          totalPayableAmount: '100.00',
+          paidAmount: '0.00',
+          balanceAmount: '100.00',
+          paymentStatus: status,
+        ),
+      );
+      await pump(
+        tester,
+        _loaded(
+          students: [
+            row('s1', FeePaymentStatus.notPaid),
+            row('s2', FeePaymentStatus.partiallyPaid),
+            row('s3', FeePaymentStatus.fullyPaid),
+          ],
+        ),
+      );
+      expect(find.text('Not paid'), findsOneWidget);
+      expect(find.text('Partially paid'), findsOneWidget);
+      expect(find.text('Fully paid'), findsOneWidget);
+    });
+  });
+
+  group('states', () {
+    testWidgets('ask for a class before anything is read, and still offer Add Fees', (tester) async {
+      await pump(tester, const FeesChooseClass());
+      expect(find.byKey(const Key('fees.chooseClass')), findsOneWidget);
+      expect(find.text('Choose a class'), findsOneWidget);
+      expect(find.text('Add Fees'), findsOneWidget);
+      expect(tester.widget<ButtonStyleButton>(button('fees.add')).onPressed, isNotNull);
+    });
+
+    testWidgets('show a skeleton while it loads, and wait to add', (tester) async {
+      await pump(tester, const FeesLoading());
+      expect(find.byKey(const Key('fees.loading')), findsOneWidget);
+      expect(tester.widget<ButtonStyleButton>(button('fees.add')).onPressed, isNull);
+    });
+
+    testWidgets('say a class has no structure, with the tiles still showing', (tester) async {
+      await pump(tester, _loaded(structure: null));
+      expect(find.byKey(const Key('fees.noStructure')), findsOneWidget);
+      expect(find.text('No fees structure yet'), findsOneWidget);
+      expect(find.byKey(const Key('fees.breakdown')), findsNothing);
+      expect(find.byKey(const Key('fees.tiles')), findsOneWidget);
+    });
+
+    testWidgets('say a class has no students', (tester) async {
+      await pump(tester, _loaded(students: const []));
+      expect(find.byKey(const Key('fees.noStudents')), findsOneWidget);
+      expect(find.text('No students found in this class'), findsOneWidget);
+    });
+
+    testWidgets('say what went wrong, and try again', (tester) async {
+      when(() => filters.state).thenReturn(const StudentFiltersReady(studentOptions, filter: _filter));
+      await pump(tester, const FeesFailed(ApiFailure.network()));
+      expect(find.byKey(const Key('fees.failed')), findsOneWidget);
+      expect(find.text("Can't reach the server. Check your connection and try again."), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      verify(() => bloc.add(const FeesRefreshed())).called(1);
+      verifyNever(() => filters.add(any()));
+    });
+
+    testWidgets('on a failure, try the filters again too when they had failed', (tester) async {
+      when(() => filters.state).thenReturn(const StudentFiltersFailed(ApiFailure.network()));
+      await pump(tester, const FeesFailed(ApiFailure.network()));
+      await tester.tap(find.text('Try again'));
+      verify(() => bloc.add(const FeesRefreshed())).called(1);
+      verify(() => filters.add(const StudentFiltersStarted())).called(1);
+    });
+
+    testWidgets('say the person may not see fees, without a Try again', (tester) async {
+      await pump(tester, const FeesFailed(ApiFailure(statusCode: 403, code: 'FORBIDDEN', message: 'x')));
+      expect(find.text("You don't have access to this."), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+    });
+  });
+
+  group('Load more', () {
+    testWidgets('is offered while more pages remain, and asks for the next', (tester) async {
+      await pump(tester, _loaded(hasMore: true));
+      await tester.ensureVisible(find.byKey(const Key('fees.loadMore')));
+      await tester.tap(find.text('Load more'));
+      verify(() => bloc.add(const FeesMoreRequested())).called(1);
+    });
+
+    testWidgets('is not offered on the last page', (tester) async {
+      await pump(tester, _loaded());
+      expect(find.byKey(const Key('fees.loadMore')), findsNothing);
+    });
+
+    testWidgets('waits while a page loads', (tester) async {
+      await pump(tester, _loaded(hasMore: true, loadingMore: true));
+      expect(tester.widget<ButtonStyleButton>(button('fees.loadMore')).onPressed, isNull);
+    });
+
+    testWidgets('says why a page failed, above the button that tries again', (tester) async {
+      await pump(tester, _loaded(hasMore: true, moreFailure: const ApiFailure.network()));
+      expect(find.byKey(const Key('fees.moreError')), findsOneWidget);
+      expect(find.byKey(const Key('fees.loadMore')), findsOneWidget);
+    });
+  });
+
+  group('filters', () {
+    testWidgets('are the year, the class and the section, shown as chosen', (tester) async {
+      await pump(tester, _loaded());
+      expect(find.text('Academic year: 2026-2027'), findsOneWidget);
+      expect(find.text('Class: Class 1'), findsOneWidget);
+      expect(find.text('Section'), findsOneWidget);
+    });
+
+    testWidgets('send the filter a change of the state carries to the bloc', (tester) async {
+      whenListen(
+        filters,
+        Stream.value(const StudentFiltersReady(studentOptions, filter: StudentFilter(classId: 'c2'))),
+        initialState: const StudentFiltersReady(studentOptions),
+      );
+      await pump(tester, const FeesChooseClass());
+      await tester.pump();
+      verify(() => bloc.add(const FeesFiltered(StudentFilter(classId: 'c2')))).called(1);
+    });
+
+    testWidgets('open a sheet of choices, and send the one picked', (tester) async {
+      await pump(tester, _loaded());
+      await tester.tap(find.text('Section'));
+      await tester.pumpAndSettle();
+      expect(find.text('Class 1 · Blue'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('feesFilter.option.e2')));
+      await tester.pumpAndSettle();
+      verify(() => filters.add(const StudentFiltersSectionChosen('e2'))).called(1);
+    });
+
+    testWidgets('send null for Any', (tester) async {
+      await pump(tester, _loaded());
+      await tester.tap(find.text('Class: Class 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('feesFilter.any')));
+      await tester.pumpAndSettle();
+      verify(() => filters.add(const StudentFiltersClassChosen(null))).called(1);
+    });
+
+    testWidgets('Clear filters clears them', (tester) async {
+      await pump(tester, _loaded());
+      await tester.tap(find.text('Clear filters'));
+      verify(() => filters.add(const StudentFiltersCleared())).called(1);
+    });
+
+    testWidgets('are left alone while a delete goes', (tester) async {
+      await pump(tester, _loaded(deleting: true));
+      await tester.tap(find.text('Class: Class 1'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const Key('feesFilter.any')), findsNothing);
+      expect(find.text('Clear filters'), findsNothing);
+      verifyNever(() => filters.add(any()));
+    });
+
+    testWidgets('are not drawn until the options are read', (tester) async {
+      when(() => filters.state).thenReturn(const StudentFiltersLoading());
+      await pump(tester, const FeesChooseClass());
+      expect(find.text('Year'), findsNothing);
+      expect(find.text('Choose a class'), findsOneWidget);
+    });
+  });
+
+  group('Delete', () {
+    testWidgets('asks first, and deletes once confirmed', (tester) async {
+      await pump(tester, _loaded());
+      await tester.tap(find.byKey(const Key('fees.delete')));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete this fees structure?'), findsOneWidget);
+      verifyNever(() => bloc.add(any()));
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Delete')));
+      await tester.pumpAndSettle();
+      verify(() => bloc.add(const FeesStructureDeactivated())).called(1);
+    });
+
+    testWidgets('deletes nothing when the question is cancelled', (tester) async {
+      await pump(tester, _loaded());
+      await tester.tap(find.byKey(const Key('fees.delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      verifyNever(() => bloc.add(any()));
+    });
+
+    testWidgets('waits while it goes, with Edit and Delete off', (tester) async {
+      await pump(tester, _loaded(deleting: true));
+      expect(tester.widget<ButtonStyleButton>(button('fees.delete')).onPressed, isNull);
+      expect(tester.widget<ButtonStyleButton>(button('fees.edit')).onPressed, isNull);
+    });
+
+    testWidgets('says why it was refused', (tester) async {
+      await pump(
+        tester,
+        _loaded(
+          deleteFailure: const ApiFailure(statusCode: 409, code: 'FEE_STRUCTURE_IN_USE', message: 'x'),
+        ),
+      );
+      expect(find.byKey(const Key('fees.deleteError')), findsOneWidget);
+      expect(find.text('A student under this structure has an active receipt. Cancel those receipts first.'), findsOne);
+    });
+
+    testWidgets('says it is deleted', (tester) async {
+      whenListen(bloc, Stream.value(_loaded(structure: null).copyWith(deactivated: true)), initialState: _loaded());
+      await pump(tester, _loaded());
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Fees structure deleted successfully'), findsOneWidget);
+    });
+  });
+
+  group('the form', () {
+    /// The page on a router that has the form's location, which closes with [result] (null: backed out).
+    Future<List<FeeFormArgs>> pumpWithForm(WidgetTester tester, FeesState state, {required bool? result}) async {
+      when(() => bloc.state).thenReturn(state);
+      final opened = <FeeFormArgs>[];
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => screen()),
+          GoRoute(
+            path: AppRoutes.feeForm,
+            builder: (context, routeState) {
+              opened.add(routeState.extra! as FeeFormArgs);
+              return Scaffold(
+                body: TextButton(onPressed: () => context.pop(result), child: const Text('close form')),
+              );
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      tester.view
+        ..physicalSize = const Size(400, 1400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      );
+      return opened;
+    }
+
+    testWidgets('Add opens it for this Institution and the filter, and the tiles are read again once saved', (
+      tester,
+    ) async {
+      final opened = await pumpWithForm(tester, _loaded(), result: true);
+      await tester.tap(find.byKey(const Key('fees.add')));
+      await tester.pumpAndSettle();
+      expect(opened.single.institutionId, 'i1');
+      expect(opened.single.filter, _filter);
+      expect(opened.single.structure, isNull);
+      await tester.tap(find.text('close form'));
+      await tester.pumpAndSettle();
+      verify(() => bloc.add(const FeesRefreshed())).called(1);
+    });
+
+    testWidgets('Edit opens it for the structure shown', (tester) async {
+      final opened = await pumpWithForm(tester, _loaded(), result: true);
+      await tester.tap(find.byKey(const Key('fees.edit')));
+      await tester.pumpAndSettle();
+      expect(opened.single.structure, feeStructure);
+    });
+
+    testWidgets('leaves the page alone when the form closed without saving', (tester) async {
+      await pumpWithForm(tester, _loaded(), result: null);
+      await tester.tap(find.byKey(const Key('fees.add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('close form'));
+      await tester.pumpAndSettle();
+      verifyNever(() => bloc.add(any()));
+    });
+
+    testWidgets('Add is offered before a class is chosen, with no filter', (tester) async {
+      when(() => filters.state).thenReturn(const StudentFiltersLoading());
+      final opened = await pumpWithForm(tester, const FeesChooseClass(), result: null);
+      await tester.tap(find.byKey(const Key('fees.add')));
+      await tester.pumpAndSettle();
+      expect(opened.single.filter, const StudentFilter());
+    });
+  });
+
+  group('at a large text scale', () {
+    for (final state in <String, FeesState>{
+      'a loaded class': _loaded(hasMore: true, moreFailure: const ApiFailure.network()),
+      'a failed read': const FeesFailed(ApiFailure.network()),
+      'no class chosen': const FeesChooseClass(),
+      'no structure': _loaded(structure: null, students: const []),
+    }.entries) {
+      testWidgets('${state.key} is not cut', (tester) async {
+        await pump(tester, state.value, textScale: 2, size: const Size(360, 800));
+        expect(tester.takeException(), isNull);
+        expect(clippedParagraphs(tester, unbreakable: 360 - 4 * 16), isEmpty);
+      });
+    }
+  });
+}

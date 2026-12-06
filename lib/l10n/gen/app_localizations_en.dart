@@ -4342,4 +4342,282 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorStudentResultsNoYear =>
       'The school has not set a current academic year yet, so there are no results to show.';
+
+  @override
+  String get feesTitle => 'Manage Fees';
+
+  @override
+  String get feesDetail => 'Class-wise fee structures, and what each student has paid';
+
+  @override
+  String get feesFilterYear => 'Academic year';
+
+  @override
+  String get feesFilterClass => 'Class';
+
+  @override
+  String get feesFilterSection => 'Section';
+
+  @override
+  String get feesFilterAny => 'Any';
+
+  @override
+  String get feesFiltersClear => 'Clear filters';
+
+  @override
+  String get feesFilterHint => 'Opens choices';
+
+  @override
+  String get feesAdd => 'Add Fees';
+
+  @override
+  String get feesChooseClassTitle => 'Choose a class';
+
+  @override
+  String get feesChooseClassMessage => 'Choose a class to see its fees structure and what its students have paid.';
+
+  @override
+  String get feesBreakdownTitle => 'Fees Breakdown';
+
+  @override
+  String get feesAppliesToClass => 'Whole class';
+
+  @override
+  String get feesAppliesToSection => 'Whole section';
+
+  @override
+  String get feesTotalFees => 'Total Fees';
+
+  @override
+  String feesCategoryDiscount(String amount) {
+    return 'Discount $amount';
+  }
+
+  @override
+  String get feesEdit => 'Edit';
+
+  @override
+  String get feesDelete => 'Delete';
+
+  @override
+  String get feesDeleteTitle => 'Delete this fees structure?';
+
+  @override
+  String get feesDeleteMessage =>
+      'Its students will have no fees structure, unless the class has one. Receipts already issued stay as they are.';
+
+  @override
+  String get feesDeleteConfirm => 'Delete';
+
+  @override
+  String get feesDeleted => 'Fees structure deleted successfully';
+
+  @override
+  String get feesTileStudents => 'Total Students';
+
+  @override
+  String get feesTilePaid => 'Paid';
+
+  @override
+  String get feesTilePending => 'Pending';
+
+  @override
+  String get feesNoStructureTitle => 'No fees structure yet';
+
+  @override
+  String get feesNoStructureMessage => 'Please add fees structure and select filters.';
+
+  @override
+  String get feesNoStudentsTitle => 'No students found in this class';
+
+  @override
+  String get feesNoStudentsMessage => 'Students placed in this class or section appear here once they are added.';
+
+  @override
+  String get feesLoadMore => 'Load more';
+
+  @override
+  String feesRoll(String number) {
+    return 'Roll $number';
+  }
+
+  @override
+  String feesAdmissionId(String id) {
+    return 'Admission ID $id';
+  }
+
+  @override
+  String feesStudentPaid(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String feesStudentPending(String amount) {
+    return 'Pending $amount';
+  }
+
+  @override
+  String get feesStudentNoStructure => 'No fees structure';
+
+  @override
+  String get feesStatusNotPaid => 'Not paid';
+
+  @override
+  String get feesStatusPartiallyPaid => 'Partially paid';
+
+  @override
+  String get feesStatusFullyPaid => 'Fully paid';
+
+  @override
+  String get feesFormAddTitle => 'Add Fees';
+
+  @override
+  String get feesFormEditTitle => 'Edit Fees';
+
+  @override
+  String get feesFormScopeNote =>
+      'The year, class and section of a structure cannot be changed. Add another structure for them instead.';
+
+  @override
+  String get feesFormYear => 'Academic year';
+
+  @override
+  String get feesFormClass => 'Class';
+
+  @override
+  String get feesFormApplyTo => 'Apply to';
+
+  @override
+  String get feesFormSection => 'Section';
+
+  @override
+  String get feesFormChoose => 'Choose';
+
+  @override
+  String get feesFormCategories => 'Fee categories';
+
+  @override
+  String feesFormCategoryTitle(int number) {
+    return 'Category $number';
+  }
+
+  @override
+  String get feesFormCategoryName => 'Category name';
+
+  @override
+  String get feesFormCategoryNameHint => 'Tuition, Books, Transport';
+
+  @override
+  String get feesFormCategoryAmount => 'Amount (₹)';
+
+  @override
+  String get feesFormCategoryDiscount => 'Discount (₹)';
+
+  @override
+  String get feesFormAddCategory => 'Add category';
+
+  @override
+  String feesFormRemoveCategory(int number) {
+    return 'Remove category $number';
+  }
+
+  @override
+  String get feesFormInstalments => 'Instalments';
+
+  @override
+  String get feesFormInstalmentCount => 'Number of instalments';
+
+  @override
+  String feesFormInstalmentDue(int number) {
+    return 'Instalment $number due date';
+  }
+
+  @override
+  String get feesFormInstalmentFewer => 'Fewer instalments';
+
+  @override
+  String get feesFormInstalmentMore => 'More instalments';
+
+  @override
+  String get feesFormTotal => 'Total fees';
+
+  @override
+  String get feesFormSave => 'Save';
+
+  @override
+  String get feesAdded => 'Fees structure added successfully';
+
+  @override
+  String get feesUpdated => 'Fees structure updated successfully';
+
+  @override
+  String get feesProblemYear => 'Please select academic year';
+
+  @override
+  String get feesProblemClass => 'Please select a class';
+
+  @override
+  String get feesProblemSection => 'Please select a section';
+
+  @override
+  String get feesProblemName => 'Please enter category name';
+
+  @override
+  String get feesProblemAmount => 'Please enter a valid amount';
+
+  @override
+  String get feesProblemDiscount => 'Enter an amount, no more than the category\'s amount';
+
+  @override
+  String get feesProblemDuplicate => 'Another category has this name';
+
+  @override
+  String get feesProblemDate => 'Please choose a due date';
+
+  @override
+  String get feesProblemNotAscending => 'Each due date must be after the one before';
+
+  @override
+  String get feesProblemOutsideYear => 'The due date must be inside the academic year';
+
+  @override
+  String get feesConfirmPaidTitle => 'Students have paid under this structure';
+
+  @override
+  String feesConfirmPaidMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students have',
+      one: '1 student has',
+    );
+    return '$_temp0 paid under this structure. Saving recalculates their fees; receipts already issued never change. Save anyway?';
+  }
+
+  @override
+  String get feesConfirmPaidSave => 'Save anyway';
+
+  @override
+  String get errorFeeStructureExists =>
+      'There is already a fees structure for this class or section in this year. Edit that one instead.';
+
+  @override
+  String get errorFeeDuplicateCategory => 'Two categories have the same name.';
+
+  @override
+  String get errorFeeInstalmentOutsideYear => 'A due date is outside the academic year.';
+
+  @override
+  String get errorFeeInstalmentsNotAscending => 'The due dates must go in order, each after the one before.';
+
+  @override
+  String get errorFeeWouldOverpay =>
+      'A student has already paid more than the new total. Raise the fees, or cancel the receipt, first.';
+
+  @override
+  String get errorFeeStructureInUse =>
+      'A student under this structure has an active receipt. Cancel those receipts first.';
+
+  @override
+  String get errorFeeNotFound => 'This fees structure, class or year could not be found.';
 }

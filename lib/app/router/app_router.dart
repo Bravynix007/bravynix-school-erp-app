@@ -30,6 +30,8 @@ import 'package:bravynix_school_erp/features/exams/presentation/view/marks_to_ve
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_form_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_marks_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_results_page.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fee_structure_form_page.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fees_page.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/component_gallery_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_band_form_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_bands_page.dart';
@@ -93,6 +95,10 @@ String? timeSlotFormRedirect(Object? extra) => extra is TimeSlotFormArgs ? null 
 /// The grade band form needs the Institution and band the list passes as `extra`; opened any other way it goes back to
 /// the list.
 String? gradeBandFormRedirect(Object? extra) => extra is GradeBandFormArgs ? null : AppRoutes.gradeBands;
+
+/// The fees structure form needs the Institution, filter and structure Manage Fees passes as `extra`; opened any other
+/// way it goes back to Manage Fees.
+String? feeFormRedirect(Object? extra) => extra is FeeFormArgs ? null : AppRoutes.fees;
 
 /// The exam form needs the Institution, exam and year the list passes as `extra`; opened any other way it goes back to
 /// the list.
@@ -281,6 +287,12 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.gradeBandForm,
         redirect: (_, state) => gradeBandFormRedirect(state.extra),
         builder: (_, state) => GradeBandFormPage(args: state.extra! as GradeBandFormArgs),
+      ),
+      GoRoute(path: AppRoutes.fees, builder: (_, _) => const FeesPage()),
+      GoRoute(
+        path: AppRoutes.feeForm,
+        redirect: (_, state) => feeFormRedirect(state.extra),
+        builder: (_, state) => FeeStructureFormPage(args: state.extra! as FeeFormArgs),
       ),
       GoRoute(path: AppRoutes.exams, builder: (_, _) => const ExamsPage()),
       GoRoute(

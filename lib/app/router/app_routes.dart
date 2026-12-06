@@ -102,6 +102,11 @@ abstract final class AppRoutes {
   static const gradeBands = '/school-setup/grade-bands';
   static const gradeBandForm = '/school-setup/grade-bands/form';
 
+  /// Manage Fees (FEE-01, FEE-06), and the form that adds or edits a fees structure (FEE-02, FEE-04), which takes the
+  /// Institution, the filter chosen and the structure as the route's `extra`.
+  static const fees = '/school-setup/fees';
+  static const feeForm = '/school-setup/fees/form';
+
   /// Exam names of the chosen Institution's academic year (EXM-01), and the form that adds or edits one (EXM-02, EXM-03),
   /// which takes the Institution, the exam and its year as the route's `extra`: no endpoint reads one exam, so the list
   /// hands it over.

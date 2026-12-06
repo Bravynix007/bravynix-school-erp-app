@@ -1,0 +1,61 @@
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_form.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
+
+/// Copy for the codes FEE-01 to FEE-06 add (API design 10.17, 10.18): 409 FEE_STRUCTURE_EXISTS, DUPLICATE_CATEGORY and
+/// FEE_STRUCTURE_IN_USE; 422 SECTION_NOT_IN_CLASS, INSTALMENT_DATE_OUTSIDE_YEAR, INSTALMENT_DATES_NOT_ASCENDING,
+/// WOULD_OVERPAY, REFERENCE_INACTIVE (a closed year, a deactivated class) and CURRENT_YEAR_REQUIRED; and 404 for an
+/// Institution, class, section, year or structure that is not found. CONFIRMATION_REQUIRED is not worded: the form asks
+/// the person instead. The rest reads as everywhere else.
+String feeErrorText(AppLocalizations l10n, ApiFailure failure) => switch (failure.code) {
+  'FEE_STRUCTURE_EXISTS' => l10n.errorFeeStructureExists,
+  'DUPLICATE_CATEGORY' => l10n.errorFeeDuplicateCategory,
+  'FEE_STRUCTURE_IN_USE' => l10n.errorFeeStructureInUse,
+  'SECTION_NOT_IN_CLASS' => l10n.errorSectionNotInClass,
+  'INSTALMENT_DATE_OUTSIDE_YEAR' => l10n.errorFeeInstalmentOutsideYear,
+  'INSTALMENT_DATES_NOT_ASCENDING' => l10n.errorFeeInstalmentsNotAscending,
+  'WOULD_OVERPAY' => l10n.errorFeeWouldOverpay,
+  'REFERENCE_INACTIVE' => l10n.errorReferenceInactive,
+  'CURRENT_YEAR_REQUIRED' => l10n.errorCurrentYearRequired,
+  _ => apiErrorText(l10n, failure, notFound: l10n.errorFeeNotFound),
+};
+
+/// What a field of the form says is wrong with it.
+String feeProblemText(AppLocalizations l10n, String field, FeeFieldProblem problem) => switch (problem) {
+  FeeFieldProblem.required => switch (field) {
+    'academicYearId' => l10n.feesProblemYear,
+    'classId' => l10n.feesProblemClass,
+    'sectionId' => l10n.feesProblemSection,
+    _ when field.endsWith('.categoryName') => l10n.feesProblemName,
+    _ => l10n.feesProblemDate,
+  },
+  FeeFieldProblem.invalidAmount => l10n.feesProblemAmount,
+  FeeFieldProblem.invalidDiscount => l10n.feesProblemDiscount,
+  FeeFieldProblem.duplicateName => l10n.feesProblemDuplicate,
+  FeeFieldProblem.notAscending => l10n.feesProblemNotAscending,
+  FeeFieldProblem.outsideYear => l10n.feesProblemOutsideYear,
+};
+
+/// The fields a refusal of the form names, read as the problems the form finds itself, so each shows under its own
+/// field. Fields the form does not show are left out ([ApiFailure.namesOnly] says whether any were).
+FeeFormProblems feeProblemsOf(ApiFailure failure) {
+  final problems = <String, FeeFieldProblem>{};
+  for (final error in failure.fieldErrors) {
+    final field = error.field;
+    final problem = switch (field) {
+      'academicYearId' || 'classId' || 'sectionId' => FeeFieldProblem.required,
+      _ when field.endsWith('.categoryName') => FeeFieldProblem.required,
+      _ when field.endsWith('.amount') => FeeFieldProblem.invalidAmount,
+      _ when field.endsWith('.discountAmount') => FeeFieldProblem.invalidDiscount,
+      _ when field.endsWith('.dueDate') => FeeFieldProblem.required,
+      _ => null,
+    };
+    if (problem != null) problems[field] = problem;
+  }
+  return problems;
+}
+
+/// The fields a refusal can name that the form shows (anything else is said above the form).
+bool feeFieldsShown(ApiFailure failure) =>
+    failure.fieldErrors.isNotEmpty && feeProblemsOf(failure).length == failure.fieldErrors.length;

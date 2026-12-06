@@ -1,0 +1,50 @@
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/paging/items_page.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
+
+/// The tiles and one page of the student list of a class or section (FEE-06).
+class FeeSummaryPage {
+  const new({required this.summary, required this.students});
+
+  final FeeSummary summary;
+  final ItemsPage<FeeStudentRow> students;
+}
+
+/// The fee structures of an Institution and the class summary over them (FEE-01 to FEE-06). Methods throw [ApiFailure].
+abstract class FeesRepository {
+  /// FEE-01: the structure that applies to the class, or to its section (its own, else the class's), in the year (the
+  /// current one when [academicYearId] is null). Null when none applies (200 `NO_FEE_STRUCTURE`).
+  Future<FeeStructure?> structure({
+    required String institutionId,
+    required String classId,
+    String? sectionId,
+    String? academicYearId,
+  });
+
+  /// FEE-06: the tiles of the class or section, and page [page] of its students. 422 `CURRENT_YEAR_REQUIRED` when no
+  /// year is chosen and the Institution has no current one.
+  Future<FeeSummaryPage> summary({
+    required String institutionId,
+    required String classId,
+    String? sectionId,
+    String? academicYearId,
+    int page = 1,
+  });
+
+  /// FEE-02: adds a structure. 409 `FEE_STRUCTURE_EXISTS`, 409 `DUPLICATE_CATEGORY`, 422 `SECTION_NOT_IN_CLASS`,
+  /// `INSTALMENT_DATE_OUTSIDE_YEAR`, `INSTALMENT_DATES_NOT_ASCENDING`, `WOULD_OVERPAY` and `REFERENCE_INACTIVE`.
+  Future<FeeStructure> add(FeeStructureDraft draft);
+
+  /// FEE-04: replaces the categories and the instalment plan, with the version that was read. A structure that
+  /// students have paid on needs [confirmAffectsPaidAccounts]; without it, 409 `CONFIRMATION_REQUIRED` carries
+  /// `paidAccountCount` in its details. 422 `WOULD_OVERPAY`, 409 `VERSION_CONFLICT` and the refusals of [add].
+  Future<FeeStructure> edit(
+    FeeStructure structure, {
+    required List<FeeCategory> categories,
+    required List<String> instalmentDates,
+    bool confirmAffectsPaidAccounts = false,
+  });
+
+  /// FEE-05: deactivates the structure. 409 `FEE_STRUCTURE_IN_USE` while a student under it has an active receipt.
+  Future<void> deactivate(String id);
+}

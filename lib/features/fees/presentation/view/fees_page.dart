@@ -1,0 +1,459 @@
+import 'dart:async';
+
+import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
+import 'package:bravynix_school_erp/core/format/money.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/amount_text.dart';
+import 'package:bravynix_school_erp/core/widgets/app_button.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/app_dialog.dart';
+import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
+import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/choice_sheet.dart';
+import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/section_header.dart';
+import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
+import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
+import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
+import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
+import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/bloc/fees_bloc.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fee_error_text.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fee_structure_form_page.dart';
+import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_scope.dart';
+import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
+import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
+import 'package:bravynix_school_erp/features/students/domain/student.dart';
+import 'package:bravynix_school_erp/features/students/presentation/bloc/student_filters_bloc.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+/// School setup → Manage Fees (PRD 8.1): the fees structure of a class or section, the tiles over its students, and what
+/// each student has paid. Owners and Institution Admins reach School setup and both manage fees.
+class FeesPage extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      body: Column(
+        children: [
+          AppTopBar(title: l10n.feesTitle, onBack: () => context.pop(), backTooltip: l10n.back),
+          Expanded(
+            child: InstitutionScope(
+              builder: (context, institution) => RepositoryProvider(
+                // The filters and the form read the same options: read once.
+                create: (_) => SectionOptionsSource(
+                  years: getIt<AcademicYearsRepository>(),
+                  classes: getIt<ClassesRepository>(),
+                  sections: getIt<SectionsRepository>(),
+                ),
+                child: MultiBlocProvider(
+                  providers: [
+                    BlocProvider(create: (_) => FeesBloc(getIt<FeesRepository>(), institution.id)),
+                    BlocProvider(
+                      create: (context) =>
+                          StudentFiltersBloc(context.read<SectionOptionsSource>(), institution.id)
+                            ..add(const StudentFiltersStarted()),
+                    ),
+                  ],
+                  child: const FeesView(),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Opens the Add form, or the Edit form of [structure]; a saved structure changes the tiles, so they are read again when
+/// the form closes with true.
+Future<void> _openForm(BuildContext context, {FeeStructure? structure}) async {
+  final bloc = context.read<FeesBloc>();
+  final filter = switch (context.read<StudentFiltersBloc>().state) {
+    StudentFiltersReady(:final filter) => filter,
+    _ => const StudentFilter(),
+  };
+  final saved = await context.push<bool>(
+    AppRoutes.feeForm,
+    extra: FeeFormArgs(institutionId: bloc.institutionId, filter: filter, structure: structure),
+  );
+  if ((saved ?? false) && !bloc.isClosed) bloc.add(const FeesRefreshed());
+}
+
+/// The filters, the Fees Breakdown card, the tiles and the students of the chosen class or section.
+class FeesView extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bloc = context.read<FeesBloc>();
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<StudentFiltersBloc, StudentFiltersState>(
+          listenWhen: (previous, current) =>
+              current is StudentFiltersReady && (previous is! StudentFiltersReady || previous.filter != current.filter),
+          listener: (context, state) {
+            if (state is StudentFiltersReady) bloc.add(FeesFiltered(state.filter));
+          },
+        ),
+        BlocListener<FeesBloc, FeesState>(
+          listenWhen: (previous, current) => current is FeesLoaded && current.deactivated,
+          listener: (context, _) => AppSnackbar.show(context, message: l10n.feesDeleted, kind: AppSnackbarKind.success),
+        ),
+      ],
+      child: BlocBuilder<FeesBloc, FeesState>(
+        builder: (context, state) => ListView(
+          padding: const EdgeInsets.all(AppSpacing.screenMargin),
+          children: [
+            AppButton(
+              key: const Key('fees.add'),
+              label: l10n.feesAdd,
+              icon: Icons.add,
+              variant: AppButtonVariant.secondary,
+              onPressed: state is FeesLoading ? null : () => unawaited(_openForm(context)),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _Filters(enabled: !(state is FeesLoaded && state.deleting)),
+            const SizedBox(height: AppSpacing.sm),
+            ..._body(context, state),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _body(BuildContext context, FeesState state) {
+    final l10n = AppLocalizations.of(context);
+    final bloc = context.read<FeesBloc>();
+    return switch (state) {
+      FeesChooseClass() => [
+        StatePanel.empty(
+          key: const Key('fees.chooseClass'),
+          title: l10n.feesChooseClassTitle,
+          message: l10n.feesChooseClassMessage,
+        ),
+      ],
+      FeesLoading() => [
+        // Boxes and not SkeletonCards, which is a list of its own: this sits in the screen's list.
+        Semantics(
+          label: l10n.loading,
+          liveRegion: true,
+          child: ExcludeSemantics(
+            child: Column(
+              key: const Key('fees.loading'),
+              children: [
+                for (final (index, height) in const [180.0, 96.0, 72.0, 72.0].indexed) ...[
+                  if (index > 0) const SizedBox(height: AppSpacing.sm),
+                  SkeletonBox(height: height, radius: AppRadius.card),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+      FeesFailed(:final failure) => [
+        StatePanel.error(
+          key: const Key('fees.failed'),
+          title: feeErrorText(l10n, failure),
+          actionLabel: failure.refused ? null : l10n.retry,
+          onAction: failure.refused
+              ? null
+              : () {
+                  bloc.add(const FeesRefreshed());
+                  // The filters read the same options, so they try again with it when they failed.
+                  final filters = context.read<StudentFiltersBloc>();
+                  if (filters.state is StudentFiltersFailed) filters.add(const StudentFiltersStarted());
+                },
+        ),
+      ],
+      final FeesLoaded loaded => [
+        if (loaded.deleteFailure case final failure?) ...[
+          InlineMessage.error(feeErrorText(l10n, failure), key: const Key('fees.deleteError')),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (loaded.structure case final structure?)
+          _BreakdownCard(structure: structure, deleting: loaded.deleting)
+        else
+          StatePanel.empty(
+            key: const Key('fees.noStructure'),
+            title: l10n.feesNoStructureTitle,
+            message: l10n.feesNoStructureMessage,
+          ),
+        const SizedBox(height: AppSpacing.sm),
+        _Tiles(summary: loaded.summary),
+        const SizedBox(height: AppSpacing.sm),
+        if (loaded.students.isEmpty)
+          StatePanel.empty(
+            key: const Key('fees.noStudents'),
+            title: l10n.feesNoStudentsTitle,
+            message: l10n.feesNoStudentsMessage,
+          )
+        else ...[
+          for (final student in loaded.students) _StudentCard(student: student),
+          if (loaded.moreFailure case final failure?)
+            InlineMessage.error(feeErrorText(l10n, failure), key: const Key('fees.moreError')),
+          if (loaded.hasMore)
+            AppButton(
+              key: const Key('fees.loadMore'),
+              label: l10n.feesLoadMore,
+              variant: AppButtonVariant.secondary,
+              loading: loaded.loadingMore,
+              onPressed: loaded.loadingMore ? null : () => bloc.add(const FeesMoreRequested()),
+            ),
+        ],
+      ],
+    };
+  }
+}
+
+/// The year, class and section pills, which open a sheet of choices each. A class is needed before anything is read.
+class _Filters extends StatelessWidget {
+  const new({required this.enabled});
+
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bloc = context.read<StudentFiltersBloc>();
+    return BlocBuilder<StudentFiltersBloc, StudentFiltersState>(
+      builder: (context, state) {
+        if (state is! StudentFiltersReady) return const SizedBox.shrink();
+        final options = state.options;
+        final filter = state.filter;
+        final years = [for (final year in options.years) (id: year.id, name: year.name)];
+        final classes = [for (final schoolClass in options.classes) (id: schoolClass.id, name: schoolClass.name)];
+        final sections = [for (final section in state.sections) (id: section.id, name: section.name)];
+        String? nameOf(List<({String id, String name})> choices, String? id) =>
+            choices.where((choice) => choice.id == id).map((choice) => choice.name).firstOrNull;
+        VoidCallback opens(
+          String title,
+          List<({String id, String name})> choices,
+          String? selected,
+          StudentFiltersEvent Function(String? id) event,
+        ) => () {
+          if (!enabled) return;
+          unawaited(() async {
+            final chosen = await showChoiceSheet(
+              context,
+              title: title,
+              options: choices,
+              selected: selected,
+              keyPrefix: 'feesFilter',
+              anyLabel: l10n.feesFilterAny,
+            );
+            if (chosen != null) bloc.add(event(chosen.id));
+          }());
+        };
+        return AppFilterBar(
+          clearLabel: l10n.feesFiltersClear,
+          pillHint: l10n.feesFilterHint,
+          onClear: enabled ? () => bloc.add(const StudentFiltersCleared()) : null,
+          filters: [
+            AppFilter(
+              label: l10n.feesFilterYear,
+              value: nameOf(years, filter.academicYearId),
+              onTap: opens(l10n.feesFilterYear, years, filter.academicYearId, StudentFiltersYearChosen.new),
+            ),
+            AppFilter(
+              label: l10n.feesFilterClass,
+              value: nameOf(classes, filter.classId),
+              onTap: opens(l10n.feesFilterClass, classes, filter.classId, StudentFiltersClassChosen.new),
+            ),
+            AppFilter(
+              label: l10n.feesFilterSection,
+              value: nameOf(sections, filter.sectionId),
+              onTap: opens(l10n.feesFilterSection, sections, filter.sectionId, StudentFiltersSectionChosen.new),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The Fees Breakdown card (PRD 8.1): each category with its amount and discount, the total, and Edit and Delete.
+class _BreakdownCard extends StatelessWidget {
+  const new({required this.structure, required this.deleting});
+
+  final FeeStructure structure;
+  final bool deleting;
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final bloc = context.read<FeesBloc>();
+    final confirmed = await showConfirmDialog(
+      context: context,
+      title: l10n.feesDeleteTitle,
+      message: l10n.feesDeleteMessage,
+      confirmLabel: l10n.feesDeleteConfirm,
+      cancelLabel: l10n.cancel,
+      destructive: true,
+      icon: Icons.delete_outline,
+    );
+    if ((confirmed ?? false) && !bloc.isClosed) bloc.add(const FeesStructureDeactivated());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AppCard(
+      key: const Key('fees.breakdown'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(title: l10n.feesBreakdownTitle),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StatusChip(
+              label: structure.applyTo == FeeApplyTo.wholeSection ? l10n.feesAppliesToSection : l10n.feesAppliesToClass,
+              tone: StatusTone.info,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          for (final category in structure.categories)
+            AmountSplitRow(
+              label: category.name,
+              amount: category.amount,
+              note: isZeroAmount(category.discountAmount)
+                  ? null
+                  : l10n.feesCategoryDiscount(formatRupees(category.discountAmount)),
+            ),
+          const Divider(),
+          AmountSplitRow(label: l10n.feesTotalFees, amount: structure.totalAmount, emphasis: true),
+          Wrap(
+            alignment: WrapAlignment.end,
+            children: [
+              AppButton(
+                key: const Key('fees.edit'),
+                label: l10n.feesEdit,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.medium,
+                onPressed: deleting ? null : () => unawaited(_openForm(context, structure: structure)),
+              ),
+              AppButton(
+                key: const Key('fees.delete'),
+                label: l10n.feesDelete,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.medium,
+                loading: deleting,
+                onPressed: deleting ? null : () => unawaited(_confirmDelete(context)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Total Students, Total Fees, Paid and Pending over every student of the class or section.
+class _Tiles extends StatelessWidget {
+  const new({required this.summary});
+
+  final FeeSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      key: const Key('fees.tiles'),
+      children: [
+        StatTileRow(
+          tiles: [
+            StatTile(label: l10n.feesTileStudents, value: '${summary.studentCount}'),
+            StatTile(label: l10n.feesTotalFees, value: formatRupees(summary.totalFeesAmount)),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        StatTileRow(
+          tiles: [
+            StatTile(label: l10n.feesTilePaid, value: formatRupees(summary.paidAmount)),
+            StatTile(label: l10n.feesTilePending, value: formatRupees(summary.pendingAmount)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One student with what they have paid and what is pending; a student no structure bills says so.
+class _StudentCard extends StatelessWidget {
+  const new({required this.student});
+
+  final FeeStudentRow student;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final account = student.account;
+    final detail = [
+      ?student.sectionName,
+      l10n.feesRoll(student.rollNumber),
+      if (student.admissionNo case final id?) l10n.feesAdmissionId(id),
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: AppCard(
+        key: ValueKey('fees.student.${student.studentId}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PersonListTile(
+              name: student.fullName,
+              subtitle: detail,
+              trailing: account == null ? null : _StatusChip(status: account.paymentStatus),
+            ),
+            if (account == null)
+              Text(l10n.feesStudentNoStructure, style: Theme.of(context).textTheme.bodyMedium)
+            else
+              Row(
+                children: [
+                  Expanded(child: _Figure(text: l10n.feesStudentPaid(formatRupees(account.paidAmount)))),
+                  Expanded(child: _Figure(text: l10n.feesStudentPending(formatRupees(account.balanceAmount)))),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Figure extends StatelessWidget {
+  const new({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(text, style: Theme.of(context).textTheme.bodyMedium);
+}
+
+class _StatusChip extends StatelessWidget {
+  const new({required this.status});
+
+  final FeePaymentStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return switch (status) {
+      FeePaymentStatus.fullyPaid => StatusChip(label: l10n.feesStatusFullyPaid, tone: StatusTone.success),
+      FeePaymentStatus.partiallyPaid => StatusChip(label: l10n.feesStatusPartiallyPaid, tone: StatusTone.warning),
+      FeePaymentStatus.notPaid => StatusChip(label: l10n.feesStatusNotPaid, tone: StatusTone.error),
+    };
+  }
+}
