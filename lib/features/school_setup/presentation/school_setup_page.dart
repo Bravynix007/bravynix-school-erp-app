@@ -75,6 +75,16 @@ class SchoolSetupPage extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 AppCard(
                   child: MenuListTile(
+                    key: const Key('schoolSetup.fees'),
+                    icon: Icons.account_balance_wallet_outlined,
+                    title: l10n.feesTitle,
+                    subtitle: l10n.feesDetail,
+                    onTap: () => context.push(AppRoutes.fees),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                AppCard(
+                  child: MenuListTile(
                     key: const Key('schoolSetup.exams'),
                     icon: Icons.assignment_outlined,
                     title: l10n.examsTitle,

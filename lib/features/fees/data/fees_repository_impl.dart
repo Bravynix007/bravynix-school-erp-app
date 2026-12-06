@@ -1,0 +1,92 @@
+import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/api_envelope.dart';
+import 'package:bravynix_school_erp/core/paging/items_page.dart';
+import 'package:bravynix_school_erp/features/fees/data/fee_models.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
+
+class FeesRepositoryImpl implements FeesRepository {
+  const new({required this._api});
+
+  final ApiClient _api;
+
+  @override
+  Future<FeeStructure?> structure({
+    required String institutionId,
+    required String classId,
+    String? sectionId,
+    String? academicYearId,
+  }) => _api.data(
+    'fee-structures',
+    query: {
+      'institutionId': institutionId,
+      'classId': classId,
+      'sectionId': sectionId,
+      'academicYearId': academicYearId,
+    },
+    parse: (raw) => raw == null ? null : FeeModels.structure(raw),
+  );
+
+  @override
+  Future<FeeSummaryPage> summary({
+    required String institutionId,
+    required String classId,
+    String? sectionId,
+    String? academicYearId,
+    int page = 1,
+  }) async {
+    final answer = await _api.request(
+      'fees/summary',
+      query: {
+        'institutionId': institutionId,
+        'classId': classId,
+        'sectionId': sectionId,
+        'academicYearId': academicYearId,
+        'page': page,
+      },
+      parse: FeeModels.summaryPage,
+    );
+    final meta = answer.meta;
+    return FeeSummaryPage(
+      summary: answer.data.summary,
+      students: ItemsPage(
+        answer.data.students,
+        page: page,
+        totalPages: meta is NumberedPage ? meta.totalPages : page,
+      ),
+    );
+  }
+
+  @override
+  Future<FeeStructure> add(FeeStructureDraft draft) => _api.data(
+    'fee-structures',
+    method: HttpMethod.post,
+    body: FeeModels.addBody(draft),
+    parse: FeeModels.structure,
+  );
+
+  @override
+  Future<FeeStructure> edit(
+    FeeStructure structure, {
+    required List<FeeCategory> categories,
+    required List<String> instalmentDates,
+    bool confirmAffectsPaidAccounts = false,
+  }) => _api.data(
+    'fee-structures/${Uri.encodeComponent(structure.id)}',
+    method: HttpMethod.patch,
+    body: FeeModels.editBody(
+      structure,
+      categories,
+      instalmentDates,
+      confirmAffectsPaidAccounts: confirmAffectsPaidAccounts,
+    ),
+    parse: FeeModels.structure,
+  );
+
+  @override
+  Future<void> deactivate(String id) => _api.data(
+    'fee-structures/${Uri.encodeComponent(id)}',
+    method: HttpMethod.delete,
+    parse: (_) {},
+  );
+}

@@ -7668,6 +7668,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The school has not set a current academic year yet, so there are no results to show.'**
   String get errorStudentResultsNoYear;
+
+  /// No description provided for @feesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Fees'**
+  String get feesTitle;
+
+  /// No description provided for @feesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Class-wise fee structures, and what each student has paid'**
+  String get feesDetail;
+
+  /// No description provided for @feesFilterYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic year'**
+  String get feesFilterYear;
+
+  /// No description provided for @feesFilterClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get feesFilterClass;
+
+  /// No description provided for @feesFilterSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get feesFilterSection;
+
+  /// No description provided for @feesFilterAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get feesFilterAny;
+
+  /// No description provided for @feesFiltersClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get feesFiltersClear;
+
+  /// No description provided for @feesFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens choices'**
+  String get feesFilterHint;
+
+  /// No description provided for @feesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Fees'**
+  String get feesAdd;
+
+  /// No description provided for @feesChooseClassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a class'**
+  String get feesChooseClassTitle;
+
+  /// No description provided for @feesChooseClassMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a class to see its fees structure and what its students have paid.'**
+  String get feesChooseClassMessage;
+
+  /// No description provided for @feesBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees Breakdown'**
+  String get feesBreakdownTitle;
+
+  /// No description provided for @feesAppliesToClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole class'**
+  String get feesAppliesToClass;
+
+  /// No description provided for @feesAppliesToSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole section'**
+  String get feesAppliesToSection;
+
+  /// No description provided for @feesTotalFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Fees'**
+  String get feesTotalFees;
+
+  /// No description provided for @feesCategoryDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount {amount}'**
+  String feesCategoryDiscount(String amount);
+
+  /// No description provided for @feesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get feesEdit;
+
+  /// No description provided for @feesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get feesDelete;
+
+  /// No description provided for @feesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this fees structure?'**
+  String get feesDeleteTitle;
+
+  /// No description provided for @feesDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Its students will have no fees structure, unless the class has one. Receipts already issued stay as they are.'**
+  String get feesDeleteMessage;
+
+  /// No description provided for @feesDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get feesDeleteConfirm;
+
+  /// No description provided for @feesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees structure deleted successfully'**
+  String get feesDeleted;
+
+  /// No description provided for @feesTileStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Students'**
+  String get feesTileStudents;
+
+  /// No description provided for @feesTilePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get feesTilePaid;
+
+  /// No description provided for @feesTilePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get feesTilePending;
+
+  /// No description provided for @feesNoStructureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No fees structure yet'**
+  String get feesNoStructureTitle;
+
+  /// No description provided for @feesNoStructureMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add fees structure and select filters.'**
+  String get feesNoStructureMessage;
+
+  /// No description provided for @feesNoStudentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No students found in this class'**
+  String get feesNoStudentsTitle;
+
+  /// No description provided for @feesNoStudentsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Students placed in this class or section appear here once they are added.'**
+  String get feesNoStudentsMessage;
+
+  /// No description provided for @feesLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get feesLoadMore;
+
+  /// No description provided for @feesRoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll {number}'**
+  String feesRoll(String number);
+
+  /// No description provided for @feesAdmissionId.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission ID {id}'**
+  String feesAdmissionId(String id);
+
+  /// No description provided for @feesStudentPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount}'**
+  String feesStudentPaid(String amount);
+
+  /// No description provided for @feesStudentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending {amount}'**
+  String feesStudentPending(String amount);
+
+  /// No description provided for @feesStudentNoStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'No fees structure'**
+  String get feesStudentNoStructure;
+
+  /// No description provided for @feesStatusNotPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid'**
+  String get feesStatusNotPaid;
+
+  /// No description provided for @feesStatusPartiallyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially paid'**
+  String get feesStatusPartiallyPaid;
+
+  /// No description provided for @feesStatusFullyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully paid'**
+  String get feesStatusFullyPaid;
+
+  /// No description provided for @feesFormAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Fees'**
+  String get feesFormAddTitle;
+
+  /// No description provided for @feesFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Fees'**
+  String get feesFormEditTitle;
+
+  /// No description provided for @feesFormScopeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The year, class and section of a structure cannot be changed. Add another structure for them instead.'**
+  String get feesFormScopeNote;
+
+  /// No description provided for @feesFormYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic year'**
+  String get feesFormYear;
+
+  /// No description provided for @feesFormClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get feesFormClass;
+
+  /// No description provided for @feesFormApplyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to'**
+  String get feesFormApplyTo;
+
+  /// No description provided for @feesFormSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get feesFormSection;
+
+  /// No description provided for @feesFormChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get feesFormChoose;
+
+  /// No description provided for @feesFormCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee categories'**
+  String get feesFormCategories;
+
+  /// No description provided for @feesFormCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category {number}'**
+  String feesFormCategoryTitle(int number);
+
+  /// No description provided for @feesFormCategoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get feesFormCategoryName;
+
+  /// No description provided for @feesFormCategoryNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuition, Books, Transport'**
+  String get feesFormCategoryNameHint;
+
+  /// No description provided for @feesFormCategoryAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (₹)'**
+  String get feesFormCategoryAmount;
+
+  /// No description provided for @feesFormCategoryDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount (₹)'**
+  String get feesFormCategoryDiscount;
+
+  /// No description provided for @feesFormAddCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get feesFormAddCategory;
+
+  /// No description provided for @feesFormRemoveCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove category {number}'**
+  String feesFormRemoveCategory(int number);
+
+  /// No description provided for @feesFormInstalments.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalments'**
+  String get feesFormInstalments;
+
+  /// No description provided for @feesFormInstalmentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of instalments'**
+  String get feesFormInstalmentCount;
+
+  /// No description provided for @feesFormInstalmentDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment {number} due date'**
+  String feesFormInstalmentDue(int number);
+
+  /// No description provided for @feesFormInstalmentFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer instalments'**
+  String get feesFormInstalmentFewer;
+
+  /// No description provided for @feesFormInstalmentMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More instalments'**
+  String get feesFormInstalmentMore;
+
+  /// No description provided for @feesFormTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total fees'**
+  String get feesFormTotal;
+
+  /// No description provided for @feesFormSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get feesFormSave;
+
+  /// No description provided for @feesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees structure added successfully'**
+  String get feesAdded;
+
+  /// No description provided for @feesUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees structure updated successfully'**
+  String get feesUpdated;
+
+  /// No description provided for @feesProblemYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select academic year'**
+  String get feesProblemYear;
+
+  /// No description provided for @feesProblemClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a class'**
+  String get feesProblemClass;
+
+  /// No description provided for @feesProblemSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a section'**
+  String get feesProblemSection;
+
+  /// No description provided for @feesProblemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter category name'**
+  String get feesProblemName;
+
+  /// No description provided for @feesProblemAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid amount'**
+  String get feesProblemAmount;
+
+  /// No description provided for @feesProblemDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount, no more than the category\'s amount'**
+  String get feesProblemDiscount;
+
+  /// No description provided for @feesProblemDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Another category has this name'**
+  String get feesProblemDuplicate;
+
+  /// No description provided for @feesProblemDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a due date'**
+  String get feesProblemDate;
+
+  /// No description provided for @feesProblemNotAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'Each due date must be after the one before'**
+  String get feesProblemNotAscending;
+
+  /// No description provided for @feesProblemOutsideYear.
+  ///
+  /// In en, this message translates to:
+  /// **'The due date must be inside the academic year'**
+  String get feesProblemOutsideYear;
+
+  /// No description provided for @feesConfirmPaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Students have paid under this structure'**
+  String get feesConfirmPaidTitle;
+
+  /// No description provided for @feesConfirmPaidMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 student has} other{{count} students have}} paid under this structure. Saving recalculates their fees; receipts already issued never change. Save anyway?'**
+  String feesConfirmPaidMessage(int count);
+
+  /// No description provided for @feesConfirmPaidSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get feesConfirmPaidSave;
+
+  /// No description provided for @errorFeeStructureExists.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a fees structure for this class or section in this year. Edit that one instead.'**
+  String get errorFeeStructureExists;
+
+  /// No description provided for @errorFeeDuplicateCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Two categories have the same name.'**
+  String get errorFeeDuplicateCategory;
+
+  /// No description provided for @errorFeeInstalmentOutsideYear.
+  ///
+  /// In en, this message translates to:
+  /// **'A due date is outside the academic year.'**
+  String get errorFeeInstalmentOutsideYear;
+
+  /// No description provided for @errorFeeInstalmentsNotAscending.
+  ///
+  /// In en, this message translates to:
+  /// **'The due dates must go in order, each after the one before.'**
+  String get errorFeeInstalmentsNotAscending;
+
+  /// No description provided for @errorFeeWouldOverpay.
+  ///
+  /// In en, this message translates to:
+  /// **'A student has already paid more than the new total. Raise the fees, or cancel the receipt, first.'**
+  String get errorFeeWouldOverpay;
+
+  /// No description provided for @errorFeeStructureInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'A student under this structure has an active receipt. Cancel those receipts first.'**
+  String get errorFeeStructureInUse;
+
+  /// No description provided for @errorFeeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This fees structure, class or year could not be found.'**
+  String get errorFeeNotFound;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

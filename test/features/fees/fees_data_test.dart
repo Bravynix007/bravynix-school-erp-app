@@ -1,0 +1,205 @@
+import 'package:bravynix_school_erp/app/config/app_config.dart';
+import 'package:bravynix_school_erp/core/device/app_device.dart';
+import 'package:bravynix_school_erp/core/network/api_events.dart';
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/network/dio_factory.dart';
+import 'package:bravynix_school_erp/core/storage/token_storage.dart';
+import 'package:bravynix_school_erp/features/fees/data/fee_models.dart';
+import 'package:bravynix_school_erp/features/fees/data/fees_repository_impl.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fake_http.dart';
+import '../../helpers/fees.dart';
+
+void main() {
+  const config = AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://api.test/v1');
+  const device = AppDevice(platform: DevicePlatform.android, appVersion: '1.4.2');
+
+  ({FeesRepositoryImpl repository, FakeHttpAdapter adapter}) build(FakeReply Function() reply) {
+    final adapter = FakeHttpAdapter((_) async => reply());
+    final api = createApiClient(
+      config: config,
+      device: device,
+      tokens: InMemoryTokenStorage(const AuthTokens(accessToken: 'a1', refreshToken: 'r1')),
+      events: ApiEvents(),
+      language: () => 'en',
+      adapter: adapter,
+    );
+    return (repository: FeesRepositoryImpl(api: api), adapter: adapter);
+  }
+
+  group('models', () {
+    test('read a structure with its categories and instalment dates', () {
+      expect(FeeModels.structure(feeStructureJson()), feeStructure);
+      expect(
+        FeeModels.structure(
+          feeStructureJson(id: 'f2', sectionId: 'e1', applyTo: 2, version: 1, affectedStudentCount: 1),
+        ).applyTo,
+        FeeApplyTo.wholeSection,
+      );
+    });
+
+    test('read the tiles and the students, a student without an account among them', () {
+      final page = FeeModels.summaryPage(feeSummaryJson());
+      expect(page.summary, feeSummary);
+      expect(page.students, [ashaFees, balaFees]);
+    });
+
+    test('refuse an answer they cannot read instead of showing a wrong figure', () {
+      expect(() => FeeModels.structure('x'), throwsFormatException);
+      expect(() => FeeModels.summaryPage({'summary': null}), throwsFormatException);
+      expect(() => FeeModels.structure({...feeStructureJson(), 'applyTo': 9}), throwsStateError);
+    });
+
+    test('send a whole-class structure with no section, and the categories in the order typed', () {
+      final body = FeeModels.addBody(
+        const FeeStructureDraft(
+          institutionId: 'i1',
+          academicYearId: 'y1',
+          classId: 'c1',
+          applyTo: FeeApplyTo.wholeClass,
+          sectionId: 'e1',
+          categories: [FeeCategory(name: 'Tuition', amount: '30000.00', discountAmount: '2000.00')],
+          instalmentDates: ['2026-06-15', '2026-11-15'],
+        ),
+      );
+      expect(body, {
+        'institutionId': 'i1',
+        'academicYearId': 'y1',
+        'classId': 'c1',
+        'applyTo': 1,
+        'categories': [
+          {'categoryName': 'Tuition', 'amount': '30000.00', 'discountAmount': '2000.00', 'displayOrder': 1},
+        ],
+        'instalments': [
+          {'instalmentNo': 1, 'dueDate': '2026-06-15'},
+          {'instalmentNo': 2, 'dueDate': '2026-11-15'},
+        ],
+      });
+    });
+
+    test('send the section of a whole-section structure', () {
+      final body = FeeModels.addBody(
+        const FeeStructureDraft(
+          institutionId: 'i1',
+          academicYearId: 'y1',
+          classId: 'c1',
+          applyTo: FeeApplyTo.wholeSection,
+          sectionId: 'e1',
+          categories: [FeeCategory(name: 'Tuition', amount: '1.00')],
+          instalmentDates: ['2026-06-15'],
+        ),
+      );
+      expect(body['applyTo'], 2);
+      expect(body['sectionId'], 'e1');
+    });
+
+    test('send an edit with the version, the IDs of the categories it keeps, and the confirmation only when given', () {
+      final kept = FeeModels.editBody(
+        feeStructure,
+        feeStructure.categories,
+        ['2026-06-15'],
+        confirmAffectsPaidAccounts: false,
+      );
+      expect(kept['version'], 3);
+      expect(kept.containsKey('confirmAffectsPaidAccounts'), isFalse);
+      expect((kept['categories']! as List).first, containsPair('id', 'k1'));
+      expect(
+        FeeModels.editBody(feeStructure, feeStructure.categories, ['2026-06-15'], confirmAffectsPaidAccounts: true),
+        containsPair('confirmAffectsPaidAccounts', true),
+      );
+    });
+  });
+
+  group('repository', () {
+    test('reads the structure that applies with FEE-01', () async {
+      final (:repository, :adapter) = build(() => okReply(feeStructureJson()));
+      expect(await repository.structure(institutionId: 'i1', classId: 'c1', sectionId: 'e1'), feeStructure);
+      expect(
+        adapter.requests.single.uri.toString(),
+        'http://api.test/v1/fee-structures?institutionId=i1&classId=c1&sectionId=e1',
+      );
+    });
+
+    test('answers null when no structure applies', () async {
+      final (:repository, :adapter) = build(() => okReply(null, code: 'NO_FEE_STRUCTURE'));
+      expect(await repository.structure(institutionId: 'i1', classId: 'c1', academicYearId: 'y1'), isNull);
+      expect(adapter.requests.single.uri.query, contains('academicYearId=y1'));
+    });
+
+    test('reads the tiles and a page of students with FEE-06, with the page count from meta', () async {
+      final (:repository, :adapter) = build(
+        () => okReply(
+          feeSummaryJson(),
+          meta: {'page': 2, 'limit': 20, 'totalItems': 42, 'totalPages': 3},
+        ),
+      );
+      final page = await repository.summary(institutionId: 'i1', classId: 'c1', page: 2);
+      expect(page.summary, feeSummary);
+      expect(page.students.items, [ashaFees, balaFees]);
+      expect((page.students.page, page.students.totalPages, page.students.hasMore), (2, 3, true));
+      expect(adapter.paths, ['/v1/fees/summary']);
+      expect(adapter.requests.single.uri.query, contains('page=2'));
+    });
+
+    test('adds a structure with FEE-02', () async {
+      final (:repository, :adapter) = build(() => okReply(feeStructureJson(), status: 201));
+      final saved = await repository.add(
+        const FeeStructureDraft(
+          institutionId: 'i1',
+          academicYearId: 'y1',
+          classId: 'c1',
+          applyTo: FeeApplyTo.wholeClass,
+          categories: [FeeCategory(name: 'Tuition', amount: '30000.00')],
+          instalmentDates: ['2026-06-15'],
+        ),
+      );
+      expect(saved, feeStructure);
+      expect(adapter.requests.single.method, 'POST');
+      expect(adapter.paths, ['/v1/fee-structures']);
+    });
+
+    test('edits a structure with FEE-04, sending the version it read', () async {
+      final (:repository, :adapter) = build(() => okReply(feeStructureJson(version: 4)));
+      final saved = await repository.edit(
+        feeStructure,
+        categories: feeStructure.categories,
+        instalmentDates: const ['2026-06-15'],
+        confirmAffectsPaidAccounts: true,
+      );
+      expect(saved.version, 4);
+      expect(adapter.requests.single.method, 'PATCH');
+      expect(adapter.paths, ['/v1/fee-structures/f1']);
+      expect(adapter.requests.single.data, containsPair('version', 3));
+      expect(adapter.requests.single.data, containsPair('confirmAffectsPaidAccounts', true));
+    });
+
+    test('deactivates a structure with FEE-05, encoding the ID it puts in the path', () async {
+      final (:repository, :adapter) = build(() => okReply({'id': 'a/b', 'status': 0}));
+      await repository.deactivate('a/b');
+      expect(adapter.paths, ['/v1/fee-structures/a%2Fb']);
+      expect(adapter.requests.single.method, 'DELETE');
+    });
+
+    test('turns a refusal into a failure with its code and details', () async {
+      final (:repository, adapter: _) = build(
+        () => errorReply(
+          409,
+          'CONFIRMATION_REQUIRED',
+          extra: {
+            'data': {'paidAccountCount': 4},
+          },
+        ),
+      );
+      await expectLater(
+        repository.edit(feeStructure, categories: feeStructure.categories, instalmentDates: const ['2026-06-15']),
+        throwsA(
+          isA<ApiFailure>()
+              .having((failure) => failure.code, 'code', 'CONFIRMATION_REQUIRED')
+              .having((failure) => failure.details['paidAccountCount'], 'paidAccountCount', 4),
+        ),
+      );
+    });
+  });
+}

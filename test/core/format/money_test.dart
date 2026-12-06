@@ -43,4 +43,23 @@ void main() {
       expect(isZeroAmount(other), isFalse, reason: other);
     }
   });
+
+  test('paiseOf counts whole paise, and refuses what is not a plain decimal', () {
+    expect(paiseOf('1250.50'), 125050);
+    expect(paiseOf('1250.5'), 125050);
+    expect(paiseOf('0.07'), 7);
+    expect(paiseOf('9999999999.99'), 999999999999);
+    expect(paiseOf('-2.50'), -250);
+    for (final bad in ['', '1,250', '12.345', '.5', '1.', 'abc']) {
+      expect(paiseOf(bad), isNull, reason: bad);
+    }
+  });
+
+  test('decimalOfPaise writes the API form, two decimals always', () {
+    expect(decimalOfPaise(125050), '1250.50');
+    expect(decimalOfPaise(7), '0.07');
+    expect(decimalOfPaise(0), '0.00');
+    expect(decimalOfPaise(-250), '-2.50');
+    expect(decimalOfPaise(paiseOf('30000.10')!), '30000.10');
+  });
 }

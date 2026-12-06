@@ -1,0 +1,119 @@
+import 'package:bravynix_school_erp/core/network/json_shape.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
+
+/// JSON → domain for FEE-01 to FEE-06. Unknown fields are ignored, as /v1 only ever adds fields (API design 5.2).
+abstract final class FeeModels {
+  static FeeCategory category(Object? raw) {
+    final json = jsonObject(raw);
+    return FeeCategory(
+      id: json['id'] as String?,
+      name: json['categoryName'] as String,
+      amount: json['amount'] as String,
+      discountAmount: json['discountAmount'] as String,
+    );
+  }
+
+  static FeeStructure structure(Object? raw) {
+    final json = jsonObject(raw);
+    return FeeStructure(
+      id: json['id'] as String,
+      institutionId: json['institutionId'] as String,
+      academicYearId: json['academicYearId'] as String,
+      classId: json['classId'] as String,
+      sectionId: json['sectionId'] as String?,
+      applyTo: FeeApplyTo.of((json['applyTo'] as num).toInt()),
+      totalAmount: json['totalAmount'] as String,
+      categories: [for (final item in jsonList(json['categories'])) category(item)],
+      instalments: [
+        for (final item in jsonList(json['instalments']))
+          FeeInstalmentDate(
+            instalmentNo: (jsonObject(item)['instalmentNo'] as num).toInt(),
+            dueDate: jsonObject(item)['dueDate'] as String,
+          ),
+      ],
+      affectedStudentCount: (json['affectedStudentCount'] as num?)?.toInt() ?? 0,
+      version: (json['version'] as num).toInt(),
+    );
+  }
+
+  static FeeSummary summary(Object? raw) {
+    final json = jsonObject(raw);
+    return FeeSummary(
+      studentCount: (json['studentCount'] as num).toInt(),
+      totalFeesAmount: json['totalFeesAmount'] as String,
+      paidAmount: json['paidAmount'] as String,
+      pendingAmount: json['pendingAmount'] as String,
+    );
+  }
+
+  static FeeStudentRow student(Object? raw) {
+    final json = jsonObject(raw);
+    final account = json['account'];
+    return FeeStudentRow(
+      studentId: json['studentId'] as String,
+      firstName: json['firstName'] as String,
+      lastName: json['lastName'] as String?,
+      admissionNo: json['admissionNo'] as String?,
+      rollNumber: json['rollNumber'] as String,
+      sectionName: json['sectionName'] as String?,
+      account: account == null
+          ? null
+          : FeeAccountBrief(
+              id: jsonObject(account)['id'] as String,
+              totalPayableAmount: jsonObject(account)['totalPayableAmount'] as String,
+              paidAmount: jsonObject(account)['paidAmount'] as String,
+              balanceAmount: jsonObject(account)['balanceAmount'] as String,
+              paymentStatus: FeePaymentStatus.of((jsonObject(account)['paymentStatus'] as num).toInt()),
+            ),
+    );
+  }
+
+  /// FEE-06's `data`: the tiles and the page of students.
+  static ({FeeSummary summary, List<FeeStudentRow> students}) summaryPage(Object? raw) {
+    final json = jsonObject(raw);
+    return (
+      summary: summary(json['summary']),
+      students: [for (final item in jsonList(json['students'])) student(item)],
+    );
+  }
+
+  static List<Map<String, Object?>> _categories(List<FeeCategory> categories) => [
+    for (final (index, category) in categories.indexed)
+      {
+        'id': ?category.id,
+        'categoryName': category.name,
+        'amount': category.amount,
+        'discountAmount': category.discountAmount,
+        'displayOrder': index + 1,
+      },
+  ];
+
+  static List<Map<String, Object?>> _instalments(List<String> dates) => [
+    for (final (index, date) in dates.indexed) {'instalmentNo': index + 1, 'dueDate': date},
+  ];
+
+  /// FEE-02: a whole-class structure sends no section.
+  static Map<String, Object?> addBody(FeeStructureDraft draft) => {
+    'institutionId': draft.institutionId,
+    'academicYearId': draft.academicYearId,
+    'classId': draft.classId,
+    'applyTo': draft.applyTo.code,
+    if (draft.applyTo == FeeApplyTo.wholeSection) 'sectionId': draft.sectionId,
+    'categories': _categories(draft.categories),
+    'instalments': _instalments(draft.instalmentDates),
+  };
+
+  /// FEE-04: both lists as the form holds them, and the version that was read. The confirmation is sent only when it
+  /// was given.
+  static Map<String, Object?> editBody(
+    FeeStructure structure,
+    List<FeeCategory> categories,
+    List<String> instalmentDates, {
+    required bool confirmAffectsPaidAccounts,
+  }) => {
+    'version': structure.version,
+    'categories': _categories(categories),
+    'instalments': _instalments(instalmentDates),
+    if (confirmAffectsPaidAccounts) 'confirmAffectsPaidAccounts': true,
+  };
+}

@@ -33,3 +33,19 @@ String _groupIndian(String digits) {
   }
   return '${pairs.join(',')},$tail';
 }
+
+/// The whole paise in [decimal] ("1250.5" is 125050), so sums and comparisons are made in integers and never in floating
+/// point. Null for anything that is not a plain decimal with up to two decimals.
+int? paiseOf(String decimal) {
+  final match = _decimal.firstMatch(decimal.trim());
+  if (match == null) return null;
+  final paise = int.parse(match.group(2)!) * 100 + int.parse((match.group(3) ?? '').padRight(2, '0'));
+  return match.group(1) == '-' ? -paise : paise;
+}
+
+/// [paise] as the API writes money: whole rupees, a point and two decimals (125050 is "1250.50").
+String decimalOfPaise(int paise) {
+  final sign = paise < 0 ? '-' : '';
+  final absolute = paise.abs();
+  return '$sign${absolute ~/ 100}.${(absolute % 100).toString().padLeft(2, '0')}';
+}
