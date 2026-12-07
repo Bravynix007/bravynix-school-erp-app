@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_payment.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 
 /// JSON → domain for FEE-01 to FEE-06. Unknown fields are ignored, as /v1 only ever adds fields (API design 5.2).
@@ -199,6 +200,19 @@ abstract final class FeeModels {
       cancelReason: json['cancelReason'] as String?,
     );
   }
+
+  /// FEE-12's body: what is left out stays out.
+  static Map<String, Object?> paymentBody(FeePaymentRequest request) => {
+    'amount': request.amount,
+    'paidDate': request.paidDate,
+    'paymentMode': request.mode.code,
+    'referenceNo': ?request.referenceNo,
+    'note': ?request.note,
+    'proofFileId': ?request.proofFileId,
+  };
+
+  /// FEE-12's answer holds the receipt beside the account's new summary, which the tab reads again.
+  static FeeReceipt paymentReceipt(Object? raw) => receipt(jsonObject(raw)['receipt']);
 
   /// FEE-08's body: a note left out clears the old one, so a blank note is not sent.
   static Map<String, Object?> concessionBody(int version, String amount, String? note) => {

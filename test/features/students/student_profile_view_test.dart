@@ -5,6 +5,7 @@ import 'package:bravynix_school_erp/core/device/screen_protection.dart';
 import 'package:bravynix_school_erp/core/model/phone.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/student_fees_tile.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/people/domain/place_names.dart';
@@ -77,6 +78,11 @@ void main() {
     expect(find.byKey(const Key('student.attendance')), findsOneWidget);
     expect(find.byKey(const Key('student.results')), findsOneWidget);
     expect(find.byKey(const Key('student.fees')), findsOneWidget);
+    // The Fees tab uploads the proof of a payment for the Institution of the student.
+    expect(
+      tester.widget<StudentFeesTile>(find.byType(StudentFeesTile)).institutionId,
+      _ashaProfile.record.institutionId,
+    );
     for (final text in [
       'Asha Rao',
       'A-2026-014',

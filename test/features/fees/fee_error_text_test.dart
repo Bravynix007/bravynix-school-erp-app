@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_form.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_payment.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_error_text.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -115,5 +116,34 @@ void main() {
     expect(adjust(409, 'REFERENCE_INACTIVE'), 'This academic year is closed, so its fees cannot be changed.');
     expect(adjust(403, 'CHILD_ACCESS_BLOCKED'), l10n.errorChildAccessBlocked);
     expect(adjust(0, 'NETWORK_ERROR'), l10n.errorNetwork);
+  });
+
+  test('says what each refusal of Record payment and Cancel receipt means, and the rest as the tab does', () {
+    String pay(int status, String code) =>
+        feePaymentErrorText(l10n, ApiFailure(statusCode: status, code: code, message: 'server words'));
+    expect(pay(422, 'AMOUNT_EXCEEDS_BALANCE'), 'That is more than the balance still to pay.');
+    expect(pay(422, 'ACCOUNT_CLOSED'), 'This account is closed, so no payment can be recorded.');
+    expect(pay(422, 'DATE_IN_FUTURE'), 'The payment date cannot be in the future.');
+    expect(pay(422, 'DATE_OUTSIDE_CURRENT_YEAR'), 'The payment date is before the academic year starts.');
+    expect(pay(400, 'INVALID_VALUE'), 'The proof file could not be used. Remove it or choose another.');
+    expect(pay(422, 'IDEMPOTENCY_KEY_REUSED'), contains('changed after it was tried'));
+    expect(pay(400, 'IDEMPOTENCY_KEY_REQUIRED'), 'The payment could not be sent. Try again.');
+    expect(pay(409, 'IDEMPOTENCY_IN_PROGRESS'), contains('still being recorded'));
+    expect(pay(409, 'ALREADY_CANCELLED'), 'This receipt is already cancelled.');
+    expect(pay(403, 'CHILD_ACCESS_BLOCKED'), l10n.errorChildAccessBlocked);
+    expect(pay(0, 'NETWORK_ERROR'), l10n.errorNetwork);
+  });
+
+  test('shows the refusals that belong to a field under it, and the others above the form', () {
+    ApiFailure refused(String code) => ApiFailure(statusCode: 422, code: code, message: 'x');
+    expect(feePaymentProblemsOf(refused('AMOUNT_EXCEEDS_BALANCE')), {
+      FeePaymentField.amount: FeePaymentProblem.exceedsBalance,
+    });
+    expect(feePaymentProblemsOf(refused('DATE_IN_FUTURE')), {
+      FeePaymentField.paidDate: FeePaymentProblem.futureDate,
+    });
+    expect(feePaymentProblemsOf(refused('ACCOUNT_CLOSED')), isEmpty);
+    expect(feePaymentFieldShown(refused('AMOUNT_EXCEEDS_BALANCE')), isTrue);
+    expect(feePaymentFieldShown(refused('ACCOUNT_CLOSED')), isFalse);
   });
 }

@@ -8610,6 +8610,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This academic year is closed, so its fees cannot be changed.'**
   String get errorFeeYearClosed;
+
+  /// No description provided for @feesRecordPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get feesRecordPayment;
+
+  /// No description provided for @feesPaymentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {amount}. The receipt gets a number and the parent can download it.'**
+  String feesPaymentHint(String amount);
+
+  /// No description provided for @feesPaymentAmountField.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount received (₹)'**
+  String get feesPaymentAmountField;
+
+  /// No description provided for @feesPaymentDateField.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment date'**
+  String get feesPaymentDateField;
+
+  /// No description provided for @feesPaymentModeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mode'**
+  String get feesPaymentModeField;
+
+  /// No description provided for @feesPaymentReferenceField.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference number'**
+  String get feesPaymentReferenceField;
+
+  /// No description provided for @feesPaymentNoteField.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get feesPaymentNoteField;
+
+  /// No description provided for @feesPaymentProofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proof (optional)'**
+  String get feesPaymentProofTitle;
+
+  /// No description provided for @feesPaymentSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get feesPaymentSave;
+
+  /// No description provided for @feesPaymentRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded. Receipt {number}.'**
+  String feesPaymentRecorded(String number);
+
+  /// No description provided for @feesProblemExceedsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than the balance'**
+  String get feesProblemExceedsBalance;
+
+  /// No description provided for @feesProblemFutureDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The date cannot be in the future'**
+  String get feesProblemFutureDate;
+
+  /// No description provided for @feesProblemReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the reference number'**
+  String get feesProblemReference;
+
+  /// No description provided for @feesReceiptCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel receipt'**
+  String get feesReceiptCancel;
+
+  /// No description provided for @feesReceiptCancelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel receipt {number}'**
+  String feesReceiptCancelLabel(String number);
+
+  /// No description provided for @feesCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel receipt {number}'**
+  String feesCancelTitle(String number);
+
+  /// No description provided for @feesCancelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt stays in the history as Cancelled and the balance goes back up. The reason is kept in the audit log.'**
+  String get feesCancelMessage;
+
+  /// No description provided for @feesCancelReasonField.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get feesCancelReasonField;
+
+  /// No description provided for @feesCancelReasonTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a reason of at least 5 characters'**
+  String get feesCancelReasonTooShort;
+
+  /// No description provided for @feesCancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep receipt'**
+  String get feesCancelKeep;
+
+  /// No description provided for @feesCancelDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {number} cancelled.'**
+  String feesCancelDone(String number);
+
+  /// No description provided for @feesCancelAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'This receipt was already cancelled. The fees were read again.'**
+  String get feesCancelAlready;
+
+  /// No description provided for @errorFeeAmountExceedsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than the balance still to pay.'**
+  String get errorFeeAmountExceedsBalance;
+
+  /// No description provided for @errorFeeAccountClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is closed, so no payment can be recorded.'**
+  String get errorFeeAccountClosed;
+
+  /// No description provided for @errorFeeDateInFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment date cannot be in the future.'**
+  String get errorFeeDateInFuture;
+
+  /// No description provided for @errorFeeDateBeforeYear.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment date is before the academic year starts.'**
+  String get errorFeeDateBeforeYear;
+
+  /// No description provided for @errorFeeProofInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The proof file could not be used. Remove it or choose another.'**
+  String get errorFeeProofInvalid;
+
+  /// No description provided for @errorFeeKeyReused.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment was changed after it was tried. Check it and record it again.'**
+  String get errorFeeKeyReused;
+
+  /// No description provided for @errorFeeKeyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment could not be sent. Try again.'**
+  String get errorFeeKeyRequired;
+
+  /// No description provided for @errorFeePaymentInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'The first try is still being recorded. Wait a moment, then tap Record payment again.'**
+  String get errorFeePaymentInProgress;
+
+  /// No description provided for @errorFeeAlreadyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This receipt is already cancelled.'**
+  String get errorFeeAlreadyCancelled;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -19,6 +19,7 @@ void main() {
           'staffPhoto': 4,
           'studentDocument': 5,
           'staffDocument': 6,
+          'paymentProof': 7,
           'eventImage': 10,
           'importCsv': 12,
         },
@@ -29,6 +30,7 @@ void main() {
       expect(FilePurpose.staffPhoto.contentTypes, ['image/jpeg', 'image/png', 'image/webp']);
       expect(FilePurpose.studentDocument.contentTypes, [...FilePurpose.studentPhoto.contentTypes, 'application/pdf']);
       expect(FilePurpose.staffDocument.contentTypes, contains('application/pdf'));
+      expect(FilePurpose.paymentProof.contentTypes, contains('application/pdf'));
       expect(FilePurpose.importCsv.contentTypes, ['text/csv']);
       expect(
         [

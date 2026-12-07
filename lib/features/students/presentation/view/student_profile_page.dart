@@ -209,7 +209,7 @@ class _Details extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         StudentResultsTile(studentId: record.id, name: record.fullName),
         const SizedBox(height: AppSpacing.xs),
-        StudentFeesTile(studentId: record.id, name: record.fullName),
+        StudentFeesTile(studentId: record.id, name: record.fullName, institutionId: record.institutionId),
         const SizedBox(height: AppSpacing.md),
         SectionHeader(title: l10n.personFormContact),
         const SizedBox(height: AppSpacing.xs),

@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/features/fees/data/fee_models.dart';
 import 'package:bravynix_school_erp/features/fees/data/fees_repository_impl.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_payment.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -308,6 +309,63 @@ void main() {
       expect(request.method, 'PUT');
       expect(request.uri.path, '/v1/fee-accounts/${feeAccount.id}/lines/c%2F1/discount');
       expect(request.data, {'version': feeAccount.version, 'discountAmount': '250.00'});
+    });
+
+    test('records a payment with FEE-12 under its idempotency key, and reads the receipt out of the answer', () async {
+      final (:repository, :adapter) = build(
+        () => okReply({
+          'receipt': (feeAccountJson()['receipts']! as List).first,
+          'account': {'version': 5},
+        }, status: 201),
+      );
+      final receipt = await repository.recordPayment(
+        feeAccount,
+        const FeePaymentRequest(
+          amount: '5000.00',
+          paidDate: '2026-12-06',
+          mode: FeePaymentMode.upi,
+          referenceNo: 'UPI-9',
+          note: 'At the office',
+          proofFileId: 'f1',
+        ),
+        idempotencyKey: 'key-1',
+      );
+      expect(receipt, feeAccount.receipts.first);
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.uri.path, '/v1/fee-accounts/${feeAccount.id}/payments');
+      expect(request.headers['Idempotency-Key'], 'key-1');
+      expect(request.data, {
+        'amount': '5000.00',
+        'paidDate': '2026-12-06',
+        'paymentMode': 3,
+        'referenceNo': 'UPI-9',
+        'note': 'At the office',
+        'proofFileId': 'f1',
+      });
+    });
+
+    test('leaves out of FEE-12 what the payment does not have', () async {
+      final (:repository, :adapter) = build(
+        () => okReply({'receipt': (feeAccountJson()['receipts']! as List).first}, status: 201),
+      );
+      await repository.recordPayment(
+        feeAccount,
+        const FeePaymentRequest(amount: '100.00', paidDate: '2026-12-06', mode: FeePaymentMode.cash),
+        idempotencyKey: 'key-2',
+      );
+      expect(adapter.requests.single.data, {'amount': '100.00', 'paidDate': '2026-12-06', 'paymentMode': 1});
+    });
+
+    test('cancels a receipt with FEE-14 for the reason, trimmed', () async {
+      final (:repository, :adapter) = build(
+        () => okReply({'receipt': (feeAccountJson()['receipts']! as List).first}),
+      );
+      expect(await repository.cancelReceipt(feeAccount.receipts.first, reason: '  Wrong student  '), isNotNull);
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.uri.path, '/v1/fee-receipts/r1/cancel');
+      expect(request.data, {'reason': 'Wrong student'});
     });
 
     test('sets every instalment with FEE-11, by its number', () async {

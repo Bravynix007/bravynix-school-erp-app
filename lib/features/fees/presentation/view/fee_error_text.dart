@@ -1,6 +1,7 @@
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_form.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_payment.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 
 /// Copy for the codes FEE-01 to FEE-06 add (API design 10.17, 10.18): 409 FEE_STRUCTURE_EXISTS, DUPLICATE_CATEGORY and
@@ -78,3 +79,44 @@ String feeAdjustErrorText(AppLocalizations l10n, ApiFailure failure) => switch (
   'REFERENCE_INACTIVE' => l10n.errorFeeYearClosed,
   _ => studentFeesErrorText(l10n, failure),
 };
+
+/// Copy for the codes FEE-12 and FEE-14 add (API design 10.20, 10.21): 422 `AMOUNT_EXCEEDS_BALANCE`, `ACCOUNT_CLOSED`,
+/// `DATE_IN_FUTURE`, `DATE_OUTSIDE_CURRENT_YEAR` and `IDEMPOTENCY_KEY_REUSED`; 400 `INVALID_VALUE` (the proof file) and
+/// `IDEMPOTENCY_KEY_REQUIRED`; 409 `IDEMPOTENCY_IN_PROGRESS` and `ALREADY_CANCELLED`. The rest reads as for the tab.
+String feePaymentErrorText(AppLocalizations l10n, ApiFailure failure) => switch (failure.code) {
+  'AMOUNT_EXCEEDS_BALANCE' => l10n.errorFeeAmountExceedsBalance,
+  'ACCOUNT_CLOSED' => l10n.errorFeeAccountClosed,
+  'DATE_IN_FUTURE' => l10n.errorFeeDateInFuture,
+  'DATE_OUTSIDE_CURRENT_YEAR' => l10n.errorFeeDateBeforeYear,
+  'INVALID_VALUE' => l10n.errorFeeProofInvalid,
+  'IDEMPOTENCY_KEY_REUSED' => l10n.errorFeeKeyReused,
+  'IDEMPOTENCY_KEY_REQUIRED' => l10n.errorFeeKeyRequired,
+  'IDEMPOTENCY_IN_PROGRESS' => l10n.errorFeePaymentInProgress,
+  'ALREADY_CANCELLED' => l10n.errorFeeAlreadyCancelled,
+  _ => studentFeesErrorText(l10n, failure),
+};
+
+/// What a field of the Record payment sheet says is wrong with it.
+String feePaymentProblemText(AppLocalizations l10n, FeePaymentProblem problem) => switch (problem) {
+  FeePaymentProblem.invalidAmount => l10n.feesProblemAmount,
+  FeePaymentProblem.exceedsBalance => l10n.feesProblemExceedsBalance,
+  FeePaymentProblem.futureDate => l10n.feesProblemFutureDate,
+  FeePaymentProblem.referenceRequired => l10n.feesProblemReference,
+};
+
+/// The refusals of FEE-12 that belong to a field of the sheet, so each shows under its own field; any other refusal is
+/// said above the form ([feePaymentFieldShown] says whether this one was).
+Map<FeePaymentField, FeePaymentProblem> feePaymentProblemsOf(ApiFailure failure) => {
+  if (failure.code == 'AMOUNT_EXCEEDS_BALANCE') FeePaymentField.amount: FeePaymentProblem.exceedsBalance,
+  if (failure.code == 'DATE_IN_FUTURE') FeePaymentField.paidDate: FeePaymentProblem.futureDate,
+  for (final error in failure.fieldErrors)
+    if (error.field == 'amount')
+      FeePaymentField.amount: FeePaymentProblem.invalidAmount
+    else if (error.field == 'referenceNo')
+      FeePaymentField.reference: FeePaymentProblem.referenceRequired,
+};
+
+/// Whether every part of the refusal is shown under a field of the sheet.
+bool feePaymentFieldShown(ApiFailure failure) =>
+    feePaymentProblemsOf(failure).isNotEmpty &&
+    (failure.fieldErrors.isEmpty || failure.fieldErrors.every((e) => e.field == 'amount' || e.field == 'referenceNo'));
