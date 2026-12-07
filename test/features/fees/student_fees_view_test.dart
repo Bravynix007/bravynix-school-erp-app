@@ -10,6 +10,7 @@ import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/student_fees_page.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -289,6 +290,31 @@ void main() {
       verify(() => repository.receiptLink('r1')).called(1);
       verify(() => opening.open(_link)).called(1);
       expect(find.byKey(const Key('studentFees.receiptError')), findsNothing);
+    });
+
+    testWidgets('are downloaded by a screen reader as well: an enabled button that takes the tap', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpStaff(tester);
+      final ready = find.semantics.byLabel('Download receipt GVS/2026-27/000123');
+      expect(
+        ready.evaluate().single,
+        isSemantics(isButton: true, isEnabled: true, hasEnabledState: true, hasTapAction: true),
+      );
+      tester.semantics.tap(ready);
+      await tester.pumpAndSettle();
+      verify(() => opening.open(_link)).called(1);
+      handle.dispose();
+    });
+
+    testWidgets('are told to a screen reader as not ready, with no tap to take, while the PDF is prepared', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpStaff(tester);
+      final preparing = find.semantics.byLabel('Download receipt GVS/2026-27/000122').evaluate().single;
+      expect(preparing, isSemantics(isButton: true, hasEnabledState: true));
+      expect(preparing.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      handle.dispose();
     });
 
     testWidgets('cannot be downloaded while the PDF is being prepared', (tester) async {
