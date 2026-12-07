@@ -76,6 +76,7 @@ void main() {
     // The attendance calendar is one tap away.
     expect(find.byKey(const Key('student.attendance')), findsOneWidget);
     expect(find.byKey(const Key('student.results')), findsOneWidget);
+    expect(find.byKey(const Key('student.fees')), findsOneWidget);
     for (final text in [
       'Asha Rao',
       'A-2026-014',

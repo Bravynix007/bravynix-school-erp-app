@@ -1,7 +1,9 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
+import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/fees/data/fee_models.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 
@@ -88,5 +90,18 @@ class FeesRepositoryImpl implements FeesRepository {
     'fee-structures/${Uri.encodeComponent(id)}',
     method: HttpMethod.delete,
     parse: (_) {},
+  );
+
+  @override
+  Future<FeeAccount?> account(String studentId, {String? academicYearId}) => _api.data(
+    'students/${Uri.encodeComponent(studentId)}/fee-account',
+    query: {'academicYearId': academicYearId},
+    parse: (raw) => raw == null ? null : FeeModels.account(raw),
+  );
+
+  @override
+  Future<Uri> receiptLink(String receiptId) => _api.data(
+    'fee-receipts/${Uri.encodeComponent(receiptId)}/download',
+    parse: (raw) => Uri.parse(jsonObject(raw)['url'] as String),
   );
 }
