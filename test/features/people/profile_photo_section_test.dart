@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/photo_viewer.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
@@ -174,6 +177,73 @@ void main() {
       await settlePicture(tester);
       expect(find.widgetWithText(InlineMessage, 'refused: NOT_FOUND'), findsOneWidget);
     });
+  });
+
+  AppAvatar avatarShown(WidgetTester tester) => tester.widget<AppAvatar>(find.byType(AppAvatar));
+
+  bool enabled(WidgetTester tester, String key) => tester.widget<TextButton>(find.byKey(Key(key))).onPressed != null;
+
+  testWidgets('shows the record photo, not the bytes that were chosen, once the change was refused', (tester) async {
+    when(
+      () => files.upload(
+        any(),
+        purpose: FilePurpose.staffPhoto,
+        institutionId: 'i1',
+        onProgress: any(named: 'onProgress'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer((_) async => uploadedPhoto);
+    when(
+      () => staff.setPhoto('f1', 'f1'),
+    ).thenAnswer((_) async => throw const ApiFailure(statusCode: 400, code: 'VALIDATION_FAILED', message: 'x'));
+    await withNetworkImages(() async {
+      await pump(tester, withoutPhoto);
+      await tester.tap(find.byKey(const Key('profilePhoto.choose')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('photo.gallery')));
+      await settlePicture(tester);
+
+      expect(find.text('This photo could not be used. Choose another one.'), findsOneWidget);
+      // The record has no photo, so the avatar is back to the initials: the refused picture is not left shown.
+      expect(avatarShown(tester).image, isNull);
+      expect(find.text('KN'), findsOneWidget);
+      expect(find.text('Add photo'), findsOneWidget);
+    });
+  });
+
+  testWidgets('cannot change or take the photo off while it is being saved', (tester) async {
+    final saving = Completer<StaffMember>();
+    when(() => staff.setPhoto('f1', null)).thenAnswer((_) => saving.future);
+    await withNetworkImages(() async {
+      await pump(tester, withPhoto);
+      await settlePicture(tester);
+      expect(enabled(tester, 'profilePhoto.choose'), isTrue);
+      expect(enabled(tester, 'profilePhoto.remove'), isTrue);
+
+      await tester.tap(find.byKey(const Key('profilePhoto.remove')));
+      await tester.pump();
+      expect(enabled(tester, 'profilePhoto.choose'), isFalse);
+      expect(enabled(tester, 'profilePhoto.remove'), isFalse);
+      // The picture does not take a tap that would start another upload either.
+      await tester.tap(find.byKey(const Key('profilePhoto.avatar')), warnIfMissed: false);
+      await tester.pump();
+      expect(find.byKey(const Key('photo.gallery')), findsNothing);
+
+      saving.complete(withoutPhoto);
+      await settlePicture(tester);
+      expect(enabled(tester, 'profilePhoto.choose'), isTrue);
+    });
+  });
+
+  testWidgets('still offers Change photo and Remove when the link to the photo could not be had', (tester) async {
+    when(() => files.downloadLink('p1')).thenAnswer(
+      (_) async => throw const ApiFailure(statusCode: 0, code: 'NETWORK_ERROR', message: 'x'),
+    );
+    await pump(tester, withPhoto);
+    await settlePicture(tester);
+    expect(find.text('Change photo'), findsOneWidget);
+    expect(find.byKey(const Key('profilePhoto.remove')), findsOneWidget);
+    expect(avatarShown(tester).image, isNull);
   });
 
   testWidgets('says the phone would not give a photo', (tester) async {

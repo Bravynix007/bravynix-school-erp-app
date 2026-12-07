@@ -67,7 +67,8 @@ class _ProfilePhotoSectionState<T> extends State<ProfilePhotoSection<T>> {
 
     final upload = context.watch<FileUploadBloc>().state;
     final busy = upload is FileUploadSending || photoState is ProfilePhotoSaving<T>;
-    final hasPhoto = photoState.link != null;
+    // The record holds a photo even when its link could not be had, so it can still be changed or taken off.
+    final hasPhoto = photos.photoOf(photoState.record) != null;
     final uploadProblem = switch (upload) {
       FileUploadFailed(:final problem?) => fileProblemText(l10n, problem),
       FileUploadFailed(:final failure?) => fileErrorText(l10n, failure),
