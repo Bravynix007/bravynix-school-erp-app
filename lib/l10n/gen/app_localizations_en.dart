@@ -4771,4 +4771,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorFeeReceiptNotReady => 'The receipt is still being prepared. Try again in a few seconds.';
+
+  @override
+  String get feesModify => 'Modify Fees';
+
+  @override
+  String get feesModifyHint => 'Give this student an additional discount.';
+
+  @override
+  String get feesAdditionalDiscountField => 'Additional discount (₹)';
+
+  @override
+  String get feesConcessionNoteField => 'Note (optional)';
+
+  @override
+  String get feesNewTotalPayable => 'New Total Payable';
+
+  @override
+  String get feesAdjustSave => 'Save';
+
+  @override
+  String get feesProblemExceedsTotal => 'Discount cannot exceed total fee';
+
+  @override
+  String get feesRevert => 'Revert';
+
+  @override
+  String get feesRevertTitle => 'Revert the additional discount?';
+
+  @override
+  String get feesRevertMessage =>
+      'The additional discount and its note are removed, and the Total Payable goes back up. Receipts already issued stay as they are.';
+
+  @override
+  String get feesRevertConfirm => 'Revert discount';
+
+  @override
+  String get feesLineDiscountEdit => 'Edit discount';
+
+  @override
+  String feesLineDiscountEditLabel(String category) {
+    return 'Edit discount for $category';
+  }
+
+  @override
+  String feesLineDiscountTitle(String category) {
+    return 'Discount for $category';
+  }
+
+  @override
+  String get feesLineDiscountField => 'Discount for this student (₹)';
+
+  @override
+  String feesLineDiscountMost(String amount) {
+    return 'The most you can give: $amount';
+  }
+
+  @override
+  String get feesInstalmentsEdit => 'Edit amounts';
+
+  @override
+  String get feesInstalmentsEditTitle => 'Edit instalments';
+
+  @override
+  String get feesInstalmentsEditMessage =>
+      'Share the Total Payable between the instalments. The due dates stay as the structure has them.';
+
+  @override
+  String feesInstalmentAmountField(int number) {
+    return 'Instalment $number amount (₹)';
+  }
+
+  @override
+  String get feesInstalmentsAddUp => 'The instalments add up to the Total Payable.';
+
+  @override
+  String feesInstalmentsLeft(String amount) {
+    return 'Left to share: $amount';
+  }
+
+  @override
+  String feesInstalmentsOver(String amount) {
+    return 'Over by $amount';
+  }
+
+  @override
+  String get feesAdjustSaved => 'Fees updated successfully';
+
+  @override
+  String get feesRevertSaved => 'Additional discount reverted successfully';
+
+  @override
+  String get feesAdjustOutdated => 'Someone else changed these fees. They were read again.';
+
+  @override
+  String get errorFeeDiscountExceedsTotal => 'Discount cannot exceed total fee';
+
+  @override
+  String get errorFeeInstalmentsDontAdd => 'The instalments must add up to the Total Payable.';
+
+  @override
+  String get errorFeeAccountWouldOverpay =>
+      'This student has already paid more than the new Total Payable. Cancel a receipt, or give a smaller discount.';
+
+  @override
+  String get errorFeeYearClosed => 'This academic year is closed, so its fees cannot be changed.';
 }
