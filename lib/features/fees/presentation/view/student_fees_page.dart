@@ -570,7 +570,7 @@ Future<void> _change(
 
 /// Opens the Record payment or Cancel receipt sheet, and shows what it made: the number of the receipt, or, when the
 /// receipt was already cancelled, the fees read again. The tab reads the fees again either way: the answer of FEE-12 and
-/// FEE-14 holds only the receipt and the new summary.
+/// FEE-14 holds the receipt and the account's new summary, instalments and version, but not its breakdown and receipts.
 Future<void> _receiptChange(
   BuildContext context,
   Future<FeeReceiptSheetResult?> Function() open, {

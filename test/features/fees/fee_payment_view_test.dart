@@ -14,6 +14,7 @@ import 'package:bravynix_school_erp/features/files/domain/file_purpose.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/files/domain/uploaded_file.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -30,6 +31,7 @@ void main() {
   late MockFeesRepository repository;
   late MockFilesRepository files;
   late FakeFilePicking picking;
+  late MockFileOpening opening;
   setUpAll(() {
     registerFallbackValue(feeAccount);
     registerFallbackValue(
@@ -38,16 +40,19 @@ void main() {
     registerFallbackValue(pdf);
     registerFallbackValue(received0);
     registerFallbackValue(FilePurpose.paymentProof);
+    registerFallbackValue(Uri.parse('https://store.test/x'));
   });
   setUp(() {
     repository = MockFeesRepository();
     files = MockFilesRepository();
     picking = FakeFilePicking();
+    opening = MockFileOpening();
     getIt
       ..registerSingleton<FeesRepository>(repository)
       ..registerSingleton<FilesRepository>(files)
       ..registerSingleton<FilePicking>(picking)
-      ..registerSingleton<FileOpening>(MockFileOpening());
+      ..registerSingleton<FileOpening>(opening);
+    when(() => opening.open(any())).thenAnswer((_) async => true);
     when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(feeAccount));
     when(() => repository.tab('p1', academicYearId: 'y1')).thenAnswer((_) async => tabOf(feeAccount));
   });
@@ -163,6 +168,28 @@ void main() {
     });
   });
 
+  group('Cancel receipt, for a screen reader', () {
+    testWidgets('tells a screen reader that Cancel receipt is not available while a receipt link is being asked for', (
+      tester,
+    ) async {
+      final slow = Completer<Uri>();
+      when(() => repository.receiptLink('r1')).thenAnswer((_) => slow.future);
+      final handle = tester.ensureSemantics();
+      await pumpStaff(tester);
+      final cancel = find.semantics.byLabel('Cancel receipt GVS/2026-27/000123');
+      await tester.ensureVisible(find.byKey(const Key('studentFees.cancel.r1')));
+      await tester.pumpAndSettle();
+      expect(cancel.evaluate().single, isSemantics(isButton: true, hasEnabledState: true, isEnabled: true));
+      await tester.tap(find.byKey(const Key('studentFees.download.r1')));
+      await tester.pump();
+      expect(cancel.evaluate().single, isSemantics(isButton: true, hasEnabledState: true, isEnabled: false));
+      expect(cancel.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      slow.complete(Uri.parse('https://store.test/receipt.pdf'));
+      await tester.pumpAndSettle();
+      handle.dispose();
+    });
+  });
+
   group('Record payment', () {
     testWidgets('asks for the amount, date, mode, reference and note, and starts with cash today', (tester) async {
       await pumpStaff(tester);
@@ -254,6 +281,25 @@ void main() {
       expect(find.byKey(const Key('feePayment.error')), findsNothing);
       await typeIn(tester, 'feePayment.amount', '4000');
       expect(find.text('That is more than the balance'), findsNothing);
+    });
+
+    testWidgets('shows a refusal of the reference number under its field until it is changed', (tester) async {
+      recordReturns(
+        () async => throw const ApiFailure.invalid([FieldError(field: 'referenceNo', code: 'REQUIRED', message: 'x')]),
+      );
+      await pumpStaff(tester);
+      await open(tester, 'studentFees.recordPayment');
+      await typeIn(tester, 'feePayment.amount', '5000');
+      await tester.ensureVisible(find.text('UPI'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('UPI'));
+      await tester.pumpAndSettle();
+      await typeIn(tester, 'feePayment.reference', 'UPI-1');
+      await tapKey(tester, 'feePayment.save');
+      expect(find.text('Enter the reference number'), findsOneWidget);
+      expect(find.byKey(const Key('feePayment.error')), findsNothing);
+      await typeIn(tester, 'feePayment.reference', 'UPI-2');
+      expect(find.text('Enter the reference number'), findsNothing);
     });
 
     for (final (code, text) in [
@@ -406,11 +452,15 @@ void main() {
       await typeIn(tester, 'feeCancel.reason', ' ab ');
       await tapKey(tester, 'feeCancel.confirm');
       expect(find.text('Give a reason of at least 5 characters'), findsOneWidget);
+      // Four characters are refused, five are taken (the spaces around do not count).
+      await typeIn(tester, 'feeCancel.reason', ' abcd ');
+      await tapKey(tester, 'feeCancel.confirm');
+      expect(find.text('Give a reason of at least 5 characters'), findsOneWidget);
       verifyNever(() => repository.cancelReceipt(any(), reason: any(named: 'reason')));
-      await typeIn(tester, 'feeCancel.reason', '  Wrong student  ');
+      await typeIn(tester, 'feeCancel.reason', '  abcde  ');
       expect(find.text('Give a reason of at least 5 characters'), findsNothing);
       await tapKey(tester, 'feeCancel.confirm');
-      verify(() => repository.cancelReceipt(received, reason: 'Wrong student')).called(1);
+      verify(() => repository.cancelReceipt(received, reason: 'abcde')).called(1);
       expect(find.byKey(const Key('feeCancel.reason')), findsNothing);
       expect(find.text('Receipt GVS/2026-27/000123 cancelled.'), findsOneWidget);
       verify(() => repository.tab('p1', academicYearId: 'y1')).called(1);
