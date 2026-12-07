@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
+import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/format/money.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/amount_text.dart';
@@ -13,6 +14,7 @@ import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/key_value_row.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
@@ -286,7 +288,8 @@ class _Filters extends StatelessWidget {
   }
 }
 
-/// The Fees Breakdown card (PRD 8.1): each category with its amount and discount, the total, and Edit and Delete.
+/// The Fees Breakdown card (PRD 8.1): each category with its amount and discount, the total, the instalments' due
+/// dates, and Edit and Delete.
 class _BreakdownCard extends StatelessWidget {
   const new({required this.structure, required this.deleting});
 
@@ -335,6 +338,19 @@ class _BreakdownCard extends StatelessWidget {
             ),
           const Divider(),
           AmountSplitRow(label: l10n.feesTotalFees, amount: structure.totalAmount, emphasis: true),
+          if (structure.instalments.isNotEmpty) ...[
+            const Divider(),
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Text(l10n.feesInstalmentsTitle, style: Theme.of(context).textTheme.titleSmall),
+            ),
+            for (final instalment in structure.instalments)
+              KeyValueRow(
+                key: ValueKey('fees.instalment.${instalment.instalmentNo}'),
+                label: l10n.feesInstalmentNumber(instalment.instalmentNo),
+                value: Formatters.schoolDate(instalment.dueDate),
+              ),
+          ],
           Wrap(
             alignment: WrapAlignment.end,
             children: [

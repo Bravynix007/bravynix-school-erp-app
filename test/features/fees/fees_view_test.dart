@@ -103,6 +103,20 @@ void main() {
       expect(find.descendant(of: tiles, matching: find.text('₹56,000.00')), findsOneWidget);
     });
 
+    testWidgets('the due date of each instalment on the breakdown card, in order', (tester) async {
+      await pump(tester, _loaded());
+      final card = find.byKey(const Key('fees.breakdown'));
+      expect(find.descendant(of: card, matching: find.text('Instalments')), findsOneWidget);
+      for (final (key, label, date) in [
+        ('fees.instalment.1', 'Instalment 1', '15-06-2026'),
+        ('fees.instalment.2', 'Instalment 2', '15-11-2026'),
+      ]) {
+        final row = find.descendant(of: card, matching: find.byKey(ValueKey(key)));
+        expect(find.descendant(of: row, matching: find.text(label)), findsOneWidget);
+        expect(find.descendant(of: row, matching: find.text(date)), findsOneWidget);
+      }
+    });
+
     testWidgets('a section structure as one for the whole section', (tester) async {
       await pump(tester, _loaded(structure: sectionFeeStructure));
       expect(find.text('Whole section'), findsOneWidget);
@@ -231,6 +245,7 @@ void main() {
 
     testWidgets('says why a page failed, above the button that tries again', (tester) async {
       await pump(tester, _loaded(hasMore: true, moreFailure: const ApiFailure.network()));
+      await tester.scrollUntilVisible(find.byKey(const Key('fees.loadMore')), 200);
       expect(find.byKey(const Key('fees.moreError')), findsOneWidget);
       expect(find.byKey(const Key('fees.loadMore')), findsOneWidget);
     });
