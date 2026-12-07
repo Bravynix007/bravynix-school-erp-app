@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/inbox_item.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/bloc/inbox_bloc.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/view/inbox_page.dart';
@@ -17,6 +18,8 @@ import '../../helpers/notifications.dart';
 import '../../helpers/pump_app.dart';
 
 class _MockInboxBloc extends MockBloc<InboxEvent, InboxState> implements InboxBloc;
+
+class _MockActiveChildBloc extends MockBloc<ActiveChildEvent, ActiveChildState> implements ActiveChildBloc;
 
 void main() {
   late _MockInboxBloc bloc;
@@ -159,6 +162,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('results'), findsOneWidget);
   });
+
+  for (final (name, type, id) in [
+    ('a fee reminder', NotificationTargetType.feeAccount, 'fa1'),
+    ('a payment recorded', NotificationTargetType.receipt, 'fr1'),
+  ]) {
+    testWidgets('$name opens the Fees tab of the child it is about, and makes that child the one shown', (
+      tester,
+    ) async {
+      final notice = inboxItem(
+        id: 'n10',
+        title: 'Fee due soon',
+        category: NotificationCategory.fees,
+        studentId: 's1',
+        target: NotificationTarget(type: type, id: id),
+      );
+      final children = _MockActiveChildBloc();
+      when(() => children.state).thenReturn(const ActiveChildNone());
+      when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [notice]));
+      tester.view
+        ..physicalSize = const Size(400, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => MultiBlocProvider(
+              providers: [
+                BlocProvider<InboxBloc>.value(value: bloc),
+                BlocProvider<ActiveChildBloc>.value(value: children),
+              ],
+              child: const Scaffold(body: InboxView(tabs: parentTabs)),
+            ),
+          ),
+          GoRoute(path: AppRoutes.childFees, builder: (_, _) => const Text('fees')),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      );
+      expect(find.byIcon(Icons.receipt_long_outlined), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('inbox.item.n10')));
+      await tester.pumpAndSettle();
+      expect(find.text('fees'), findsOneWidget);
+      verify(() => children.add(const ActiveChildChosen('s1'))).called(1);
+    });
+  }
 
   testWidgets('shows the tabs of the role and asks for the one chosen', (tester) async {
     await pump(tester, InboxLoaded(InboxTab.onlyForYou, [unread]));

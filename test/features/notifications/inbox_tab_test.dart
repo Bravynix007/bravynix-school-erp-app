@@ -14,6 +14,7 @@ void main() {
   test('a category the app does not know is shown as other', () {
     expect(NotificationCategory.fromCode(2), NotificationCategory.diary);
     expect(NotificationCategory.fromCode(4), NotificationCategory.exam);
+    expect(NotificationCategory.fromCode(5), NotificationCategory.fees);
     expect(NotificationCategory.fromCode(9), NotificationCategory.other);
   });
 }

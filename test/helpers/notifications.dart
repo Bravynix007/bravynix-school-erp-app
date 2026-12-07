@@ -21,10 +21,10 @@ InboxItem inboxItem({
   target: target,
 );
 
-Map<String, Object?> inboxItemJson({String id = 'n1', bool isRead = false, Object? target}) => {
+Map<String, Object?> inboxItemJson({String id = 'n1', bool isRead = false, int category = 1, Object? target}) => {
   'id': id,
   'createdAt': '2026-11-17T04:45:00.000Z',
-  'category': 1,
+  'category': category,
   'tab': 1,
   'title': 'Diya is absent today',
   'body': 'Diya was marked Absent in 7th - A on 17-11-2026.',
