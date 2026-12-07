@@ -29,6 +29,12 @@ enum NotificationTargetType {
   event(3),
   exam(4),
   result(5),
+
+  /// A fee reminder: opens the Fees tab of the child.
+  feeAccount(6),
+
+  /// A payment recorded: opens the Fees tab, where the receipt is.
+  receipt(7),
   marksSheet(9);
 
   new(this.code);
@@ -62,6 +68,7 @@ enum NotificationCategory {
   diary(2),
   event(3),
   exam(4),
+  fees(5),
   other(0);
 
   new(this.code);

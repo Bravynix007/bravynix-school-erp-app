@@ -36,6 +36,8 @@ void main() {
           inboxItemJson(id: 'n3', target: {'type': 2, 'id': 'd1', 'date': '2026-11-21'}),
           inboxItemJson(id: 'n4', target: {'type': 9, 'id': 'm1'}),
           inboxItemJson(id: 'n5', target: {'type': 5, 'id': 'pub1'}),
+          inboxItemJson(id: 'n6', category: 5, target: {'type': 6, 'id': 'fa1'}),
+          inboxItemJson(id: 'n7', category: 5, target: {'type': 7, 'id': 'fr1'}),
         ],
         meta: {'limit': 20, 'nextCursor': 'c2', 'hasMore': true},
       ),
@@ -58,6 +60,10 @@ void main() {
     expect(page.items[3].target, const NotificationTarget(type: NotificationTargetType.marksSheet, id: 'm1'));
     // A published result names the publication.
     expect(page.items[4].target, const NotificationTarget(type: NotificationTargetType.result, id: 'pub1'));
+    // A fee reminder names the fee account, a payment recorded the receipt; both are in the Fees category.
+    expect(page.items[5].target, const NotificationTarget(type: NotificationTargetType.feeAccount, id: 'fa1'));
+    expect(page.items[6].target, const NotificationTarget(type: NotificationTargetType.receipt, id: 'fr1'));
+    expect(page.items[5].category, NotificationCategory.fees);
   });
 
   test('the last page has no cursor', () async {
