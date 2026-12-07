@@ -377,6 +377,9 @@ class _ReceiptCard extends StatelessWidget {
       FeePaymentMode.cheque => l10n.feesModeCheque,
       FeePaymentMode.online => l10n.feesModeOnline,
     };
+    final download = busy || !receipt.isPdfReady
+        ? null
+        : () => context.read<StudentFeesBloc>().add(StudentFeesReceiptOpened(receipt.id));
     return AppCard(
       key: ValueKey('studentFees.receipt.${receipt.id}'),
       child: Column(
@@ -399,18 +402,19 @@ class _ReceiptCard extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: Semantics(
+              container: true,
               label: l10n.feesReceiptDownloadLabel(receipt.receiptNo),
               excludeSemantics: true,
               button: true,
+              enabled: download != null,
+              onTap: download,
               child: AppButton(
                 key: ValueKey('studentFees.download.${receipt.id}'),
                 label: l10n.feesReceiptDownload,
                 variant: AppButtonVariant.text,
                 size: AppButtonSize.medium,
                 loading: opening,
-                onPressed: busy || !receipt.isPdfReady
-                    ? null
-                    : () => context.read<StudentFeesBloc>().add(StudentFeesReceiptOpened(receipt.id)),
+                onPressed: download,
               ),
             ),
           ),
@@ -448,18 +452,25 @@ class _Breakdown extends StatelessWidget {
             if (canManage)
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: Semantics(
-                  label: l10n.feesLineDiscountEditLabel(line.name),
-                  excludeSemantics: true,
-                  button: true,
-                  child: AppButton(
-                    key: ValueKey('studentFees.lineDiscount.${line.categoryId}'),
-                    label: l10n.feesLineDiscountEdit,
-                    variant: AppButtonVariant.text,
-                    size: AppButtonSize.medium,
-                    onPressed: () =>
-                        unawaited(_change(context, () => showFeeLineDiscountSheet(context, account, line))),
-                  ),
+                child: Builder(
+                  builder: (context) {
+                    void edit() => unawaited(_change(context, () => showFeeLineDiscountSheet(context, account, line)));
+                    return Semantics(
+                      container: true,
+                      label: l10n.feesLineDiscountEditLabel(line.name),
+                      excludeSemantics: true,
+                      button: true,
+                      enabled: true,
+                      onTap: edit,
+                      child: AppButton(
+                        key: ValueKey('studentFees.lineDiscount.${line.categoryId}'),
+                        label: l10n.feesLineDiscountEdit,
+                        variant: AppButtonVariant.text,
+                        size: AppButtonSize.medium,
+                        onPressed: edit,
+                      ),
+                    );
+                  },
                 ),
               ),
           ],

@@ -275,6 +275,22 @@ void main() {
       expect(find.text('Fees updated successfully'), findsOneWidget);
     });
 
+    testWidgets('opens from a screen reader as well, as an enabled button that takes the tap', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpStaff(tester);
+      final edit = find.semantics.byLabel('Edit discount for Transport');
+      await tester.ensureVisible(find.byKey(const Key('studentFees.lineDiscount.k2')));
+      await tester.pumpAndSettle();
+      expect(
+        edit.evaluate().single,
+        isSemantics(isButton: true, isEnabled: true, hasEnabledState: true, hasTapAction: true),
+      );
+      tester.semantics.tap(edit);
+      await tester.pumpAndSettle();
+      expect(find.text('Discount for Transport'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('does not send more than the category costs after the structure discount', (tester) async {
       await pumpStaff(tester);
       await open(tester, 'studentFees.lineDiscount.k1');
