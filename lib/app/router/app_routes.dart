@@ -107,6 +107,11 @@ abstract final class AppRoutes {
   static const fees = '/school-setup/fees';
   static const feeForm = '/school-setup/fees/form';
 
+  /// A student's Fees tab for staff, which takes the student, their name and Institution as the route's `extra`, and a
+  /// parent's, for the child shown at the top (FEE-07).
+  static const studentFees = '/school-setup/students/fees';
+  static const childFees = '/fees';
+
   /// Exam names of the chosen Institution's academic year (EXM-01), and the form that adds or edits one (EXM-02, EXM-03),
   /// which takes the Institution, the exam and its year as the route's `extra`: no endpoint reads one exam, so the list
   /// hands it over.

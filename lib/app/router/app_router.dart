@@ -32,6 +32,7 @@ import 'package:bravynix_school_erp/features/exams/presentation/view/student_mar
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_results_page.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_structure_form_page.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fees_page.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/student_fees_page.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/component_gallery_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_band_form_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_bands_page.dart';
@@ -156,6 +157,9 @@ String? studentFormRedirect(Object? extra) => extra is StudentFormArgs ? null : 
 /// A student's attendance needs the student the profile hands over.
 String? studentAttendanceRedirect(Object? extra) => extra is StudentAttendanceArgs ? null : AppRoutes.home;
 
+/// A student's Fees tab needs the student the profile hands over.
+String? studentFeesRedirect(Object? extra) => extra is StudentFeesArgs ? null : AppRoutes.home;
+
 /// The move form needs the student the list hands over.
 String? studentMoveRedirect(Object? extra) => extra is StudentMoveArgs ? null : AppRoutes.students;
 
@@ -246,6 +250,12 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.studentAttendance,
         redirect: (_, state) => studentAttendanceRedirect(state.extra),
         builder: (_, state) => StudentAttendancePage(args: state.extra! as StudentAttendanceArgs),
+      ),
+      GoRoute(path: AppRoutes.childFees, builder: (_, _) => const ChildFeesPage()),
+      GoRoute(
+        path: AppRoutes.studentFees,
+        redirect: (_, state) => studentFeesRedirect(state.extra),
+        builder: (_, state) => StudentFeesPage(args: state.extra! as StudentFeesArgs),
       ),
       GoRoute(
         path: AppRoutes.diary,

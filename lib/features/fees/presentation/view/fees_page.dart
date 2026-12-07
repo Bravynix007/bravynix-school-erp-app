@@ -25,6 +25,7 @@ import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/bloc/fees_bloc.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_error_text.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fee_payment_chip.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_structure_form_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_scope.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
@@ -415,7 +416,7 @@ class _StudentCard extends StatelessWidget {
             PersonListTile(
               name: student.fullName,
               subtitle: detail,
-              trailing: account == null ? null : _StatusChip(status: account.paymentStatus),
+              trailing: account == null ? null : FeePaymentChip(account.paymentStatus),
             ),
             if (account == null)
               Text(l10n.feesStudentNoStructure, style: Theme.of(context).textTheme.bodyMedium)
@@ -440,20 +441,4 @@ class _Figure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(text, style: Theme.of(context).textTheme.bodyMedium);
-}
-
-class _StatusChip extends StatelessWidget {
-  const new({required this.status});
-
-  final FeePaymentStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return switch (status) {
-      FeePaymentStatus.fullyPaid => StatusChip(label: l10n.feesStatusFullyPaid, tone: StatusTone.success),
-      FeePaymentStatus.partiallyPaid => StatusChip(label: l10n.feesStatusPartiallyPaid, tone: StatusTone.warning),
-      FeePaymentStatus.notPaid => StatusChip(label: l10n.feesStatusNotPaid, tone: StatusTone.error),
-    };
-  }
 }

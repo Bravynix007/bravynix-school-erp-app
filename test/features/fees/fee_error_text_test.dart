@@ -94,4 +94,26 @@ void main() {
     expect(feeFieldsShown(unknown), isFalse);
     expect(feeFieldsShown(const ApiFailure.network()), isFalse);
   });
+
+  test("says what each refusal of a student's Fees tab and receipt download means", () {
+    String tab(int status, String code) =>
+        studentFeesErrorText(l10n, ApiFailure(statusCode: status, code: code, message: 'server words'));
+    expect(tab(409, 'FILE_NOT_READY'), 'The receipt is still being prepared. Try again in a few seconds.');
+    expect(tab(404, 'NOT_FOUND'), "This student's fees could not be found.");
+    expect(tab(403, 'FORBIDDEN'), "You don't have access to this.");
+    expect(tab(403, 'CHILD_ACCESS_BLOCKED'), l10n.errorChildAccessBlocked);
+    expect(tab(423, 'SECTION_BLOCKED'), l10n.errorSectionBlocked);
+    expect(tab(0, 'NETWORK_ERROR'), l10n.errorNetwork);
+  });
+
+  test('says what each refusal of Modify Fees means, and the rest as the tab does', () {
+    String adjust(int status, String code) =>
+        feeAdjustErrorText(l10n, ApiFailure(statusCode: status, code: code, message: 'server words'));
+    expect(adjust(422, 'DISCOUNT_EXCEEDS_TOTAL'), 'Discount cannot exceed total fee');
+    expect(adjust(422, 'INSTALMENTS_DONT_ADD_UP'), 'The instalments must add up to the Total Payable.');
+    expect(adjust(409, 'WOULD_OVERPAY'), contains('already paid more than the new Total Payable'));
+    expect(adjust(409, 'REFERENCE_INACTIVE'), 'This academic year is closed, so its fees cannot be changed.');
+    expect(adjust(403, 'CHILD_ACCESS_BLOCKED'), l10n.errorChildAccessBlocked);
+    expect(adjust(0, 'NETWORK_ERROR'), l10n.errorNetwork);
+  });
 }

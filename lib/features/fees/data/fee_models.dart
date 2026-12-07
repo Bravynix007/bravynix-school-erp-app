@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/json_shape.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 
 /// JSON → domain for FEE-01 to FEE-06. Unknown fields are ignored, as /v1 only ever adds fields (API design 5.2).
@@ -23,7 +24,9 @@ abstract final class FeeModels {
       sectionId: json['sectionId'] as String?,
       applyTo: FeeApplyTo.of((json['applyTo'] as num).toInt()),
       totalAmount: json['totalAmount'] as String,
-      categories: [for (final item in jsonList(json['categories'])) category(item)],
+      categories: [
+        for (final item in jsonList(json['categories'])) category(item),
+      ],
       instalments: [
         for (final item in jsonList(json['instalments']))
           FeeInstalmentDate(
@@ -63,13 +66,17 @@ abstract final class FeeModels {
               totalPayableAmount: jsonObject(account)['totalPayableAmount'] as String,
               paidAmount: jsonObject(account)['paidAmount'] as String,
               balanceAmount: jsonObject(account)['balanceAmount'] as String,
-              paymentStatus: FeePaymentStatus.of((jsonObject(account)['paymentStatus'] as num).toInt()),
+              paymentStatus: FeePaymentStatus.of(
+                (jsonObject(account)['paymentStatus'] as num).toInt(),
+              ),
             ),
     );
   }
 
   /// FEE-06's `data`: the tiles and the page of students.
-  static ({FeeSummary summary, List<FeeStudentRow> students}) summaryPage(Object? raw) {
+  static ({FeeSummary summary, List<FeeStudentRow> students}) summaryPage(
+    Object? raw,
+  ) {
     final json = jsonObject(raw);
     return (
       summary: summary(json['summary']),
@@ -115,5 +122,86 @@ abstract final class FeeModels {
     'categories': _categories(categories),
     'instalments': _instalments(instalmentDates),
     if (confirmAffectsPaidAccounts) 'confirmAffectsPaidAccounts': true,
+  };
+
+  static FeeAccount account(Object? raw) {
+    final json = jsonObject(raw);
+    final summary = jsonObject(json['summary']);
+    final breakdown = jsonObject(json['breakdown']);
+    return FeeAccount(
+      id: json['id'] as String,
+      version: (json['version'] as num).toInt(),
+      academicYearId: json['academicYearId'] as String,
+      summary: FeeAccountSummary(
+        totalPayableAmount: summary['totalPayableAmount'] as String,
+        paidAmount: summary['paidAmount'] as String,
+        balanceAmount: summary['balanceAmount'] as String,
+        paymentStatus: FeePaymentStatus.of(
+          (summary['paymentStatus'] as num).toInt(),
+        ),
+      ),
+      breakdown: FeeBreakdown(
+        lines: [
+          for (final item in jsonList(breakdown['lines']))
+            FeeBreakdownLine(
+              categoryId: jsonObject(item)['categoryId'] as String,
+              name: jsonObject(item)['categoryName'] as String,
+              baseAmount: jsonObject(item)['baseAmount'] as String,
+              structureDiscountAmount: jsonObject(item)['structureDiscountAmount'] as String,
+              studentDiscountAmount: jsonObject(item)['studentDiscountAmount'] as String,
+              netAmount: jsonObject(item)['netAmount'] as String,
+            ),
+        ],
+        baseAmount: breakdown['baseAmount'] as String,
+        categoryDiscountAmount: breakdown['categoryDiscountAmount'] as String,
+        additionalConcessionAmount: breakdown['additionalConcessionAmount'] as String,
+        concessionNote: breakdown['concessionNote'] as String?,
+      ),
+      instalments: [
+        for (final item in jsonList(json['instalments']))
+          FeeInstalment(
+            instalmentNo: (jsonObject(item)['instalmentNo'] as num).toInt(),
+            dueDate: jsonObject(item)['dueDate'] as String,
+            amountDue: jsonObject(item)['amountDue'] as String,
+            amountPaid: jsonObject(item)['amountPaid'] as String,
+            status: FeeInstalmentStatus.of(
+              jsonObject(item)['status'] as String,
+            ),
+          ),
+      ],
+      receipts: [for (final item in jsonList(json['receipts'])) receipt(item)],
+    );
+  }
+
+  static FeeReceipt receipt(Object? raw) {
+    final json = jsonObject(raw);
+    return FeeReceipt(
+      id: json['id'] as String,
+      receiptNo: json['receiptNo'] as String,
+      amount: json['amount'] as String,
+      paidDate: json['paidDate'] as String,
+      paymentMode: FeePaymentMode.of((json['paymentMode'] as num).toInt()),
+      isCancelled: json['receiptStatus'] == 0,
+      isPdfReady: json['isPdfReady'] as bool? ?? false,
+      referenceNo: json['referenceNo'] as String?,
+      note: json['note'] as String?,
+      cancelReason: json['cancelReason'] as String?,
+    );
+  }
+
+  /// FEE-08's body: a note left out clears the old one, so a blank note is not sent.
+  static Map<String, Object?> concessionBody(int version, String amount, String? note) => {
+    'version': version,
+    'additionalConcessionAmount': amount,
+    if (note != null && note.trim().isNotEmpty) 'concessionNote': note.trim(),
+  };
+
+  /// FEE-11's body: each instalment of the account once, with its new amount.
+  static Map<String, Object?> instalmentsBody(FeeAccount account, List<String> amounts) => {
+    'version': account.version,
+    'instalments': [
+      for (final (index, instalment) in account.instalments.indexed)
+        {'instalmentNo': instalment.instalmentNo, 'amountDue': amounts[index]},
+    ],
   };
 }

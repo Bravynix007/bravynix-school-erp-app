@@ -14,6 +14,7 @@ import 'package:bravynix_school_erp/features/attendance/presentation/view/studen
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_results_tile.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/student_fees_tile.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_purpose.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
@@ -207,6 +208,8 @@ class _Details extends StatelessWidget {
         StudentAttendanceTile(studentId: record.id, name: record.fullName),
         const SizedBox(height: AppSpacing.xs),
         StudentResultsTile(studentId: record.id, name: record.fullName),
+        const SizedBox(height: AppSpacing.xs),
+        StudentFeesTile(studentId: record.id, name: record.fullName, institutionId: record.institutionId),
         const SizedBox(height: AppSpacing.md),
         SectionHeader(title: l10n.personFormContact),
         const SizedBox(height: AppSpacing.xs),

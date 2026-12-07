@@ -1,7 +1,9 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
+import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/fees/data/fee_models.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 
@@ -89,4 +91,51 @@ class FeesRepositoryImpl implements FeesRepository {
     method: HttpMethod.delete,
     parse: (_) {},
   );
+
+  @override
+  Future<FeeAccount?> account(String studentId, {String? academicYearId}) => _api.data(
+    'students/${Uri.encodeComponent(studentId)}/fee-account',
+    query: {'academicYearId': academicYearId},
+    parse: (raw) => raw == null ? null : FeeModels.account(raw),
+  );
+
+  @override
+  Future<Uri> receiptLink(String receiptId) => _api.data(
+    'fee-receipts/${Uri.encodeComponent(receiptId)}/download',
+    parse: (raw) => Uri.parse(jsonObject(raw)['url'] as String),
+  );
+
+  @override
+  Future<FeeAccount> setConcession(FeeAccount account, {required String amount, String? note}) => _api.data(
+    '${_accountPath(account)}/concession',
+    method: HttpMethod.put,
+    body: FeeModels.concessionBody(account.version, amount, note),
+    parse: FeeModels.account,
+  );
+
+  @override
+  Future<FeeAccount> revertConcession(FeeAccount account) => _api.data(
+    '${_accountPath(account)}/concession',
+    method: HttpMethod.delete,
+    query: {'version': account.version},
+    parse: FeeModels.account,
+  );
+
+  @override
+  Future<FeeAccount> setLineDiscount(FeeAccount account, String categoryId, String amount) => _api.data(
+    '${_accountPath(account)}/lines/${Uri.encodeComponent(categoryId)}/discount',
+    method: HttpMethod.put,
+    body: {'version': account.version, 'discountAmount': amount},
+    parse: FeeModels.account,
+  );
+
+  @override
+  Future<FeeAccount> setInstalments(FeeAccount account, List<String> amounts) => _api.data(
+    '${_accountPath(account)}/instalments',
+    method: HttpMethod.put,
+    body: FeeModels.instalmentsBody(account, amounts),
+    parse: FeeModels.account,
+  );
+
+  static String _accountPath(FeeAccount account) => 'fee-accounts/${Uri.encodeComponent(account.id)}';
 }

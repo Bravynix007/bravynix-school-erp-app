@@ -8166,6 +8166,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This fees structure, class or year could not be found.'**
   String get errorFeeNotFound;
+
+  /// No description provided for @feesTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get feesTabTitle;
+
+  /// No description provided for @feesTabNotAuthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not authorized to view this page'**
+  String get feesTabNotAuthorized;
+
+  /// No description provided for @feesTabNoStructureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No fees for this year'**
+  String get feesTabNoStructureTitle;
+
+  /// No description provided for @feesTabNoStructureMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No fees structure applies to this student in the chosen year.'**
+  String get feesTabNoStructureMessage;
+
+  /// No description provided for @feesSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees summary'**
+  String get feesSummaryTitle;
+
+  /// No description provided for @feesTotalPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Payable'**
+  String get feesTotalPayable;
+
+  /// No description provided for @feesPaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get feesPaidLabel;
+
+  /// No description provided for @feesBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get feesBalance;
+
+  /// No description provided for @feesInstalmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalments'**
+  String get feesInstalmentsTitle;
+
+  /// No description provided for @feesInstalmentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment {number}'**
+  String feesInstalmentNumber(int number);
+
+  /// No description provided for @feesInstalmentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get feesInstalmentAmount;
+
+  /// No description provided for @feesInstalmentDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String feesInstalmentDue(String date);
+
+  /// No description provided for @feesInstalmentPaidOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} paid of {due}'**
+  String feesInstalmentPaidOf(String paid, String due);
+
+  /// No description provided for @feesInstalmentPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get feesInstalmentPaid;
+
+  /// No description provided for @feesInstalmentPartiallyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially paid'**
+  String get feesInstalmentPartiallyPaid;
+
+  /// No description provided for @feesInstalmentOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get feesInstalmentOverdue;
+
+  /// No description provided for @feesInstalmentDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get feesInstalmentDueSoon;
+
+  /// No description provided for @feesInstalmentUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get feesInstalmentUpcoming;
+
+  /// No description provided for @feesReceiptsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid receipts'**
+  String get feesReceiptsTitle;
+
+  /// No description provided for @feesReceiptsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments have been recorded yet.'**
+  String get feesReceiptsEmpty;
+
+  /// No description provided for @feesReceiptCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get feesReceiptCancelled;
+
+  /// No description provided for @feesReceiptDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download receipt'**
+  String get feesReceiptDownload;
+
+  /// No description provided for @feesReceiptDownloadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Download receipt {number}'**
+  String feesReceiptDownloadLabel(String number);
+
+  /// No description provided for @feesReceiptPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt is being prepared.'**
+  String get feesReceiptPreparing;
+
+  /// No description provided for @feesReceiptReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference {number}'**
+  String feesReceiptReference(String number);
+
+  /// No description provided for @feesReceiptNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: {note}'**
+  String feesReceiptNote(String note);
+
+  /// No description provided for @feesReceiptCancelReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled: {reason}'**
+  String feesReceiptCancelReason(String reason);
+
+  /// No description provided for @feesReceiptMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} · {date}'**
+  String feesReceiptMeta(String mode, String date);
+
+  /// No description provided for @feesModeCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get feesModeCash;
+
+  /// No description provided for @feesModeBankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get feesModeBankTransfer;
+
+  /// No description provided for @feesModeUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI'**
+  String get feesModeUpi;
+
+  /// No description provided for @feesModeCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque'**
+  String get feesModeCheque;
+
+  /// No description provided for @feesModeOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get feesModeOnline;
+
+  /// No description provided for @feesBreakdownFullTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full breakdown'**
+  String get feesBreakdownFullTitle;
+
+  /// No description provided for @feesBaseFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Base Fee'**
+  String get feesBaseFee;
+
+  /// No description provided for @feesCategoryDiscounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Category Discounts'**
+  String get feesCategoryDiscounts;
+
+  /// No description provided for @feesAdditionalDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional Discount'**
+  String get feesAdditionalDiscount;
+
+  /// No description provided for @feesConcessionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: {note}'**
+  String feesConcessionNote(String note);
+
+  /// No description provided for @feesLineStructureDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Category discount {amount}'**
+  String feesLineStructureDiscount(String amount);
+
+  /// No description provided for @feesLineStudentDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount for this student {amount}'**
+  String feesLineStudentDiscount(String amount);
+
+  /// No description provided for @feesTotalPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Paid'**
+  String get feesTotalPaid;
+
+  /// No description provided for @errorFeeStudentNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This student\'s fees could not be found.'**
+  String get errorFeeStudentNotFound;
+
+  /// No description provided for @errorFeeReceiptNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt is still being prepared. Try again in a few seconds.'**
+  String get errorFeeReceiptNotReady;
+
+  /// No description provided for @feesModify.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify Fees'**
+  String get feesModify;
+
+  /// No description provided for @feesModifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this student an additional discount.'**
+  String get feesModifyHint;
+
+  /// No description provided for @feesAdditionalDiscountField.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional discount (₹)'**
+  String get feesAdditionalDiscountField;
+
+  /// No description provided for @feesConcessionNoteField.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get feesConcessionNoteField;
+
+  /// No description provided for @feesNewTotalPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'New Total Payable'**
+  String get feesNewTotalPayable;
+
+  /// No description provided for @feesAdjustSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get feesAdjustSave;
+
+  /// No description provided for @feesProblemExceedsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount cannot exceed total fee'**
+  String get feesProblemExceedsTotal;
+
+  /// No description provided for @feesRevert.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert'**
+  String get feesRevert;
+
+  /// No description provided for @feesRevertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert the additional discount?'**
+  String get feesRevertTitle;
+
+  /// No description provided for @feesRevertMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The additional discount and its note are removed, and the Total Payable goes back up. Receipts already issued stay as they are.'**
+  String get feesRevertMessage;
+
+  /// No description provided for @feesRevertConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert discount'**
+  String get feesRevertConfirm;
+
+  /// No description provided for @feesLineDiscountEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit discount'**
+  String get feesLineDiscountEdit;
+
+  /// No description provided for @feesLineDiscountEditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit discount for {category}'**
+  String feesLineDiscountEditLabel(String category);
+
+  /// No description provided for @feesLineDiscountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount for {category}'**
+  String feesLineDiscountTitle(String category);
+
+  /// No description provided for @feesLineDiscountField.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount for this student (₹)'**
+  String get feesLineDiscountField;
+
+  /// No description provided for @feesLineDiscountMost.
+  ///
+  /// In en, this message translates to:
+  /// **'The most you can give: {amount}'**
+  String feesLineDiscountMost(String amount);
+
+  /// No description provided for @feesInstalmentsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit amounts'**
+  String get feesInstalmentsEdit;
+
+  /// No description provided for @feesInstalmentsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit instalments'**
+  String get feesInstalmentsEditTitle;
+
+  /// No description provided for @feesInstalmentsEditMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the Total Payable between the instalments. The due dates stay as the structure has them.'**
+  String get feesInstalmentsEditMessage;
+
+  /// No description provided for @feesInstalmentAmountField.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment {number} amount (₹)'**
+  String feesInstalmentAmountField(int number);
+
+  /// No description provided for @feesInstalmentsAddUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The instalments add up to the Total Payable.'**
+  String get feesInstalmentsAddUp;
+
+  /// No description provided for @feesInstalmentsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to share: {amount}'**
+  String feesInstalmentsLeft(String amount);
+
+  /// No description provided for @feesInstalmentsOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String feesInstalmentsOver(String amount);
+
+  /// No description provided for @feesAdjustSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees updated successfully'**
+  String get feesAdjustSaved;
+
+  /// No description provided for @feesRevertSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional discount reverted successfully'**
+  String get feesRevertSaved;
+
+  /// No description provided for @feesAdjustOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else changed these fees. They were read again.'**
+  String get feesAdjustOutdated;
+
+  /// No description provided for @errorFeeDiscountExceedsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount cannot exceed total fee'**
+  String get errorFeeDiscountExceedsTotal;
+
+  /// No description provided for @errorFeeInstalmentsDontAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'The instalments must add up to the Total Payable.'**
+  String get errorFeeInstalmentsDontAdd;
+
+  /// No description provided for @errorFeeAccountWouldOverpay.
+  ///
+  /// In en, this message translates to:
+  /// **'This student has already paid more than the new Total Payable. Cancel a receipt, or give a smaller discount.'**
+  String get errorFeeAccountWouldOverpay;
+
+  /// No description provided for @errorFeeYearClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This academic year is closed, so its fees cannot be changed.'**
+  String get errorFeeYearClosed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

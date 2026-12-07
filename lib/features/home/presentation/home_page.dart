@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/blocks/presentation/view/blocked_access_notice.dart';
 import 'package:bravynix_school_erp/features/blocks/presentation/view/society_blocks_section.dart';
+import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
 import 'package:bravynix_school_erp/features/children/presentation/view/child_panel.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/view/notification_bell_button.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -23,6 +24,14 @@ class HomePage extends StatelessWidget {
     final state = context.watch<SessionBloc>().state;
     final name = state is SessionAuthenticated ? state.session.person.greetingName : '';
     final active = state is SessionAuthenticated ? state.session.activeContext : null;
+    final isParent = active?.role == RoleCode.studentParent;
+    // A child who has left and still owes shows the Fees tab only: every other screen of theirs is closed.
+    final feesOnly =
+        isParent &&
+        switch (context.watch<ActiveChildBloc>().state) {
+          ActiveChildReady(:final selected) => selected.feesOnly,
+          _ => false,
+        };
 
     return Scaffold(
       appBar: AppBar(
@@ -63,62 +72,71 @@ class HomePage extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           QuickAccessGrid(
             tiles: [
-              // A teacher reads their own week and a parent their child's; an Owner or an Admin opens a section's.
-              if (active?.role == RoleCode.teacherStaff || active?.role == RoleCode.studentParent)
+              if (isParent)
                 QuickAccessTile(
-                  key: const Key('home.quick.timetable'),
-                  icon: Icons.calendar_view_week_outlined,
-                  label: l10n.timetableTitle,
-                  onTap: () => context.push(AppRoutes.timetable),
+                  key: const Key('home.quick.fees'),
+                  icon: Icons.account_balance_wallet_outlined,
+                  label: l10n.feesTabTitle,
+                  onTap: () => context.push(AppRoutes.childFees),
                 ),
-              // A teacher reads the papers they mark and invigilate and a parent their child's datesheet.
-              if (active?.role == RoleCode.teacherStaff || active?.role == RoleCode.studentParent)
-                QuickAccessTile(
-                  key: const Key('home.quick.exams'),
-                  icon: Icons.assignment_outlined,
-                  label: l10n.examsTitle,
-                  onTap: () => context.push(AppRoutes.examSchedule),
-                ),
-              // A parent reads their child's published results.
-              if (active?.role == RoleCode.studentParent)
-                QuickAccessTile(
-                  key: const Key('home.quick.results'),
-                  icon: Icons.emoji_events_outlined,
-                  label: l10n.resultsTitle,
-                  onTap: () => context.push(AppRoutes.childResults),
-                ),
-              // An Owner or an Admin checks and locks the marks teachers have submitted.
-              if (active?.role == RoleCode.societyOwner || active?.role == RoleCode.institutionAdmin)
-                QuickAccessTile(
-                  key: const Key('home.quick.marksVerify'),
-                  icon: Icons.verified_outlined,
-                  label: l10n.marksVerifyTitle,
-                  onTap: () => context.push(AppRoutes.marksVerify),
-                ),
-              // An Owner, an Admin or a teacher takes registers; a parent reads their child's calendar.
-              if (active != null)
-                QuickAccessTile(
-                  key: const Key('home.quick.attendance'),
-                  icon: Icons.fact_check_outlined,
-                  label: l10n.attendanceTitle,
-                  onTap: () => context.push(
-                    active.role == RoleCode.studentParent ? AppRoutes.attendanceCalendar : AppRoutes.attendance,
+              if (!feesOnly) ...[
+                // A teacher reads their own week and a parent their child's; an Owner or an Admin opens a section's.
+                if (active?.role == RoleCode.teacherStaff || active?.role == RoleCode.studentParent)
+                  QuickAccessTile(
+                    key: const Key('home.quick.timetable'),
+                    icon: Icons.calendar_view_week_outlined,
+                    label: l10n.timetableTitle,
+                    onTap: () => context.push(AppRoutes.timetable),
                   ),
-                ),
-              // Staff write the diary and a parent reads their child's.
-              if (active != null)
+                // A teacher reads the papers they mark and invigilate and a parent their child's datesheet.
+                if (active?.role == RoleCode.teacherStaff || active?.role == RoleCode.studentParent)
+                  QuickAccessTile(
+                    key: const Key('home.quick.exams'),
+                    icon: Icons.assignment_outlined,
+                    label: l10n.examsTitle,
+                    onTap: () => context.push(AppRoutes.examSchedule),
+                  ),
+                // A parent reads their child's published results.
+                if (active?.role == RoleCode.studentParent)
+                  QuickAccessTile(
+                    key: const Key('home.quick.results'),
+                    icon: Icons.emoji_events_outlined,
+                    label: l10n.resultsTitle,
+                    onTap: () => context.push(AppRoutes.childResults),
+                  ),
+                // An Owner or an Admin checks and locks the marks teachers have submitted.
+                if (active?.role == RoleCode.societyOwner || active?.role == RoleCode.institutionAdmin)
+                  QuickAccessTile(
+                    key: const Key('home.quick.marksVerify'),
+                    icon: Icons.verified_outlined,
+                    label: l10n.marksVerifyTitle,
+                    onTap: () => context.push(AppRoutes.marksVerify),
+                  ),
+                // An Owner, an Admin or a teacher takes registers; a parent reads their child's calendar.
+                if (active != null)
+                  QuickAccessTile(
+                    key: const Key('home.quick.attendance'),
+                    icon: Icons.fact_check_outlined,
+                    label: l10n.attendanceTitle,
+                    onTap: () => context.push(
+                      active.role == RoleCode.studentParent ? AppRoutes.attendanceCalendar : AppRoutes.attendance,
+                    ),
+                  ),
+                // Staff write the diary and a parent reads their child's.
+                if (active != null)
+                  QuickAccessTile(
+                    key: const Key('home.quick.diary'),
+                    icon: Icons.menu_book_outlined,
+                    label: l10n.diaryTitle,
+                    onTap: () => context.push(AppRoutes.diary),
+                  ),
                 QuickAccessTile(
-                  key: const Key('home.quick.diary'),
-                  icon: Icons.menu_book_outlined,
-                  label: l10n.diaryTitle,
-                  onTap: () => context.push(AppRoutes.diary),
+                  key: const Key('home.quick.events'),
+                  icon: Icons.event_outlined,
+                  label: l10n.eventsTitle,
+                  onTap: () => context.push(AppRoutes.events),
                 ),
-              QuickAccessTile(
-                key: const Key('home.quick.events'),
-                icon: Icons.event_outlined,
-                label: l10n.eventsTitle,
-                onTap: () => context.push(AppRoutes.events),
-              ),
+              ],
             ],
           ),
           const SizedBox(height: AppSpacing.md),

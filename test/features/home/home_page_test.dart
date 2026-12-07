@@ -127,6 +127,40 @@ void main() {
       expect(find.text('marking screen'), findsNothing);
     });
 
+    testWidgets("a parent's Fees tile opens the Fees of the child shown", (tester) async {
+      final session = _MockSessionBloc();
+      when(() => session.state).thenReturn(
+        const SessionAuthenticated(AuthSession(person: testPerson, contexts: [parent], activeContext: parent)),
+      );
+      final child = _MockActiveChildBloc();
+      when(() => child.state).thenReturn(const ActiveChildReady(children: [diya], selected: diya));
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const HomePage()),
+          GoRoute(path: AppRoutes.childFees, builder: (_, _) => const Text('fees screen')),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<SessionBloc>.value(value: session),
+            BlocProvider<ActiveChildBloc>.value(value: child),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('home.quick.fees')));
+      await tester.pumpAndSettle();
+      expect(find.text('fees screen'), findsOneWidget);
+    });
+
     testWidgets('when every child is blocked, says so once for all of them', (tester) async {
       const blocked = LinkedChild(studentId: 's2', firstName: 'Meera', institutionName: 'Lake View', isBlocked: true);
       await pumpParent(
@@ -160,6 +194,48 @@ void main() {
       expect(find.byKey(const Key('home.quick.marksVerify')), findsNothing);
     });
 
+    testWidgets("a parent's home has the Fees tile, which reads their child's fees", (tester) async {
+      await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
+      expect(find.byKey(const Key('home.quick.fees')), findsOneWidget);
+      expect(find.byKey(const Key('home.quick.diary')), findsOneWidget);
+    });
+
+    testWidgets('the home of a child who has left and still owes has the Fees tile and nothing else', (tester) async {
+      const left = LinkedChild(
+        studentId: 's3',
+        firstName: 'Arun',
+        institutionName: 'Green Valley School',
+        isBlocked: false,
+        feesOnly: true,
+      );
+      await pumpParent(
+        tester,
+        const AuthContext(role: RoleCode.studentParent, children: [diya, left]),
+        const ActiveChildReady(children: [diya, left], selected: left),
+      );
+      expect(find.byKey(const Key('home.quick.fees')), findsOneWidget);
+      for (final other in ['timetable', 'exams', 'results', 'attendance', 'diary', 'events']) {
+        expect(find.byKey(Key('home.quick.$other')), findsNothing, reason: other);
+      }
+    });
+
+    testWidgets("a sibling's home gets every tile back once they are chosen", (tester) async {
+      const left = LinkedChild(
+        studentId: 's3',
+        firstName: 'Arun',
+        institutionName: 'Green Valley School',
+        isBlocked: false,
+        feesOnly: true,
+      );
+      await pumpParent(
+        tester,
+        const AuthContext(role: RoleCode.studentParent, children: [diya, left]),
+        const ActiveChildReady(children: [diya, left], selected: diya),
+      );
+      expect(find.byKey(const Key('home.quick.diary')), findsOneWidget);
+      expect(find.byKey(const Key('home.quick.events')), findsOneWidget);
+    });
+
     testWidgets("a parent's home has the diary tile, which reads their child's diary", (tester) async {
       await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
       expect(find.byKey(const Key('home.quick.diary')), findsOneWidget);
@@ -173,6 +249,8 @@ void main() {
       await pumpParent(tester, ownerNorth, const ActiveChildNone());
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('child.switcher')), findsNothing);
+      // An owner manages fees from School setup; the Fees tile is the parent's.
+      expect(find.byKey(const Key('home.quick.fees')), findsNothing);
     });
   });
 

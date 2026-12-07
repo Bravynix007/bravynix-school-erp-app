@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/core/network/dio_factory.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/features/fees/data/fee_models.dart';
 import 'package:bravynix_school_erp/features/fees/data/fees_repository_impl.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,6 +45,27 @@ void main() {
       final page = FeeModels.summaryPage(feeSummaryJson());
       expect(page.summary, feeSummary);
       expect(page.students, [ashaFees, balaFees]);
+    });
+
+    test('read a student account with its breakdown, instalments and receipts', () {
+      expect(FeeModels.account(feeAccountJson()), feeAccount);
+    });
+
+    test('read a parent account, which has no concession note, receipt note or cancel reason', () {
+      final account = FeeModels.account(feeAccountJson(parent: true));
+      expect(account, parentFeeAccount);
+      expect(account.breakdown.concessionNote, isNull);
+      expect(account.receipts.map((receipt) => (receipt.note, receipt.cancelReason)), [(null, null), (null, null)]);
+    });
+
+    test('read every payment mode and instalment status, and refuse one it does not know', () {
+      expect(FeePaymentMode.values.map((mode) => FeePaymentMode.of(mode.code)), FeePaymentMode.values);
+      expect(
+        FeeInstalmentStatus.values.map((status) => FeeInstalmentStatus.of(status.code)),
+        FeeInstalmentStatus.values,
+      );
+      expect(() => FeePaymentMode.of(9), throwsStateError);
+      expect(() => FeeInstalmentStatus.of('late'), throwsStateError);
     });
 
     test('refuse an answer they cannot read instead of showing a wrong figure', () {
@@ -143,6 +165,45 @@ void main() {
       expect(adapter.requests.single.uri.query, contains('page=2'));
     });
 
+    test('reads a student account with FEE-07, for the year asked for', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      expect(await repository.account('p1', academicYearId: 'y1'), feeAccount);
+      expect(adapter.paths, ['/v1/students/p1/fee-account']);
+      expect(adapter.requests.single.uri.query, 'academicYearId=y1');
+    });
+
+    test('asks for the current year when none is named, and encodes the ID in the path', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      await repository.account('a/b');
+      expect(adapter.requests.single.uri.path, '/v1/students/a%2Fb/fee-account');
+      expect(adapter.requests.single.uri.hasQuery, isFalse);
+    });
+
+    test('answers null for a student no structure bills', () async {
+      final (:repository, :adapter) = build(() => okReply(null, code: 'NO_FEE_STRUCTURE'));
+      expect(await repository.account('p1'), isNull);
+    });
+
+    test('asks for the receipt link with FEE-15', () async {
+      final (:repository, :adapter) = build(
+        () => okReply({'url': 'https://files.test/r1.pdf', 'expiresAt': '2026-12-06T10:00:00.000Z'}),
+      );
+      expect(await repository.receiptLink('r/1'), Uri.parse('https://files.test/r1.pdf'));
+      expect(adapter.requests.single.uri.path, '/v1/fee-receipts/r%2F1/download');
+    });
+
+    test('tells a receipt that is not drawn yet, with how long to wait', () async {
+      final (:repository, :adapter) = build(() => errorReply(409, 'FILE_NOT_READY', headers: {'retry-after': '5'}));
+      await expectLater(
+        repository.receiptLink('r1'),
+        throwsA(
+          isA<ApiFailure>()
+              .having((failure) => failure.code, 'code', 'FILE_NOT_READY')
+              .having((failure) => failure.retryAfter, 'retryAfter', const Duration(seconds: 5)),
+        ),
+      );
+    });
+
     test('adds a structure with FEE-02', () async {
       final (:repository, :adapter) = build(() => okReply(feeStructureJson(), status: 201));
       final saved = await repository.add(
@@ -180,6 +241,59 @@ void main() {
       await repository.deactivate('a/b');
       expect(adapter.paths, ['/v1/fee-structures/a%2Fb']);
       expect(adapter.requests.single.method, 'DELETE');
+    });
+
+    test('sets the extra concession with FEE-08, with the version it read and the note trimmed', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      expect(await repository.setConcession(feeAccount, amount: '500.00', note: '  Sibling  '), feeAccount);
+      final request = adapter.requests.single;
+      expect(request.method, 'PUT');
+      expect(request.uri.path, '/v1/fee-accounts/${feeAccount.id}/concession');
+      expect(request.data, {
+        'version': feeAccount.version,
+        'additionalConcessionAmount': '500.00',
+        'concessionNote': 'Sibling',
+      });
+    });
+
+    test('leaves the note out of FEE-08 when it is blank', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      await repository.setConcession(feeAccount, amount: '0.00', note: '   ');
+      expect(adapter.requests.single.data, {'version': feeAccount.version, 'additionalConcessionAmount': '0.00'});
+    });
+
+    test('reverts the concession with FEE-09, sending the version in the query', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      await repository.revertConcession(feeAccount);
+      final request = adapter.requests.single;
+      expect(request.method, 'DELETE');
+      expect(request.uri.path, '/v1/fee-accounts/${feeAccount.id}/concession');
+      expect(request.uri.query, 'version=${feeAccount.version}');
+    });
+
+    test('sets a category discount with FEE-10, encoding the category in the path', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      await repository.setLineDiscount(feeAccount, 'c/1', '250.00');
+      final request = adapter.requests.single;
+      expect(request.method, 'PUT');
+      expect(request.uri.path, '/v1/fee-accounts/${feeAccount.id}/lines/c%2F1/discount');
+      expect(request.data, {'version': feeAccount.version, 'discountAmount': '250.00'});
+    });
+
+    test('sets every instalment with FEE-11, by its number', () async {
+      final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
+      final amounts = [for (final _ in feeAccount.instalments) '1.00'];
+      await repository.setInstalments(feeAccount, amounts);
+      final request = adapter.requests.single;
+      expect(request.method, 'PUT');
+      expect(request.uri.path, '/v1/fee-accounts/${feeAccount.id}/instalments');
+      expect(request.data, {
+        'version': feeAccount.version,
+        'instalments': [
+          for (final instalment in feeAccount.instalments)
+            {'instalmentNo': instalment.instalmentNo, 'amountDue': '1.00'},
+        ],
+      });
     });
 
     test('turns a refusal into a failure with its code and details', () async {
