@@ -73,8 +73,8 @@ final class StudentFeesFailed extends StudentFeesState {
 }
 
 /// The tab of one year. [account] is null when no structure bills the student that year. [years] is the ones to choose
-/// among (they come with the answer), and [yearId] is the one shown. [opening] is the receipt whose link is being asked for,
-/// [receiptFailure] why the last one could not be, and [phoneRefused] that the phone had nothing to open it with.
+/// among (they come with the answer), and [yearId] is the one shown. [opening] is the receipt whose link is being asked
+/// for, [receiptFailure] why the last one could not be, and [phoneRefused] that the phone had nothing to open it with.
 final class StudentFeesLoaded extends StudentFeesState {
   const new(
     this.account,
@@ -109,8 +109,8 @@ final class StudentFeesLoaded extends StudentFeesState {
   List<Object?> get props => [account, years, yearId, opening, receiptFailure, phoneRefused];
 }
 
-/// A student's Fees tab (PRD 8.3, FEE-07): one year's account, and the receipts' PDF links (FEE-15). The years to choose
-/// among come with each read, for an admin and a parent alike.
+/// A student's Fees tab (PRD 8.3, FEE-07): one year's account, and the receipts' PDF links (FEE-15). The years to
+/// choose among come with each read, for an admin and a parent alike.
 class StudentFeesBloc extends Bloc<StudentFeesEvent, StudentFeesState> {
   new(this._fees, this._opening, this.studentId) : super(const StudentFeesLoading()) {
     on<StudentFeesRequested>((event, emit) => _read(emit, null));

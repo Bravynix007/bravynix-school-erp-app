@@ -46,6 +46,14 @@ void main() {
     expect((opened?.studentId, opened?.name), ('s1', 'Asha Rao'));
   });
 
+  testWidgets('hands the Institution on, which the proof of a payment is uploaded for', (tester) async {
+    final opened = await tapTile(
+      tester,
+      const StudentFeesTile(studentId: 's1', name: 'Asha Rao', institutionId: 'i1'),
+    );
+    expect(opened?.institutionId, 'i1');
+  });
+
   test('the Fees tab of a student needs the student the profile passes, or goes home', () {
     expect(studentFeesRedirect(const StudentFeesArgs(studentId: 's1', name: 'Asha')), isNull);
     expect(studentFeesRedirect(null), AppRoutes.home);

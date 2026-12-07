@@ -24,18 +24,21 @@ import 'package:bravynix_school_erp/features/fees/presentation/bloc/student_fees
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_adjust_sheets.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_error_text.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_payment_chip.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fee_payment_sheets.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Which student's Fees tab opens, and what to call them.
+/// Which student's Fees tab opens, and what to call them. [institutionId] is the Institution a payment's proof is
+/// uploaded for; it is left out for a caller who records no payment (a teacher, who is refused the tab).
 class StudentFeesArgs {
-  const new({required this.studentId, required this.name});
+  const new({required this.studentId, required this.name, this.institutionId});
 
   final String studentId;
   final String name;
+  final String? institutionId;
 }
 
 /// A student's Fees tab for an Owner or an Admin, and for a teacher who is told it is not theirs to see (FEE-07), from
@@ -70,7 +73,7 @@ class StudentFeesPage extends StatelessWidget {
                   StudentFeesBloc(getIt<FeesRepository>(), getIt<FileOpening>(), args.studentId)
                     ..add(const StudentFeesRequested()),
               // The API refuses a teacher, so the tab says so; an Owner or an Admin may also change the fees.
-              child: const StudentFeesView(canManage: true),
+              child: StudentFeesView(canManage: true, institutionId: args.institutionId),
             ),
           ),
         ],
@@ -118,9 +121,12 @@ class ChildFeesPage extends StatelessWidget {
 /// The year pill and the account of that year: the summary, the instalments, the receipts and the full breakdown. With
 /// [canManage] an Owner or an Admin also gets Modify Fees, a discount for one category and the instalment amounts.
 class StudentFeesView extends StatelessWidget {
-  const new({this.canManage = false, super.key});
+  const new({this.canManage = false, this.institutionId, super.key});
 
   final bool canManage;
+
+  /// Where a payment's proof file is uploaded; without it Record payment offers no proof.
+  final String? institutionId;
 
   @override
   Widget build(BuildContext context) {
@@ -146,17 +152,18 @@ class StudentFeesView extends StatelessWidget {
           actionLabel: l10n.retry,
           onAction: () => context.read<StudentFeesBloc>().add(const StudentFeesRequested()),
         ),
-        final StudentFeesLoaded loaded => _Loaded(loaded: loaded, canManage: canManage),
+        final StudentFeesLoaded loaded => _Loaded(loaded: loaded, canManage: canManage, institutionId: institutionId),
       },
     );
   }
 }
 
 class _Loaded extends StatelessWidget {
-  const new({required this.loaded, required this.canManage});
+  const new({required this.loaded, required this.canManage, required this.institutionId});
 
   final StudentFeesLoaded loaded;
   final bool canManage;
+  final String? institutionId;
 
   @override
   Widget build(BuildContext context) {
@@ -174,6 +181,19 @@ class _Loaded extends StatelessWidget {
           )
         else ...[
           if (canManage) ...[
+            if (!isZeroAmount(account.summary.balanceAmount)) ...[
+              AppButton(
+                key: const Key('studentFees.recordPayment'),
+                label: l10n.feesRecordPayment,
+                onPressed: () => unawaited(
+                  _receiptChange(
+                    context,
+                    () => showFeePaymentSheet(context, account, institutionId: institutionId),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
             AppButton(
               key: const Key('studentFees.modify'),
               label: l10n.feesModify,
@@ -216,7 +236,12 @@ class _Loaded extends StatelessWidget {
             Text(l10n.feesReceiptsEmpty, key: const Key('studentFees.noReceipts'))
           else
             for (final receipt in account.receipts) ...[
-              _ReceiptCard(receipt: receipt, busy: loaded.opening != null, opening: loaded.opening == receipt.id),
+              _ReceiptCard(
+                receipt: receipt,
+                busy: loaded.opening != null,
+                opening: loaded.opening == receipt.id,
+                canCancel: canManage && !receipt.isCancelled,
+              ),
               const SizedBox(height: AppSpacing.xs),
             ],
           const SizedBox(height: AppSpacing.sm),
@@ -351,9 +376,12 @@ class _InstalmentCard extends StatelessWidget {
 }
 
 class _ReceiptCard extends StatelessWidget {
-  const new({required this.receipt, required this.busy, required this.opening});
+  const new({required this.receipt, required this.busy, required this.opening, required this.canCancel});
 
   final FeeReceipt receipt;
+
+  /// An Owner or an Admin may cancel a receipt that is not cancelled yet.
+  final bool canCancel;
 
   /// Some receipt's link is being asked for; [opening] says it is this one's.
   final bool busy;
@@ -370,6 +398,7 @@ class _ReceiptCard extends StatelessWidget {
       FeePaymentMode.cheque => l10n.feesModeCheque,
       FeePaymentMode.online => l10n.feesModeOnline,
     };
+    void cancel() => unawaited(_receiptChange(context, () => showFeeCancelSheet(context, receipt), cancelled: true));
     final download = busy || !receipt.isPdfReady
         ? null
         : () => context.read<StudentFeesBloc>().add(StudentFeesReceiptOpened(receipt.id));
@@ -392,24 +421,42 @@ class _ReceiptCard extends StatelessWidget {
           if (receipt.cancelReason case final reason?)
             Text(l10n.feesReceiptCancelReason(reason), style: text.bodyMedium),
           if (!receipt.isPdfReady) Text(l10n.feesReceiptPreparing, style: text.bodySmall),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Semantics(
-              container: true,
-              label: l10n.feesReceiptDownloadLabel(receipt.receiptNo),
-              excludeSemantics: true,
-              button: true,
-              enabled: download != null,
-              onTap: download,
-              child: AppButton(
-                key: ValueKey('studentFees.download.${receipt.id}'),
-                label: l10n.feesReceiptDownload,
-                variant: AppButtonVariant.text,
-                size: AppButtonSize.medium,
-                loading: opening,
-                onPressed: download,
+          Wrap(
+            alignment: WrapAlignment.end,
+            children: [
+              if (canCancel)
+                Semantics(
+                  container: true,
+                  label: l10n.feesReceiptCancelLabel(receipt.receiptNo),
+                  excludeSemantics: true,
+                  button: true,
+                  enabled: !busy,
+                  onTap: busy ? null : cancel,
+                  child: AppButton(
+                    key: ValueKey('studentFees.cancel.${receipt.id}'),
+                    label: l10n.feesReceiptCancel,
+                    variant: AppButtonVariant.text,
+                    size: AppButtonSize.medium,
+                    onPressed: busy ? null : cancel,
+                  ),
+                ),
+              Semantics(
+                container: true,
+                label: l10n.feesReceiptDownloadLabel(receipt.receiptNo),
+                excludeSemantics: true,
+                button: true,
+                enabled: download != null,
+                onTap: download,
+                child: AppButton(
+                  key: ValueKey('studentFees.download.${receipt.id}'),
+                  label: l10n.feesReceiptDownload,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.medium,
+                  loading: opening,
+                  onPressed: download,
+                ),
               ),
-            ),
+            ],
           ),
         ],
       ),
@@ -423,6 +470,9 @@ class _Breakdown extends StatelessWidget {
 
   final FeeAccount account;
   final bool canManage;
+
+  void _editLine(BuildContext context, FeeBreakdownLine line) =>
+      unawaited(_change(context, () => showFeeLineDiscountSheet(context, account, line)));
 
   @override
   Widget build(BuildContext context) {
@@ -445,25 +495,20 @@ class _Breakdown extends StatelessWidget {
             if (canManage)
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: Builder(
-                  builder: (context) {
-                    void edit() => unawaited(_change(context, () => showFeeLineDiscountSheet(context, account, line)));
-                    return Semantics(
-                      container: true,
-                      label: l10n.feesLineDiscountEditLabel(line.name),
-                      excludeSemantics: true,
-                      button: true,
-                      enabled: true,
-                      onTap: edit,
-                      child: AppButton(
-                        key: ValueKey('studentFees.lineDiscount.${line.categoryId}'),
-                        label: l10n.feesLineDiscountEdit,
-                        variant: AppButtonVariant.text,
-                        size: AppButtonSize.medium,
-                        onPressed: edit,
-                      ),
-                    );
-                  },
+                child: Semantics(
+                  container: true,
+                  label: l10n.feesLineDiscountEditLabel(line.name),
+                  excludeSemantics: true,
+                  button: true,
+                  enabled: true,
+                  onTap: () => _editLine(context, line),
+                  child: AppButton(
+                    key: ValueKey('studentFees.lineDiscount.${line.categoryId}'),
+                    label: l10n.feesLineDiscountEdit,
+                    variant: AppButtonVariant.text,
+                    size: AppButtonSize.medium,
+                    onPressed: () => _editLine(context, line),
+                  ),
                 ),
               ),
           ],
@@ -518,6 +563,33 @@ Future<void> _change(
       bloc.add(StudentFeesAccountChanged(account));
     case FeeSheetOutdated():
       AppSnackbar.show(context, message: l10n.feesAdjustOutdated);
+      bloc.add(const StudentFeesRefreshed());
+    case null:
+  }
+}
+
+/// Opens the Record payment or Cancel receipt sheet, and shows what it made: the number of the receipt, or, when the
+/// receipt was already cancelled, the fees read again. The tab reads the fees again either way: the answer of FEE-12 and
+/// FEE-14 holds only the receipt and the new summary.
+Future<void> _receiptChange(
+  BuildContext context,
+  Future<FeeReceiptSheetResult?> Function() open, {
+  bool cancelled = false,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final bloc = context.read<StudentFeesBloc>();
+  final result = await open();
+  if (!context.mounted || bloc.isClosed) return;
+  switch (result) {
+    case FeeReceiptSheetDone(:final receipt):
+      AppSnackbar.show(
+        context,
+        message: cancelled ? l10n.feesCancelDone(receipt.receiptNo) : l10n.feesPaymentRecorded(receipt.receiptNo),
+        kind: AppSnackbarKind.success,
+      );
+      bloc.add(const StudentFeesRefreshed());
+    case FeeReceiptSheetStale():
+      AppSnackbar.show(context, message: l10n.feesCancelAlready);
       bloc.add(const StudentFeesRefreshed());
     case null:
   }

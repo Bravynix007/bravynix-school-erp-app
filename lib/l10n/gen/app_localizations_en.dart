@@ -4881,4 +4881,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorFeeYearClosed => 'This academic year is closed, so its fees cannot be changed.';
+
+  @override
+  String get feesRecordPayment => 'Record payment';
+
+  @override
+  String feesPaymentHint(String amount) {
+    return 'Balance $amount. The receipt gets a number and the parent can download it.';
+  }
+
+  @override
+  String get feesPaymentAmountField => 'Amount received (₹)';
+
+  @override
+  String get feesPaymentDateField => 'Payment date';
+
+  @override
+  String get feesPaymentModeField => 'Payment mode';
+
+  @override
+  String get feesPaymentReferenceField => 'Reference number';
+
+  @override
+  String get feesPaymentNoteField => 'Note (optional)';
+
+  @override
+  String get feesPaymentProofTitle => 'Proof (optional)';
+
+  @override
+  String get feesPaymentSave => 'Record payment';
+
+  @override
+  String feesPaymentRecorded(String number) {
+    return 'Payment recorded. Receipt $number.';
+  }
+
+  @override
+  String get feesProblemExceedsBalance => 'That is more than the balance';
+
+  @override
+  String get feesProblemFutureDate => 'The date cannot be in the future';
+
+  @override
+  String get feesProblemReference => 'Enter the reference number';
+
+  @override
+  String get feesReceiptCancel => 'Cancel receipt';
+
+  @override
+  String feesReceiptCancelLabel(String number) {
+    return 'Cancel receipt $number';
+  }
+
+  @override
+  String feesCancelTitle(String number) {
+    return 'Cancel receipt $number';
+  }
+
+  @override
+  String get feesCancelMessage =>
+      'The receipt stays in the history as Cancelled and the balance goes back up. The reason is kept in the audit log.';
+
+  @override
+  String get feesCancelReasonField => 'Reason';
+
+  @override
+  String get feesCancelReasonTooShort => 'Give a reason of at least 5 characters';
+
+  @override
+  String get feesCancelKeep => 'Keep receipt';
+
+  @override
+  String feesCancelDone(String number) {
+    return 'Receipt $number cancelled.';
+  }
+
+  @override
+  String get feesCancelAlready => 'This receipt was already cancelled. The fees were read again.';
+
+  @override
+  String get errorFeeAmountExceedsBalance => 'That is more than the balance still to pay.';
+
+  @override
+  String get errorFeeAccountClosed => 'This account is closed, so no payment can be recorded.';
+
+  @override
+  String get errorFeeDateInFuture => 'The payment date cannot be in the future.';
+
+  @override
+  String get errorFeeDateBeforeYear => 'The payment date is before the academic year starts.';
+
+  @override
+  String get errorFeeProofInvalid => 'The proof file could not be used. Remove it or choose another.';
+
+  @override
+  String get errorFeeKeyReused => 'This payment was changed after it was tried. Check it and record it again.';
+
+  @override
+  String get errorFeeKeyRequired => 'The payment could not be sent. Try again.';
+
+  @override
+  String get errorFeePaymentInProgress =>
+      'The first try is still being recorded. Wait a moment, then tap Record payment again.';
+
+  @override
+  String get errorFeeAlreadyCancelled => 'This receipt is already cancelled.';
 }

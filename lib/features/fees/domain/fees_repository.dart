@@ -1,6 +1,7 @@
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_payment.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 
 /// The tiles and one page of the student list of a class or section (FEE-06).
@@ -74,4 +75,20 @@ abstract class FeesRepository {
   /// FEE-11: the amount of every instalment of the account, in order. 422 `INSTALMENTS_DONT_ADD_UP` unless they add up
   /// to the total payable, 422 `REFERENCE_INACTIVE`, 409 `VERSION_CONFLICT`.
   Future<FeeAccount> setInstalments(FeeAccount account, List<String> amounts);
+
+  /// FEE-12: records a payment on the account and answers its numbered receipt. [idempotencyKey] makes a repeat of the
+  /// same attempt (after an answer was lost) give the receipt again instead of taking the payment twice. 400 on a
+  /// field of the body, 422 `AMOUNT_EXCEEDS_BALANCE`, `ACCOUNT_CLOSED`, `DATE_IN_FUTURE` and
+  /// `DATE_OUTSIDE_CURRENT_YEAR`, 400 `INVALID_VALUE` for a proof the server does not take, 422
+  /// `IDEMPOTENCY_KEY_REUSED` for the key of another body, 409 `IDEMPOTENCY_IN_PROGRESS` while the first try is still
+  /// going.
+  Future<FeeReceipt> recordPayment(
+    FeeAccount account,
+    FeePaymentRequest request, {
+    required String idempotencyKey,
+  });
+
+  /// FEE-14: cancels a receipt for [reason] (5 to 500 characters); the receipt stays in the history and the balance
+  /// goes back up. Answers the receipt as it now is. 409 `ALREADY_CANCELLED`.
+  Future<FeeReceipt> cancelReceipt(FeeReceipt receipt, {required String reason});
 }

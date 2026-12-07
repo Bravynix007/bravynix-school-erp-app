@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/fees/data/fee_models.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_payment.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 
@@ -138,6 +139,27 @@ class FeesRepositoryImpl implements FeesRepository {
     method: HttpMethod.put,
     body: FeeModels.instalmentsBody(account, amounts),
     parse: FeeModels.account,
+  );
+
+  @override
+  Future<FeeReceipt> recordPayment(
+    FeeAccount account,
+    FeePaymentRequest request, {
+    required String idempotencyKey,
+  }) => _api.data(
+    '${_accountPath(account)}/payments',
+    method: HttpMethod.post,
+    body: FeeModels.paymentBody(request),
+    idempotencyKey: idempotencyKey,
+    parse: FeeModels.paymentReceipt,
+  );
+
+  @override
+  Future<FeeReceipt> cancelReceipt(FeeReceipt receipt, {required String reason}) => _api.data(
+    'fee-receipts/${Uri.encodeComponent(receipt.id)}/cancel',
+    method: HttpMethod.post,
+    body: {'reason': reason.trim()},
+    parse: FeeModels.paymentReceipt,
   );
 
   static String _accountPath(FeeAccount account) => 'fee-accounts/${Uri.encodeComponent(account.id)}';

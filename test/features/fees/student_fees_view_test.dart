@@ -312,7 +312,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await pumpStaff(tester);
       final preparing = find.semantics.byLabel('Download receipt GVS/2026-27/000122').evaluate().single;
-      expect(preparing, isSemantics(isButton: true, hasEnabledState: true));
+      expect(preparing, isSemantics(isButton: true, hasEnabledState: true, isEnabled: false));
       expect(preparing.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
       handle.dispose();
     });
@@ -430,6 +430,9 @@ void main() {
       expect(find.byKey(const Key('child.switcher')), findsOneWidget);
       expect(find.byKey(const Key('studentFees.summary')), findsOneWidget);
       expect(find.text('Academic year: 2026-2027'), findsOneWidget);
+      // A parent only reads: no payment to record and no receipt to cancel.
+      expect(find.byKey(const Key('studentFees.recordPayment')), findsNothing);
+      expect(find.byKey(const Key('studentFees.cancel.r1')), findsNothing);
     });
 
     testWidgets('tab goes back to a past year from the years the answer carries', (tester) async {
