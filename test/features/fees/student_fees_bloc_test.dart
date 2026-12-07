@@ -211,6 +211,79 @@ void main() {
     );
   });
 
+  test('puts a receipt link answered after a Modify Fees change on the account as it now stands', () async {
+    final slow = Completer<Uri>();
+    when(() => repository.receiptLink('r1')).thenAnswer((_) => slow.future);
+    final bloc = build()..add(const StudentFeesRequested());
+    await bloc.stream.firstWhere((state) => state is StudentFeesLoaded);
+    bloc.add(const StudentFeesReceiptOpened('r1'));
+    await pumpEventQueue();
+    const changed = FeeAccount(
+      id: 'a1',
+      version: 5,
+      academicYearId: 'y1',
+      summary: FeeAccountSummary(
+        totalPayableAmount: '37000.00',
+        paidAmount: '20000.00',
+        balanceAmount: '17000.00',
+        paymentStatus: FeePaymentStatus.partiallyPaid,
+      ),
+      breakdown: FeeBreakdown(
+        lines: [],
+        baseAmount: '42000.00',
+        categoryDiscountAmount: '2500.00',
+        additionalConcessionAmount: '2500.00',
+      ),
+      instalments: [],
+      receipts: [],
+    );
+    bloc.add(const StudentFeesAccountChanged(changed));
+    await pumpEventQueue();
+    slow.complete(_link);
+    await pumpEventQueue();
+    final shown = bloc.state as StudentFeesLoaded;
+    expect(shown.account, changed);
+    expect(shown.opening, isNull);
+    await bloc.close();
+  });
+
+  test('keeps the account as it now stands when the receipt link, asked for before a Modify Fees change, is refused after it', () async {
+    final slow = Completer<Uri>();
+    when(() => repository.receiptLink('r1')).thenAnswer((_) => slow.future);
+    final bloc = build()..add(const StudentFeesRequested());
+    await bloc.stream.firstWhere((state) => state is StudentFeesLoaded);
+    bloc.add(const StudentFeesReceiptOpened('r1'));
+    await pumpEventQueue();
+    const changed = FeeAccount(
+      id: 'a1',
+      version: 5,
+      academicYearId: 'y1',
+      summary: FeeAccountSummary(
+        totalPayableAmount: '37000.00',
+        paidAmount: '20000.00',
+        balanceAmount: '17000.00',
+        paymentStatus: FeePaymentStatus.partiallyPaid,
+      ),
+      breakdown: FeeBreakdown(
+        lines: [],
+        baseAmount: '42000.00',
+        categoryDiscountAmount: '2500.00',
+        additionalConcessionAmount: '2500.00',
+      ),
+      instalments: [],
+      receipts: [],
+    );
+    bloc.add(const StudentFeesAccountChanged(changed));
+    await pumpEventQueue();
+    slow.completeError(_notReady);
+    await pumpEventQueue();
+    final shown = bloc.state as StudentFeesLoaded;
+    expect(shown.account, changed);
+    expect(shown.opening, isNull);
+    expect(shown.receiptFailure, _notReady);
+    await bloc.close();
+  });
+
   group('opening a receipt', () {
     blocTest<StudentFeesBloc, StudentFeesState>(
       'asks for the link and hands it to the phone',

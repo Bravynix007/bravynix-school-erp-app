@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
@@ -118,6 +120,52 @@ void main() {
         const FeesLoaded(_class, feeStructure, feeSummary, [ashaFees, balaFees]),
       ],
     );
+
+    test('drops the failure of an earlier class when a later one has been chosen', () async {
+      final slow = Completer<FeeStructure?>();
+      answers();
+      when(
+        () => repository.structure(
+          institutionId: 'i1',
+          classId: 'c1',
+          sectionId: any(named: 'sectionId'),
+          academicYearId: any(named: 'academicYearId'),
+        ),
+      ).thenAnswer((_) => slow.future);
+      final bloc = build();
+      final states = <FeesState>[];
+      final subscription = bloc.stream.listen(states.add);
+      bloc
+        ..add(const FeesFiltered(_class))
+        ..add(const FeesFiltered(StudentFilter(classId: 'c2')));
+      await pumpEventQueue();
+      slow.completeError(const ApiFailure.network());
+      await pumpEventQueue();
+      expect(states.whereType<FeesFailed>(), isEmpty);
+      expect(states.last, isA<FeesLoaded>());
+      await subscription.cancel();
+      await bloc.close();
+    });
+
+    test('keeps what a later read made when a delete that was refused answers after it', () async {
+      final slow = Completer<void>();
+      answers();
+      when(() => repository.deactivate(any())).thenAnswer((_) => slow.future);
+      final bloc = build()..add(const FeesFiltered(_class));
+      await bloc.stream.firstWhere((state) => state is FeesLoaded);
+      bloc.add(const FeesStructureDeactivated());
+      await pumpEventQueue();
+      expect((bloc.state as FeesLoaded).deleting, isTrue);
+      // An Add saved meanwhile reads the class again.
+      bloc.add(const FeesFiltered(StudentFilter(classId: 'c2')));
+      await pumpEventQueue();
+      final shown = bloc.state;
+      slow.completeError(_failure);
+      await pumpEventQueue();
+      expect(bloc.state, shown);
+      expect((bloc.state as FeesLoaded).deleteFailure, isNull);
+      await bloc.close();
+    });
 
     blocTest<FeesBloc, FeesState>(
       'reads the next page when asked, and adds its students to the list',

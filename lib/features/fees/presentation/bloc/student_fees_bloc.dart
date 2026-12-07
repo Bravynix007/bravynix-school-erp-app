@@ -163,10 +163,15 @@ class StudentFeesBloc extends Bloc<StudentFeesEvent, StudentFeesState> {
     emit(asking);
     try {
       final opened = await _opening.open(await _fees.receiptLink(event.receiptId));
-      if (round == _round) emit(asking.copyWith(opening: () => null, phoneRefused: !opened));
+      if (round == _round && state is StudentFeesLoaded) {
+        emit((state as StudentFeesLoaded).copyWith(opening: () => null, phoneRefused: !opened));
+      }
     } on ApiFailure catch (failure) {
-      // A year chosen meanwhile replaced the tab, and a refusal about the old one is no news for the new.
-      if (round == _round) emit(asking.copyWith(opening: () => null, receiptFailure: () => failure));
+      // A year chosen meanwhile replaced the tab, and a refusal about the old one is no news for the new. A change made
+      // meanwhile in a Modify Fees sheet is kept: the answer is put on the account as it stands now.
+      if (round == _round && state is StudentFeesLoaded) {
+        emit((state as StudentFeesLoaded).copyWith(opening: () => null, receiptFailure: () => failure));
+      }
     }
   }
 }

@@ -222,10 +222,12 @@ class FeesBloc extends Bloc<FeesEvent, FeesState> {
     final structure = loaded is FeesLoaded ? loaded.structure : null;
     if (loaded is! FeesLoaded || structure == null || loaded.deleting) return;
     emit(loaded.copyWith(deleting: true));
+    final round = _round;
     try {
       await _fees.deactivate(structure.id);
     } on ApiFailure catch (failure) {
-      emit(loaded.copyWith(deleteFailure: failure));
+      // A read that ran meanwhile (a class chosen, an Add saved) replaced the state: its answer stands.
+      if (round == _round) emit(loaded.copyWith(deleteFailure: failure));
       return;
     }
     // The students move to the class's fees, or their accounts close: the tiles are read again.

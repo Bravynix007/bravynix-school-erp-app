@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
@@ -211,6 +213,44 @@ void main() {
       verify(() => repository.account('p1', academicYearId: 'y1')).called(1);
     });
 
+    testWidgets('never shows a New Total Payable below zero', (tester) async {
+      await pumpStaff(tester);
+      await open(tester, 'studentFees.modify');
+      await typeIn(tester, 'feeAdjust.amount', '99999');
+      expect(
+        find.descendant(of: find.byKey(const Key('feeAdjust.newTotal')), matching: find.text('₹0.00')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('cannot be backed away or swiped away while the change is on its way, and then shows the change', (
+      tester,
+    ) async {
+      final slow = Completer<FeeAccount>();
+      when(
+        () => repository.setConcession(feeAccount, amount: '1500.00', note: 'Sibling concession'),
+      ).thenAnswer((_) => slow.future);
+      await pumpStaff(tester);
+      await open(tester, 'studentFees.modify');
+      await tester.tap(find.byKey(const Key('feeAdjust.save')));
+      await tester.pump();
+      // The back button, a tap outside the sheet and a swipe down all leave it where it is.
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.byKey(const Key('feeAdjust.amount')), findsOneWidget);
+      await tester.tapAt(const Offset(200, 20));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const Key('feeAdjust.amount')), findsOneWidget);
+      await tester.drag(find.byKey(const Key('feeAdjust.amount')), const Offset(0, 600));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const Key('feeAdjust.amount')), findsOneWidget);
+      slow.complete(changed);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('feeAdjust.amount')), findsNothing);
+      expect(find.text('Fees updated successfully'), findsOneWidget);
+      expect(find.text('₹37,000.00'), findsWidgets);
+    });
+
     testWidgets('closes with nothing changed when the person cancels', (tester) async {
       await pumpStaff(tester);
       await open(tester, 'studentFees.modify');
@@ -284,7 +324,10 @@ void main() {
       await pumpStaff(tester);
       await open(tester, 'studentFees.editInstalments');
       await typeIn(tester, 'feeAdjust.instalment.3', '');
-      expect(find.text('Please enter a valid amount'), findsOneWidget);
+      expect(find.text('Please enter a valid amount'), findsNWidgets(2));
+      // The line below the fields does not claim they add up while one is not an amount.
+      expect(tester.widget<Text>(find.byKey(const Key('feeAdjust.difference'))).data, 'Please enter a valid amount');
+      expect(find.text('The instalments add up to the Total Payable.'), findsNothing);
       expect(saveEnabled(tester), isFalse);
     });
 

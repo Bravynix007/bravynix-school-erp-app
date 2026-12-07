@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
@@ -457,6 +458,86 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('studentFees.summary')), findsNothing);
+    });
+  });
+
+  group('the breakdown', () {
+    testWidgets("shows each category's base amount, its discounts and its final amount (PRD 8.3.5)", (tester) async {
+      await pumpStaff(tester);
+      expect(within('studentFees.breakdown', find.text('Base amount ₹30,000.00')), findsOneWidget);
+      expect(within('studentFees.breakdown', find.text('Base amount ₹12,000.00')), findsOneWidget);
+      expect(within('studentFees.breakdown', find.text('Category discount ₹2,000.00')), findsOneWidget);
+      expect(within('studentFees.breakdown', find.text('₹27,500.00')), findsOneWidget);
+    });
+  });
+
+  group('the chips', () {
+    StatusTone toneOf(WidgetTester tester, String label) =>
+        tester.widget<StatusChip>(find.widgetWithText(StatusChip, label)).tone;
+
+    for (final (status, label, tone) in [
+      (FeePaymentStatus.fullyPaid, 'Fully paid', StatusTone.success),
+      (FeePaymentStatus.partiallyPaid, 'Partially paid', StatusTone.warning),
+      (FeePaymentStatus.notPaid, 'Not paid', StatusTone.error),
+    ]) {
+      testWidgets('say $label in its tone', (tester) async {
+        when(() => repository.account('p1')).thenAnswer(
+          (_) async => FeeAccount(
+            id: feeAccount.id,
+            version: feeAccount.version,
+            academicYearId: feeAccount.academicYearId,
+            summary: FeeAccountSummary(
+              totalPayableAmount: '100.00',
+              paidAmount: '0.00',
+              balanceAmount: '100.00',
+              paymentStatus: status,
+            ),
+            breakdown: feeAccount.breakdown,
+            instalments: const [],
+            receipts: const [],
+          ),
+        );
+        await pumpStaff(tester);
+        expect(toneOf(tester, label), tone);
+      });
+    }
+
+    testWidgets('of the instalments say Paid, Partially paid, Overdue, Due and Upcoming in theirs', (
+      tester,
+    ) async {
+      FeeInstalment instalment(int no, FeeInstalmentStatus status, String paid) => FeeInstalment(
+        instalmentNo: no,
+        dueDate: '2026-0$no-15',
+        amountDue: '100.00',
+        amountPaid: paid,
+        status: status,
+      );
+      when(() => repository.account('p1')).thenAnswer(
+        (_) async => FeeAccount(
+          id: feeAccount.id,
+          version: feeAccount.version,
+          academicYearId: feeAccount.academicYearId,
+          summary: feeAccount.summary,
+          breakdown: feeAccount.breakdown,
+          instalments: [
+            instalment(1, FeeInstalmentStatus.paid, '100.00'),
+            instalment(2, FeeInstalmentStatus.partiallyPaid, '40.00'),
+            instalment(3, FeeInstalmentStatus.overdue, '0.00'),
+            instalment(4, FeeInstalmentStatus.due, '0.00'),
+            instalment(5, FeeInstalmentStatus.upcoming, '0.00'),
+          ],
+          receipts: const [],
+        ),
+      );
+      await pumpStaff(tester);
+      Finder chip(String key, String label) =>
+          find.descendant(of: find.byKey(ValueKey(key)), matching: find.widgetWithText(StatusChip, label));
+      StatusTone toneIn(String key, String label) => tester.widget<StatusChip>(chip(key, label)).tone;
+      expect(toneIn('studentFees.instalment.1', 'Paid'), StatusTone.success);
+      expect(toneIn('studentFees.instalment.2', 'Partially paid'), StatusTone.warning);
+      expect(toneIn('studentFees.instalment.3', 'Overdue'), StatusTone.error);
+      expect(toneIn('studentFees.instalment.4', 'Due'), StatusTone.info);
+      expect(toneIn('studentFees.instalment.5', 'Upcoming'), StatusTone.neutral);
     });
   });
 

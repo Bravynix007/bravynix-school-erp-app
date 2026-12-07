@@ -45,6 +45,32 @@ void main() {
     ],
   );
 
+  const left = LinkedChild(
+    studentId: 's4',
+    firstName: 'Ravi',
+    institutionName: 'Green Valley',
+    isBlocked: false,
+    feesOnly: true,
+  );
+
+  blocTest<ActiveChildBloc, ActiveChildState>(
+    'with nothing remembered, prefers a child in school to one who left and still owes',
+    build: () => ActiveChildBloc(InMemoryChildChoiceStore()),
+    act: (bloc) => bloc.add(const ActiveChildChildrenChanged([left, arun])),
+    expect: () => [
+      const ActiveChildReady(children: [left, arun], selected: arun),
+    ],
+  );
+
+  blocTest<ActiveChildBloc, ActiveChildState>(
+    'starts on the child who left and owes when no other is open, so the Fees tile is there',
+    build: () => ActiveChildBloc(InMemoryChildChoiceStore()),
+    act: (bloc) => bloc.add(const ActiveChildChildrenChanged([blockedFirst, left])),
+    expect: () => [
+      const ActiveChildReady(children: [blockedFirst, left], selected: left),
+    ],
+  );
+
   blocTest<ActiveChildBloc, ActiveChildState>(
     'when every child is blocked, still shows the first, to say why',
     build: () => ActiveChildBloc(InMemoryChildChoiceStore()),

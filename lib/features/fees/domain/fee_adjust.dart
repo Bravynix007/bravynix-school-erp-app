@@ -44,7 +44,8 @@ FeeAdjustProblem? checkLineDiscount(FeeBreakdownLine line, String typed) {
 class FeeInstalmentCheck {
   const new({required this.invalid, required this.sumPaise, required this.totalPaise});
 
-  /// The positions of the fields that are not amounts (`0.00` is one: that instalment then reads as paid).
+  /// The positions of the fields that are not amounts. `0.00` is an amount and is accepted: that instalment then reads
+  /// as paid.
   final Set<int> invalid;
   final int sumPaise;
   final int totalPaise;
