@@ -149,6 +149,15 @@ Map<String, Object?> feeSummaryJson({bool noAccount = true}) => {
 
 /// Asha's account for the year: ₹38,000 payable after a ₹2,000 category discount, ₹20,000 paid by one receipt, one
 /// instalment overdue and one upcoming, and a concession.
+/// The years FEE-07 offers beside the account: the current one and the one before it.
+const feeYears = [
+  FeeYear(id: 'y1', name: '2026-2027', isCurrent: true),
+  FeeYear(id: 'y0', name: '2025-2026', isCurrent: false),
+];
+
+/// What FEE-07 answers for [account] (null when no structure bills the student that year).
+FeeTab tabOf(FeeAccount? account, {List<FeeYear> years = feeYears}) => FeeTab(account, years);
+
 const feeAccount = FeeAccount(
   id: 'a1',
   version: 4,

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
-import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
@@ -16,7 +15,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../helpers/academic_years.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/fees.dart';
 import '../../helpers/mocks.dart';
@@ -32,14 +30,12 @@ void main() {
     repository = MockFeesRepository();
     getIt
       ..registerSingleton<FeesRepository>(repository)
-      ..registerSingleton<FileOpening>(MockFileOpening())
-      ..registerSingleton<AcademicYearsRepository>(MockAcademicYearsRepository());
-    when(() => getIt<AcademicYearsRepository>().years('i1')).thenAnswer((_) async => [currentYear, earlierYear]);
-    when(() => repository.account('p1')).thenAnswer((_) async => feeAccount);
+      ..registerSingleton<FileOpening>(MockFileOpening());
+    when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(feeAccount));
   });
   tearDown(getIt.reset);
 
-  const args = StudentFeesArgs(studentId: 'p1', name: 'Asha Rao', institutionId: 'i1');
+  const args = StudentFeesArgs(studentId: 'p1', name: 'Asha Rao');
 
   Future<void> pumpStaff(WidgetTester tester, {double textScale = 1, Size size = const Size(400, 2400)}) async {
     await tester.pumpAppScaled(
@@ -127,7 +123,7 @@ void main() {
       expect(find.text('Fees updated successfully'), findsOneWidget);
       expect(find.text('₹37,000.00'), findsWidgets);
       // The tab did not read the account again: the answer is the account.
-      verify(() => repository.account('p1')).called(1);
+      verify(() => repository.tab('p1')).called(1);
     });
 
     testWidgets('does not send an amount that is not one, or more than the categories leave to pay', (tester) async {
@@ -203,14 +199,14 @@ void main() {
         (_) async => throw const ApiFailure(statusCode: 409, code: 'VERSION_CONFLICT', message: 'x'),
       );
       await pumpStaff(tester);
-      when(() => repository.account('p1', academicYearId: 'y1')).thenAnswer((_) async => changed);
+      when(() => repository.tab('p1', academicYearId: 'y1')).thenAnswer((_) async => tabOf(changed));
       await open(tester, 'studentFees.modify');
       await tester.tap(find.byKey(const Key('feeAdjust.save')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('feeAdjust.amount')), findsNothing);
       expect(find.text('Someone else changed these fees. They were read again.'), findsOneWidget);
       expect(find.text('₹37,000.00'), findsWidgets);
-      verify(() => repository.account('p1', academicYearId: 'y1')).called(1);
+      verify(() => repository.tab('p1', academicYearId: 'y1')).called(1);
     });
 
     testWidgets('never shows a New Total Payable below zero', (tester) async {
@@ -365,20 +361,22 @@ void main() {
     });
 
     testWidgets('is not offered when there is no additional discount', (tester) async {
-      when(() => repository.account('p1')).thenAnswer(
-        (_) async => FeeAccount(
-          id: feeAccount.id,
-          version: feeAccount.version,
-          academicYearId: 'y1',
-          summary: feeAccount.summary,
-          breakdown: FeeBreakdown(
-            lines: feeAccount.breakdown.lines,
-            baseAmount: feeAccount.breakdown.baseAmount,
-            categoryDiscountAmount: feeAccount.breakdown.categoryDiscountAmount,
-            additionalConcessionAmount: '0.00',
+      when(() => repository.tab('p1')).thenAnswer(
+        (_) async => tabOf(
+          FeeAccount(
+            id: feeAccount.id,
+            version: feeAccount.version,
+            academicYearId: 'y1',
+            summary: feeAccount.summary,
+            breakdown: FeeBreakdown(
+              lines: feeAccount.breakdown.lines,
+              baseAmount: feeAccount.breakdown.baseAmount,
+              categoryDiscountAmount: feeAccount.breakdown.categoryDiscountAmount,
+              additionalConcessionAmount: '0.00',
+            ),
+            instalments: feeAccount.instalments,
+            receipts: feeAccount.receipts,
           ),
-          instalments: feeAccount.instalments,
-          receipts: feeAccount.receipts,
         ),
       );
       await pumpStaff(tester);
@@ -392,7 +390,7 @@ void main() {
       const diya = LinkedChild(studentId: 'p1', firstName: 'Diya', institutionName: 'Green Valley', isBlocked: false);
       final children = _MockActiveChildBloc();
       when(() => children.state).thenReturn(const ActiveChildReady(children: [diya], selected: diya));
-      when(() => repository.account('p1')).thenAnswer((_) async => parentFeeAccount);
+      when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(parentFeeAccount));
       await tester.pumpAppScaled(
         BlocProvider<ActiveChildBloc>.value(value: children, child: const ChildFeesPage()),
         size: const Size(400, 2400),

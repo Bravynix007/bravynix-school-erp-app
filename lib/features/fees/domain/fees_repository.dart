@@ -49,10 +49,11 @@ abstract class FeesRepository {
   /// FEE-05: deactivates the structure. 409 `FEE_STRUCTURE_IN_USE` while a student under it has an active receipt.
   Future<void> deactivate(String id);
 
-  /// FEE-07: a student's Fees tab for the year (the Institution's current one when [academicYearId] is null). Null
-  /// when no structure bills the student (200 `NO_FEE_STRUCTURE`). 403 for a teacher, 403 `CHILD_ACCESS_BLOCKED` for a
+  /// FEE-07: a student's Fees tab for the year (the Institution's current one when [academicYearId] is null), with the
+  /// years to choose among. The account is null when no structure bills the student that year (200
+  /// `NO_FEE_STRUCTURE`). 403 for a teacher, 403 `CHILD_ACCESS_BLOCKED` for a
   /// blocked child, 404 for a student the caller does not reach, 422 `CURRENT_YEAR_REQUIRED`.
-  Future<FeeAccount?> account(String studentId, {String? academicYearId});
+  Future<FeeTab> tab(String studentId, {String? academicYearId});
 
   /// FEE-15: the five-minute link to the receipt's PDF. 409 `FILE_NOT_READY` (with `retryAfter`) while it is made.
   Future<Uri> receiptLink(String receiptId);

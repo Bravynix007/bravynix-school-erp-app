@@ -2,7 +2,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
-import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
@@ -15,7 +14,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../helpers/academic_years.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/fees.dart';
 import '../../helpers/mocks.dart';
@@ -29,24 +27,20 @@ final Uri _link = Uri.parse('https://files.test/r1.pdf');
 void main() {
   late MockFeesRepository repository;
   late MockFileOpening opening;
-  late MockAcademicYearsRepository years;
   setUpAll(() => registerFallbackValue(Uri()));
   setUp(() {
     repository = MockFeesRepository();
     opening = MockFileOpening();
-    years = MockAcademicYearsRepository();
     getIt
       ..registerSingleton<FeesRepository>(repository)
-      ..registerSingleton<FileOpening>(opening)
-      ..registerSingleton<AcademicYearsRepository>(years);
-    when(() => years.years('i1')).thenAnswer((_) async => [currentYear, earlierYear]);
-    when(() => repository.account('p1')).thenAnswer((_) async => feeAccount);
+      ..registerSingleton<FileOpening>(opening);
+    when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(feeAccount));
     when(() => opening.open(any())).thenAnswer((_) async => true);
     when(() => repository.receiptLink('r1')).thenAnswer((_) async => _link);
   });
   tearDown(getIt.reset);
 
-  const args = StudentFeesArgs(studentId: 'p1', name: 'Asha Rao', institutionId: 'i1');
+  const args = StudentFeesArgs(studentId: 'p1', name: 'Asha Rao');
 
   Future<void> pumpStaff(
     WidgetTester tester, {
@@ -80,20 +74,22 @@ void main() {
       (FeePaymentStatus.fullyPaid, 'Fully paid'),
     ]) {
       testWidgets('shows the chip $label', (tester) async {
-        when(() => repository.account('p1')).thenAnswer(
-          (_) async => FeeAccount(
-            id: feeAccount.id,
-            version: feeAccount.version,
-            academicYearId: feeAccount.academicYearId,
-            summary: FeeAccountSummary(
-              totalPayableAmount: '100.00',
-              paidAmount: '0.00',
-              balanceAmount: '100.00',
-              paymentStatus: status,
+        when(() => repository.tab('p1')).thenAnswer(
+          (_) async => tabOf(
+            FeeAccount(
+              id: feeAccount.id,
+              version: feeAccount.version,
+              academicYearId: feeAccount.academicYearId,
+              summary: FeeAccountSummary(
+                totalPayableAmount: '100.00',
+                paidAmount: '0.00',
+                balanceAmount: '100.00',
+                paymentStatus: status,
+              ),
+              breakdown: feeAccount.breakdown,
+              instalments: feeAccount.instalments,
+              receipts: const [],
             ),
-            breakdown: feeAccount.breakdown,
-            instalments: feeAccount.instalments,
-            receipts: const [],
           ),
         );
         await pumpStaff(tester);
@@ -117,30 +113,32 @@ void main() {
     });
 
     testWidgets('shows the other instalment statuses', (tester) async {
-      when(() => repository.account('p1')).thenAnswer(
-        (_) async => FeeAccount(
-          id: feeAccount.id,
-          version: feeAccount.version,
-          academicYearId: feeAccount.academicYearId,
-          summary: feeAccount.summary,
-          breakdown: feeAccount.breakdown,
-          instalments: const [
-            FeeInstalment(
-              instalmentNo: 1,
-              dueDate: '2026-06-15',
-              amountDue: '100.00',
-              amountPaid: '40.00',
-              status: FeeInstalmentStatus.partiallyPaid,
-            ),
-            FeeInstalment(
-              instalmentNo: 2,
-              dueDate: '2026-07-15',
-              amountDue: '100.00',
-              amountPaid: '0.00',
-              status: FeeInstalmentStatus.due,
-            ),
-          ],
-          receipts: const [],
+      when(() => repository.tab('p1')).thenAnswer(
+        (_) async => tabOf(
+          FeeAccount(
+            id: feeAccount.id,
+            version: feeAccount.version,
+            academicYearId: feeAccount.academicYearId,
+            summary: feeAccount.summary,
+            breakdown: feeAccount.breakdown,
+            instalments: const [
+              FeeInstalment(
+                instalmentNo: 1,
+                dueDate: '2026-06-15',
+                amountDue: '100.00',
+                amountPaid: '40.00',
+                status: FeeInstalmentStatus.partiallyPaid,
+              ),
+              FeeInstalment(
+                instalmentNo: 2,
+                dueDate: '2026-07-15',
+                amountDue: '100.00',
+                amountPaid: '0.00',
+                status: FeeInstalmentStatus.due,
+              ),
+            ],
+            receipts: const [],
+          ),
         ),
       );
       await pumpStaff(tester);
@@ -172,15 +170,17 @@ void main() {
         isCancelled: false,
         isPdfReady: true,
       );
-      when(() => repository.account('p1')).thenAnswer(
-        (_) async => FeeAccount(
-          id: feeAccount.id,
-          version: feeAccount.version,
-          academicYearId: feeAccount.academicYearId,
-          summary: feeAccount.summary,
-          breakdown: feeAccount.breakdown,
-          instalments: feeAccount.instalments,
-          receipts: [for (final mode in FeePaymentMode.values) receipt(mode)],
+      when(() => repository.tab('p1')).thenAnswer(
+        (_) async => tabOf(
+          FeeAccount(
+            id: feeAccount.id,
+            version: feeAccount.version,
+            academicYearId: feeAccount.academicYearId,
+            summary: feeAccount.summary,
+            breakdown: feeAccount.breakdown,
+            instalments: feeAccount.instalments,
+            receipts: [for (final mode in FeePaymentMode.values) receipt(mode)],
+          ),
         ),
       );
       await pumpStaff(tester, size: const Size(400, 4000));
@@ -190,15 +190,17 @@ void main() {
     });
 
     testWidgets('says there are no payments yet', (tester) async {
-      when(() => repository.account('p1')).thenAnswer(
-        (_) async => FeeAccount(
-          id: feeAccount.id,
-          version: feeAccount.version,
-          academicYearId: feeAccount.academicYearId,
-          summary: feeAccount.summary,
-          breakdown: feeAccount.breakdown,
-          instalments: feeAccount.instalments,
-          receipts: const [],
+      when(() => repository.tab('p1')).thenAnswer(
+        (_) async => tabOf(
+          FeeAccount(
+            id: feeAccount.id,
+            version: feeAccount.version,
+            academicYearId: feeAccount.academicYearId,
+            summary: feeAccount.summary,
+            breakdown: feeAccount.breakdown,
+            instalments: feeAccount.instalments,
+            receipts: const [],
+          ),
         ),
       );
       await pumpStaff(tester);
@@ -235,7 +237,7 @@ void main() {
 
   group('the year', () {
     testWidgets('is the current one, and an admin may choose another', (tester) async {
-      when(() => repository.account('p1', academicYearId: 'y0')).thenAnswer((_) async => null);
+      when(() => repository.tab('p1', academicYearId: 'y0')).thenAnswer((_) async => tabOf(null));
       await pumpStaff(tester);
       expect(find.text('Academic year: 2026-2027'), findsOneWidget);
       await tester.tap(find.text('Academic year: 2026-2027'));
@@ -244,7 +246,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('feesYear.option.y0')));
       await tester.pumpAndSettle();
       expect(find.text('Academic year: 2025-2026'), findsOneWidget);
-      verify(() => repository.account('p1', academicYearId: 'y0')).called(1);
+      verify(() => repository.tab('p1', academicYearId: 'y0')).called(1);
     });
 
     testWidgets('reads nothing again when the year shown is chosen', (tester) async {
@@ -253,20 +255,18 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('feesYear.option.y1')));
       await tester.pumpAndSettle();
-      verify(() => repository.account('p1')).called(1);
+      verify(() => repository.tab('p1')).called(1);
     });
 
-    testWidgets('is not offered to a caller who cannot read the years', (tester) async {
-      await pumpStaff(
-        tester,
-        page: const StudentFeesArgs(studentId: 'p1', name: 'Asha Rao'),
-      );
+    testWidgets('is not offered when there is only one to choose', (tester) async {
+      when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(feeAccount, years: [feeYears.first]));
+      await pumpStaff(tester);
       expect(find.textContaining('Academic year'), findsNothing);
       expect(find.byKey(const Key('studentFees.summary')), findsOneWidget);
     });
 
     testWidgets('can be changed in a year no structure bills the student, and says so', (tester) async {
-      when(() => repository.account('p1', academicYearId: 'y0')).thenAnswer((_) async => null);
+      when(() => repository.tab('p1', academicYearId: 'y0')).thenAnswer((_) async => tabOf(null));
       await pumpStaff(tester);
       await tester.tap(find.text('Academic year: 2026-2027'));
       await tester.pumpAndSettle();
@@ -321,11 +321,10 @@ void main() {
   group('when it cannot be read', () {
     testWidgets('a teacher is told they may not see it, with no Try again', (tester) async {
       when(
-        () => repository.account('p1'),
+        () => repository.tab('p1'),
       ).thenThrow(const ApiFailure(statusCode: 403, code: 'FORBIDDEN', message: 'x'));
       await pumpStaff(
         tester,
-        page: const StudentFeesArgs(studentId: 'p1', name: 'Asha Rao'),
       );
       expect(find.byKey(const Key('studentFees.forbidden')), findsOneWidget);
       expect(find.text('You are not authorized to view this page'), findsOneWidget);
@@ -334,7 +333,7 @@ void main() {
 
     testWidgets("a blocked child's refusal reads as that, not as the teacher's", (tester) async {
       when(
-        () => repository.account('p1'),
+        () => repository.tab('p1'),
       ).thenThrow(const ApiFailure(statusCode: 403, code: 'CHILD_ACCESS_BLOCKED', message: 'x'));
       await pumpStaff(tester);
       expect(find.byKey(const Key('studentFees.forbidden')), findsOneWidget);
@@ -343,7 +342,7 @@ void main() {
 
     testWidgets('a student who is not found says so', (tester) async {
       when(
-        () => repository.account('p1'),
+        () => repository.tab('p1'),
       ).thenThrow(const ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: 'x'));
       await pumpStaff(tester);
       expect(find.byKey(const Key('studentFees.notFound')), findsOneWidget);
@@ -351,17 +350,17 @@ void main() {
     });
 
     testWidgets('any other failure says what went wrong, and Try again reads it again', (tester) async {
-      when(() => repository.account('p1')).thenThrow(const ApiFailure.network());
+      when(() => repository.tab('p1')).thenThrow(const ApiFailure.network());
       await pumpStaff(tester);
       expect(find.byKey(const Key('studentFees.failed')), findsOneWidget);
-      when(() => repository.account('p1')).thenAnswer((_) async => feeAccount);
+      when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(feeAccount));
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('studentFees.summary')), findsOneWidget);
     });
 
     testWidgets('shows a skeleton while it reads', (tester) async {
-      when(() => repository.account('p1')).thenAnswer((_) => Future.delayed(const Duration(seconds: 1), () => null));
+      when(() => repository.tab('p1')).thenAnswer((_) => Future.delayed(const Duration(seconds: 1), () => tabOf(null)));
       await tester.pumpAppScaled(const StudentFeesPage(args: args), size: const Size(400, 1200));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.bySemanticsLabel('Loading'), findsOneWidget);
@@ -398,18 +397,30 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('tab reads the child shown, for the current year, with no years to choose', (tester) async {
-      when(() => repository.account('p1')).thenAnswer((_) async => parentFeeAccount);
+    testWidgets('tab reads the child shown, for the current year', (tester) async {
+      when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(parentFeeAccount));
       await pumpParent(tester);
       expect(find.text('Fees'), findsOneWidget);
       expect(find.byKey(const Key('child.switcher')), findsOneWidget);
       expect(find.byKey(const Key('studentFees.summary')), findsOneWidget);
-      expect(find.textContaining('Academic year'), findsNothing);
-      verifyNever(() => years.years(any()));
+      expect(find.text('Academic year: 2026-2027'), findsOneWidget);
+    });
+
+    testWidgets('tab goes back to a past year from the years the answer carries', (tester) async {
+      when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(parentFeeAccount));
+      when(() => repository.tab('p1', academicYearId: 'y0')).thenAnswer((_) async => tabOf(null));
+      await pumpParent(tester);
+      await tester.tap(find.text('Academic year: 2026-2027'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('feesYear.option.y0')));
+      await tester.pumpAndSettle();
+      expect(find.text('Academic year: 2025-2026'), findsOneWidget);
+      expect(find.byKey(const Key('studentFees.summary')), findsNothing);
+      verify(() => repository.tab('p1', academicYearId: 'y0')).called(1);
     });
 
     testWidgets('tab shows neither the concession note, nor a receipt note, nor a cancel reason', (tester) async {
-      when(() => repository.account('p1')).thenAnswer((_) async => parentFeeAccount);
+      when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(parentFeeAccount));
       await pumpParent(tester);
       expect(find.textContaining('Note:'), findsNothing);
       expect(find.textContaining('Sibling concession'), findsNothing);
@@ -419,7 +430,7 @@ void main() {
     });
 
     testWidgets('tab opens a receipt as the school does', (tester) async {
-      when(() => repository.account('p1')).thenAnswer((_) async => parentFeeAccount);
+      when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(parentFeeAccount));
       await pumpParent(tester);
       await tester.tap(
         find.descendant(of: find.byKey(const ValueKey('studentFees.download.r1')), matching: find.byType(TextButton)),
@@ -429,19 +440,19 @@ void main() {
     });
 
     testWidgets("tab reads the other child's when the child changes, and none of the last child's", (tester) async {
-      when(() => repository.account('p1')).thenAnswer((_) async => parentFeeAccount);
-      when(() => repository.account('p2')).thenAnswer((_) async => null);
+      when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(parentFeeAccount));
+      when(() => repository.tab('p2')).thenAnswer((_) async => tabOf(null));
       await pumpParent(
         tester,
         changes: Stream.value(const ActiveChildReady(children: [diya, meera], selected: meera)),
       );
       expect(find.byKey(const Key('studentFees.noStructure')), findsOneWidget);
       expect(find.byKey(const Key('studentFees.summary')), findsNothing);
-      verify(() => repository.account('p2')).called(1);
+      verify(() => repository.tab('p2')).called(1);
     });
 
     testWidgets('tab of a child who has left reads the same way', (tester) async {
-      when(() => repository.account('p3')).thenAnswer((_) async => parentFeeAccount);
+      when(() => repository.tab('p3')).thenAnswer((_) async => tabOf(parentFeeAccount));
       await pumpParent(
         tester,
         ready: const ActiveChildReady(children: [left], selected: left),
@@ -481,20 +492,22 @@ void main() {
       (FeePaymentStatus.notPaid, 'Not paid', StatusTone.error),
     ]) {
       testWidgets('say $label in its tone', (tester) async {
-        when(() => repository.account('p1')).thenAnswer(
-          (_) async => FeeAccount(
-            id: feeAccount.id,
-            version: feeAccount.version,
-            academicYearId: feeAccount.academicYearId,
-            summary: FeeAccountSummary(
-              totalPayableAmount: '100.00',
-              paidAmount: '0.00',
-              balanceAmount: '100.00',
-              paymentStatus: status,
+        when(() => repository.tab('p1')).thenAnswer(
+          (_) async => tabOf(
+            FeeAccount(
+              id: feeAccount.id,
+              version: feeAccount.version,
+              academicYearId: feeAccount.academicYearId,
+              summary: FeeAccountSummary(
+                totalPayableAmount: '100.00',
+                paidAmount: '0.00',
+                balanceAmount: '100.00',
+                paymentStatus: status,
+              ),
+              breakdown: feeAccount.breakdown,
+              instalments: const [],
+              receipts: const [],
             ),
-            breakdown: feeAccount.breakdown,
-            instalments: const [],
-            receipts: const [],
           ),
         );
         await pumpStaff(tester);
@@ -512,21 +525,23 @@ void main() {
         amountPaid: paid,
         status: status,
       );
-      when(() => repository.account('p1')).thenAnswer(
-        (_) async => FeeAccount(
-          id: feeAccount.id,
-          version: feeAccount.version,
-          academicYearId: feeAccount.academicYearId,
-          summary: feeAccount.summary,
-          breakdown: feeAccount.breakdown,
-          instalments: [
-            instalment(1, FeeInstalmentStatus.paid, '100.00'),
-            instalment(2, FeeInstalmentStatus.partiallyPaid, '40.00'),
-            instalment(3, FeeInstalmentStatus.overdue, '0.00'),
-            instalment(4, FeeInstalmentStatus.due, '0.00'),
-            instalment(5, FeeInstalmentStatus.upcoming, '0.00'),
-          ],
-          receipts: const [],
+      when(() => repository.tab('p1')).thenAnswer(
+        (_) async => tabOf(
+          FeeAccount(
+            id: feeAccount.id,
+            version: feeAccount.version,
+            academicYearId: feeAccount.academicYearId,
+            summary: feeAccount.summary,
+            breakdown: feeAccount.breakdown,
+            instalments: [
+              instalment(1, FeeInstalmentStatus.paid, '100.00'),
+              instalment(2, FeeInstalmentStatus.partiallyPaid, '40.00'),
+              instalment(3, FeeInstalmentStatus.overdue, '0.00'),
+              instalment(4, FeeInstalmentStatus.due, '0.00'),
+              instalment(5, FeeInstalmentStatus.upcoming, '0.00'),
+            ],
+            receipts: const [],
+          ),
         ),
       );
       await pumpStaff(tester);
@@ -548,7 +563,7 @@ void main() {
       ('a year with no structure', null),
     ]) {
       testWidgets('$name is not clipped', (tester) async {
-        when(() => repository.account('p1')).thenAnswer((_) async => account);
+        when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(account));
         await pumpStaff(tester, textScale: 2, size: const Size(320, 6000));
         expect(tester.takeException(), isNull);
         expect(clippedParagraphs(tester, unbreakable: 320 - 6 * 16), isEmpty);

@@ -217,3 +217,27 @@ class FeeAccount extends Equatable {
     receipts,
   ];
 }
+
+/// An academic year to choose among on a student's Fees tab (API design 10.19, `meta.years`).
+class FeeYear extends Equatable {
+  const new({required this.id, required this.name, required this.isCurrent});
+
+  final String id;
+  final String name;
+  final bool isCurrent;
+
+  @override
+  List<Object?> get props => [id, name, isCurrent];
+}
+
+/// What FEE-07 answers: the account of one year (null when no structure bills the student that year) and the years to
+/// choose among, the latest first. The years come with the answer, as a parent cannot read the Institution's years.
+class FeeTab extends Equatable {
+  const new(this.account, this.years);
+
+  final FeeAccount? account;
+  final List<FeeYear> years;
+
+  @override
+  List<Object?> get props => [account, years];
+}

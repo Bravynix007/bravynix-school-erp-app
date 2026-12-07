@@ -41,14 +41,9 @@ void main() {
     return opened;
   }
 
-  testWidgets("opens the student's Fees tab with their name and Institution", (tester) async {
-    final opened = await tapTile(tester, const StudentFeesTile(studentId: 's1', name: 'Asha Rao', institutionId: 'i1'));
-    expect((opened?.studentId, opened?.name, opened?.institutionId), ('s1', 'Asha Rao', 'i1'));
-  });
-
-  testWidgets("opens a teacher's with no Institution, so no years are read", (tester) async {
+  testWidgets("opens the student's Fees tab with their name", (tester) async {
     final opened = await tapTile(tester, const StudentFeesTile(studentId: 's1', name: 'Asha Rao'));
-    expect(opened?.institutionId, isNull);
+    expect((opened?.studentId, opened?.name), ('s1', 'Asha Rao'));
   });
 
   test('the Fees tab of a student needs the student the profile passes, or goes home', () {

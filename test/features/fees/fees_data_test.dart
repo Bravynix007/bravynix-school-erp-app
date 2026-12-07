@@ -167,21 +167,51 @@ void main() {
 
     test('reads a student account with FEE-07, for the year asked for', () async {
       final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
-      expect(await repository.account('p1', academicYearId: 'y1'), feeAccount);
+      expect((await repository.tab('p1', academicYearId: 'y1')).account, feeAccount);
       expect(adapter.paths, ['/v1/students/p1/fee-account']);
       expect(adapter.requests.single.uri.query, 'academicYearId=y1');
     });
 
+    test('takes the years to choose among from meta, and none when the server sends none', () async {
+      final (:repository, :adapter) = build(
+        () => okReply(
+          feeAccountJson(),
+          meta: {
+            'years': [
+              {'id': 'y1', 'name': '2026-2027', 'isCurrent': true},
+              {'id': 'y0', 'name': '2025-2026', 'isCurrent': false},
+            ],
+          },
+        ),
+      );
+      expect((await repository.tab('p1')).years, feeYears);
+      final (repository: bare, adapter: _) = build(() => okReply(feeAccountJson()));
+      expect((await bare.tab('p1')).years, isEmpty);
+    });
+
     test('asks for the current year when none is named, and encodes the ID in the path', () async {
       final (:repository, :adapter) = build(() => okReply(feeAccountJson()));
-      await repository.account('a/b');
+      await repository.tab('a/b');
       expect(adapter.requests.single.uri.path, '/v1/students/a%2Fb/fee-account');
       expect(adapter.requests.single.uri.hasQuery, isFalse);
     });
 
-    test('answers null for a student no structure bills', () async {
-      final (:repository, :adapter) = build(() => okReply(null, code: 'NO_FEE_STRUCTURE'));
-      expect(await repository.account('p1'), isNull);
+    test('answers no account, with the years, for a student no structure bills that year', () async {
+      final (:repository, :adapter) = build(
+        () => okReply(
+          null,
+          code: 'NO_FEE_STRUCTURE',
+          meta: {
+            'years': [
+              {'id': 'y1', 'name': '2026-2027', 'isCurrent': true},
+              {'id': 'y0', 'name': '2025-2026', 'isCurrent': false},
+            ],
+          },
+        ),
+      );
+      final tab = await repository.tab('p1');
+      expect(tab.account, isNull);
+      expect(tab.years, feeYears);
     });
 
     test('asks for the receipt link with FEE-15', () async {

@@ -1,13 +1,9 @@
 import 'package:bloc/bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
-import 'package:bravynix_school_erp/features/academic_years/domain/academic_year.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:equatable/equatable.dart';
-
-/// The academic years to choose among; null for a caller who cannot read them (a parent).
-typedef FeeYearsLoader = Future<List<AcademicYear>> Function();
 
 sealed class StudentFeesEvent extends Equatable {
   const new();
@@ -76,8 +72,8 @@ final class StudentFeesFailed extends StudentFeesState {
   List<Object?> get props => [failure];
 }
 
-/// The tab of one year. [account] is null when no structure bills the student that year. [years] is empty when the
-/// caller cannot choose a year, and [yearId] is the one shown. [opening] is the receipt whose link is being asked for,
+/// The tab of one year. [account] is null when no structure bills the student that year. [years] is the ones to choose
+/// among (they come with the answer), and [yearId] is the one shown. [opening] is the receipt whose link is being asked for,
 /// [receiptFailure] why the last one could not be, and [phoneRefused] that the phone had nothing to open it with.
 final class StudentFeesLoaded extends StudentFeesState {
   const new(
@@ -90,7 +86,7 @@ final class StudentFeesLoaded extends StudentFeesState {
   });
 
   final FeeAccount? account;
-  final List<AcademicYear> years;
+  final List<FeeYear> years;
   final String? yearId;
   final String? opening;
   final ApiFailure? receiptFailure;
@@ -113,10 +109,10 @@ final class StudentFeesLoaded extends StudentFeesState {
   List<Object?> get props => [account, years, yearId, opening, receiptFailure, phoneRefused];
 }
 
-/// A student's Fees tab (PRD 8.3, FEE-07): one year's account, and the receipts' PDF links (FEE-15). An admin chooses
-/// among the Institution's years (`loadYears`); a parent reads the current year.
+/// A student's Fees tab (PRD 8.3, FEE-07): one year's account, and the receipts' PDF links (FEE-15). The years to choose
+/// among come with each read, for an admin and a parent alike.
 class StudentFeesBloc extends Bloc<StudentFeesEvent, StudentFeesState> {
-  new(this._fees, this._opening, this.studentId, {this._loadYears}) : super(const StudentFeesLoading()) {
+  new(this._fees, this._opening, this.studentId) : super(const StudentFeesLoading()) {
     on<StudentFeesRequested>((event, emit) => _read(emit, null));
     on<StudentFeesYearChosen>((event, emit) => _read(emit, event.yearId));
     on<StudentFeesRefreshed>((event, emit) {
@@ -134,8 +130,6 @@ class StudentFeesBloc extends Bloc<StudentFeesEvent, StudentFeesState> {
   final FeesRepository _fees;
   final FileOpening _opening;
   final String studentId;
-  final FeeYearsLoader? _loadYears;
-  List<AcademicYear>? _years;
 
   /// Counts the reads, so an answer to an earlier one is dropped.
   int _round = 0;
@@ -144,16 +138,16 @@ class StudentFeesBloc extends Bloc<StudentFeesEvent, StudentFeesState> {
     final round = ++_round;
     emit(const StudentFeesLoading());
     try {
-      final years = _years ??= await _loadYears?.call() ?? const [];
-      final account = await _fees.account(studentId, academicYearId: yearId);
+      final tab = await _fees.tab(studentId, academicYearId: yearId);
       if (round != _round) return;
-      emit(StudentFeesLoaded(account, years, account?.academicYearId ?? yearId ?? _currentOf(years)));
+      final account = tab.account;
+      emit(StudentFeesLoaded(account, tab.years, account?.academicYearId ?? yearId ?? _currentOf(tab.years)));
     } on ApiFailure catch (failure) {
       if (round == _round) emit(StudentFeesFailed(failure));
     }
   }
 
-  static String? _currentOf(List<AcademicYear> years) => years.where((year) => year.isCurrent).firstOrNull?.id;
+  static String? _currentOf(List<FeeYear> years) => years.where((year) => year.isCurrent).firstOrNull?.id;
 
   Future<void> _onReceiptOpened(StudentFeesReceiptOpened event, Emitter<StudentFeesState> emit) async {
     final loaded = state;

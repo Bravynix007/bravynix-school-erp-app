@@ -8,7 +8,6 @@ import 'package:bravynix_school_erp/features/fees/presentation/bloc/student_fees
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../helpers/academic_years.dart';
 import '../../helpers/fees.dart';
 import '../../helpers/mocks.dart';
 
@@ -18,30 +17,18 @@ const _notReady = ApiFailure(statusCode: 409, code: 'FILE_NOT_READY', message: '
 void main() {
   late MockFeesRepository repository;
   late MockFileOpening opening;
-  late int yearReads;
   setUpAll(() => registerFallbackValue(Uri()));
   setUp(() {
     repository = MockFeesRepository();
     opening = MockFileOpening();
-    yearReads = 0;
-    when(() => repository.account('p1')).thenAnswer((_) async => feeAccount);
+    when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(feeAccount));
     when(() => opening.open(_link)).thenAnswer((_) async => true);
     when(() => repository.receiptLink('r1')).thenAnswer((_) async => _link);
   });
 
-  StudentFeesBloc build({bool years = true}) => StudentFeesBloc(
-    repository,
-    opening,
-    'p1',
-    loadYears: years
-        ? () async {
-            yearReads++;
-            return [currentYear, earlierYear];
-          }
-        : null,
-  );
+  StudentFeesBloc build() => StudentFeesBloc(repository, opening, 'p1');
 
-  const loaded = StudentFeesLoaded(feeAccount, [currentYear, earlierYear], 'y1');
+  const loaded = StudentFeesLoaded(feeAccount, feeYears, 'y1');
 
   group('StudentFeesBloc', () {
     blocTest<StudentFeesBloc, StudentFeesState>(
@@ -52,8 +39,9 @@ void main() {
     );
 
     blocTest<StudentFeesBloc, StudentFeesState>(
-      'offers no years to a caller who cannot read them',
-      build: () => build(years: false),
+      'offers no years when the server sends none',
+      build: build,
+      setUp: () => when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(feeAccount, years: const [])),
       act: (bloc) => bloc.add(const StudentFeesRequested()),
       expect: () => [const StudentFeesLoading(), const StudentFeesLoaded(feeAccount, [], 'y1')],
     );
@@ -61,48 +49,59 @@ void main() {
     blocTest<StudentFeesBloc, StudentFeesState>(
       'keeps the year asked for when no structure bills the student in it',
       build: build,
-      setUp: () => when(() => repository.account('p1', academicYearId: 'y0')).thenAnswer((_) async => null),
+      setUp: () => when(() => repository.tab('p1', academicYearId: 'y0')).thenAnswer((_) async => tabOf(null)),
       act: (bloc) => bloc.add(const StudentFeesYearChosen('y0')),
       expect: () => [
         const StudentFeesLoading(),
-        const StudentFeesLoaded(null, [currentYear, earlierYear], 'y0'),
+        const StudentFeesLoaded(null, feeYears, 'y0'),
       ],
     );
 
     blocTest<StudentFeesBloc, StudentFeesState>(
       'shows the current year when none is named and no structure bills the student',
       build: build,
-      setUp: () => when(() => repository.account('p1')).thenAnswer((_) async => null),
+      setUp: () => when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(null)),
       act: (bloc) => bloc.add(const StudentFeesRequested()),
       expect: () => [
         const StudentFeesLoading(),
-        const StudentFeesLoaded(null, [currentYear, earlierYear], 'y1'),
+        const StudentFeesLoaded(null, feeYears, 'y1'),
       ],
     );
 
     blocTest<StudentFeesBloc, StudentFeesState>(
-      'reads the years once, and the account again for each year chosen',
+      'reads again for each year chosen, and takes the years of that answer',
       build: build,
-      setUp: () => when(() => repository.account('p1', academicYearId: 'y0')).thenAnswer((_) async => feeAccount),
+      setUp: () =>
+          when(
+            () => repository.tab('p1', academicYearId: 'y0'),
+          ).thenAnswer(
+            (_) async => tabOf(
+              feeAccount,
+              years: const [FeeYear(id: 'y2', name: '2027-2028', isCurrent: false)],
+            ),
+          ),
       act: (bloc) async {
         bloc.add(const StudentFeesRequested());
         await bloc.stream.firstWhere((state) => state is StudentFeesLoaded);
         bloc.add(const StudentFeesYearChosen('y0'));
       },
-      verify: (_) {
-        expect(yearReads, 1);
-        verify(() => repository.account('p1', academicYearId: 'y0')).called(1);
-      },
+      expect: () => [
+        const StudentFeesLoading(),
+        loaded,
+        const StudentFeesLoading(),
+        const StudentFeesLoaded(feeAccount, [FeeYear(id: 'y2', name: '2027-2028', isCurrent: false)], 'y1'),
+      ],
+      verify: (_) => verify(() => repository.tab('p1', academicYearId: 'y0')).called(1),
     );
 
     blocTest<StudentFeesBloc, StudentFeesState>(
       'keeps the failure, and Try again reads again',
       build: build,
-      setUp: () => when(() => repository.account('p1')).thenThrow(const ApiFailure.network()),
+      setUp: () => when(() => repository.tab('p1')).thenThrow(const ApiFailure.network()),
       act: (bloc) async {
         bloc.add(const StudentFeesRequested());
         await bloc.stream.firstWhere((state) => state is StudentFeesFailed);
-        when(() => repository.account('p1')).thenAnswer((_) async => feeAccount);
+        when(() => repository.tab('p1')).thenAnswer((_) async => tabOf(feeAccount));
         bloc.add(const StudentFeesRequested());
       },
       expect: () => [
@@ -114,22 +113,10 @@ void main() {
     );
 
     blocTest<StudentFeesBloc, StudentFeesState>(
-      'fails when the years cannot be read',
-      build: () => StudentFeesBloc(
-        repository,
-        opening,
-        'p1',
-        loadYears: () async => throw const ApiFailure.network(),
-      ),
-      act: (bloc) => bloc.add(const StudentFeesRequested()),
-      expect: () => [const StudentFeesLoading(), const StudentFeesFailed(ApiFailure.network())],
-    );
-
-    blocTest<StudentFeesBloc, StudentFeesState>(
       'tells a teacher the tab is not theirs',
-      build: () => build(years: false),
+      build: build,
       setUp: () => when(
-        () => repository.account('p1'),
+        () => repository.tab('p1'),
       ).thenThrow(const ApiFailure(statusCode: 403, code: 'FORBIDDEN', message: 'x')),
       act: (bloc) => bloc.add(const StudentFeesRequested()),
       expect: () => [
@@ -139,9 +126,9 @@ void main() {
     );
 
     test('drops the answer to a year that was replaced by a later choice', () async {
-      final slow = Completer<FeeAccount?>();
-      when(() => repository.account('p1', academicYearId: 'y0')).thenAnswer((_) => slow.future);
-      when(() => repository.account('p1', academicYearId: 'y1')).thenAnswer((_) async => feeAccount);
+      final slow = Completer<FeeTab>();
+      when(() => repository.tab('p1', academicYearId: 'y0')).thenAnswer((_) => slow.future);
+      when(() => repository.tab('p1', academicYearId: 'y1')).thenAnswer((_) async => tabOf(feeAccount));
       final bloc = build();
       final states = <StudentFeesState>[];
       final subscription = bloc.stream.listen(states.add);
@@ -149,7 +136,7 @@ void main() {
         ..add(const StudentFeesYearChosen('y0'))
         ..add(const StudentFeesYearChosen('y1'));
       await pumpEventQueue();
-      slow.complete(null);
+      slow.complete(tabOf(null));
       await pumpEventQueue();
       expect(states.last, loaded);
       expect(states.whereType<StudentFeesLoaded>(), [loaded]);
@@ -185,9 +172,9 @@ void main() {
       seed: () => loaded,
       act: (bloc) => bloc.add(const StudentFeesAccountChanged(changed)),
       expect: () => [
-        const StudentFeesLoaded(changed, [currentYear, earlierYear], 'y1'),
+        const StudentFeesLoaded(changed, feeYears, 'y1'),
       ],
-      verify: (_) => verifyNever(() => repository.account(any(), academicYearId: any(named: 'academicYearId'))),
+      verify: (_) => verifyNever(() => repository.tab(any(), academicYearId: any(named: 'academicYearId'))),
     );
 
     blocTest<StudentFeesBloc, StudentFeesState>(
@@ -200,14 +187,14 @@ void main() {
     blocTest<StudentFeesBloc, StudentFeesState>(
       'reads the year shown again when someone else changed the fees',
       build: build,
-      setUp: () => when(() => repository.account('p1', academicYearId: 'y0')).thenAnswer((_) async => feeAccount),
-      seed: () => const StudentFeesLoaded(feeAccount, [currentYear, earlierYear], 'y0'),
+      setUp: () => when(() => repository.tab('p1', academicYearId: 'y0')).thenAnswer((_) async => tabOf(feeAccount)),
+      seed: () => const StudentFeesLoaded(feeAccount, feeYears, 'y0'),
       act: (bloc) => bloc.add(const StudentFeesRefreshed()),
       expect: () => [
         const StudentFeesLoading(),
-        const StudentFeesLoaded(feeAccount, [currentYear, earlierYear], 'y1'),
+        const StudentFeesLoaded(feeAccount, feeYears, 'y1'),
       ],
-      verify: (_) => verify(() => repository.account('p1', academicYearId: 'y0')).called(1),
+      verify: (_) => verify(() => repository.tab('p1', academicYearId: 'y0')).called(1),
     );
   });
 
@@ -340,7 +327,7 @@ void main() {
     test('does not show a link answered after another year was chosen', () async {
       final link = Completer<Uri>();
       when(() => repository.receiptLink('r1')).thenAnswer((_) => link.future);
-      when(() => repository.account('p1', academicYearId: 'y0')).thenAnswer((_) async => null);
+      when(() => repository.tab('p1', academicYearId: 'y0')).thenAnswer((_) async => tabOf(null));
       final bloc = build()..add(const StudentFeesRequested());
       await pumpEventQueue();
       bloc.add(const StudentFeesReceiptOpened('r1'));
@@ -349,7 +336,7 @@ void main() {
       await pumpEventQueue();
       link.completeError(_notReady);
       await pumpEventQueue();
-      expect(bloc.state, const StudentFeesLoaded(null, [currentYear, earlierYear], 'y0'));
+      expect(bloc.state, const StudentFeesLoaded(null, feeYears, 'y0'));
       await bloc.close();
     });
   });
