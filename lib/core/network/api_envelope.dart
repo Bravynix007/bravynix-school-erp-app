@@ -53,6 +53,7 @@ class ApiEnvelope<T> {
     required this.requestId,
     this.meta,
     this.warnings = const [],
+    this.metaFields = const {},
   });
 
   final int statusCode;
@@ -65,6 +66,9 @@ class ApiEnvelope<T> {
   /// The codes in `meta.warnings` of a write that went through but needs a second look, such as
   /// `SECTION_OVER_CAPACITY`.
   final List<String> warnings;
+
+  /// The whole `meta`, for an answer that carries more than paging or warnings, such as the years beside a Fees tab.
+  final Map<String, dynamic> metaFields;
 
   static bool isEnvelope(Object? body) =>
       body is Map<String, dynamic> &&
@@ -81,6 +85,10 @@ class ApiEnvelope<T> {
     meta: PageInfo.fromJson(body['meta']),
     requestId: body['requestId'] as String? ?? '',
     warnings: _warnings(body['meta']),
+    metaFields: switch (body['meta']) {
+      final Map<String, dynamic> meta => meta,
+      _ => const {},
+    },
   );
 
   static List<String> _warnings(Object? meta) => [

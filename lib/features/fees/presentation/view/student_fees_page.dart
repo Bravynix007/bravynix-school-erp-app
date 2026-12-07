@@ -16,7 +16,6 @@ import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
-import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
 import 'package:bravynix_school_erp/features/children/presentation/view/child_panel.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
@@ -31,14 +30,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Which student's Fees tab opens, and what to call them. [institutionId] is null for a caller who cannot read the
-/// Institution's academic years (a teacher), so the tab has no year to choose.
+/// Which student's Fees tab opens, and what to call them.
 class StudentFeesArgs {
-  const new({required this.studentId, required this.name, this.institutionId});
+  const new({required this.studentId, required this.name});
 
   final String studentId;
   final String name;
-  final String? institutionId;
 }
 
 /// A student's Fees tab for an Owner or an Admin, and for a teacher who is told it is not theirs to see (FEE-07), from
@@ -51,7 +48,6 @@ class StudentFeesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final institutionId = args.institutionId;
     return Scaffold(
       body: Column(
         children: [
@@ -70,12 +66,9 @@ class StudentFeesPage extends StatelessWidget {
           ),
           Expanded(
             child: BlocProvider(
-              create: (_) => StudentFeesBloc(
-                getIt<FeesRepository>(),
-                getIt<FileOpening>(),
-                args.studentId,
-                loadYears: institutionId == null ? null : () => getIt<AcademicYearsRepository>().years(institutionId),
-              )..add(const StudentFeesRequested()),
+              create: (_) =>
+                  StudentFeesBloc(getIt<FeesRepository>(), getIt<FileOpening>(), args.studentId)
+                    ..add(const StudentFeesRequested()),
               // The API refuses a teacher, so the tab says so; an Owner or an Admin may also change the fees.
               child: const StudentFeesView(canManage: true),
             ),
@@ -172,7 +165,7 @@ class _Loaded extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenMargin),
       children: [
-        if (loaded.years.isNotEmpty) ...[_YearFilter(loaded: loaded), const SizedBox(height: AppSpacing.sm)],
+        if (loaded.years.length > 1) ...[_YearFilter(loaded: loaded), const SizedBox(height: AppSpacing.sm)],
         if (account == null)
           StatePanel.empty(
             key: const Key('studentFees.noStructure'),

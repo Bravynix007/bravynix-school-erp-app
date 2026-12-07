@@ -124,6 +124,17 @@ abstract final class FeeModels {
     if (confirmAffectsPaidAccounts) 'confirmAffectsPaidAccounts': true,
   };
 
+  /// `meta.years` of FEE-07; a build of the server that does not send it leaves the tab with no year to choose.
+  static List<FeeYear> years(Object? raw) => [
+    if (raw is List<dynamic>)
+      for (final item in raw)
+        FeeYear(
+          id: jsonObject(item)['id'] as String,
+          name: jsonObject(item)['name'] as String,
+          isCurrent: jsonObject(item)['isCurrent'] as bool,
+        ),
+  ];
+
   static FeeAccount account(Object? raw) {
     final json = jsonObject(raw);
     final summary = jsonObject(json['summary']);

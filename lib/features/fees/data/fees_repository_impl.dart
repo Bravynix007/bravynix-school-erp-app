@@ -93,11 +93,14 @@ class FeesRepositoryImpl implements FeesRepository {
   );
 
   @override
-  Future<FeeAccount?> account(String studentId, {String? academicYearId}) => _api.data(
-    'students/${Uri.encodeComponent(studentId)}/fee-account',
-    query: {'academicYearId': academicYearId},
-    parse: (raw) => raw == null ? null : FeeModels.account(raw),
-  );
+  Future<FeeTab> tab(String studentId, {String? academicYearId}) async {
+    final answer = await _api.request(
+      'students/${Uri.encodeComponent(studentId)}/fee-account',
+      query: {'academicYearId': academicYearId},
+      parse: (raw) => raw == null ? null : FeeModels.account(raw),
+    );
+    return FeeTab(answer.data, FeeModels.years(answer.metaFields['years']));
+  }
 
   @override
   Future<Uri> receiptLink(String receiptId) => _api.data(
