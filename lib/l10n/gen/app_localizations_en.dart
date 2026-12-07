@@ -4754,6 +4754,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String feesLineBase(String amount) {
+    return 'Base amount $amount';
+  }
+
+  @override
   String feesLineStructureDiscount(String amount) {
     return 'Category discount $amount';
   }

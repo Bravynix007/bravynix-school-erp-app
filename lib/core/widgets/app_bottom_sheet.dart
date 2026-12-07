@@ -4,20 +4,23 @@ import 'package:flutter/material.dart';
 
 /// Opens a modal sheet with a drag handle, a title and a scrolling body. It
 /// rises above the keyboard and never taller than the screen, so a form in it
-/// stays reachable at large text sizes.
+/// stays reachable at large text sizes. [enableDrag] (default: as [isDismissible]) is false for a sheet that must not be
+/// swiped away, such as one whose change is on its way; its drag handle is left out then.
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
   required String title,
   required WidgetBuilder builder,
   bool isDismissible = true,
+  bool? enableDrag,
 }) {
+  final draggable = enableDrag ?? isDismissible;
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    showDragHandle: isDismissible,
+    showDragHandle: draggable,
     isDismissible: isDismissible,
-    enableDrag: isDismissible,
+    enableDrag: draggable,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
     builder: (sheetContext) => PopScope(
@@ -31,7 +34,7 @@ Future<T?> showAppBottomSheet<T>({
             Padding(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.screenMargin,
-                isDismissible ? 0 : AppSpacing.md,
+                draggable ? 0 : AppSpacing.md,
                 AppSpacing.screenMargin,
                 0,
               ),

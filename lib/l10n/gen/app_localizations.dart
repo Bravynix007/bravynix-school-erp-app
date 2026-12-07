@@ -8395,6 +8395,12 @@ abstract class AppLocalizations {
   /// **'Note: {note}'**
   String feesConcessionNote(String note);
 
+  /// No description provided for @feesLineBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Base amount {amount}'**
+  String feesLineBase(String amount);
+
   /// No description provided for @feesLineStructureDiscount.
   ///
   /// In en, this message translates to:

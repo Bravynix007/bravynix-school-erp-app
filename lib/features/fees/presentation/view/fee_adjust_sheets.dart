@@ -43,19 +43,23 @@ Future<FeeSheetResult?> _showSheet(
 }) => showAppBottomSheet<FeeSheetResult>(
   context: context,
   title: title,
+  // A change on its way is not to be swiped away: the tab would keep the old account and version.
+  enableDrag: false,
   builder: (_) => BlocProvider(
     create: (_) => FeeAdjustBloc(getIt<FeesRepository>(), account),
     child: _Closer(child: view),
   ),
 );
 
+/// Closes the sheet with the result as soon as the change is made or found out of date, and keeps it from being backed
+/// away while the change is on its way.
 class _Closer extends StatelessWidget {
   const new({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => BlocListener<FeeAdjustBloc, FeeAdjustState>(
+  Widget build(BuildContext context) => BlocConsumer<FeeAdjustBloc, FeeAdjustState>(
     listener: (context, state) {
       switch (state) {
         case FeeAdjusted(:final account):
@@ -65,7 +69,7 @@ class _Closer extends StatelessWidget {
         case FeeAdjusting():
       }
     },
-    child: child,
+    builder: (context, state) => PopScope(canPop: state is! FeeAdjusting || state.step == null, child: child),
   );
 }
 
@@ -367,7 +371,9 @@ class _InstalmentsViewState extends State<_InstalmentsView> {
           liveRegion: true,
           child: Text(
             key: const Key('feeAdjust.difference'),
-            check.invalid.isNotEmpty || difference == 0
+            check.invalid.isNotEmpty
+                ? l10n.feesProblemAmount
+                : difference == 0
                 ? l10n.feesInstalmentsAddUp
                 : difference > 0
                 ? l10n.feesInstalmentsLeft(formatRupees(decimalOfPaise(difference)))

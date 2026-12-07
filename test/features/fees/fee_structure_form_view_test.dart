@@ -1,10 +1,12 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/features/academic_years/domain/academic_year.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_form.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/bloc/fee_structure_form_bloc.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_structure_form_page.dart';
+import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
 import 'package:bravynix_school_erp/features/students/domain/student.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/academic_years.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/fees.dart';
 import '../../helpers/students.dart';
@@ -151,6 +154,35 @@ void main() {
       );
       expect(find.text('2026-2027'), findsOneWidget);
     });
+  });
+
+  testWidgets('offers the current year, not the first or the last, when the filter chose none', (tester) async {
+    const nextYear = AcademicYear(
+      id: 'y2',
+      institutionId: 'i1',
+      name: '2027-2028',
+      startDate: '2027-06-01',
+      endDate: '2028-03-31',
+      isCurrent: false,
+      version: 1,
+    );
+    const options = SectionOptions(
+      years: [earlierYear, currentYear, nextYear],
+      classes: [ClassChoice(id: 'c1', name: 'Class 1')],
+      sections: [],
+    );
+    whenListen(
+      bloc,
+      Stream.fromIterable(const [FeeStructureFormEditing(options)]),
+      initialState: const FeeStructureFormLoading(),
+    );
+    await pump(
+      tester,
+      args: const FeeFormArgs(institutionId: 'i1', filter: StudentFilter()),
+    );
+    expect(find.text('2026-2027'), findsOneWidget);
+    expect(find.text('2025-2026'), findsNothing);
+    expect(find.text('2027-2028'), findsNothing);
   });
 
   group('Add', () {

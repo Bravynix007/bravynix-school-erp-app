@@ -75,6 +75,8 @@ class ActiveChildBloc extends Bloc<ActiveChildEvent, ActiveChildState> {
         children: children,
         selected:
             children.where((child) => child.studentId == remembered).firstOrNull ??
+            // A child who left and still owes opens a home of the Fees tile alone: not the one to start on.
+            children.where((child) => !child.isBlocked && !child.feesOnly).firstOrNull ??
             children.where((child) => !child.isBlocked).firstOrNull ??
             children.first,
       ),

@@ -1558,6 +1558,8 @@
   "feesAdditionalDiscount": "Additional Discount",
   "feesConcessionNote": "Note: {note}",
   "@feesConcessionNote": {"placeholders": {"note": {"type": "String"}}},
+  "feesLineBase": "Base amount {amount}",
+  "@feesLineBase": {"placeholders": {"amount": {"type": "String"}}},
   "feesLineStructureDiscount": "Category discount {amount}",
   "@feesLineStructureDiscount": {"placeholders": {"amount": {"type": "String"}}},
   "feesLineStudentDiscount": "Discount for this student {amount}",

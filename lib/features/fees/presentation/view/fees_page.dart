@@ -52,7 +52,7 @@ class FeesPage extends StatelessWidget {
           Expanded(
             child: InstitutionScope(
               builder: (context, institution) => RepositoryProvider(
-                // The filters and the form read the same options: read once.
+                // The filters read the options once for the page; the form is its own route and reads its own.
                 create: (_) => SectionOptionsSource(
                   years: getIt<AcademicYearsRepository>(),
                   classes: getIt<ClassesRepository>(),

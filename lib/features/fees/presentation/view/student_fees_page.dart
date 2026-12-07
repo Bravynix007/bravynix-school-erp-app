@@ -440,6 +440,7 @@ class _Breakdown extends StatelessWidget {
         children: [
           for (final line in breakdown.lines) ...[
             AmountSplitRow(label: line.name, amount: line.netAmount),
+            Text(l10n.feesLineBase(formatRupees(line.baseAmount)), style: text.bodySmall),
             if (!isZeroAmount(line.structureDiscountAmount))
               Text(l10n.feesLineStructureDiscount(formatRupees(line.structureDiscountAmount)), style: text.bodySmall),
             if (!isZeroAmount(line.studentDiscountAmount))
