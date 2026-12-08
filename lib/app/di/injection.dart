@@ -25,6 +25,8 @@ import 'package:bravynix_school_erp/features/auth/data/auth_repository_impl.dart
 import 'package:bravynix_school_erp/features/auth/domain/auth_repository.dart';
 import 'package:bravynix_school_erp/features/blocks/data/blocks_repository_impl.dart';
 import 'package:bravynix_school_erp/features/blocks/domain/blocks_repository.dart';
+import 'package:bravynix_school_erp/features/checklists/data/checklists_repository_impl.dart';
+import 'package:bravynix_school_erp/features/checklists/domain/checklists_repository.dart';
 import 'package:bravynix_school_erp/features/classes/data/classes_repository_impl.dart';
 import 'package:bravynix_school_erp/features/classes/domain/class_catalogue.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
@@ -59,6 +61,8 @@ import 'package:bravynix_school_erp/features/institutions/data/institutions_repo
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/features/masters/data/masters_repository_impl.dart';
 import 'package:bravynix_school_erp/features/masters/domain/masters_repository.dart';
+import 'package:bravynix_school_erp/features/notes/data/notes_repository_impl.dart';
+import 'package:bravynix_school_erp/features/notes/domain/notes_repository.dart';
 import 'package:bravynix_school_erp/features/notifications/data/notifications_repository_impl.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/notifications_repository.dart';
 import 'package:bravynix_school_erp/features/platform_dues/data/platform_dues_repository_impl.dart';
@@ -167,6 +171,8 @@ Future<void> configureDependencies(
       ),
     )
     ..registerLazySingleton<EventsRepository>(() => EventsRepositoryImpl(api: getIt()))
+    ..registerLazySingleton<ChecklistsRepository>(() => ChecklistsRepositoryImpl(api: getIt()))
+    ..registerLazySingleton<NotesRepository>(() => NotesRepositoryImpl(api: getIt()))
     ..registerLazySingleton<AnnouncementsRepository>(() => AnnouncementsRepositoryImpl(api: getIt()))
     ..registerLazySingleton<NotificationsRepository>(() => NotificationsRepositoryImpl(api: getIt()))
     ..registerSingleton<PushMessaging>(push ?? const UnavailablePushMessaging())
