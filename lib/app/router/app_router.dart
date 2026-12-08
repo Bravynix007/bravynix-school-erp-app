@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/features/academic_years/presentation/view/academic_year_form_page.dart';
 import 'package:bravynix_school_erp/features/academic_years/presentation/view/academic_years_page.dart';
+import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
+    show NotifyTarget;
+import 'package:bravynix_school_erp/features/announcements/presentation/view/send_notification_page.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_calendar_page.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_page.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/view/login_page.dart';
@@ -218,6 +221,11 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.ownStaffRecord,
         redirect: (_, _) => ownStaffRecordRedirect(session.state),
         builder: (_, _) => StaffOwnProfilePage(staffMemberId: session.state.teacherStaffMemberId!),
+      ),
+      GoRoute(
+        path: AppRoutes.sendNotification,
+        builder: (_, state) =>
+            SendNotificationPage(target: state.extra is NotifyTarget ? state.extra! as NotifyTarget : null),
       ),
       GoRoute(path: AppRoutes.platformDues, builder: (_, _) => const PlatformDuesPage()),
       GoRoute(

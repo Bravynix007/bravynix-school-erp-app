@@ -8796,6 +8796,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This receipt is already cancelled.'**
   String get errorFeeAlreadyCancelled;
+
+  /// No description provided for @inboxSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send notification'**
+  String get inboxSend;
+
+  /// No description provided for @sendNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send notification'**
+  String get sendNotificationTitle;
+
+  /// No description provided for @sendNotifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify {name}'**
+  String sendNotifyTitle(String name);
+
+  /// No description provided for @sendTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to'**
+  String get sendTo;
+
+  /// No description provided for @sendToHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who gets it'**
+  String get sendToHint;
+
+  /// No description provided for @sendToPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get sendToPerson;
+
+  /// No description provided for @sendAudienceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get sendAudienceAll;
+
+  /// No description provided for @sendAudienceTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Only teachers'**
+  String get sendAudienceTeachers;
+
+  /// No description provided for @sendAudienceStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Only students and parents'**
+  String get sendAudienceStudents;
+
+  /// No description provided for @sendAudienceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Students of one section'**
+  String get sendAudienceSection;
+
+  /// No description provided for @sendInstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Institution'**
+  String get sendInstitution;
+
+  /// No description provided for @sendAllInstitutions.
+  ///
+  /// In en, this message translates to:
+  /// **'All my institutions'**
+  String get sendAllInstitutions;
+
+  /// No description provided for @sendSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get sendSection;
+
+  /// No description provided for @sendSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a section'**
+  String get sendSectionHint;
+
+  /// No description provided for @sendNoSections.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no section to send to.'**
+  String get sendNoSections;
+
+  /// No description provided for @sendNoAudiences.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot send notifications.'**
+  String get sendNoAudiences;
+
+  /// No description provided for @sendFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get sendFieldTitle;
+
+  /// No description provided for @sendFieldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get sendFieldBody;
+
+  /// No description provided for @sendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendAction;
+
+  /// No description provided for @sendSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Sent, but there was nobody to tell.} =1{Sent to 1 person.} other{Sent to {count} people.}}'**
+  String sendSent(int count);
+
+  /// No description provided for @errorAudienceNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t send to this audience.'**
+  String get errorAudienceNotAllowed;
+
+  /// No description provided for @errorSendNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That section or person is no longer available.'**
+  String get errorSendNotFound;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

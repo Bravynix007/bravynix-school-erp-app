@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
@@ -10,6 +12,8 @@ import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
+import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
+    show NotifyTarget;
 import 'package:bravynix_school_erp/features/attendance/presentation/view/student_attendance_tile.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
@@ -77,6 +81,18 @@ class StudentProfileView extends StatelessWidget {
       builder: (context, state) => StudentFrame(
         title: l10n.studentProfileTitle,
         actions: [
+          if (state case StudentProfileLoaded(:final profile))
+            AppIconButton(
+              key: const Key('studentProfile.notify'),
+              icon: Icons.campaign_outlined,
+              tooltip: l10n.sendNotifyTitle(profile.record.fullName),
+              onPressed: () => unawaited(
+                context.push(
+                  AppRoutes.sendNotification,
+                  extra: NotifyTarget.student(id: profile.record.id, name: profile.record.fullName),
+                ),
+              ),
+            ),
           // A deactivated student cannot be edited (STU-04 is 404).
           if (state case StudentProfileLoaded(:final profile) when profile.record.isActive)
             AppIconButton(

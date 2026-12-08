@@ -4986,4 +4986,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorFeeAlreadyCancelled => 'This receipt is already cancelled.';
+
+  @override
+  String get inboxSend => 'Send notification';
+
+  @override
+  String get sendNotificationTitle => 'Send notification';
+
+  @override
+  String sendNotifyTitle(String name) {
+    return 'Notify $name';
+  }
+
+  @override
+  String get sendTo => 'Send to';
+
+  @override
+  String get sendToHint => 'Choose who gets it';
+
+  @override
+  String get sendToPerson => 'To';
+
+  @override
+  String get sendAudienceAll => 'Everyone';
+
+  @override
+  String get sendAudienceTeachers => 'Only teachers';
+
+  @override
+  String get sendAudienceStudents => 'Only students and parents';
+
+  @override
+  String get sendAudienceSection => 'Students of one section';
+
+  @override
+  String get sendInstitution => 'Institution';
+
+  @override
+  String get sendAllInstitutions => 'All my institutions';
+
+  @override
+  String get sendSection => 'Section';
+
+  @override
+  String get sendSectionHint => 'Choose a section';
+
+  @override
+  String get sendNoSections => 'You have no section to send to.';
+
+  @override
+  String get sendNoAudiences => 'You cannot send notifications.';
+
+  @override
+  String get sendFieldTitle => 'Title';
+
+  @override
+  String get sendFieldBody => 'Description';
+
+  @override
+  String get sendAction => 'Send';
+
+  @override
+  String sendSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sent to $count people.',
+      one: 'Sent to 1 person.',
+      zero: 'Sent, but there was nobody to tell.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorAudienceNotAllowed => 'You can\'t send to this audience.';
+
+  @override
+  String get errorSendNotFound => 'That section or person is no longer available.';
 }

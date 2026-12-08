@@ -3,6 +3,8 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/achievements/domain/achievement.dart';
 import 'package:bravynix_school_erp/features/achievements/domain/achievements_repository.dart';
+import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
+    show NotifyTarget;
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/classroom/presentation/bloc/classroom_student_bloc.dart';
@@ -20,6 +22,7 @@ import '../../helpers/classroom.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/send_route.dart';
 
 class _MockClassroomStudentBloc extends MockBloc<ClassroomStudentEvent, ClassroomStudentState>
     implements ClassroomStudentBloc;
@@ -149,5 +152,32 @@ void main() {
     expect(classroomErrorText(l10n, _failure(403, 'NOT_ASSIGNED')), l10n.errorNotAssigned);
     expect(classroomErrorText(l10n, _failure(404, 'NOT_FOUND')), l10n.errorStudentProfileNotFound);
     expect(classroomErrorText(l10n, _failure(403, 'FORBIDDEN')), l10n.errorForbidden);
+  });
+
+  group('Notify', () {
+    Widget home() => MultiBlocProvider(
+      providers: [
+        BlocProvider<SessionBloc>.value(value: session),
+        BlocProvider<ClassroomStudentBloc>.value(value: bloc),
+      ],
+      child: const ClassroomStudentView(),
+    );
+
+    testWidgets('a teacher writes to a student of their own sections', (tester) async {
+      when(() => bloc.state).thenReturn(const ClassroomStudentLoaded(ashaEntry));
+      final opened = await pumpWithSendRoute(tester, home: home());
+      await tester.tap(find.byKey(const Key('classroomStudent.notify')));
+      await tester.pumpAndSettle();
+      expect(
+        opened.single,
+        NotifyTarget.student(id: ashaEntry.student.id, name: ashaEntry.student.fullName),
+      );
+    });
+
+    testWidgets('is not offered while the student loads', (tester) async {
+      when(() => bloc.state).thenReturn(const ClassroomStudentLoading());
+      await pumpWithSendRoute(tester, home: home());
+      expect(find.byKey(const Key('classroomStudent.notify')), findsNothing);
+    });
   });
 }
