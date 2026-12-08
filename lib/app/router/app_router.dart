@@ -12,6 +12,9 @@ import 'package:bravynix_school_erp/features/auth/presentation/login/view/login_
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_chooser_page.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/splash/splash_page.dart';
+import 'package:bravynix_school_erp/features/checklists/presentation/view/checklist_form_page.dart';
+import 'package:bravynix_school_erp/features/checklists/presentation/view/checklist_page.dart';
+import 'package:bravynix_school_erp/features/checklists/presentation/view/checklists_page.dart';
 import 'package:bravynix_school_erp/features/classes/presentation/view/class_bulk_page.dart';
 import 'package:bravynix_school_erp/features/classes/presentation/view/class_form_page.dart';
 import 'package:bravynix_school_erp/features/classes/presentation/view/classes_page.dart';
@@ -250,6 +253,12 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
       GoRoute(
         path: AppRoutes.noteForm,
         builder: (_, state) => NoteFormPage(note: state.extra is Note ? state.extra! as Note : null),
+      ),
+      GoRoute(path: AppRoutes.checklists, builder: (_, _) => const ChecklistsPage()),
+      GoRoute(path: AppRoutes.checklistForm, builder: (_, _) => const ChecklistFormPage()),
+      GoRoute(
+        path: AppRoutes.checklistPattern,
+        builder: (_, state) => ChecklistPage(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.sendNotification,

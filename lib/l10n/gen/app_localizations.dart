@@ -9073,6 +9073,228 @@ abstract class AppLocalizations {
   /// **'This note no longer exists.'**
   String get errorNoteNotFound;
 
+  /// No description provided for @checklistsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Checklists'**
+  String get checklistsTitle;
+
+  /// No description provided for @checklistsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add checklist'**
+  String get checklistsAdd;
+
+  /// No description provided for @checklistsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No checklists yet'**
+  String get checklistsEmptyTitle;
+
+  /// No description provided for @checklistsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklists you make are private. No one else can read them.'**
+  String get checklistsEmptyMessage;
+
+  /// No description provided for @checklistProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String checklistProgress(int done, int total);
+
+  /// No description provided for @checklistProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {done} of {total} points done'**
+  String checklistProgressLabel(String title, int done, int total);
+
+  /// No description provided for @checklistStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get checklistStatusCompleted;
+
+  /// No description provided for @checklistStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get checklistStatusInProgress;
+
+  /// No description provided for @checklistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get checklistTitle;
+
+  /// No description provided for @checklistNoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'This checklist has no points.'**
+  String get checklistNoPoints;
+
+  /// No description provided for @checklistAddPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add point'**
+  String get checklistAddPoint;
+
+  /// No description provided for @checklistAddPointTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New point'**
+  String get checklistAddPointTitle;
+
+  /// No description provided for @checklistAddPointMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs doing?'**
+  String get checklistAddPointMessage;
+
+  /// No description provided for @checklistPointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Point'**
+  String get checklistPointLabel;
+
+  /// No description provided for @checklistPointTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the point.'**
+  String get checklistPointTooShort;
+
+  /// No description provided for @checklistPointAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get checklistPointAdd;
+
+  /// No description provided for @checklistRemovePoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove point'**
+  String get checklistRemovePoint;
+
+  /// No description provided for @checklistMarkAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all done'**
+  String get checklistMarkAllDone;
+
+  /// No description provided for @checklistRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename checklist'**
+  String get checklistRename;
+
+  /// No description provided for @checklistRenameMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the checklist a new name.'**
+  String get checklistRenameMessage;
+
+  /// No description provided for @checklistNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get checklistNameLabel;
+
+  /// No description provided for @checklistNameTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a name.'**
+  String get checklistNameTooShort;
+
+  /// No description provided for @checklistRenameConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get checklistRenameConfirm;
+
+  /// No description provided for @checklistDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete checklist'**
+  String get checklistDelete;
+
+  /// No description provided for @checklistDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this checklist?'**
+  String get checklistDeleteTitle;
+
+  /// No description provided for @checklistDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The checklist and its points are deleted for good.'**
+  String get checklistDeleteMessage;
+
+  /// No description provided for @checklistDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get checklistDeleteConfirm;
+
+  /// No description provided for @checklistDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist deleted'**
+  String get checklistDeleted;
+
+  /// No description provided for @checklistAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New checklist'**
+  String get checklistAddTitle;
+
+  /// No description provided for @checklistFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get checklistFieldTitle;
+
+  /// No description provided for @checklistPointN.
+  ///
+  /// In en, this message translates to:
+  /// **'Point {number}'**
+  String checklistPointN(int number);
+
+  /// No description provided for @checklistAddAnotherPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another point'**
+  String get checklistAddAnotherPoint;
+
+  /// No description provided for @checklistSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get checklistSave;
+
+  /// No description provided for @checklistSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist saved'**
+  String get checklistSaved;
+
+  /// No description provided for @checklistNeedsPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one point.'**
+  String get checklistNeedsPoint;
+
+  /// No description provided for @checklistTooManyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'A checklist holds up to 100 points.'**
+  String get checklistTooManyPoints;
+
+  /// No description provided for @errorChecklistNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This checklist no longer exists.'**
+  String get errorChecklistNotFound;
+
   /// No description provided for @inboxSend.
   ///
   /// In en, this message translates to:

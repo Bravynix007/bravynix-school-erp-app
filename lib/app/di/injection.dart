@@ -23,6 +23,8 @@ import 'package:bravynix_school_erp/features/auth/data/auth_repository_impl.dart
 import 'package:bravynix_school_erp/features/auth/domain/auth_repository.dart';
 import 'package:bravynix_school_erp/features/blocks/data/blocks_repository_impl.dart';
 import 'package:bravynix_school_erp/features/blocks/domain/blocks_repository.dart';
+import 'package:bravynix_school_erp/features/checklists/data/checklists_repository_impl.dart';
+import 'package:bravynix_school_erp/features/checklists/domain/checklists_repository.dart';
 import 'package:bravynix_school_erp/features/classes/data/classes_repository_impl.dart';
 import 'package:bravynix_school_erp/features/classes/domain/class_catalogue.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
@@ -166,6 +168,7 @@ Future<void> configureDependencies(
       ),
     )
     ..registerLazySingleton<EventsRepository>(() => EventsRepositoryImpl(api: getIt()))
+    ..registerLazySingleton<ChecklistsRepository>(() => ChecklistsRepositoryImpl(api: getIt()))
     ..registerLazySingleton<NotesRepository>(() => NotesRepositoryImpl(api: getIt()))
     ..registerLazySingleton<AnnouncementsRepository>(() => AnnouncementsRepositoryImpl(api: getIt()))
     ..registerLazySingleton<NotificationsRepository>(() => NotificationsRepositoryImpl(api: getIt()))

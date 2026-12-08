@@ -143,6 +143,12 @@ class HomePage extends StatelessWidget {
                   label: l10n.notesTitle,
                   onTap: () => context.push(AppRoutes.notes),
                 ),
+                QuickAccessTile(
+                  key: const Key('home.quick.checklists'),
+                  icon: Icons.checklist_outlined,
+                  label: l10n.checklistsTitle,
+                  onTap: () => context.push(AppRoutes.checklists),
+                ),
               ],
             ],
           ),
