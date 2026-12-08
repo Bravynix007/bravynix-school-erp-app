@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
+import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
@@ -13,6 +14,7 @@ import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
+import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
@@ -31,18 +33,23 @@ class InboxPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tabs = InboxTab.of(context.read<SessionBloc>().state.activeRole);
+    final role = context.read<SessionBloc>().state.activeRole;
+    final tabs = InboxTab.of(role);
     return BlocProvider(
       create: (_) => InboxBloc(getIt<NotificationsRepository>(), tabs.first)..add(InboxRequested(tabs.first)),
-      child: InboxView(tabs: tabs),
+      // Students and parents only read; everyone else may send (PRD 7.17).
+      child: InboxView(tabs: tabs, canSend: role != RoleCode.studentParent),
     );
   }
 }
 
 class InboxView extends StatelessWidget {
-  const new({required this.tabs, super.key});
+  const new({required this.tabs, this.canSend = false, super.key});
 
   final List<InboxTab> tabs;
+
+  /// Whether the Send Notification button is offered: not to a student or a parent.
+  final bool canSend;
 
   static String tabLabel(AppLocalizations l10n, InboxTab tab) => switch (tab) {
     InboxTab.onlyForYou => l10n.inboxTabOnlyForYou,
@@ -70,6 +77,12 @@ class InboxView extends StatelessWidget {
                 backTooltip: l10n.back,
                 actions: [
                   IconButton(
+                    key: const Key('inbox.settings'),
+                    tooltip: l10n.inboxSettings,
+                    icon: const Icon(Icons.settings_outlined),
+                    onPressed: () => unawaited(context.push(AppRoutes.notificationSettings)),
+                  ),
+                  IconButton(
                     key: const Key('inbox.markAllRead'),
                     tooltip: l10n.inboxMarkAllRead,
                     icon: const Icon(Icons.done_all),
@@ -85,6 +98,13 @@ class InboxView extends StatelessWidget {
                         ? () => _confirmClear(context, bloc, tab)
                         : null,
                   ),
+                  if (canSend)
+                    IconButton(
+                      key: const Key('inbox.send'),
+                      tooltip: l10n.inboxSend,
+                      icon: const Icon(Icons.campaign_outlined),
+                      onPressed: () => unawaited(context.push(AppRoutes.sendNotification)),
+                    ),
                 ],
               ),
               Padding(
@@ -170,7 +190,7 @@ class _List extends StatelessWidget {
         for (final item in state.items) ...[
           _ItemCard(
             item: item,
-            onTap: () => _open(context, bloc, item),
+            onTap: () => unawaited(_open(context, bloc, item)),
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
@@ -196,20 +216,27 @@ class _List extends StatelessWidget {
 
 /// Opens what a notice is about. A notice about one child opens the screens of that child, which read the child shown
 /// at the top (an event names its child itself); one about a marks sheet opens that sheet, which is read by its own ID.
-void _open(BuildContext context, InboxBloc bloc, InboxItem item) {
+Future<void> _open(BuildContext context, InboxBloc bloc, InboxItem item) async {
   bloc.add(InboxItemOpened(item.id));
   final location = _locationOf(item);
   if (location == null) return;
   if (item.target?.type != NotificationTargetType.event && item.studentId != null) {
     context.read<ActiveChildBloc>().add(ActiveChildChosen(item.studentId!));
   }
-  unawaited(context.push(location));
+  // Manage Fees opens on the Institution the person last worked in, so the list of an Institution is made that one.
+  if (item.target case NotificationTarget(type: NotificationTargetType.institutionFees, :final id)) {
+    await getIt<InstitutionChoiceStore>().write(id);
+    if (!context.mounted) return;
+  }
+  // Only the notice read in full needs the notice itself; the other screens read what they show by the target's ID.
+  unawaited(context.push(location, extra: item.target?.type == NotificationTargetType.announcement ? item : null));
 }
 
 /// The screen a notice opens: an absent alert the child's attendance (it goes to guardians, who read the calendar), a
 /// diary entry the diary, an event the event, an exam notice the exam datesheet, a published result the child's
-/// results, a fee reminder or a payment recorded the Fees tab of the child (the receipt is listed there), and marks
-/// submitted or changed (sent to the Owners and Admins) the marks of that sheet.
+/// results, a fee reminder or a payment recorded the Fees tab of the child (the receipt is listed there), marks
+/// submitted or changed (sent to the Owners and Admins) the marks of that sheet, the weekly overdue list Manage Fees, a
+/// platform due that due, and an announcement the notice read in full.
 String? _locationOf(InboxItem item) => switch (item.target?.type) {
   NotificationTargetType.attendance => AppRoutes.attendanceCalendar,
   NotificationTargetType.diary => AppRoutes.diaryOn(item.target!.day),
@@ -218,6 +245,9 @@ String? _locationOf(InboxItem item) => switch (item.target?.type) {
   NotificationTargetType.result => AppRoutes.childResults,
   NotificationTargetType.feeAccount || NotificationTargetType.receipt => AppRoutes.childFees,
   NotificationTargetType.marksSheet => AppRoutes.marksOf(item.target!.id),
+  NotificationTargetType.institutionFees => AppRoutes.fees,
+  NotificationTargetType.platformDue => AppRoutes.platformDue(item.target!.id),
+  NotificationTargetType.announcement => AppRoutes.notice,
   null => null,
 };
 
@@ -233,6 +263,11 @@ class _ItemCard extends StatelessWidget {
     NotificationCategory.event => Icons.event_outlined,
     NotificationCategory.exam => Icons.assignment_outlined,
     NotificationCategory.fees => Icons.receipt_long_outlined,
+    NotificationCategory.admission => Icons.person_add_alt_outlined,
+    NotificationCategory.marksSheet => Icons.grading_outlined,
+    NotificationCategory.announcement => Icons.campaign_outlined,
+    NotificationCategory.aiReport => Icons.insights_outlined,
+    NotificationCategory.platformDue => Icons.payments_outlined,
     NotificationCategory.other => Icons.notifications_none,
   };
 
