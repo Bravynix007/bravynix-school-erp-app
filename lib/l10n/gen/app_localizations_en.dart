@@ -250,6 +250,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxUnread => 'Unread';
 
   @override
+  String get noticeTitle => 'Notification';
+
+  @override
+  String get inboxSettings => 'Notification settings';
+
+  @override
+  String get notificationSettingsTitle => 'Notification settings';
+
+  @override
+  String get notificationSettingsIntro =>
+      'Choose which notifications reach your phone. One you switch off still appears in your list, it just does not send an alert.';
+
+  @override
+  String get notificationCategoryAttendance => 'Attendance';
+
+  @override
+  String get notificationCategoryAttendanceDetail => 'When your child is marked absent';
+
+  @override
+  String get notificationCategoryDiary => 'Diary';
+
+  @override
+  String get notificationCategoryDiaryDetail => 'New diary entries for your child';
+
+  @override
+  String get notificationCategoryEvent => 'Events and holidays';
+
+  @override
+  String get notificationCategoryEventDetail => 'New or changed events and holidays';
+
+  @override
+  String get notificationCategoryExam => 'Exam datesheets and results';
+
+  @override
+  String get notificationCategoryExamDetail => 'Datesheets, changes to them and published results';
+
+  @override
+  String get notificationCategoryFees => 'Fees';
+
+  @override
+  String get notificationCategoryFeesDetail => 'Reminders, payments and overdue fees';
+
+  @override
+  String get notificationCategoryAdmission => 'Admission follow-ups';
+
+  @override
+  String get notificationCategoryAdmissionDetail => 'Enquiries you are to follow up today';
+
+  @override
+  String get notificationCategoryMarksSheet => 'Marks sheets';
+
+  @override
+  String get notificationCategoryMarksSheetDetail => 'Marks submitted or changed by teachers';
+
+  @override
+  String get notificationCategoryAnnouncement => 'Announcements';
+
+  @override
+  String get notificationCategoryAnnouncementDetail => 'Messages sent by your school';
+
+  @override
+  String get notificationCategoryAiReport => 'AI reports';
+
+  @override
+  String get notificationCategoryAiReportDetail => 'A new AI report for your school';
+
+  @override
+  String get notificationCategoryPlatformDue => 'Platform dues';
+
+  @override
+  String get notificationCategoryPlatformDueDetail => 'When BravyNix raises a due for your Society';
+
+  @override
   String inboxFrom(String sender, String when) {
     return 'From: $sender · $when';
   }
