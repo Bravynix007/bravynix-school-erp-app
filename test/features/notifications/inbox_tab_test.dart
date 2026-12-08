@@ -15,6 +15,51 @@ void main() {
     expect(NotificationCategory.fromCode(2), NotificationCategory.diary);
     expect(NotificationCategory.fromCode(4), NotificationCategory.exam);
     expect(NotificationCategory.fromCode(5), NotificationCategory.fees);
-    expect(NotificationCategory.fromCode(9), NotificationCategory.other);
+    expect(NotificationCategory.fromCode(9), NotificationCategory.aiReport);
+    expect(NotificationCategory.fromCode(10), NotificationCategory.platformDue);
+    expect(NotificationCategory.fromCode(0), NotificationCategory.other);
+    expect(NotificationCategory.fromCode(77), NotificationCategory.other);
+  });
+
+  test('only the ten categories of DDD 9.8 can be switched off', () {
+    final settable = [
+      for (final category in NotificationCategory.values)
+        if (category.isSettable) category.code,
+    ];
+    expect(settable.toList()..sort(), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(NotificationCategory.other.isSettable, isFalse);
+  });
+
+  test('each role is shown the categories it can receive, and only those', () {
+    expect(NotificationCategory.receivedBy(RoleCode.studentParent), [
+      NotificationCategory.attendance,
+      NotificationCategory.diary,
+      NotificationCategory.event,
+      NotificationCategory.exam,
+      NotificationCategory.fees,
+      NotificationCategory.announcement,
+    ]);
+    expect(NotificationCategory.receivedBy(RoleCode.teacherStaff), [
+      NotificationCategory.event,
+      NotificationCategory.exam,
+      NotificationCategory.admission,
+      NotificationCategory.announcement,
+    ]);
+    expect(
+      NotificationCategory.receivedBy(RoleCode.institutionAdmin),
+      isNot(contains(NotificationCategory.platformDue)),
+    );
+    expect(NotificationCategory.receivedBy(RoleCode.societyOwner), contains(NotificationCategory.platformDue));
+    expect(NotificationCategory.receivedBy(null), hasLength(10));
+    expect(NotificationCategory.receivedBy(null), isNot(contains(NotificationCategory.other)));
+  });
+
+  test('the target types a notice can open include the ones Phase 8 adds', () {
+    expect(NotificationTargetType.fromCode(11), NotificationTargetType.platformDue);
+    expect(NotificationTargetType.fromCode(12), NotificationTargetType.announcement);
+    expect(NotificationTargetType.fromCode(13), NotificationTargetType.institutionFees);
+    // An enquiry (8) and an AI report (10) have no screen in this app yet.
+    expect(NotificationTargetType.fromCode(8), isNull);
+    expect(NotificationTargetType.fromCode(10), isNull);
   });
 }

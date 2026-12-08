@@ -35,7 +35,16 @@ enum NotificationTargetType {
 
   /// A payment recorded: opens the Fees tab, where the receipt is.
   receipt(7),
-  marksSheet(9);
+  marksSheet(9),
+
+  /// A platform due raised for the Society: opens that due (BIL-02).
+  platformDue(11),
+
+  /// An announcement or a "Notify" message: opens the notice itself, read in full.
+  announcement(12),
+
+  /// The weekly list of overdue fees: opens Manage Fees of the Institution the target names.
+  institutionFees(13);
 
   new(this.code);
 
@@ -62,18 +71,27 @@ class NotificationTarget extends Equatable {
   List<Object?> get props => [type, id, day];
 }
 
-/// What kind of notice it is, for its icon: attendance, diary, event, or anything else the server adds (API design 5.2).
+/// What kind of notice it is, for its icon and its place in the settings (DDD 9.8): the codes 1 to 10 are the ones a
+/// person can switch off; 0 is the account and any code the server adds later.
 enum NotificationCategory {
   attendance(1),
   diary(2),
   event(3),
   exam(4),
   fees(5),
+  admission(6),
+  marksSheet(7),
+  announcement(8),
+  aiReport(9),
+  platformDue(10),
   other(0);
 
   new(this.code);
 
   final int code;
+
+  /// Whether the person can switch its push off (ME-05, ME-06): every one but [other].
+  bool get isSettable => this != other;
 
   static NotificationCategory fromCode(Object? code) {
     for (final category in values) {
@@ -81,6 +99,19 @@ enum NotificationCategory {
     }
     return other;
   }
+
+  /// The categories a role can receive, in the order of the settings screen (PRD 10). The server answers all ten for
+  /// everyone, and a stored setting for a category a role never receives does nothing (slice decision 10).
+  static List<NotificationCategory> receivedBy(RoleCode? role) => switch (role) {
+    RoleCode.studentParent => const [attendance, diary, event, exam, fees, announcement],
+    RoleCode.teacherStaff => const [event, exam, admission, announcement],
+    RoleCode.institutionAdmin => const [event, fees, admission, marksSheet, announcement, aiReport],
+    RoleCode.societyOwner => const [event, fees, admission, marksSheet, announcement, aiReport, platformDue],
+    RoleCode.superAdmin || null => [
+      for (final category in values)
+        if (category.isSettable) category,
+    ],
+  };
 }
 
 /// One notice in the person's inbox (NTF-01).

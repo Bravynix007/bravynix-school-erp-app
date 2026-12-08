@@ -5,6 +5,7 @@ import 'package:bravynix_school_erp/core/network/dio_factory.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/features/notifications/data/notifications_repository_impl.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/inbox_item.dart';
+import 'package:bravynix_school_erp/features/notifications/domain/notification_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_http.dart';
@@ -119,5 +120,64 @@ void main() {
     await repository.clear(tab: InboxTab.onlyForYou);
     expect(adapter.requests.single.method, 'DELETE');
     expect(adapter.requests.single.uri.queryParameters, {'tab': '1'});
+  });
+
+  test('reads the push settings, a category the server leaves out being on', () async {
+    final (:repository, :adapter) = build(
+      () => okReply({
+        'categories': [
+          {'category': 1, 'pushEnabled': false},
+          {'category': 8, 'pushEnabled': true},
+        ],
+      }),
+    );
+    final preferences = await repository.preferences();
+    expect(adapter.paths, ['/v1/me/notification-preferences']);
+    expect(preferences.pushEnabled(NotificationCategory.attendance), isFalse);
+    expect(preferences.pushEnabled(NotificationCategory.announcement), isTrue);
+    expect(preferences.pushEnabled(NotificationCategory.fees), isTrue);
+  });
+
+  test('switches one category with PUT and answers every setting', () async {
+    final (:repository, :adapter) = build(
+      () => okReply({
+        'categories': [
+          {'category': 5, 'pushEnabled': false},
+        ],
+      }),
+    );
+    final preferences = await repository.setPush(NotificationCategory.fees, enabled: false);
+    final request = adapter.requests.single;
+    expect(request.method, 'PUT');
+    expect(request.data, {
+      'categories': [
+        {'category': 5, 'pushEnabled': false},
+      ],
+    });
+    expect(preferences, const NotificationPreferences({NotificationCategory.fees: false}));
+  });
+
+  test('a notice of a platform due, an announcement and the overdue list names its target', () async {
+    final (:repository, adapter: _) = build(
+      () => okReply([
+        inboxItemJson(id: 'p1', category: 10, target: {'type': 11, 'id': 'due1'}),
+        inboxItemJson(id: 'p2', category: 8, target: {'type': 12, 'id': 'ann1'}),
+        inboxItemJson(id: 'p3', category: 5, target: {'type': 13, 'id': 'ins1'}),
+        inboxItemJson(id: 'p4', category: 6, target: {'type': 8, 'id': 'enq1'}),
+      ]),
+    );
+    final page = await repository.inbox(InboxTab.onlyForYou);
+    expect(page.items.map((item) => item.target?.type), [
+      NotificationTargetType.platformDue,
+      NotificationTargetType.announcement,
+      NotificationTargetType.institutionFees,
+      null,
+    ]);
+    expect(page.items.map((item) => item.category), [
+      NotificationCategory.platformDue,
+      NotificationCategory.announcement,
+      NotificationCategory.fees,
+      NotificationCategory.admission,
+    ]);
   });
 }

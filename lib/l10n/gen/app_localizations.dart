@@ -493,6 +493,150 @@ abstract class AppLocalizations {
   /// **'Unread'**
   String get inboxUnread;
 
+  /// No description provided for @noticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get noticeTitle;
+
+  /// No description provided for @inboxSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get inboxSettings;
+
+  /// No description provided for @notificationSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notificationSettingsTitle;
+
+  /// No description provided for @notificationSettingsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which notifications reach your phone. One you switch off still appears in your list, it just does not send an alert.'**
+  String get notificationSettingsIntro;
+
+  /// No description provided for @notificationCategoryAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get notificationCategoryAttendance;
+
+  /// No description provided for @notificationCategoryAttendanceDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'When your child is marked absent'**
+  String get notificationCategoryAttendanceDetail;
+
+  /// No description provided for @notificationCategoryDiary.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary'**
+  String get notificationCategoryDiary;
+
+  /// No description provided for @notificationCategoryDiaryDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'New diary entries for your child'**
+  String get notificationCategoryDiaryDetail;
+
+  /// No description provided for @notificationCategoryEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Events and holidays'**
+  String get notificationCategoryEvent;
+
+  /// No description provided for @notificationCategoryEventDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'New or changed events and holidays'**
+  String get notificationCategoryEventDetail;
+
+  /// No description provided for @notificationCategoryExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam datesheets and results'**
+  String get notificationCategoryExam;
+
+  /// No description provided for @notificationCategoryExamDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Datesheets, changes to them and published results'**
+  String get notificationCategoryExamDetail;
+
+  /// No description provided for @notificationCategoryFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get notificationCategoryFees;
+
+  /// No description provided for @notificationCategoryFeesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders, payments and overdue fees'**
+  String get notificationCategoryFeesDetail;
+
+  /// No description provided for @notificationCategoryAdmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission follow-ups'**
+  String get notificationCategoryAdmission;
+
+  /// No description provided for @notificationCategoryAdmissionDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiries you are to follow up today'**
+  String get notificationCategoryAdmissionDetail;
+
+  /// No description provided for @notificationCategoryMarksSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks sheets'**
+  String get notificationCategoryMarksSheet;
+
+  /// No description provided for @notificationCategoryMarksSheetDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks submitted or changed by teachers'**
+  String get notificationCategoryMarksSheetDetail;
+
+  /// No description provided for @notificationCategoryAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get notificationCategoryAnnouncement;
+
+  /// No description provided for @notificationCategoryAnnouncementDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages sent by your school'**
+  String get notificationCategoryAnnouncementDetail;
+
+  /// No description provided for @notificationCategoryAiReport.
+  ///
+  /// In en, this message translates to:
+  /// **'AI reports'**
+  String get notificationCategoryAiReport;
+
+  /// No description provided for @notificationCategoryAiReportDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'A new AI report for your school'**
+  String get notificationCategoryAiReportDetail;
+
+  /// No description provided for @notificationCategoryPlatformDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform dues'**
+  String get notificationCategoryPlatformDue;
+
+  /// No description provided for @notificationCategoryPlatformDueDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'When BravyNix raises a due for your Society'**
+  String get notificationCategoryPlatformDueDetail;
+
   /// No description provided for @inboxFrom.
   ///
   /// In en, this message translates to:
