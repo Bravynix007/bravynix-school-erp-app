@@ -3,6 +3,7 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/field_error_text.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
 import 'package:bravynix_school_erp/features/notes/domain/note.dart';
@@ -89,7 +90,7 @@ class _NoteFormViewState extends State<NoteFormView> {
                       key: const Key('noteForm.title'),
                       label: l10n.noteFieldTitle,
                       controller: _title,
-                      error: failure == null ? null : noteFieldError(l10n, failure, 'title'),
+                      error: failure == null ? null : failureFieldText(l10n, failure, 'title'),
                       inputFormatters: [LengthLimitingTextInputFormatter(maxNoteTitle)],
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -99,7 +100,7 @@ class _NoteFormViewState extends State<NoteFormView> {
                       controller: _content,
                       required: true,
                       requiredLabel: l10n.fieldRequired,
-                      error: failure == null ? null : noteFieldError(l10n, failure, 'content'),
+                      error: failure == null ? null : failureFieldText(l10n, failure, 'content'),
                       maxLines: 10,
                       keyboardType: TextInputType.multiline,
                       inputFormatters: [LengthLimitingTextInputFormatter(maxNoteContent)],
