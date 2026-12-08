@@ -5061,6 +5061,160 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorFeeAlreadyCancelled => 'This receipt is already cancelled.';
 
   @override
+  String get adsManageTitle => 'Ads management';
+
+  @override
+  String get adsTitle => 'Advertisements';
+
+  @override
+  String get adsAdd => 'Add banner';
+
+  @override
+  String get adsEmptyTitle => 'No banners added yet';
+
+  @override
+  String get adsEmptyMessage => 'Tap Add banner to add an advertisement banner for the home screen.';
+
+  @override
+  String get adLive => 'Showing now';
+
+  @override
+  String get adNotLive => 'Not showing';
+
+  @override
+  String adDates(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get adAudienceEveryone => 'Everyone';
+
+  @override
+  String get adAudienceParents => 'Parents and students';
+
+  @override
+  String get adAudienceStaff => 'Staff';
+
+  @override
+  String adPictureLabel(String title) {
+    return 'Banner picture: $title';
+  }
+
+  @override
+  String get adEdit => 'Edit banner';
+
+  @override
+  String get adDelete => 'Remove banner';
+
+  @override
+  String get adCopyLink => 'Copy image link';
+
+  @override
+  String get adLinkCopied => 'Image link copied';
+
+  @override
+  String get adDeleteTitle => 'Remove this banner?';
+
+  @override
+  String get adDeleteMessage => 'Are you sure you want to remove this advertisement banner?';
+
+  @override
+  String get adDeleteConfirm => 'Remove';
+
+  @override
+  String get adDeleted => 'Banner removed';
+
+  @override
+  String get adAddTitle => 'New banner';
+
+  @override
+  String get adEditTitle => 'Edit banner';
+
+  @override
+  String get adFieldTitle => 'Title';
+
+  @override
+  String get adFieldLink => 'Link (optional)';
+
+  @override
+  String get adFieldLinkHelper => 'Starts with https://';
+
+  @override
+  String get adFieldStart => 'Starts on';
+
+  @override
+  String get adFieldEnd => 'Ends on';
+
+  @override
+  String get adFieldAudience => 'Shown to';
+
+  @override
+  String get adFieldOrder => 'Display order';
+
+  @override
+  String get adFieldOrderHelper => 'Lower numbers come first. 0 to 999.';
+
+  @override
+  String get adFieldPicture => 'Banner picture';
+
+  @override
+  String get adPictureChooseInstitution => 'Choose an Institution first, then add the picture.';
+
+  @override
+  String get adPictureFromLink => 'Or copy a picture from a link';
+
+  @override
+  String get adPictureLinkField => 'Image link';
+
+  @override
+  String get adPictureUseLink => 'Use this link';
+
+  @override
+  String adPictureCopied(String url) {
+    return 'Picture copied from $url';
+  }
+
+  @override
+  String get adPictureRemove => 'Remove picture';
+
+  @override
+  String get adSave => 'Save';
+
+  @override
+  String get adSaved => 'Banner saved';
+
+  @override
+  String get adUploadingWait => 'Wait for the picture to finish before saving.';
+
+  @override
+  String get errorAdNotFound => 'This banner no longer exists.';
+
+  @override
+  String get errorAdScopeNotAllowed =>
+      'Only an Owner can add or change a banner of the whole Society. An Admin works with the banners of their Institution.';
+
+  @override
+  String get errorAdEndBeforeStart => 'The end date is before the start date.';
+
+  @override
+  String get errorAdUrlInvalid => 'Enter an address that starts with https://';
+
+  @override
+  String get errorAdPictureRequired => 'Add a banner picture.';
+
+  @override
+  String get errorAdPictureInvalid => 'This picture can\'t be used. Choose another.';
+
+  @override
+  String get errorAdNoInstitutions => 'There is no Institution to add a banner for.';
+
+  @override
+  String get errorAdUrlNotAllowed => 'This address can\'t be used. Use a public https address of a picture.';
+
+  @override
+  String get errorAdUrlFetchFailed => 'The picture could not be read from this address. Check it and try again.';
+
+  @override
   String get notesTitle => 'My Notes';
 
   @override

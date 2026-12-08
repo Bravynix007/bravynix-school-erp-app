@@ -130,6 +130,14 @@ class HomePage extends StatelessWidget {
                     label: l10n.diaryTitle,
                     onTap: () => context.push(AppRoutes.diary),
                   ),
+                // An Owner or an Admin keeps the banners of the home carousel (PRD 7.14).
+                if (active?.role == RoleCode.societyOwner || active?.role == RoleCode.institutionAdmin)
+                  QuickAccessTile(
+                    key: const Key('home.quick.ads'),
+                    icon: Icons.campaign_outlined,
+                    label: l10n.adsManageTitle,
+                    onTap: () => context.push(AppRoutes.ads),
+                  ),
                 QuickAccessTile(
                   key: const Key('home.quick.events'),
                   icon: Icons.event_outlined,

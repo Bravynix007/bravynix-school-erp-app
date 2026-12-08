@@ -8941,6 +8941,300 @@ abstract class AppLocalizations {
   /// **'This receipt is already cancelled.'**
   String get errorFeeAlreadyCancelled;
 
+  /// No description provided for @adsManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads management'**
+  String get adsManageTitle;
+
+  /// No description provided for @adsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertisements'**
+  String get adsTitle;
+
+  /// No description provided for @adsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add banner'**
+  String get adsAdd;
+
+  /// No description provided for @adsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No banners added yet'**
+  String get adsEmptyTitle;
+
+  /// No description provided for @adsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Add banner to add an advertisement banner for the home screen.'**
+  String get adsEmptyMessage;
+
+  /// No description provided for @adLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing now'**
+  String get adLive;
+
+  /// No description provided for @adNotLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not showing'**
+  String get adNotLive;
+
+  /// No description provided for @adDates.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String adDates(String start, String end);
+
+  /// No description provided for @adAudienceEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get adAudienceEveryone;
+
+  /// No description provided for @adAudienceParents.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents and students'**
+  String get adAudienceParents;
+
+  /// No description provided for @adAudienceStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get adAudienceStaff;
+
+  /// No description provided for @adPictureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner picture: {title}'**
+  String adPictureLabel(String title);
+
+  /// No description provided for @adEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit banner'**
+  String get adEdit;
+
+  /// No description provided for @adDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove banner'**
+  String get adDelete;
+
+  /// No description provided for @adCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy image link'**
+  String get adCopyLink;
+
+  /// No description provided for @adLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Image link copied'**
+  String get adLinkCopied;
+
+  /// No description provided for @adDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this banner?'**
+  String get adDeleteTitle;
+
+  /// No description provided for @adDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this advertisement banner?'**
+  String get adDeleteMessage;
+
+  /// No description provided for @adDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get adDeleteConfirm;
+
+  /// No description provided for @adDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner removed'**
+  String get adDeleted;
+
+  /// No description provided for @adAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New banner'**
+  String get adAddTitle;
+
+  /// No description provided for @adEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit banner'**
+  String get adEditTitle;
+
+  /// No description provided for @adFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get adFieldTitle;
+
+  /// No description provided for @adFieldLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link (optional)'**
+  String get adFieldLink;
+
+  /// No description provided for @adFieldLinkHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts with https://'**
+  String get adFieldLinkHelper;
+
+  /// No description provided for @adFieldStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts on'**
+  String get adFieldStart;
+
+  /// No description provided for @adFieldEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends on'**
+  String get adFieldEnd;
+
+  /// No description provided for @adFieldAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to'**
+  String get adFieldAudience;
+
+  /// No description provided for @adFieldOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Display order'**
+  String get adFieldOrder;
+
+  /// No description provided for @adFieldOrderHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower numbers come first. 0 to 999.'**
+  String get adFieldOrderHelper;
+
+  /// No description provided for @adFieldPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner picture'**
+  String get adFieldPicture;
+
+  /// No description provided for @adPictureChooseInstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an Institution first, then add the picture.'**
+  String get adPictureChooseInstitution;
+
+  /// No description provided for @adPictureFromLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Or copy a picture from a link'**
+  String get adPictureFromLink;
+
+  /// No description provided for @adPictureLinkField.
+  ///
+  /// In en, this message translates to:
+  /// **'Image link'**
+  String get adPictureLinkField;
+
+  /// No description provided for @adPictureUseLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this link'**
+  String get adPictureUseLink;
+
+  /// No description provided for @adPictureCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture copied from {url}'**
+  String adPictureCopied(String url);
+
+  /// No description provided for @adPictureRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get adPictureRemove;
+
+  /// No description provided for @adSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get adSave;
+
+  /// No description provided for @adSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner saved'**
+  String get adSaved;
+
+  /// No description provided for @adUploadingWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the picture to finish before saving.'**
+  String get adUploadingWait;
+
+  /// No description provided for @errorAdNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This banner no longer exists.'**
+  String get errorAdNotFound;
+
+  /// No description provided for @errorAdScopeNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an Owner can add or change a banner of the whole Society. An Admin works with the banners of their Institution.'**
+  String get errorAdScopeNotAllowed;
+
+  /// No description provided for @errorAdEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date is before the start date.'**
+  String get errorAdEndBeforeStart;
+
+  /// No description provided for @errorAdUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an address that starts with https://'**
+  String get errorAdUrlInvalid;
+
+  /// No description provided for @errorAdPictureRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a banner picture.'**
+  String get errorAdPictureRequired;
+
+  /// No description provided for @errorAdPictureInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture can\'t be used. Choose another.'**
+  String get errorAdPictureInvalid;
+
+  /// No description provided for @errorAdNoInstitutions.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no Institution to add a banner for.'**
+  String get errorAdNoInstitutions;
+
+  /// No description provided for @errorAdUrlNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This address can\'t be used. Use a public https address of a picture.'**
+  String get errorAdUrlNotAllowed;
+
+  /// No description provided for @errorAdUrlFetchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture could not be read from this address. Check it and try again.'**
+  String get errorAdUrlFetchFailed;
+
   /// No description provided for @notesTitle.
   ///
   /// In en, this message translates to:
