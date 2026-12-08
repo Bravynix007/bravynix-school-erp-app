@@ -9,6 +9,8 @@ import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_segmented_control.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
+import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
+    show NotifyTarget;
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
 import 'package:bravynix_school_erp/features/documents/domain/documents_repository.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
@@ -38,6 +40,7 @@ import '../../helpers/files.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/screen_protection.dart';
+import '../../helpers/send_route.dart';
 import '../../helpers/staff.dart';
 
 class _MockProfileBloc extends MockBloc<StaffProfileEvent, StaffProfileState> implements StaffProfileBloc;
@@ -401,6 +404,24 @@ void main() {
       await tester.tap(find.text('close form'));
       await tester.pumpAndSettle();
       verifyNever(() => bloc.add(const StaffProfileRequested()));
+    });
+  });
+
+  group('Notify', () {
+    Widget home() => BlocProvider<StaffProfileBloc>.value(value: bloc, child: const StaffProfileView(isOwner: false));
+
+    testWidgets('writes to this teacher once the profile is read', (tester) async {
+      when(() => bloc.state).thenReturn(const StaffProfileLoaded(kavyaProfile));
+      final opened = await pumpWithSendRoute(tester, home: home());
+      await tester.tap(find.byKey(const Key('staffProfile.notify')));
+      await tester.pumpAndSettle();
+      expect(opened.single, NotifyTarget.staffMember(id: kavyaProfile.member.id, name: kavyaProfile.member.fullName));
+    });
+
+    testWidgets('is not offered while the profile loads', (tester) async {
+      when(() => bloc.state).thenReturn(const StaffProfileLoading());
+      await pumpWithSendRoute(tester, home: home());
+      expect(find.byKey(const Key('staffProfile.notify')), findsNothing);
     });
   });
 }

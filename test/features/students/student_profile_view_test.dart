@@ -5,6 +5,8 @@ import 'package:bravynix_school_erp/core/device/screen_protection.dart';
 import 'package:bravynix_school_erp/core/model/phone.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
+    show NotifyTarget;
 import 'package:bravynix_school_erp/features/fees/presentation/view/student_fees_tile.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
@@ -26,6 +28,7 @@ import '../../helpers/files.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/screen_protection.dart';
+import '../../helpers/send_route.dart';
 import '../../helpers/students.dart';
 
 class _MockProfileBloc extends MockBloc<StudentProfileEvent, StudentProfileState> implements StudentProfileBloc;
@@ -321,6 +324,28 @@ void main() {
         await pumpWithForm(tester, state);
         expect(find.byKey(const Key('studentProfile.edit')), findsNothing, reason: '$state');
       }
+    });
+  });
+
+  group('Notify', () {
+    testWidgets('writes to this student once the profile is read', (tester) async {
+      when(() => bloc.state).thenReturn(const StudentProfileLoaded(_ashaProfile));
+      final opened = await pumpWithSendRoute(
+        tester,
+        home: BlocProvider<StudentProfileBloc>.value(value: bloc, child: const StudentProfileView()),
+      );
+      await tester.tap(find.byKey(const Key('studentProfile.notify')));
+      await tester.pumpAndSettle();
+      expect(opened.single, const NotifyTarget.student(id: 'p1', name: 'Asha Rao'));
+    });
+
+    testWidgets('is not offered while the profile loads', (tester) async {
+      when(() => bloc.state).thenReturn(const StudentProfileLoading());
+      await pumpWithSendRoute(
+        tester,
+        home: BlocProvider<StudentProfileBloc>.value(value: bloc, child: const StudentProfileView()),
+      );
+      expect(find.byKey(const Key('studentProfile.notify')), findsNothing);
     });
   });
 }

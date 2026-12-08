@@ -10,6 +10,12 @@ abstract final class AppRoutes {
   /// The bell's screen: the person's notices by tab (NTF-01).
   static const inbox = '/inbox';
 
+  /// The notification settings (ME-05, ME-06).
+  static const notificationSettings = '/inbox/settings';
+
+  /// One notice read in full, which takes the notice as the route's `extra`: an announcement opens it.
+  static const notice = '/inbox/notice';
+
   /// Events and holidays (EVT-01), and one of them (EVT-03), which a notice opens by its ID.
   static const events = '/events';
   static const eventPattern = '/events/:id';
@@ -21,6 +27,10 @@ abstract final class AppRoutes {
   /// One event; a notice says which child it is about with [studentId], so a parent of two reads it for that child.
   static String event(String id, {String? studentId}) =>
       '$events/${Uri.encodeComponent(id)}${studentId == null ? '' : '?studentId=${Uri.encodeQueryComponent(studentId)}'}';
+
+  /// Send Notification (ANN-01, ANN-02), and with a student or a teacher as the route's `extra` the "Notify" message of
+  /// their profile.
+  static const sendNotification = '/send-notification';
 
   /// A teacher's own staff record and documents (STF-03, STF-14), read only.
   static const ownStaffRecord = '/profile/staff-record';
