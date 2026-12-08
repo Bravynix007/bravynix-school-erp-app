@@ -35,6 +35,13 @@ void main() {
     expect(cards.single.status, ChecklistStatus.inProgress);
   });
 
+  test('reads status 2 as completed and 1 as in progress', () async {
+    final (:repository, adapter: _) = build(() => okReply(checklistJson(status: 2)));
+    expect((await repository.checklist('c1')).status, ChecklistStatus.completed);
+    final (repository: other, adapter: _) = build(() => okReply(checklistJson()));
+    expect((await other.checklist('c1')).status, ChecklistStatus.inProgress);
+  });
+
   test('reads one checklist with its points, ticked ones carrying the time', () async {
     final (:repository, :adapter) = build(() => okReply(checklistJson()));
     final read = await repository.checklist('c/1');
