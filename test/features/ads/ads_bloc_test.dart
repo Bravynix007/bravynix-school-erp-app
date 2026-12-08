@@ -100,6 +100,15 @@ void main() {
     );
 
     blocTest<AdsBloc, AdsState>(
+      'sends nothing for a second removal while one is on its way',
+      build: () => AdsBloc(ads),
+      seed: () => AdsLoaded([first, second], busy: true),
+      act: (bloc) => bloc.add(const AdRemoveConfirmed('b2')),
+      expect: () => <AdsState>[],
+      verify: (_) => verifyNever(() => ads.remove(any())),
+    );
+
+    blocTest<AdsBloc, AdsState>(
       'counts a banner that is already gone as removed',
       build: () {
         when(() => ads.remove('b1')).thenThrow(gone);
@@ -339,6 +348,20 @@ void main() {
           ),
         );
       },
+    );
+
+    blocTest<ImageImportBloc, ImageImportState>(
+      'sends nothing for a second address while one is being copied',
+      build: build,
+      seed: () => const ImageImportWorking(),
+      act: (bloc) => bloc.add(const ImageImportRequested('https://cdn.test/b.png')),
+      expect: () => <ImageImportState>[],
+      verify: (_) => verifyNever(
+        () => files.importFromUrl(
+          institutionId: any(named: 'institutionId'),
+          url: any(named: 'url'),
+        ),
+      ),
     );
 
     blocTest<ImageImportBloc, ImageImportState>(

@@ -20,7 +20,7 @@ String? adFieldError(AppLocalizations l10n, ApiFailure failure, String field) {
   if (error == null) return null;
   return switch ((field, error.code)) {
     ('endDate', 'OUT_OF_RANGE') => l10n.errorAdEndBeforeStart,
-    ('linkUrl' || 'url', 'INVALID_URL') => l10n.errorAdUrlInvalid,
+    ('linkUrl' || 'url', 'INVALID_URL' || 'INVALID_FORMAT') => l10n.errorAdUrlInvalid,
     ('imageFileId', FieldError.requiredCode) => l10n.errorAdPictureRequired,
     ('imageFileId', 'INVALID_VALUE') => l10n.errorAdPictureInvalid,
     (_, 'REFERENCE_INACTIVE') => l10n.errorReferenceInactive,

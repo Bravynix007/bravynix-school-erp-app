@@ -24,10 +24,13 @@ const maxAdTitle = 100;
 const maxAdUrl = 2048;
 const maxAdDisplayOrder = 999;
 
-/// Whether [text] is an https address the server would take (ADS-02): a host, at most 2,048 characters.
+final _whitespace = RegExp(r'\s');
+
+/// Whether [text] is an https address the server would take (ADS-02, `^https://\S+$`): a lower-case `https://`, a host,
+/// no white space, at most 2,048 characters.
 bool isHttpsAddress(String text) {
-  final uri = Uri.tryParse(text);
-  return text.length <= maxAdUrl && uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
+  if (text.length > maxAdUrl || !text.startsWith('https://') || _whitespace.hasMatch(text)) return false;
+  return Uri.tryParse(text)?.host.isNotEmpty ?? false;
 }
 
 /// A promotional banner of the Society or of one Institution (PRD 7.14).

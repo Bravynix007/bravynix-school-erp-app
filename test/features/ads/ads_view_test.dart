@@ -230,9 +230,10 @@ void main() {
     late MockAdsRepository ads;
     late MockInstitutionsRepository institutions;
     late MockFilesRepository files;
-    final today = DateTime(2026, 12, 8);
+    var today = DateTime(2026, 12, 8);
 
     setUp(() {
+      today = DateTime(2026, 12, 8);
       ads = MockAdsRepository();
       institutions = MockInstitutionsRepository();
       files = MockFilesRepository();
@@ -506,6 +507,120 @@ void main() {
       await pump(tester);
       expect(find.text('08-12-2026'), findsOneWidget);
       expect(find.text('08-01-2027'), findsOneWidget);
+    });
+
+    testWidgets('the end offered is a month on, and the last day of a shorter month', (tester) async {
+      Future<void> opensWith(DateTime day) async {
+        today = day;
+        await pump(tester);
+      }
+
+      await opensWith(DateTime(2027, 1, 31));
+      expect(find.text('28-02-2027'), findsOneWidget);
+    });
+
+    testWidgets('a picture stored for one Institution is dropped when the banner moves to another', (tester) async {
+      await pump(tester, owner: false);
+      await type(tester, 'adForm.title', 'Open day');
+      await tester.ensureVisible(find.byKey(const Key('adForm.institution')));
+      await tester.tap(find.byKey(const Key('adForm.institution')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sri Vidya High School').last);
+      await tester.pumpAndSettle();
+      await addPhoto(tester);
+      expect(find.text('Add photo'), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('adForm.institution')));
+      await tester.tap(find.byKey(const Key('adForm.institution')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lake View School').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Add photo'), findsOneWidget);
+      await save(tester);
+      expect(find.text('Add a banner picture.'), findsOneWidget);
+      verifyNever(
+        () => ads.create(
+          any(),
+          scope: any(named: 'scope'),
+          institutionId: any(named: 'institutionId'),
+        ),
+      );
+    });
+
+    testWidgets('a picture is dropped too when an Owner moves a banner from the Society to an Institution', (
+      tester,
+    ) async {
+      await pump(tester);
+      await type(tester, 'adForm.title', 'Open day');
+      await addPhoto(tester);
+      expect(find.text('Add photo'), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('adForm.scope')));
+      await tester.tap(find.text('One Institution'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('adForm.pictureWaits')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('adForm.institution')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sri Vidya High School').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Add photo'), findsOneWidget);
+      await save(tester);
+      expect(find.text('Add a banner picture.'), findsOneWidget);
+      verifyNever(
+        () => ads.create(
+          any(),
+          scope: any(named: 'scope'),
+          institutionId: any(named: 'institutionId'),
+        ),
+      );
+    });
+
+    testWidgets('Save waits while a picture is being sent or copied', (tester) async {
+      when(
+        () => files.importFromUrl(
+          institutionId: any(named: 'institutionId'),
+          url: any(named: 'url'),
+        ),
+      ).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        return const UploadedFile(id: 'f9', contentType: 'image/png', sizeBytes: 10);
+      });
+      await pump(tester);
+      await type(tester, 'adForm.title', 'Admissions open');
+      await tester.ensureVisible(find.byKey(const Key('adForm.imageLink')));
+      await type(tester, 'adForm.imageLink', 'https://cdn.test/a.png');
+      await tester.tap(find.byKey(const Key('adForm.useLink')));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('adForm.uploadingWait')), findsOneWidget);
+      await tester.tap(find.text('Save'), warnIfMissed: false);
+      await tester.pump();
+      verifyNever(
+        () => ads.create(
+          any(),
+          scope: any(named: 'scope'),
+          institutionId: any(named: 'institutionId'),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('adForm.uploadingWait')), findsNothing);
+      await save(tester);
+      verify(() => ads.create(any(), scope: EventScope.society)).called(1);
+    });
+
+    testWidgets('a link with white space, or not in lower case, is refused as the server would', (tester) async {
+      await pump(tester);
+      await tester.ensureVisible(find.byKey(const Key('adForm.imageLink')));
+      for (final bad in ['https://cdn.test/a b.png', 'HTTPS://cdn.test/a.png', 'https:///a.png']) {
+        await type(tester, 'adForm.imageLink', bad);
+        await tester.tap(find.byKey(const Key('adForm.useLink')));
+        await tester.pumpAndSettle();
+        expect(find.text('Enter an address that starts with https://'), findsOneWidget, reason: bad);
+      }
+      verifyNever(
+        () => files.importFromUrl(
+          institutionId: any(named: 'institutionId'),
+          url: any(named: 'url'),
+        ),
+      );
     });
 
     testWidgets('an Institution banner waits for an Institution before it takes a picture', (tester) async {

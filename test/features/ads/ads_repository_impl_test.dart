@@ -45,6 +45,11 @@ void main() {
     expect(banners, [banner(), banner(id: 'b2', linkUrl: null)]);
   });
 
+  test('reads a banner the server sent without canEdit as one the person may not change', () async {
+    final (:repository, adapter: _) = build(() => okReply([(bannerJson()..remove('canEdit'))]));
+    expect((await repository.banners()).single.canEdit, isFalse);
+  });
+
   test('asks for one Institution when told to', () async {
     final (:repository, :adapter) = build(() => okReply(<Object?>[]));
     await repository.banners(institutionId: 'i1');

@@ -75,7 +75,7 @@ class _AdFormViewState extends State<AdFormView> {
   late final _link = TextEditingController(text: widget.banner?.linkUrl);
   late final _order = TextEditingController(text: '${widget.banner?.displayOrder ?? 0}');
   late DateTime _start = widget.banner?.startDate ?? widget.today;
-  late DateTime _end = widget.banner?.endDate ?? DateTime(widget.today.year, widget.today.month + 1, widget.today.day);
+  late DateTime _end = widget.banner?.endDate ?? _monthAfter(widget.today);
   late AdAudience _audience = widget.banner?.audience ?? AdAudience.everyone;
   late EventScope _scope = widget.owner ? EventScope.society : EventScope.institution;
   String? _institutionId;
@@ -87,6 +87,12 @@ class _AdFormViewState extends State<AdFormView> {
 
   /// A picture is on its way, and the form waits for it.
   bool _busy = false;
+
+  /// The same day of the next month, or its last day when that month is shorter (31 January gives 28 February).
+  static DateTime _monthAfter(DateTime day) {
+    final daysInNext = DateTime(day.year, day.month + 2, 0).day;
+    return DateTime(day.year, day.month + 1, day.day < daysInNext ? day.day : daysInNext);
+  }
 
   /// The fields a refusal can name; a refusal that names anything else is said above the form.
   static const _fields = {'title', 'imageFileId', 'linkUrl', 'startDate', 'endDate', 'displayOrder', 'institutionId'};
