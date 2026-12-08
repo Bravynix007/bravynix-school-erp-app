@@ -138,6 +138,17 @@ void main() {
     expect(preferences.pushEnabled(NotificationCategory.fees), isTrue);
   });
 
+  test('an entry that does not say pushEnabled is on, as a category never changed is', () async {
+    final (:repository, adapter: _) = build(
+      () => okReply({
+        'categories': [
+          {'category': 2},
+        ],
+      }),
+    );
+    expect((await repository.preferences()).pushEnabled(NotificationCategory.diary), isTrue);
+  });
+
   test('switches one category with PUT and answers every setting', () async {
     final (:repository, :adapter) = build(
       () => okReply({

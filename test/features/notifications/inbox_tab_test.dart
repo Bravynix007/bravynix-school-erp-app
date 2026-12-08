@@ -50,6 +50,9 @@ void main() {
       isNot(contains(NotificationCategory.platformDue)),
     );
     expect(NotificationCategory.receivedBy(RoleCode.societyOwner), contains(NotificationCategory.platformDue));
+    // The follow-up reminder goes to the assigned staff member only, so an Owner is not offered it.
+    expect(NotificationCategory.receivedBy(RoleCode.societyOwner), isNot(contains(NotificationCategory.admission)));
+    expect(NotificationCategory.receivedBy(RoleCode.institutionAdmin), contains(NotificationCategory.admission));
     expect(NotificationCategory.receivedBy(null), hasLength(10));
     expect(NotificationCategory.receivedBy(null), isNot(contains(NotificationCategory.other)));
   });

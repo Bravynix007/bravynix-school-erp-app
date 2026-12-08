@@ -106,7 +106,7 @@ enum NotificationCategory {
     RoleCode.studentParent => const [attendance, diary, event, exam, fees, announcement],
     RoleCode.teacherStaff => const [event, exam, admission, announcement],
     RoleCode.institutionAdmin => const [event, fees, admission, marksSheet, announcement, aiReport],
-    RoleCode.societyOwner => const [event, fees, admission, marksSheet, announcement, aiReport, platformDue],
+    RoleCode.societyOwner => const [event, fees, marksSheet, announcement, aiReport, platformDue],
     RoleCode.superAdmin || null => [
       for (final category in values)
         if (category.isSettable) category,
