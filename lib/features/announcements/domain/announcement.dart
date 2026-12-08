@@ -75,6 +75,18 @@ class AnnouncementDraft extends Equatable {
   final String title;
   final String body;
 
+  /// The same message with the spaces around the title and text taken off, which is how it is sent: two drafts that
+  /// differ only in such spaces are one message.
+  AnnouncementDraft get trimmed => AnnouncementDraft(
+    audience: audience,
+    institutionId: institutionId,
+    sectionId: sectionId,
+    studentId: studentId,
+    staffMemberId: staffMemberId,
+    title: title.trim(),
+    body: body.trim(),
+  );
+
   @override
   List<Object?> get props => [audience, institutionId, sectionId, studentId, staffMemberId, title, body];
 }

@@ -179,6 +179,31 @@ void main() {
   );
 
   blocTest<SendNotificationBloc, SendNotificationState>(
+    'spaces added around the text after a lost answer are the same message, sent with the same key and trimmed',
+    build: () {
+      var made = 0;
+      var refused = 0;
+      when(() => announcements.send(any(), idempotencyKey: any(named: 'idempotencyKey'))).thenAnswer((_) async {
+        if (refused++ < 1) throw const ApiFailure.network();
+        return sent;
+      });
+      return build(newKey: () => 'key-${++made}');
+    },
+    seed: () => const SendNotificationEditing(SendOptions()),
+    act: (bloc) async {
+      bloc.add(const SendNotificationSubmitted(written));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(
+        const SendNotificationSubmitted(
+          AnnouncementDraft(audience: AudienceType.all, title: ' Holiday ', body: 'Closed on Friday. '),
+        ),
+      );
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (_) => verify(() => announcements.send(written, idempotencyKey: 'key-1')).called(2),
+  );
+
+  blocTest<SendNotificationBloc, SendNotificationState>(
     'a refused send keeps the form open and says why',
     build: () {
       when(

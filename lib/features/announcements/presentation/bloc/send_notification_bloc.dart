@@ -176,7 +176,7 @@ class SendNotificationBloc extends Bloc<SendNotificationEvent, SendNotificationS
 
   Future<void> _onSubmitted(SendNotificationSubmitted event, Emitter<SendNotificationState> emit) async {
     if (state case final SendNotificationEditing editing when !editing.sending) {
-      final draft = event.draft;
+      final draft = event.draft.trimmed;
       final problems = FieldProblems()
         ..requireText('title', draft.title)
         ..requireText('body', draft.body);
