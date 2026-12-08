@@ -224,6 +224,31 @@ void main() {
       expect(find.text('Completed'), findsOneWidget);
     });
 
+    testWidgets('Add point is offered below a hundred points and not at a hundred', (tester) async {
+      List<ChecklistItem> points(int count) => [
+        for (var i = 1; i <= count; i += 1) point(id: 'p$i', position: i, text: 'Point $i'),
+      ];
+      VoidCallback? onPressed() {
+        final add = find.byKey(const Key('checklist.addPoint'));
+        return tester.widget<OutlinedButton>(find.descendant(of: add, matching: find.byType(OutlinedButton))).onPressed;
+      }
+
+      Future<void> show(int count) async {
+        when(() => bloc.state).thenReturn(ChecklistShown(checklist(items: points(count))));
+        await pumpRouter(tester, home());
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('checklist.addPoint')),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+      }
+
+      await show(maxChecklistItems - 1);
+      expect(onPressed(), isNotNull);
+      await show(maxChecklistItems);
+      expect(onPressed(), isNull);
+    });
+
     testWidgets('a checklist with no points says so and has no Mark all done', (tester) async {
       when(() => bloc.state).thenReturn(ChecklistShown(checklist(items: const [])));
       await pumpRouter(tester, home());

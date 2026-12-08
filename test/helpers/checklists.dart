@@ -31,11 +31,11 @@ Checklist checklist({
   );
 }
 
-Map<String, Object?> checklistJson({String id = 'c1', bool withItems = true}) => {
+Map<String, Object?> checklistJson({String id = 'c1', bool withItems = true, int status = 1}) => {
   'id': id,
   'title': 'Sports day',
   'progress': {'done': 1, 'total': 2, 'percent': 50},
-  'status': 1,
+  'status': status,
   'createdAt': '2026-12-01T04:30:00.000Z',
   'updatedAt': '2026-12-02T04:45:00.000Z',
   if (withItems)
