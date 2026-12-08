@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/features/attendance/domain/attendance_reposi
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_repository.dart';
 import 'package:bravynix_school_erp/features/blocks/domain/blocks_repository.dart';
+import 'package:bravynix_school_erp/features/checklists/domain/checklists_repository.dart';
 import 'package:bravynix_school_erp/features/classes/domain/class_catalogue.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
 import 'package:bravynix_school_erp/features/classroom/domain/classroom.dart';
@@ -116,3 +117,5 @@ const ownerSouth = AuthContext(role: RoleCode.societyOwner, societyId: 's2', soc
 const twoRoleSession = AuthSession(person: testPerson, contexts: [ownerNorth, ownerSouth]);
 
 class MockNotesRepository extends Mock implements NotesRepository;
+
+class MockChecklistsRepository extends Mock implements ChecklistsRepository;

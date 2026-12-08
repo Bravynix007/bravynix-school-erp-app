@@ -28,6 +28,13 @@ abstract final class AppRoutes {
   static const note = '/notes/note';
   static const noteForm = '/notes/form';
 
+  /// My Checklists (CHK-01), the form that adds one (CHK-02), and one read by its ID (CHK-03). The form is registered
+  /// before [checklistPattern] so `form` is not read as an id.
+  static const checklists = '/checklists';
+  static const checklistForm = '/checklists/form';
+  static const checklistPattern = '/checklists/:id';
+  static String checklist(String id) => '$checklists/${Uri.encodeComponent(id)}';
+
   /// A teacher's own staff record and documents (STF-03, STF-14), read only.
   static const ownStaffRecord = '/profile/staff-record';
 
