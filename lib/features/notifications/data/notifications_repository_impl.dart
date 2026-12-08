@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
 import 'package:bravynix_school_erp/features/notifications/data/notification_models.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/inbox_item.dart';
+import 'package:bravynix_school_erp/features/notifications/domain/notification_preferences.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/notifications_repository.dart';
 
 class NotificationsRepositoryImpl implements NotificationsRepository {
@@ -44,5 +45,21 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
     method: HttpMethod.delete,
     query: {'tab': tab?.code},
     parse: (_) {},
+  );
+
+  @override
+  Future<NotificationPreferences> preferences() =>
+      _api.data('me/notification-preferences', parse: NotificationModels.preferences);
+
+  @override
+  Future<NotificationPreferences> setPush(NotificationCategory category, {required bool enabled}) => _api.data(
+    'me/notification-preferences',
+    method: HttpMethod.put,
+    body: {
+      'categories': [
+        {'category': category.code, 'pushEnabled': enabled},
+      ],
+    },
+    parse: NotificationModels.preferences,
   );
 }
