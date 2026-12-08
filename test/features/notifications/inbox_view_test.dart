@@ -312,6 +312,41 @@ void main() {
     });
   }
 
+  testWidgets('the Send button is for everyone but a student or a parent, and opens Send Notification', (tester) async {
+    await pump(tester, InboxLoaded(InboxTab.onlyForYou, [unread]));
+    expect(find.byKey(const Key('inbox.send')), findsNothing);
+
+    when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [unread]));
+    tester.view
+      ..physicalSize = const Size(400, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => BlocProvider<InboxBloc>.value(
+            value: bloc,
+            child: const Scaffold(body: InboxView(tabs: parentTabs, canSend: true)),
+          ),
+        ),
+        GoRoute(path: AppRoutes.sendNotification, builder: (_, _) => const Text('send')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
+    await tester.tap(find.byKey(const Key('inbox.send')));
+    await tester.pumpAndSettle();
+    expect(find.text('send'), findsOneWidget);
+  });
+
   testWidgets('shows the tabs of the role and asks for the one chosen', (tester) async {
     await pump(tester, InboxLoaded(InboxTab.onlyForYou, [unread]));
     expect(find.text('All students'), findsOneWidget);

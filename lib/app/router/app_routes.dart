@@ -28,6 +28,10 @@ abstract final class AppRoutes {
   static String event(String id, {String? studentId}) =>
       '$events/${Uri.encodeComponent(id)}${studentId == null ? '' : '?studentId=${Uri.encodeQueryComponent(studentId)}'}';
 
+  /// Send Notification (ANN-01, ANN-02), and with a student or a teacher as the route's `extra` the "Notify" message of
+  /// their profile.
+  static const sendNotification = '/send-notification';
+
   /// A teacher's own staff record and documents (STF-03, STF-14), read only.
   static const ownStaffRecord = '/profile/staff-record';
 

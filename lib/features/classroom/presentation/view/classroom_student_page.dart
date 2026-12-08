@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
 import 'package:bravynix_school_erp/core/widgets/key_value_row.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
@@ -8,6 +12,8 @@ import 'package:bravynix_school_erp/features/academic_years/domain/academic_year
 import 'package:bravynix_school_erp/features/achievements/domain/achievements_repository.dart';
 import 'package:bravynix_school_erp/features/achievements/presentation/bloc/achievements_bloc.dart';
 import 'package:bravynix_school_erp/features/achievements/presentation/view/stars_section.dart';
+import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
+    show NotifyTarget;
 import 'package:bravynix_school_erp/features/attendance/presentation/view/student_attendance_tile.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
@@ -26,6 +32,7 @@ import 'package:bravynix_school_erp/features/students/presentation/view/student_
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 /// My students → one student (STU-03, ACH-01 to ACH-03): who they are and where they sit, and their stars, which the
 /// teacher gives and takes back (their own only).
@@ -57,6 +64,20 @@ class ClassroomStudentView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return StudentFrame(
       title: l10n.studentProfileTitle,
+      actions: [
+        if (context.watch<ClassroomStudentBloc>().state case ClassroomStudentLoaded(:final entry))
+          AppIconButton(
+            key: const Key('classroomStudent.notify'),
+            icon: Icons.campaign_outlined,
+            tooltip: l10n.sendNotifyTitle(entry.student.fullName),
+            onPressed: () => unawaited(
+              context.push(
+                AppRoutes.sendNotification,
+                extra: NotifyTarget.student(id: entry.student.id, name: entry.student.fullName),
+              ),
+            ),
+          ),
+      ],
       child: BlocBuilder<ClassroomStudentBloc, ClassroomStudentState>(
         builder: (context, state) => switch (state) {
           ClassroomStudentLoading() => SkeletonCards(semanticLabel: l10n.loading, heights: const [160, 112]),

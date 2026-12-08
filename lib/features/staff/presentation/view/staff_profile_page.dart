@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/device/screen_protection.dart';
@@ -15,6 +17,8 @@ import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
+import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
+    show NotifyTarget;
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
 import 'package:bravynix_school_erp/features/documents/domain/documents_repository.dart';
@@ -104,6 +108,18 @@ class StaffProfileView extends StatelessWidget {
             onBack: () => context.pop(),
             backTooltip: l10n.back,
             actions: [
+              if (context.watch<StaffProfileBloc>().state case StaffProfileLoaded(:final profile))
+                AppIconButton(
+                  key: const Key('staffProfile.notify'),
+                  icon: Icons.campaign_outlined,
+                  tooltip: l10n.sendNotifyTitle(profile.member.fullName),
+                  onPressed: () => unawaited(
+                    context.push(
+                      AppRoutes.sendNotification,
+                      extra: NotifyTarget.staffMember(id: profile.member.id, name: profile.member.fullName),
+                    ),
+                  ),
+                ),
               if (context.select<StaffProfileBloc, bool>((bloc) => bloc.state is StaffProfileLoaded))
                 AppIconButton(
                   key: const Key('staffProfile.edit'),

@@ -14,6 +14,7 @@ import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
+import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
@@ -32,18 +33,23 @@ class InboxPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tabs = InboxTab.of(context.read<SessionBloc>().state.activeRole);
+    final role = context.read<SessionBloc>().state.activeRole;
+    final tabs = InboxTab.of(role);
     return BlocProvider(
       create: (_) => InboxBloc(getIt<NotificationsRepository>(), tabs.first)..add(InboxRequested(tabs.first)),
-      child: InboxView(tabs: tabs),
+      // Students and parents only read; everyone else may send (PRD 7.17).
+      child: InboxView(tabs: tabs, canSend: role != RoleCode.studentParent),
     );
   }
 }
 
 class InboxView extends StatelessWidget {
-  const new({required this.tabs, super.key});
+  const new({required this.tabs, this.canSend = false, super.key});
 
   final List<InboxTab> tabs;
+
+  /// Whether the Send Notification button is offered: not to a student or a parent.
+  final bool canSend;
 
   static String tabLabel(AppLocalizations l10n, InboxTab tab) => switch (tab) {
     InboxTab.onlyForYou => l10n.inboxTabOnlyForYou,
@@ -92,6 +98,13 @@ class InboxView extends StatelessWidget {
                         ? () => _confirmClear(context, bloc, tab)
                         : null,
                   ),
+                  if (canSend)
+                    IconButton(
+                      key: const Key('inbox.send'),
+                      tooltip: l10n.inboxSend,
+                      icon: const Icon(Icons.campaign_outlined),
+                      onPressed: () => unawaited(context.push(AppRoutes.sendNotification)),
+                    ),
                 ],
               ),
               Padding(
