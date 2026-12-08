@@ -20,6 +20,7 @@ import 'package:bravynix_school_erp/features/files/domain/files_repository.dart'
 import 'package:bravynix_school_erp/features/grade_bands/domain/grade_bands_repository.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/features/masters/domain/masters_repository.dart';
+import 'package:bravynix_school_erp/features/notes/domain/notes_repository.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/notifications_repository.dart';
 import 'package:bravynix_school_erp/features/platform_dues/domain/platform_dues_repository.dart';
 import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
@@ -113,3 +114,5 @@ const ownerSouth = AuthContext(role: RoleCode.societyOwner, societyId: 's2', soc
 
 /// Two roles and no active one: the role chooser shows.
 const twoRoleSession = AuthSession(person: testPerson, contexts: [ownerNorth, ownerSouth]);
+
+class MockNotesRepository extends Mock implements NotesRepository;

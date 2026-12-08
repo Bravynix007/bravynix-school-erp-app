@@ -8796,6 +8796,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This receipt is already cancelled.'**
   String get errorFeeAlreadyCancelled;
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Notes'**
+  String get notesTitle;
+
+  /// No description provided for @notesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get notesAdd;
+
+  /// No description provided for @notesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get notesEmptyTitle;
+
+  /// No description provided for @notesEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes you write are private. No one else can read them.'**
+  String get notesEmptyMessage;
+
+  /// No description provided for @notesPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get notesPinned;
+
+  /// No description provided for @noteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get noteTitle;
+
+  /// No description provided for @noteAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get noteAddTitle;
+
+  /// No description provided for @noteEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get noteEditTitle;
+
+  /// No description provided for @noteFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (optional)'**
+  String get noteFieldTitle;
+
+  /// No description provided for @noteFieldContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get noteFieldContent;
+
+  /// No description provided for @noteSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get noteSave;
+
+  /// No description provided for @noteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved'**
+  String get noteSaved;
+
+  /// No description provided for @notePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin note'**
+  String get notePin;
+
+  /// No description provided for @noteUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin note'**
+  String get noteUnpin;
+
+  /// No description provided for @noteEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get noteEdit;
+
+  /// No description provided for @noteDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get noteDelete;
+
+  /// No description provided for @noteDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this note?'**
+  String get noteDeleteTitle;
+
+  /// No description provided for @noteDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The note is deleted for good.'**
+  String get noteDeleteMessage;
+
+  /// No description provided for @noteDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get noteDeleteConfirm;
+
+  /// No description provided for @noteDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Note deleted'**
+  String get noteDeleted;
+
+  /// No description provided for @noteUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {when}'**
+  String noteUpdated(String when);
+
+  /// No description provided for @errorNoteNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This note no longer exists.'**
+  String get errorNoteNotFound;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

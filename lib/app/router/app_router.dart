@@ -40,6 +40,10 @@ import 'package:bravynix_school_erp/features/home/presentation/home_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_form_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institutions_page.dart';
+import 'package:bravynix_school_erp/features/notes/domain/note.dart';
+import 'package:bravynix_school_erp/features/notes/presentation/view/note_form_page.dart';
+import 'package:bravynix_school_erp/features/notes/presentation/view/note_page.dart';
+import 'package:bravynix_school_erp/features/notes/presentation/view/notes_page.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/view/inbox_page.dart';
 import 'package:bravynix_school_erp/features/platform_dues/presentation/view/platform_due_page.dart';
 import 'package:bravynix_school_erp/features/platform_dues/presentation/view/platform_dues_page.dart';
@@ -96,6 +100,9 @@ String? timeSlotFormRedirect(Object? extra) => extra is TimeSlotFormArgs ? null 
 /// The grade band form needs the Institution and band the list passes as `extra`; opened any other way it goes back to
 /// the list.
 String? gradeBandFormRedirect(Object? extra) => extra is GradeBandFormArgs ? null : AppRoutes.gradeBands;
+
+/// One note is read from the list, which passes it as `extra`; opened any other way it goes back to the list.
+String? noteRedirect(Object? extra) => extra is Note ? null : AppRoutes.notes;
 
 /// The fees structure form needs the Institution, filter and structure Manage Fees passes as `extra`; opened any other
 /// way it goes back to Manage Fees.
@@ -218,6 +225,16 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.ownStaffRecord,
         redirect: (_, _) => ownStaffRecordRedirect(session.state),
         builder: (_, _) => StaffOwnProfilePage(staffMemberId: session.state.teacherStaffMemberId!),
+      ),
+      GoRoute(path: AppRoutes.notes, builder: (_, _) => const NotesPage()),
+      GoRoute(
+        path: AppRoutes.note,
+        redirect: (_, state) => noteRedirect(state.extra),
+        builder: (_, state) => NotePage(note: state.extra! as Note),
+      ),
+      GoRoute(
+        path: AppRoutes.noteForm,
+        builder: (_, state) => NoteFormPage(note: state.extra is Note ? state.extra! as Note : null),
       ),
       GoRoute(path: AppRoutes.platformDues, builder: (_, _) => const PlatformDuesPage()),
       GoRoute(
