@@ -219,7 +219,7 @@ void main() {
         const ActiveChildReady(children: [diya, left], selected: left),
       );
       expect(find.byKey(const Key('home.quick.fees')), findsOneWidget);
-      for (final other in ['timetable', 'exams', 'results', 'attendance', 'diary', 'events']) {
+      for (final other in ['timetable', 'exams', 'results', 'attendance', 'diary', 'events', 'notes', 'checklists']) {
         expect(find.byKey(Key('home.quick.$other')), findsNothing, reason: other);
       }
     });
@@ -244,6 +244,16 @@ void main() {
     testWidgets("a parent's home has the diary tile, which reads their child's diary", (tester) async {
       await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
       expect(find.byKey(const Key('home.quick.diary')), findsOneWidget);
+    });
+
+    testWidgets('a parent has My Notes among the tiles', (tester) async {
+      await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
+      expect(find.byKey(const Key('home.quick.notes')), findsOneWidget);
+    });
+
+    testWidgets('a parent has My Checklists among the tiles', (tester) async {
+      await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
+      expect(find.byKey(const Key('home.quick.checklists')), findsOneWidget);
     });
 
     testWidgets('an owner sees no child panel', (tester) async {

@@ -33,6 +33,19 @@ abstract final class AppRoutes {
   static const ads = '/ads';
   static const adForm = '/ads/form';
 
+  /// My Notes (NOTE-01), one note read in full and the form that adds or changes one (NOTE-02, NOTE-03). The note and
+  /// the form take the note as the route's `extra`: no endpoint reads one note, so the list hands it over.
+  static const notes = '/notes';
+  static const note = '/notes/note';
+  static const noteForm = '/notes/form';
+
+  /// My Checklists (CHK-01), the form that adds one (CHK-02), and one read by its ID (CHK-03). The form is registered
+  /// before [checklistPattern] so `form` is not read as an id.
+  static const checklists = '/checklists';
+  static const checklistForm = '/checklists/form';
+  static const checklistPattern = '/checklists/:id';
+  static String checklist(String id) => '$checklists/${Uri.encodeComponent(id)}';
+
   /// Send Notification (ANN-01, ANN-02), and with a student or a teacher as the route's `extra` the "Notify" message of
   /// their profile.
   static const sendNotification = '/send-notification';

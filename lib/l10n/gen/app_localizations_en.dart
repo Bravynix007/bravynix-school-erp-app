@@ -5215,6 +5215,191 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorAdUrlFetchFailed => 'The picture could not be read from this address. Check it and try again.';
 
   @override
+  String get notesTitle => 'My Notes';
+
+  @override
+  String get notesAdd => 'Add note';
+
+  @override
+  String get notesEmptyTitle => 'No notes yet';
+
+  @override
+  String get notesEmptyMessage => 'Notes you write are private. No one else can read them.';
+
+  @override
+  String get notesPinned => 'Pinned';
+
+  @override
+  String get noteTitle => 'Note';
+
+  @override
+  String get noteAddTitle => 'New note';
+
+  @override
+  String get noteEditTitle => 'Edit note';
+
+  @override
+  String get noteFieldTitle => 'Title (optional)';
+
+  @override
+  String get noteFieldContent => 'Note';
+
+  @override
+  String get noteSave => 'Save';
+
+  @override
+  String get noteSaved => 'Note saved';
+
+  @override
+  String get notePin => 'Pin note';
+
+  @override
+  String get noteUnpin => 'Unpin note';
+
+  @override
+  String get noteEdit => 'Edit note';
+
+  @override
+  String get noteDelete => 'Delete note';
+
+  @override
+  String get noteDeleteTitle => 'Delete this note?';
+
+  @override
+  String get noteDeleteMessage => 'The note is deleted for good.';
+
+  @override
+  String get noteDeleteConfirm => 'Delete';
+
+  @override
+  String get noteDeleted => 'Note deleted';
+
+  @override
+  String noteUpdated(String when) {
+    return 'Updated $when';
+  }
+
+  @override
+  String get errorNoteNotFound => 'This note no longer exists.';
+
+  @override
+  String get checklistsTitle => 'My Checklists';
+
+  @override
+  String get checklistsAdd => 'Add checklist';
+
+  @override
+  String get checklistsEmptyTitle => 'No checklists yet';
+
+  @override
+  String get checklistsEmptyMessage => 'Checklists you make are private. No one else can read them.';
+
+  @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String checklistProgressLabel(String title, int done, int total) {
+    return '$title, $done of $total points done';
+  }
+
+  @override
+  String get checklistStatusCompleted => 'Completed';
+
+  @override
+  String get checklistStatusInProgress => 'In progress';
+
+  @override
+  String get checklistTitle => 'Checklist';
+
+  @override
+  String get checklistNoPoints => 'This checklist has no points.';
+
+  @override
+  String get checklistAddPoint => 'Add point';
+
+  @override
+  String get checklistAddPointTitle => 'New point';
+
+  @override
+  String get checklistAddPointMessage => 'What needs doing?';
+
+  @override
+  String get checklistPointLabel => 'Point';
+
+  @override
+  String get checklistPointTooShort => 'Write the point.';
+
+  @override
+  String get checklistPointAdd => 'Add';
+
+  @override
+  String get checklistRemovePoint => 'Remove point';
+
+  @override
+  String get checklistMarkAllDone => 'Mark all done';
+
+  @override
+  String get checklistRename => 'Rename checklist';
+
+  @override
+  String get checklistRenameMessage => 'Give the checklist a new name.';
+
+  @override
+  String get checklistNameLabel => 'Name';
+
+  @override
+  String get checklistNameTooShort => 'Write a name.';
+
+  @override
+  String get checklistRenameConfirm => 'Save';
+
+  @override
+  String get checklistDelete => 'Delete checklist';
+
+  @override
+  String get checklistDeleteTitle => 'Delete this checklist?';
+
+  @override
+  String get checklistDeleteMessage => 'The checklist and its points are deleted for good.';
+
+  @override
+  String get checklistDeleteConfirm => 'Delete';
+
+  @override
+  String get checklistDeleted => 'Checklist deleted';
+
+  @override
+  String get checklistAddTitle => 'New checklist';
+
+  @override
+  String get checklistFieldTitle => 'Title';
+
+  @override
+  String checklistPointN(int number) {
+    return 'Point $number';
+  }
+
+  @override
+  String get checklistAddAnotherPoint => 'Add another point';
+
+  @override
+  String get checklistSave => 'Save';
+
+  @override
+  String get checklistSaved => 'Checklist saved';
+
+  @override
+  String get checklistNeedsPoint => 'Add at least one point.';
+
+  @override
+  String get checklistTooManyPoints => 'A checklist holds up to 100 points.';
+
+  @override
+  String get errorChecklistNotFound => 'This checklist no longer exists.';
+
+  @override
   String get inboxSend => 'Send notification';
 
   @override
