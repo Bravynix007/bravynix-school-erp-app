@@ -83,6 +83,27 @@ void main() {
   );
 
   blocTest<SendNotificationBloc, SendNotificationState>(
+    'a teacher the answer gives no Institution still gets the form, with no sections to choose',
+    build: () {
+      when(() => announcements.audiences()).thenAnswer(
+        (_) async => const AnnouncementAudiences(
+          audienceTypes: [AudienceType.all, AudienceType.section],
+          allInstitutions: false,
+          institutionIds: [],
+          sectionIds: [],
+        ),
+      );
+      return build();
+    },
+    act: (bloc) => bloc.add(const SendNotificationStarted()),
+    expect: () => [
+      const SendNotificationLoading(),
+      const SendNotificationEditing(SendOptions(audiences: [AudienceType.all, AudienceType.section])),
+    ],
+    verify: (_) => verifyNever(() => years.years(any())),
+  );
+
+  blocTest<SendNotificationBloc, SendNotificationState>(
     'a message to one person has nothing to read',
     build: () => build(
       target: const NotifyTarget.student(id: 's1', name: 'Asha Rao'),

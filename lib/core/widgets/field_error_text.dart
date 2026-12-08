@@ -9,3 +9,9 @@ String fieldErrorText(AppLocalizations l10n, FieldError error) => switch (error.
   'INVALID_NUMBER' => l10n.errorNumberInvalid,
   _ => error.message,
 };
+
+/// What to say under [field] for the refusal [failure], or null when it does not name that field.
+String? failureFieldText(AppLocalizations l10n, ApiFailure failure, String field) {
+  final error = failure.fieldError(field);
+  return error == null ? null : fieldErrorText(l10n, error);
+}

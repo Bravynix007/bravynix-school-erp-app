@@ -141,13 +141,14 @@ class SendNotificationBloc extends Bloc<SendNotificationEvent, SendNotificationS
       ];
       if (chosen.contains(AudienceType.section)) {
         // A teacher sends to the sections they lead or teach, in their home Institution.
-        final options = await _sections.read(audiences.institutionIds.first);
+        final home = audiences.institutionIds.firstOrNull;
+        final options = home == null ? null : await _sections.read(home);
         emit(
           SendNotificationEditing(
             SendOptions(
               audiences: chosen,
               sections: [
-                for (final section in options.sections)
+                for (final section in options?.sections ?? const <SectionChoice>[])
                   if (audiences.sectionIds.contains(section.id)) section,
               ],
             ),

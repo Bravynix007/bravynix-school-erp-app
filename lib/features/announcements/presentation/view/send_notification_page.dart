@@ -5,6 +5,7 @@ import 'package:bravynix_school_erp/core/widgets/app_dropdown_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/field_error_text.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/key_value_row.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
@@ -192,7 +193,7 @@ class _SendNotificationViewState extends State<SendNotificationView> {
   Widget _form(BuildContext context, AppLocalizations l10n, SendOptions options, ApiFailure? failure) {
     final target = widget.target;
     final audience = target?.audience ?? _audienceOf(options);
-    String? error(String field) => failure == null ? null : sendFieldError(l10n, failure, field);
+    String? error(String field) => failure == null ? null : failureFieldText(l10n, failure, field);
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenMargin),
       children: [

@@ -1,5 +1,4 @@
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
-import 'package:bravynix_school_erp/core/widgets/field_error_text.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 
@@ -9,9 +8,3 @@ String sendErrorText(AppLocalizations l10n, ApiFailure failure) => switch (failu
   'AUDIENCE_NOT_ALLOWED' => l10n.errorAudienceNotAllowed,
   _ => apiErrorText(l10n, failure, notFound: l10n.errorSendNotFound),
 };
-
-/// What to say under [field], or null when the refusal does not name it.
-String? sendFieldError(AppLocalizations l10n, ApiFailure failure, String field) {
-  final error = failure.fieldError(field);
-  return error == null ? null : fieldErrorText(l10n, error);
-}
