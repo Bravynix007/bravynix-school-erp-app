@@ -5061,6 +5061,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorFeeAlreadyCancelled => 'This receipt is already cancelled.';
 
   @override
+  String get notesTitle => 'My Notes';
+
+  @override
+  String get notesAdd => 'Add note';
+
+  @override
+  String get notesEmptyTitle => 'No notes yet';
+
+  @override
+  String get notesEmptyMessage => 'Notes you write are private. No one else can read them.';
+
+  @override
+  String get notesPinned => 'Pinned';
+
+  @override
+  String get noteTitle => 'Note';
+
+  @override
+  String get noteAddTitle => 'New note';
+
+  @override
+  String get noteEditTitle => 'Edit note';
+
+  @override
+  String get noteFieldTitle => 'Title (optional)';
+
+  @override
+  String get noteFieldContent => 'Note';
+
+  @override
+  String get noteSave => 'Save';
+
+  @override
+  String get noteSaved => 'Note saved';
+
+  @override
+  String get notePin => 'Pin note';
+
+  @override
+  String get noteUnpin => 'Unpin note';
+
+  @override
+  String get noteEdit => 'Edit note';
+
+  @override
+  String get noteDelete => 'Delete note';
+
+  @override
+  String get noteDeleteTitle => 'Delete this note?';
+
+  @override
+  String get noteDeleteMessage => 'The note is deleted for good.';
+
+  @override
+  String get noteDeleteConfirm => 'Delete';
+
+  @override
+  String get noteDeleted => 'Note deleted';
+
+  @override
+  String noteUpdated(String when) {
+    return 'Updated $when';
+  }
+
+  @override
+  String get errorNoteNotFound => 'This note no longer exists.';
+
+  @override
   String get inboxSend => 'Send notification';
 
   @override

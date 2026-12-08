@@ -43,6 +43,10 @@ import 'package:bravynix_school_erp/features/home/presentation/home_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_form_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institutions_page.dart';
+import 'package:bravynix_school_erp/features/notes/domain/note.dart';
+import 'package:bravynix_school_erp/features/notes/presentation/view/note_form_page.dart';
+import 'package:bravynix_school_erp/features/notes/presentation/view/note_page.dart';
+import 'package:bravynix_school_erp/features/notes/presentation/view/notes_page.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/inbox_item.dart' show InboxItem;
 import 'package:bravynix_school_erp/features/notifications/presentation/view/inbox_page.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/view/notice_page.dart';
@@ -102,6 +106,9 @@ String? timeSlotFormRedirect(Object? extra) => extra is TimeSlotFormArgs ? null 
 /// The grade band form needs the Institution and band the list passes as `extra`; opened any other way it goes back to
 /// the list.
 String? gradeBandFormRedirect(Object? extra) => extra is GradeBandFormArgs ? null : AppRoutes.gradeBands;
+
+/// One note is read from the list, which passes it as `extra`; opened any other way it goes back to the list.
+String? noteRedirect(Object? extra) => extra is Note ? null : AppRoutes.notes;
 
 /// A notice is read from the inbox, which passes it as `extra`; opened any other way it goes back to the inbox.
 String? noticeRedirect(Object? extra) => extra is InboxItem ? null : AppRoutes.inbox;
@@ -233,6 +240,16 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.ownStaffRecord,
         redirect: (_, _) => ownStaffRecordRedirect(session.state),
         builder: (_, _) => StaffOwnProfilePage(staffMemberId: session.state.teacherStaffMemberId!),
+      ),
+      GoRoute(path: AppRoutes.notes, builder: (_, _) => const NotesPage()),
+      GoRoute(
+        path: AppRoutes.note,
+        redirect: (_, state) => noteRedirect(state.extra),
+        builder: (_, state) => NotePage(note: state.extra! as Note),
+      ),
+      GoRoute(
+        path: AppRoutes.noteForm,
+        builder: (_, state) => NoteFormPage(note: state.extra is Note ? state.extra! as Note : null),
       ),
       GoRoute(
         path: AppRoutes.sendNotification,
