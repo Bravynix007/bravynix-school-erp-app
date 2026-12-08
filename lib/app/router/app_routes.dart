@@ -165,6 +165,11 @@ abstract final class AppRoutes {
   static const students = '/school-setup/students';
   static const studentForm = '/school-setup/students/form';
 
+  /// Admission Follow Up → Manage Admissions (ADM-01), and the form that adds an enquiry or changes one, which takes the
+  /// Institution and the enquiry as the route's `extra`.
+  static const admissions = '/admissions';
+  static const enquiryForm = '/admissions/form';
+
   /// Moves a student to another section or roll number (STU-08); takes the student as the route's `extra`.
   static const studentMove = '/school-setup/students/move';
 

@@ -8796,6 +8796,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This receipt is already cancelled.'**
   String get errorFeeAlreadyCancelled;
+
+  /// No description provided for @admissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admissions'**
+  String get admissionsTitle;
+
+  /// No description provided for @admissionsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or phone'**
+  String get admissionsSearchHint;
+
+  /// No description provided for @admissionsSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get admissionsSearchClear;
+
+  /// No description provided for @admissionsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get admissionsLoadMore;
+
+  /// No description provided for @admissionsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add enquiry'**
+  String get admissionsAdd;
+
+  /// No description provided for @admissionsFilterYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get admissionsFilterYear;
+
+  /// No description provided for @admissionsFilterAnyYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get admissionsFilterAnyYear;
+
+  /// No description provided for @admissionsFiltersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens choices'**
+  String get admissionsFiltersHint;
+
+  /// No description provided for @admissionsGroupAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get admissionsGroupAll;
+
+  /// No description provided for @admissionsGroupPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get admissionsGroupPending;
+
+  /// No description provided for @admissionsGroupJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get admissionsGroupJoined;
+
+  /// No description provided for @admissionsGroupEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get admissionsGroupEnded;
+
+  /// No description provided for @admissionsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No enquiries yet'**
+  String get admissionsEmptyTitle;
+
+  /// No description provided for @admissionsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Add enquiry to record the first one.'**
+  String get admissionsEmptyMessage;
+
+  /// No description provided for @admissionsNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No enquiries match \"{query}\"'**
+  String admissionsNoMatchTitle(String query);
+
+  /// No description provided for @admissionsNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling, or search by phone number or enquiry number.'**
+  String get admissionsNoMatchMessage;
+
+  /// No description provided for @admissionsNoFilterMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No enquiries in this selection'**
+  String get admissionsNoFilterMatchTitle;
+
+  /// No description provided for @admissionsNoFilterMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another year or status.'**
+  String get admissionsNoFilterMatchMessage;
+
+  /// No description provided for @admissionsCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get admissionsCall;
+
+  /// No description provided for @admissionsWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get admissionsWhatsApp;
+
+  /// No description provided for @admissionsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get admissionsEdit;
+
+  /// No description provided for @admissionsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get admissionsDelete;
+
+  /// No description provided for @admissionsCannotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone could not open that. The number is {number}.'**
+  String admissionsCannotOpen(String number);
+
+  /// No description provided for @admissionsWhatsAppMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, we are from {institution}. This is a follow up for {name} in {className} class.'**
+  String admissionsWhatsAppMessage(String institution, String name, String className);
+
+  /// No description provided for @admissionsClassAndNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'{className} · {number}'**
+  String admissionsClassAndNumber(String className, String number);
+
+  /// No description provided for @admissionsFollowUpOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow up on {date}'**
+  String admissionsFollowUpOn(String date);
+
+  /// No description provided for @admissionsAssignedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to {name}'**
+  String admissionsAssignedTo(String name);
+
+  /// No description provided for @admissionsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this enquiry?'**
+  String get admissionsDeleteTitle;
+
+  /// No description provided for @admissionsDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will no longer be on the list.'**
+  String admissionsDeleteMessage(String name);
+
+  /// No description provided for @admissionsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get admissionsDeleteConfirm;
+
+  /// No description provided for @admissionsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiry for {name} deleted'**
+  String admissionsDeleted(String name);
+
+  /// No description provided for @enquiryStatusNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get enquiryStatusNew;
+
+  /// No description provided for @enquiryStatusFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow up'**
+  String get enquiryStatusFollowUp;
+
+  /// No description provided for @enquiryStatusVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Visited'**
+  String get enquiryStatusVisited;
+
+  /// No description provided for @enquiryStatusInterested.
+  ///
+  /// In en, this message translates to:
+  /// **'Interested'**
+  String get enquiryStatusInterested;
+
+  /// No description provided for @enquiryStatusAdmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Admitted'**
+  String get enquiryStatusAdmitted;
+
+  /// No description provided for @enquiryStatusNotInterested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not interested'**
+  String get enquiryStatusNotInterested;
+
+  /// No description provided for @enquiryStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get enquiryStatusClosed;
+
+  /// No description provided for @enquirySourceWalkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in'**
+  String get enquirySourceWalkIn;
+
+  /// No description provided for @enquirySourcePhoneCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone call'**
+  String get enquirySourcePhoneCall;
+
+  /// No description provided for @enquirySourceReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get enquirySourceReference;
+
+  /// No description provided for @enquirySourceNewspaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Newspaper'**
+  String get enquirySourceNewspaper;
+
+  /// No description provided for @enquirySourcePamphlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pamphlet'**
+  String get enquirySourcePamphlet;
+
+  /// No description provided for @enquirySourceHoarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Hoarding'**
+  String get enquirySourceHoarding;
+
+  /// No description provided for @enquirySourceWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get enquirySourceWebsite;
+
+  /// No description provided for @enquirySourceSocialMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Social media'**
+  String get enquirySourceSocialMedia;
+
+  /// No description provided for @enquirySourceOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get enquirySourceOther;
+
+  /// No description provided for @enquiryAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add enquiry'**
+  String get enquiryAddTitle;
+
+  /// No description provided for @enquiryEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit enquiry'**
+  String get enquiryEditTitle;
+
+  /// No description provided for @enquirySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get enquirySave;
+
+  /// No description provided for @enquirySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiry for {name} saved'**
+  String enquirySaved(String name);
+
+  /// No description provided for @enquirySectionQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'The child'**
+  String get enquirySectionQuick;
+
+  /// No description provided for @enquirySectionMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get enquirySectionMore;
+
+  /// No description provided for @enquirySectionParents.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents'**
+  String get enquirySectionParents;
+
+  /// No description provided for @enquirySectionFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up'**
+  String get enquirySectionFollowUp;
+
+  /// No description provided for @enquiryFieldStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Student name'**
+  String get enquiryFieldStudent;
+
+  /// No description provided for @enquiryFieldClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get enquiryFieldClass;
+
+  /// No description provided for @enquiryFieldEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get enquiryFieldEmail;
+
+  /// No description provided for @enquiryFieldFatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Father\'s name'**
+  String get enquiryFieldFatherName;
+
+  /// No description provided for @enquiryFieldMotherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother\'s name'**
+  String get enquiryFieldMotherName;
+
+  /// No description provided for @enquiryFieldFatherPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Father\'s phone'**
+  String get enquiryFieldFatherPhone;
+
+  /// No description provided for @enquiryFieldMotherPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother\'s phone'**
+  String get enquiryFieldMotherPhone;
+
+  /// No description provided for @enquiryFieldFatherOccupation.
+  ///
+  /// In en, this message translates to:
+  /// **'Father\'s occupation'**
+  String get enquiryFieldFatherOccupation;
+
+  /// No description provided for @enquiryFieldMotherOccupation.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother\'s occupation'**
+  String get enquiryFieldMotherOccupation;
+
+  /// No description provided for @enquiryFieldAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Residential address'**
+  String get enquiryFieldAddress;
+
+  /// No description provided for @enquiryFieldPreviousSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous school'**
+  String get enquiryFieldPreviousSchool;
+
+  /// No description provided for @enquiryFieldSource.
+  ///
+  /// In en, this message translates to:
+  /// **'How they heard of us'**
+  String get enquiryFieldSource;
+
+  /// No description provided for @enquiryFieldSourceDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Source details'**
+  String get enquiryFieldSourceDetail;
+
+  /// No description provided for @enquiryFieldFollowUpDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up date'**
+  String get enquiryFieldFollowUpDate;
+
+  /// No description provided for @enquiryFieldRemarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Remarks'**
+  String get enquiryFieldRemarks;
+
+  /// No description provided for @enquiryFieldAssignedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to'**
+  String get enquiryFieldAssignedTo;
+
+  /// No description provided for @enquiryUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned'**
+  String get enquiryUnassigned;
+
+  /// No description provided for @errorEnquiryNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This enquiry could not be found. It may have been deleted.'**
+  String get errorEnquiryNotFound;
+
+  /// No description provided for @errorEnquiryAlreadyConverted.
+  ///
+  /// In en, this message translates to:
+  /// **'This enquiry already became a student, so it cannot be changed.'**
+  String get errorEnquiryAlreadyConverted;
+
+  /// No description provided for @errorEnquiryFollowUpPast.
+  ///
+  /// In en, this message translates to:
+  /// **'The follow-up date cannot be in the past.'**
+  String get errorEnquiryFollowUpPast;
+
+  /// No description provided for @errorEnquiryYearNotActive.
+  ///
+  /// In en, this message translates to:
+  /// **'This school has no current academic year. Make one current in School setup.'**
+  String get errorEnquiryYearNotActive;
+
+  /// No description provided for @errorEnquiryNoClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a class to this school before adding an enquiry.'**
+  String get errorEnquiryNoClasses;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
