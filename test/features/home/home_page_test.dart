@@ -189,6 +189,11 @@ void main() {
       expect(find.byKey(const Key('home.quick.exams')), findsOneWidget);
     });
 
+    testWidgets("a parent's home has no banners tile", (tester) async {
+      await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
+      expect(find.byKey(const Key('home.quick.ads')), findsNothing);
+    });
+
     testWidgets("a parent's home has no marks to verify tile", (tester) async {
       await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
       expect(find.byKey(const Key('home.quick.marksVerify')), findsNothing);
@@ -377,6 +382,30 @@ void main() {
         );
         await tester.pumpApp(BlocProvider<SessionBloc>.value(value: session, child: const HomePage()));
         expect(find.byKey(const Key('home.quick.diary')), findsOneWidget);
+      });
+    }
+  });
+
+  group('the banners tile', () {
+    setUp(() {
+      final blocks = MockBlocksRepository();
+      when(blocks.societyBlocks).thenAnswer((_) async => []);
+      getIt.registerSingleton<BlocksRepository>(blocks);
+    });
+
+    for (final (role, shown) in [
+      (RoleCode.societyOwner, true),
+      (RoleCode.institutionAdmin, true),
+      (RoleCode.teacherStaff, false),
+    ]) {
+      testWidgets('${shown ? 'is' : 'is not'} there for ${role.name}', (tester) async {
+        final session = _MockSessionBloc();
+        final active = AuthContext(role: role, societyId: 's1', societyName: 'North Trust');
+        when(() => session.state).thenReturn(
+          SessionAuthenticated(AuthSession(person: testPerson, contexts: [active], activeContext: active)),
+        );
+        await tester.pumpApp(BlocProvider<SessionBloc>.value(value: session, child: const HomePage()));
+        expect(find.byKey(const Key('home.quick.ads')), shown ? findsOneWidget : findsNothing);
       });
     }
   });

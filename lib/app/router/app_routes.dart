@@ -22,6 +22,11 @@ abstract final class AppRoutes {
   static String event(String id, {String? studentId}) =>
       '$events/${Uri.encodeComponent(id)}${studentId == null ? '' : '?studentId=${Uri.encodeQueryComponent(studentId)}'}';
 
+  /// Advertisements (ADS-01) and the form that adds a banner (ADS-02) or, with the banner as the route's `extra`, changes
+  /// one (ADS-03).
+  static const ads = '/ads';
+  static const adForm = '/ads/form';
+
   /// A teacher's own staff record and documents (STF-03, STF-14), read only.
   static const ownStaffRecord = '/profile/staff-record';
 

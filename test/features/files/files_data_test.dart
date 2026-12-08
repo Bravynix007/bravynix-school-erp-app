@@ -83,6 +83,26 @@ void main() {
     });
   });
 
+  group('FIL-04', () {
+    test('has the server copy a picture from an address, and gives back the Ready file', () async {
+      final (:repository, :adapter) = build(api: (_) async => okReply(confirmedJson(id: 'f9'), status: 201));
+      final file = await repository.importFromUrl(institutionId: 'i1', url: 'https://cdn.test/a.png');
+      expect(file.id, 'f9');
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.uri.path, '/v1/files/import-from-url');
+      expect(request.data, {'institutionId': 'i1', 'url': 'https://cdn.test/a.png'});
+    });
+
+    test('says why when the address is not allowed', () async {
+      final (:repository, adapter: _) = build(api: (_) async => errorReply(422, 'URL_NOT_ALLOWED'));
+      await expectLater(
+        repository.importFromUrl(institutionId: 'i1', url: 'https://10.0.0.1/a.png'),
+        throwsA(isA<ApiFailure>().having((failure) => failure.code, 'code', 'URL_NOT_ALLOWED')),
+      );
+    });
+  });
+
   group('models', () {
     test('read the ticket of FIL-01 and the file of FIL-02, ignoring what they do not show', () {
       final grant = FileModels.grant(grantJson());

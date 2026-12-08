@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/achievements/domain/achievements_repository.dart';
+import 'package:bravynix_school_erp/features/ads/domain/ads_repository.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_repository.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_repository.dart';
@@ -75,6 +76,8 @@ class MockDocumentsRepository extends Mock implements DocumentsRepository;
 class MockFileOpening extends Mock implements FileOpening;
 
 class MockFilesRepository extends Mock implements FilesRepository;
+
+class MockAdsRepository extends Mock implements AdsRepository;
 
 class MockInstitutionsRepository extends Mock implements InstitutionsRepository;
 
