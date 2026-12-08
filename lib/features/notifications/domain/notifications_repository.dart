@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/inbox_item.dart';
+import 'package:bravynix_school_erp/features/notifications/domain/notification_preferences.dart';
 
 /// The person's inbox (API design 10.4h). Methods throw [ApiFailure]. Every context sees its own notices, and a block
 /// does not stop it.
@@ -18,4 +19,10 @@ abstract class NotificationsRepository {
 
   /// NTF-05: deletes the person's own notices of [tab], or of every tab when none is named.
   Future<void> clear({InboxTab? tab});
+
+  /// ME-05: which categories send a push to the person.
+  Future<NotificationPreferences> preferences();
+
+  /// ME-06: switches the push of one [category] on or off, and answers all of them as ME-05 does.
+  Future<NotificationPreferences> setPush(NotificationCategory category, {required bool enabled});
 }

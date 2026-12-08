@@ -6,6 +6,9 @@ import 'package:bravynix_school_erp/features/academic_years/presentation/view/ac
 import 'package:bravynix_school_erp/features/ads/domain/ad_banner.dart';
 import 'package:bravynix_school_erp/features/ads/presentation/view/ad_form_page.dart';
 import 'package:bravynix_school_erp/features/ads/presentation/view/ads_page.dart';
+import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
+    show NotifyTarget;
+import 'package:bravynix_school_erp/features/announcements/presentation/view/send_notification_page.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_calendar_page.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_page.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/view/login_page.dart';
@@ -43,7 +46,10 @@ import 'package:bravynix_school_erp/features/home/presentation/home_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_form_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institutions_page.dart';
+import 'package:bravynix_school_erp/features/notifications/domain/inbox_item.dart' show InboxItem;
 import 'package:bravynix_school_erp/features/notifications/presentation/view/inbox_page.dart';
+import 'package:bravynix_school_erp/features/notifications/presentation/view/notice_page.dart';
+import 'package:bravynix_school_erp/features/notifications/presentation/view/notification_settings_page.dart';
 import 'package:bravynix_school_erp/features/platform_dues/presentation/view/platform_due_page.dart';
 import 'package:bravynix_school_erp/features/platform_dues/presentation/view/platform_dues_page.dart';
 import 'package:bravynix_school_erp/features/profile/presentation/profile_page.dart';
@@ -99,6 +105,9 @@ String? timeSlotFormRedirect(Object? extra) => extra is TimeSlotFormArgs ? null 
 /// The grade band form needs the Institution and band the list passes as `extra`; opened any other way it goes back to
 /// the list.
 String? gradeBandFormRedirect(Object? extra) => extra is GradeBandFormArgs ? null : AppRoutes.gradeBands;
+
+/// A notice is read from the inbox, which passes it as `extra`; opened any other way it goes back to the inbox.
+String? noticeRedirect(Object? extra) => extra is InboxItem ? null : AppRoutes.inbox;
 
 /// The fees structure form needs the Institution, filter and structure Manage Fees passes as `extra`; opened any other
 /// way it goes back to Manage Fees.
@@ -206,6 +215,12 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
       GoRoute(path: AppRoutes.chooseRole, builder: (_, _) => const RoleChooserPage()),
       GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfilePage()),
       GoRoute(path: AppRoutes.inbox, builder: (_, _) => const InboxPage()),
+      GoRoute(path: AppRoutes.notificationSettings, builder: (_, _) => const NotificationSettingsPage()),
+      GoRoute(
+        path: AppRoutes.notice,
+        redirect: (_, state) => noticeRedirect(state.extra),
+        builder: (_, state) => NoticePage(item: state.extra! as InboxItem),
+      ),
       GoRoute(path: AppRoutes.events, builder: (_, _) => const EventsPage()),
       GoRoute(
         path: AppRoutes.eventForm,
@@ -226,6 +241,11 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
       GoRoute(
         path: AppRoutes.adForm,
         builder: (_, state) => AdFormPage(banner: state.extra is AdBanner ? state.extra! as AdBanner : null),
+      ),
+      GoRoute(
+        path: AppRoutes.sendNotification,
+        builder: (_, state) =>
+            SendNotificationPage(target: state.extra is NotifyTarget ? state.extra! as NotifyTarget : null),
       ),
       GoRoute(path: AppRoutes.platformDues, builder: (_, _) => const PlatformDuesPage()),
       GoRoute(

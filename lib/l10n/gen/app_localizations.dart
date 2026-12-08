@@ -493,6 +493,150 @@ abstract class AppLocalizations {
   /// **'Unread'**
   String get inboxUnread;
 
+  /// No description provided for @noticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get noticeTitle;
+
+  /// No description provided for @inboxSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get inboxSettings;
+
+  /// No description provided for @notificationSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notificationSettingsTitle;
+
+  /// No description provided for @notificationSettingsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which notifications reach your phone. One you switch off still appears in your list, it just does not send an alert.'**
+  String get notificationSettingsIntro;
+
+  /// No description provided for @notificationCategoryAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get notificationCategoryAttendance;
+
+  /// No description provided for @notificationCategoryAttendanceDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'When your child is marked absent'**
+  String get notificationCategoryAttendanceDetail;
+
+  /// No description provided for @notificationCategoryDiary.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary'**
+  String get notificationCategoryDiary;
+
+  /// No description provided for @notificationCategoryDiaryDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'New diary entries for your child'**
+  String get notificationCategoryDiaryDetail;
+
+  /// No description provided for @notificationCategoryEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Events and holidays'**
+  String get notificationCategoryEvent;
+
+  /// No description provided for @notificationCategoryEventDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'New or changed events and holidays'**
+  String get notificationCategoryEventDetail;
+
+  /// No description provided for @notificationCategoryExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam datesheets and results'**
+  String get notificationCategoryExam;
+
+  /// No description provided for @notificationCategoryExamDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Datesheets, changes to them and published results'**
+  String get notificationCategoryExamDetail;
+
+  /// No description provided for @notificationCategoryFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get notificationCategoryFees;
+
+  /// No description provided for @notificationCategoryFeesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders, payments and overdue fees'**
+  String get notificationCategoryFeesDetail;
+
+  /// No description provided for @notificationCategoryAdmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission follow-ups'**
+  String get notificationCategoryAdmission;
+
+  /// No description provided for @notificationCategoryAdmissionDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiries you are to follow up today'**
+  String get notificationCategoryAdmissionDetail;
+
+  /// No description provided for @notificationCategoryMarksSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks sheets'**
+  String get notificationCategoryMarksSheet;
+
+  /// No description provided for @notificationCategoryMarksSheetDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks submitted or changed by teachers'**
+  String get notificationCategoryMarksSheetDetail;
+
+  /// No description provided for @notificationCategoryAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get notificationCategoryAnnouncement;
+
+  /// No description provided for @notificationCategoryAnnouncementDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages sent by your school'**
+  String get notificationCategoryAnnouncementDetail;
+
+  /// No description provided for @notificationCategoryAiReport.
+  ///
+  /// In en, this message translates to:
+  /// **'AI reports'**
+  String get notificationCategoryAiReport;
+
+  /// No description provided for @notificationCategoryAiReportDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'A new AI report for your school'**
+  String get notificationCategoryAiReportDetail;
+
+  /// No description provided for @notificationCategoryPlatformDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform dues'**
+  String get notificationCategoryPlatformDue;
+
+  /// No description provided for @notificationCategoryPlatformDueDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'When BravyNix raises a due for your Society'**
+  String get notificationCategoryPlatformDueDetail;
+
   /// No description provided for @inboxFrom.
   ///
   /// In en, this message translates to:
@@ -9090,6 +9234,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The picture could not be read from this address. Check it and try again.'**
   String get errorAdUrlFetchFailed;
+
+  /// No description provided for @inboxSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send notification'**
+  String get inboxSend;
+
+  /// No description provided for @sendNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send notification'**
+  String get sendNotificationTitle;
+
+  /// No description provided for @sendNotifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify {name}'**
+  String sendNotifyTitle(String name);
+
+  /// No description provided for @sendTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to'**
+  String get sendTo;
+
+  /// No description provided for @sendToHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who gets it'**
+  String get sendToHint;
+
+  /// No description provided for @sendToPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get sendToPerson;
+
+  /// No description provided for @sendAudienceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get sendAudienceAll;
+
+  /// No description provided for @sendAudienceTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Only teachers'**
+  String get sendAudienceTeachers;
+
+  /// No description provided for @sendAudienceStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Only students and parents'**
+  String get sendAudienceStudents;
+
+  /// No description provided for @sendAudienceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Students of one section'**
+  String get sendAudienceSection;
+
+  /// No description provided for @sendInstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Institution'**
+  String get sendInstitution;
+
+  /// No description provided for @sendAllInstitutions.
+  ///
+  /// In en, this message translates to:
+  /// **'All my institutions'**
+  String get sendAllInstitutions;
+
+  /// No description provided for @sendSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get sendSection;
+
+  /// No description provided for @sendSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a section'**
+  String get sendSectionHint;
+
+  /// No description provided for @sendNoSections.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no section to send to.'**
+  String get sendNoSections;
+
+  /// No description provided for @sendNoAudiences.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot send notifications.'**
+  String get sendNoAudiences;
+
+  /// No description provided for @sendFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get sendFieldTitle;
+
+  /// No description provided for @sendFieldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get sendFieldBody;
+
+  /// No description provided for @sendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendAction;
+
+  /// No description provided for @sendSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Sent, but there was nobody to tell.} =1{Sent to 1 person.} other{Sent to {count} people.}}'**
+  String sendSent(int count);
+
+  /// No description provided for @errorAudienceNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t send to this audience.'**
+  String get errorAudienceNotAllowed;
+
+  /// No description provided for @errorSendNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That section or person is no longer available.'**
+  String get errorSendNotFound;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

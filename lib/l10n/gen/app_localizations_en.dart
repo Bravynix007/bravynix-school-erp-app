@@ -250,6 +250,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxUnread => 'Unread';
 
   @override
+  String get noticeTitle => 'Notification';
+
+  @override
+  String get inboxSettings => 'Notification settings';
+
+  @override
+  String get notificationSettingsTitle => 'Notification settings';
+
+  @override
+  String get notificationSettingsIntro =>
+      'Choose which notifications reach your phone. One you switch off still appears in your list, it just does not send an alert.';
+
+  @override
+  String get notificationCategoryAttendance => 'Attendance';
+
+  @override
+  String get notificationCategoryAttendanceDetail => 'When your child is marked absent';
+
+  @override
+  String get notificationCategoryDiary => 'Diary';
+
+  @override
+  String get notificationCategoryDiaryDetail => 'New diary entries for your child';
+
+  @override
+  String get notificationCategoryEvent => 'Events and holidays';
+
+  @override
+  String get notificationCategoryEventDetail => 'New or changed events and holidays';
+
+  @override
+  String get notificationCategoryExam => 'Exam datesheets and results';
+
+  @override
+  String get notificationCategoryExamDetail => 'Datesheets, changes to them and published results';
+
+  @override
+  String get notificationCategoryFees => 'Fees';
+
+  @override
+  String get notificationCategoryFeesDetail => 'Reminders, payments and overdue fees';
+
+  @override
+  String get notificationCategoryAdmission => 'Admission follow-ups';
+
+  @override
+  String get notificationCategoryAdmissionDetail => 'Enquiries you are to follow up today';
+
+  @override
+  String get notificationCategoryMarksSheet => 'Marks sheets';
+
+  @override
+  String get notificationCategoryMarksSheetDetail => 'Marks submitted or changed by teachers';
+
+  @override
+  String get notificationCategoryAnnouncement => 'Announcements';
+
+  @override
+  String get notificationCategoryAnnouncementDetail => 'Messages sent by your school';
+
+  @override
+  String get notificationCategoryAiReport => 'AI reports';
+
+  @override
+  String get notificationCategoryAiReportDetail => 'A new AI report for your school';
+
+  @override
+  String get notificationCategoryPlatformDue => 'Platform dues';
+
+  @override
+  String get notificationCategoryPlatformDueDetail => 'When BravyNix raises a due for your Society';
+
+  @override
   String inboxFrom(String sender, String when) {
     return 'From: $sender · $when';
   }
@@ -5140,4 +5213,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorAdUrlFetchFailed => 'The picture could not be read from this address. Check it and try again.';
+
+  @override
+  String get inboxSend => 'Send notification';
+
+  @override
+  String get sendNotificationTitle => 'Send notification';
+
+  @override
+  String sendNotifyTitle(String name) {
+    return 'Notify $name';
+  }
+
+  @override
+  String get sendTo => 'Send to';
+
+  @override
+  String get sendToHint => 'Choose who gets it';
+
+  @override
+  String get sendToPerson => 'To';
+
+  @override
+  String get sendAudienceAll => 'Everyone';
+
+  @override
+  String get sendAudienceTeachers => 'Only teachers';
+
+  @override
+  String get sendAudienceStudents => 'Only students and parents';
+
+  @override
+  String get sendAudienceSection => 'Students of one section';
+
+  @override
+  String get sendInstitution => 'Institution';
+
+  @override
+  String get sendAllInstitutions => 'All my institutions';
+
+  @override
+  String get sendSection => 'Section';
+
+  @override
+  String get sendSectionHint => 'Choose a section';
+
+  @override
+  String get sendNoSections => 'You have no section to send to.';
+
+  @override
+  String get sendNoAudiences => 'You cannot send notifications.';
+
+  @override
+  String get sendFieldTitle => 'Title';
+
+  @override
+  String get sendFieldBody => 'Description';
+
+  @override
+  String get sendAction => 'Send';
+
+  @override
+  String sendSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sent to $count people.',
+      one: 'Sent to 1 person.',
+      zero: 'Sent, but there was nobody to tell.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorAudienceNotAllowed => 'You can\'t send to this audience.';
+
+  @override
+  String get errorSendNotFound => 'That section or person is no longer available.';
 }

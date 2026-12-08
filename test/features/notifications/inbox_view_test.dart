@@ -1,11 +1,14 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/inbox_item.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/bloc/inbox_bloc.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/view/inbox_page.dart';
+import 'package:bravynix_school_erp/features/notifications/presentation/view/notice_page.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -163,6 +166,99 @@ void main() {
     expect(find.text('results'), findsOneWidget);
   });
 
+  group('a notice of Phase 8', () {
+    final store = InMemoryInstitutionChoiceStore();
+    final due = inboxItem(
+      id: 'p1',
+      title: 'New platform due',
+      category: NotificationCategory.platformDue,
+      target: const NotificationTarget(type: NotificationTargetType.platformDue, id: 'due1'),
+    );
+    final overdue = inboxItem(
+      id: 'p2',
+      title: 'Fees overdue',
+      category: NotificationCategory.fees,
+      target: const NotificationTarget(type: NotificationTargetType.institutionFees, id: 'ins9'),
+    );
+    final announcement = inboxItem(
+      id: 'p3',
+      title: 'School closed on Friday',
+      body: 'The school stays closed on Friday for the holiday.',
+      category: NotificationCategory.announcement,
+      target: const NotificationTarget(type: NotificationTargetType.announcement, id: 'ann1'),
+    );
+
+    setUp(() => getIt.registerSingleton<InstitutionChoiceStore>(store));
+    tearDown(getIt.reset);
+
+    Future<void> pumpRouter(WidgetTester tester) async {
+      when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [due, overdue, announcement]));
+      tester.view
+        ..physicalSize = const Size(400, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider<InboxBloc>.value(
+              value: bloc,
+              child: const Scaffold(body: InboxView(tabs: parentTabs)),
+            ),
+          ),
+          GoRoute(path: AppRoutes.platformDuePattern, builder: (_, state) => Text('due ${state.pathParameters['id']}')),
+          GoRoute(path: AppRoutes.fees, builder: (_, _) => const Text('manage fees')),
+          GoRoute(
+            path: AppRoutes.notice,
+            builder: (_, state) => NoticePage(item: state.extra! as InboxItem),
+          ),
+          GoRoute(path: AppRoutes.notificationSettings, builder: (_, _) => const Text('settings')),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      );
+    }
+
+    testWidgets('a platform due opens that due', (tester) async {
+      await pumpRouter(tester);
+      await tester.tap(find.byKey(const ValueKey('inbox.item.p1')));
+      await tester.pumpAndSettle();
+      expect(find.text('due due1'), findsOneWidget);
+    });
+
+    testWidgets('the weekly overdue list opens Manage Fees of the Institution it names', (tester) async {
+      await pumpRouter(tester);
+      await tester.tap(find.byKey(const ValueKey('inbox.item.p2')));
+      await tester.pumpAndSettle();
+      expect(find.text('manage fees'), findsOneWidget);
+      // Manage Fees opens on the Institution last worked in, which the notice has just made this one.
+      expect(await store.read(), 'ins9');
+    });
+
+    testWidgets('an announcement opens the notice in full', (tester) async {
+      await pumpRouter(tester);
+      await tester.tap(find.byKey(const ValueKey('inbox.item.p3')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('notice.title')), findsOneWidget);
+      expect(find.text('The school stays closed on Friday for the holiday.'), findsOneWidget);
+      expect(find.text('From: Green Valley School · 17-11-2026 10:15'), findsOneWidget);
+    });
+
+    testWidgets('the gear opens the notification settings', (tester) async {
+      await pumpRouter(tester);
+      await tester.tap(find.byKey(const Key('inbox.settings')));
+      await tester.pumpAndSettle();
+      expect(find.text('settings'), findsOneWidget);
+    });
+  });
+
   for (final (name, type, id) in [
     ('a fee reminder', NotificationTargetType.feeAccount, 'fa1'),
     ('a payment recorded', NotificationTargetType.receipt, 'fr1'),
@@ -215,6 +311,41 @@ void main() {
       verify(() => children.add(const ActiveChildChosen('s1'))).called(1);
     });
   }
+
+  testWidgets('the Send button is for everyone but a student or a parent, and opens Send Notification', (tester) async {
+    await pump(tester, InboxLoaded(InboxTab.onlyForYou, [unread]));
+    expect(find.byKey(const Key('inbox.send')), findsNothing);
+
+    when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [unread]));
+    tester.view
+      ..physicalSize = const Size(400, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => BlocProvider<InboxBloc>.value(
+            value: bloc,
+            child: const Scaffold(body: InboxView(tabs: parentTabs, canSend: true)),
+          ),
+        ),
+        GoRoute(path: AppRoutes.sendNotification, builder: (_, _) => const Text('send')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
+    await tester.tap(find.byKey(const Key('inbox.send')));
+    await tester.pumpAndSettle();
+    expect(find.text('send'), findsOneWidget);
+  });
 
   testWidgets('shows the tabs of the role and asks for the one chosen', (tester) async {
     await pump(tester, InboxLoaded(InboxTab.onlyForYou, [unread]));
