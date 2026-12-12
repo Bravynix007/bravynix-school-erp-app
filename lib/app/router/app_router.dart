@@ -5,6 +5,9 @@ import 'package:bravynix_school_erp/features/academic_years/presentation/view/ac
 import 'package:bravynix_school_erp/features/academic_years/presentation/view/academic_years_page.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiries_page.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_form_page.dart';
+import 'package:bravynix_school_erp/features/ads/domain/ad_banner.dart';
+import 'package:bravynix_school_erp/features/ads/presentation/view/ad_form_page.dart';
+import 'package:bravynix_school_erp/features/ads/presentation/view/ads_page.dart';
 import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
     show NotifyTarget;
 import 'package:bravynix_school_erp/features/announcements/presentation/view/send_notification_page.dart';
@@ -248,6 +251,11 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.ownStaffRecord,
         redirect: (_, _) => ownStaffRecordRedirect(session.state),
         builder: (_, _) => StaffOwnProfilePage(staffMemberId: session.state.teacherStaffMemberId!),
+      ),
+      GoRoute(path: AppRoutes.ads, builder: (_, _) => const AdsPage()),
+      GoRoute(
+        path: AppRoutes.adForm,
+        builder: (_, state) => AdFormPage(banner: state.extra is AdBanner ? state.extra! as AdBanner : null),
       ),
       GoRoute(path: AppRoutes.notes, builder: (_, _) => const NotesPage()),
       GoRoute(

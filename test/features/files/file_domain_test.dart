@@ -21,6 +21,7 @@ void main() {
           'staffDocument': 6,
           'paymentProof': 7,
           'eventImage': 10,
+          'adBanner': 11,
           'importCsv': 12,
         },
       );
@@ -41,6 +42,7 @@ void main() {
           FilePurpose.studentPhoto,
           FilePurpose.staffPhoto,
           FilePurpose.eventImage,
+          FilePurpose.adBanner,
         ],
       );
     });
