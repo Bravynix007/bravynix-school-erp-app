@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/features/academic_years/presentation/view/academic_year_form_page.dart';
 import 'package:bravynix_school_erp/features/academic_years/presentation/view/academic_years_page.dart';
+import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiries_page.dart';
+import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_form_page.dart';
 import 'package:bravynix_school_erp/features/ads/domain/ad_banner.dart';
 import 'package:bravynix_school_erp/features/ads/presentation/view/ad_form_page.dart';
 import 'package:bravynix_school_erp/features/ads/presentation/view/ads_page.dart';
@@ -175,6 +177,9 @@ String? subjectFormRedirect(Object? extra) => extra is SubjectFormArgs ? null : 
 
 /// The student form needs the Institution the screen behind it hands over.
 String? studentFormRedirect(Object? extra) => extra is StudentFormArgs ? null : AppRoutes.students;
+
+/// The enquiry form needs the Institution to add to; opened without it, it goes back to the list.
+String? enquiryFormRedirect(Object? extra) => extra is EnquiryFormArgs ? null : AppRoutes.admissions;
 
 /// A student's attendance needs the student the profile hands over.
 String? studentAttendanceRedirect(Object? extra) => extra is StudentAttendanceArgs ? null : AppRoutes.home;
@@ -426,6 +431,12 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
       GoRoute(
         path: AppRoutes.staffMemberPattern,
         builder: (_, state) => StaffProfilePage(id: state.pathParameters['id']!),
+      ),
+      GoRoute(path: AppRoutes.admissions, builder: (_, _) => const EnquiriesPage()),
+      GoRoute(
+        path: AppRoutes.enquiryForm,
+        redirect: (_, state) => enquiryFormRedirect(state.extra),
+        builder: (_, state) => EnquiryFormPage(args: state.extra! as EnquiryFormArgs),
       ),
       GoRoute(path: AppRoutes.students, builder: (_, _) => const StudentsPage()),
       GoRoute(

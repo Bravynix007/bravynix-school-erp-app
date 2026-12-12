@@ -112,6 +112,14 @@ class HomePage extends StatelessWidget {
                     label: l10n.marksVerifyTitle,
                     onTap: () => context.push(AppRoutes.marksVerify),
                   ),
+                // An Owner or an Admin follows up the enquiries of parents who may join (PRD 7.13).
+                if (active?.role == RoleCode.societyOwner || active?.role == RoleCode.institutionAdmin)
+                  QuickAccessTile(
+                    key: const Key('home.quick.admissions'),
+                    icon: Icons.how_to_reg_outlined,
+                    label: l10n.admissionsTitle,
+                    onTap: () => context.push(AppRoutes.admissions),
+                  ),
                 // An Owner, an Admin or a teacher takes registers; a parent reads their child's calendar.
                 if (active != null)
                   QuickAccessTile(

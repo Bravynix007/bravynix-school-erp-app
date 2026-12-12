@@ -5061,6 +5061,255 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorFeeAlreadyCancelled => 'This receipt is already cancelled.';
 
   @override
+  String get admissionsTitle => 'Admissions';
+
+  @override
+  String get admissionsSearchHint => 'Search name or phone';
+
+  @override
+  String get admissionsSearchClear => 'Clear search';
+
+  @override
+  String get admissionsLoadMore => 'Load more';
+
+  @override
+  String get admissionsAdd => 'Add enquiry';
+
+  @override
+  String get admissionsFilterYear => 'Year';
+
+  @override
+  String get admissionsFilterAnyYear => 'Every year';
+
+  @override
+  String get admissionsFiltersHint => 'Opens choices';
+
+  @override
+  String get admissionsGroupAll => 'All';
+
+  @override
+  String get admissionsGroupPending => 'Pending';
+
+  @override
+  String get admissionsGroupJoined => 'Joined';
+
+  @override
+  String get admissionsGroupEnded => 'Closed';
+
+  @override
+  String get admissionsEmptyTitle => 'No enquiries yet';
+
+  @override
+  String get admissionsEmptyMessage => 'Tap Add enquiry to record the first one.';
+
+  @override
+  String admissionsNoMatchTitle(String query) {
+    return 'No enquiries match \"$query\"';
+  }
+
+  @override
+  String get admissionsNoMatchMessage => 'Check the spelling, or search by phone number or enquiry number.';
+
+  @override
+  String get admissionsNoFilterMatchTitle => 'No enquiries in this selection';
+
+  @override
+  String get admissionsNoFilterMatchMessage => 'Try another year or status.';
+
+  @override
+  String get admissionsCall => 'Call';
+
+  @override
+  String get admissionsWhatsApp => 'WhatsApp';
+
+  @override
+  String get admissionsEdit => 'Edit';
+
+  @override
+  String get admissionsDelete => 'Delete';
+
+  @override
+  String admissionsCannotOpen(String number) {
+    return 'This phone could not open that. The number is $number.';
+  }
+
+  @override
+  String admissionsWhatsAppMessage(String institution, String name, String className) {
+    return 'Hello, we are from $institution. This is a follow up for $name in $className class.';
+  }
+
+  @override
+  String admissionsClassAndNumber(String className, String number) {
+    return '$className · $number';
+  }
+
+  @override
+  String admissionsFollowUpOn(String date) {
+    return 'Follow up on $date';
+  }
+
+  @override
+  String admissionsAssignedTo(String name) {
+    return 'Assigned to $name';
+  }
+
+  @override
+  String get admissionsDeleteTitle => 'Delete this enquiry?';
+
+  @override
+  String admissionsDeleteMessage(String name) {
+    return '$name will no longer be on the list.';
+  }
+
+  @override
+  String get admissionsDeleteConfirm => 'Delete';
+
+  @override
+  String admissionsDeleted(String name) {
+    return 'Enquiry for $name deleted';
+  }
+
+  @override
+  String get enquiryStatusNew => 'New';
+
+  @override
+  String get enquiryStatusFollowUp => 'Follow up';
+
+  @override
+  String get enquiryStatusVisited => 'Visited';
+
+  @override
+  String get enquiryStatusInterested => 'Interested';
+
+  @override
+  String get enquiryStatusAdmitted => 'Admitted';
+
+  @override
+  String get enquiryStatusNotInterested => 'Not interested';
+
+  @override
+  String get enquiryStatusClosed => 'Closed';
+
+  @override
+  String get enquirySourceWalkIn => 'Walk-in';
+
+  @override
+  String get enquirySourcePhoneCall => 'Phone call';
+
+  @override
+  String get enquirySourceReference => 'Reference';
+
+  @override
+  String get enquirySourceNewspaper => 'Newspaper';
+
+  @override
+  String get enquirySourcePamphlet => 'Pamphlet';
+
+  @override
+  String get enquirySourceHoarding => 'Hoarding';
+
+  @override
+  String get enquirySourceWebsite => 'Website';
+
+  @override
+  String get enquirySourceSocialMedia => 'Social media';
+
+  @override
+  String get enquirySourceOther => 'Other';
+
+  @override
+  String get enquiryAddTitle => 'Add enquiry';
+
+  @override
+  String get enquiryEditTitle => 'Edit enquiry';
+
+  @override
+  String get enquirySave => 'Save';
+
+  @override
+  String enquirySaved(String name) {
+    return 'Enquiry for $name saved';
+  }
+
+  @override
+  String get enquirySectionQuick => 'The child';
+
+  @override
+  String get enquirySectionMore => 'More details';
+
+  @override
+  String get enquirySectionParents => 'Parents';
+
+  @override
+  String get enquirySectionFollowUp => 'Follow-up';
+
+  @override
+  String get enquiryFieldStudent => 'Student name';
+
+  @override
+  String get enquiryFieldClass => 'Class';
+
+  @override
+  String get enquiryFieldEmail => 'Email';
+
+  @override
+  String get enquiryFieldFatherName => 'Father\'s name';
+
+  @override
+  String get enquiryFieldMotherName => 'Mother\'s name';
+
+  @override
+  String get enquiryFieldFatherPhone => 'Father\'s phone';
+
+  @override
+  String get enquiryFieldMotherPhone => 'Mother\'s phone';
+
+  @override
+  String get enquiryFieldFatherOccupation => 'Father\'s occupation';
+
+  @override
+  String get enquiryFieldMotherOccupation => 'Mother\'s occupation';
+
+  @override
+  String get enquiryFieldAddress => 'Residential address';
+
+  @override
+  String get enquiryFieldPreviousSchool => 'Previous school';
+
+  @override
+  String get enquiryFieldSource => 'How they heard of us';
+
+  @override
+  String get enquiryFieldSourceDetail => 'Source details';
+
+  @override
+  String get enquiryFieldFollowUpDate => 'Follow-up date';
+
+  @override
+  String get enquiryFieldRemarks => 'Remarks';
+
+  @override
+  String get enquiryFieldAssignedTo => 'Assigned to';
+
+  @override
+  String get enquiryUnassigned => 'Not assigned';
+
+  @override
+  String get errorEnquiryNotFound => 'This enquiry could not be found. It may have been deleted.';
+
+  @override
+  String get errorEnquiryAlreadyConverted => 'This enquiry already became a student, so it cannot be changed.';
+
+  @override
+  String get errorEnquiryFollowUpPast => 'The follow-up date cannot be in the past.';
+
+  @override
+  String get errorEnquiryYearNotActive => 'This school has no current academic year. Make one current in School setup.';
+
+  @override
+  String get errorEnquiryNoClasses => 'Add a class to this school before adding an enquiry.';
+
+  @override
   String get adsManageTitle => 'Ads management';
 
   @override

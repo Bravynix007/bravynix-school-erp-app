@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/achievements/domain/achievements_repository.dart';
+import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
 import 'package:bravynix_school_erp/features/ads/domain/ads_repository.dart';
 import 'package:bravynix_school_erp/features/announcements/domain/announcements_repository.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_repository.dart';
@@ -39,6 +40,8 @@ import 'package:mocktail/mocktail.dart';
 class MockAnnouncementsRepository extends Mock implements AnnouncementsRepository;
 
 class MockAcademicYearsRepository extends Mock implements AcademicYearsRepository;
+
+class MockAdmissionsRepository extends Mock implements AdmissionsRepository;
 
 class MockTimeSlotsRepository extends Mock implements TimeSlotsRepository;
 

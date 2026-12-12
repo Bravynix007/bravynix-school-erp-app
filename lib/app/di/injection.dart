@@ -15,6 +15,8 @@ import 'package:bravynix_school_erp/features/academic_years/data/academic_years_
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/achievements/data/achievements_repository_impl.dart';
 import 'package:bravynix_school_erp/features/achievements/domain/achievements_repository.dart';
+import 'package:bravynix_school_erp/features/admissions/data/admissions_repository_impl.dart';
+import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
 import 'package:bravynix_school_erp/features/ads/data/ads_repository_impl.dart';
 import 'package:bravynix_school_erp/features/ads/domain/ads_repository.dart';
 import 'package:bravynix_school_erp/features/announcements/data/announcements_repository_impl.dart';
@@ -146,6 +148,7 @@ Future<void> configureDependencies(
     ..registerLazySingleton<ClassroomRepository>(() => ClassroomRepositoryImpl(api: getIt()))
     ..registerLazySingleton<AchievementsRepository>(() => AchievementsRepositoryImpl(api: getIt()))
     ..registerLazySingleton<StaffRepository>(() => StaffRepositoryImpl(api: getIt()))
+    ..registerLazySingleton<AdmissionsRepository>(() => AdmissionsRepositoryImpl(api: getIt()))
     ..registerLazySingleton<StudentsRepository>(() => StudentsRepositoryImpl(api: getIt()))
     ..registerLazySingleton<StudentImportsRepository>(() => StudentImportsRepositoryImpl(api: getIt()))
     ..registerLazySingleton<SubjectsRepository>(() => SubjectsRepositoryImpl(api: getIt()))

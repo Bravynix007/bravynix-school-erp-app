@@ -189,8 +189,9 @@ void main() {
       expect(find.byKey(const Key('home.quick.exams')), findsOneWidget);
     });
 
-    testWidgets("a parent's home has no banners tile", (tester) async {
+    testWidgets("a parent's home has neither the admissions nor the banners tile", (tester) async {
       await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
+      expect(find.byKey(const Key('home.quick.admissions')), findsNothing);
       expect(find.byKey(const Key('home.quick.ads')), findsNothing);
     });
 
@@ -396,7 +397,7 @@ void main() {
     }
   });
 
-  group('the banners tile', () {
+  group('the admissions and banners tiles', () {
     setUp(() {
       final blocks = MockBlocksRepository();
       when(blocks.societyBlocks).thenAnswer((_) async => []);
@@ -415,6 +416,7 @@ void main() {
           SessionAuthenticated(AuthSession(person: testPerson, contexts: [active], activeContext: active)),
         );
         await tester.pumpApp(BlocProvider<SessionBloc>.value(value: session, child: const HomePage()));
+        expect(find.byKey(const Key('home.quick.admissions')), shown ? findsOneWidget : findsNothing);
         expect(find.byKey(const Key('home.quick.ads')), shown ? findsOneWidget : findsNothing);
       });
     }
