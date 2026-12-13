@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_calendar.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
@@ -221,6 +222,28 @@ void main() {
       expect(find.text('No follow-ups are due.'), findsOneWidget);
       expect(find.text('No enquiries yet.'), findsOneWidget);
       expect(find.text('No events are coming up.'), findsOneWidget);
+    });
+
+    testWidgets('shows no follow-up date for an enquiry that is Admitted or ended, though the server keeps it', (
+      tester,
+    ) async {
+      homeAnswers(
+        const HomeOverview(
+          recentAdmissions: [
+            HomeEnquiry(
+              id: 'q3',
+              enquiryNo: 'ENQ/2026-27/0003',
+              studentName: 'Chitra Nair',
+              className: 'Class 2',
+              status: EnquiryStatus.admitted,
+              followUpDate: '2026-12-20',
+            ),
+          ],
+        ),
+      );
+      await pumpHome(tester, _admin);
+      expect(find.text('Chitra Nair'), findsOneWidget);
+      expect(find.textContaining('Follow up'), findsNothing);
     });
 
     testWidgets('shows the upcoming events', (tester) async {

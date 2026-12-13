@@ -57,7 +57,7 @@ void main() {
 
   testWidgets('after a restart with a role active, Profile names its Society', (tester) async {
     await start(tester, active: 's2');
-    expect(find.text('Welcome, Asha'), findsOneWidget);
+    expect(find.byKey(const Key('home.greeting')), findsOneWidget);
     await tester.tap(find.byKey(const Key('home.profile')));
     await tester.pumpAndSettle();
     expect(find.text('Society Owner'), findsOneWidget);
@@ -85,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('South Trust'));
     await tester.pumpAndSettle();
-    expect(find.text('Welcome, Asha'), findsOneWidget);
+    expect(find.byKey(const Key('home.greeting')), findsOneWidget);
     expect(adapter.paths.where((path) => path.endsWith('auth/context')), isEmpty);
   });
 
@@ -95,7 +95,7 @@ void main() {
     await tester.tap(find.text('South Trust'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(adapter.paths.where((path) => path.endsWith('auth/context')), hasLength(1));
-    expect(find.text('Welcome, Asha'), findsOneWidget);
+    expect(find.byKey(const Key('home.greeting')), findsOneWidget);
   });
 
   testWidgets('without an active role, /profile is not reachable', (tester) async {

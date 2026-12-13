@@ -102,7 +102,8 @@ class _EnquiryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final followUp = enquiry.followUpDate;
+    // The server keeps the date of an Admitted or ended enquiry, but there is nothing left to follow up.
+    final followUp = enquiry.status.isOpen ? enquiry.followUpDate : null;
     return AppCard(
       key: ValueKey('home.enquiry.${enquiry.id}'),
       onTap: () => open(AppRoutes.enquiry(enquiry.id)),
