@@ -63,7 +63,7 @@ class InstitutionScopeView extends StatelessWidget {
                 AppSpacing.screenMargin,
                 0,
               ),
-              child: _Switcher(institutions: institutions, selected: selected),
+              child: InstitutionSwitcher(institutions: institutions, selected: selected),
             ),
             // A new key per Institution rebuilds the content, so its Blocs start again for that Institution.
             Expanded(
@@ -76,8 +76,10 @@ class InstitutionScopeView extends StatelessWidget {
   }
 }
 
-class _Switcher extends StatelessWidget {
-  const new({required this.institutions, required this.selected});
+/// Names the Institution a screen is about and, with more than one, lets the person switch. Needs an
+/// [InstitutionScopeBloc] above it.
+class InstitutionSwitcher extends StatelessWidget {
+  const new({required this.institutions, required this.selected, super.key});
 
   final List<InstitutionSummary> institutions;
   final InstitutionSummary selected;

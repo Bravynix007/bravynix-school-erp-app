@@ -198,14 +198,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTitle => 'Home';
 
   @override
-  String homeWelcome(String name) {
-    return 'Welcome, $name';
-  }
-
-  @override
-  String get homeComingSoon => 'Your home screen arrives with the next modules of the build plan.';
-
-  @override
   String get inboxTitle => 'Notifications';
 
   @override
@@ -337,6 +329,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickAccessTitle => 'Quick Access';
+
+  @override
+  String get homeGreetingMorning => 'Good morning';
+
+  @override
+  String get homeGreetingAfternoon => 'Good afternoon';
+
+  @override
+  String get homeGreetingEvening => 'Good evening';
+
+  @override
+  String homeDateRole(String date, String role) {
+    return '$date · $role';
+  }
+
+  @override
+  String get homeChildNotFound => 'This child could not be found. Their access may have changed.';
+
+  @override
+  String get homeSomeMissing => 'Some of this page could not be loaded.';
+
+  @override
+  String get homeRefreshFailed => 'Could not refresh. Showing what was loaded before.';
+
+  @override
+  String homeBannerPicture(String title) {
+    return 'Advertisement: $title';
+  }
+
+  @override
+  String get homeBannerOpenFailed => 'Could not open the link.';
+
+  @override
+  String get homeTileStudents => 'Total Students';
+
+  @override
+  String get homeTileStaff => 'Teachers & Staff';
+
+  @override
+  String get homeTilePending => 'Pending Admissions';
+
+  @override
+  String get homeTileEvents => 'Upcoming Events';
+
+  @override
+  String get homeActionRequired => 'Action Required';
+
+  @override
+  String get homeActionNone => 'No follow-ups are due.';
+
+  @override
+  String get homeViewAll => 'View all';
+
+  @override
+  String get homeRecentAdmissions => 'Recent Admissions';
+
+  @override
+  String get homeRecentAdmissionsNone => 'No enquiries yet.';
+
+  @override
+  String homeEnquiryFollowUp(String date) {
+    return 'Follow up $date';
+  }
+
+  @override
+  String get homeUpcomingEvents => 'Upcoming Events';
+
+  @override
+  String get homeEventsNone => 'No events are coming up.';
+
+  @override
+  String get homeSeeAll => 'See all';
+
+  @override
+  String get homeTimetableToday => 'Today\'s Timetable';
+
+  @override
+  String get homeTimetableNone => 'No periods today.';
+
+  @override
+  String get homeFullWeek => 'Full week';
+
+  @override
+  String homePeriod(int number) {
+    return 'Period $number';
+  }
+
+  @override
+  String get homeBreak => 'Break';
+
+  @override
+  String homeLessonTimes(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get homeAttendanceTitle => 'Attendance';
+
+  @override
+  String homeAttendanceClass(int count, int total) {
+    return '$count / $total present today';
+  }
+
+  @override
+  String get homeAttendanceNotSubmitted => 'Not submitted yet';
+
+  @override
+  String get homeAttendanceSubmitted => 'Submitted';
+
+  @override
+  String homeAttendanceHoliday(String title) {
+    return 'Holiday: $title';
+  }
+
+  @override
+  String get homeAttendanceMark => 'Mark';
+
+  @override
+  String homeAttendanceToday(String status) {
+    return 'Today: $status';
+  }
+
+  @override
+  String homeAttendanceMonth(String percentage) {
+    return '$percentage% attended this month';
+  }
+
+  @override
+  String get homeDiaryEntries => 'Diary Entries';
+
+  @override
+  String get homeDiaryNotes => 'Diary & Homework Notes';
+
+  @override
+  String get homeDiaryNone => 'Nothing written yet.';
+
+  @override
+  String get homeRecentResults => 'Recent Exam Results';
+
+  @override
+  String get homeRecentResultsNone => 'No results are published yet.';
+
+  @override
+  String get homeRecentMarks => 'Recent Marks';
+
+  @override
+  String get homeRecentMarksNone => 'No marks are published yet.';
+
+  @override
+  String homeMarksLine(String obtained, String total, String percentage) {
+    return '$obtained / $total · $percentage%';
+  }
 
   @override
   String get eventsTitle => 'Events';

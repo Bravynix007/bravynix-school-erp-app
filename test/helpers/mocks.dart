@@ -22,6 +22,7 @@ import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/grade_bands/domain/grade_bands_repository.dart';
+import 'package:bravynix_school_erp/features/home/domain/home_repository.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/features/masters/domain/masters_repository.dart';
 import 'package:bravynix_school_erp/features/notes/domain/notes_repository.dart';
@@ -86,6 +87,8 @@ class MockFileOpening extends Mock implements FileOpening;
 class MockFilesRepository extends Mock implements FilesRepository;
 
 class MockAdsRepository extends Mock implements AdsRepository;
+
+class MockHomeRepository extends Mock implements HomeRepository;
 
 class MockInstitutionsRepository extends Mock implements InstitutionsRepository;
 

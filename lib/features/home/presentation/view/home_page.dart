@@ -1,0 +1,319 @@
+import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
+import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
+import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
+import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
+import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
+import 'package:bravynix_school_erp/features/blocks/presentation/view/blocked_access_notice.dart';
+import 'package:bravynix_school_erp/features/blocks/presentation/view/society_blocks_section.dart';
+import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
+import 'package:bravynix_school_erp/features/children/presentation/view/child_panel.dart';
+import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
+import 'package:bravynix_school_erp/features/home/domain/home_repository.dart';
+import 'package:bravynix_school_erp/features/home/presentation/bloc/home_bloc.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_banners.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_events_card.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_header.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_quick_access.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_role_cards.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_section.dart';
+import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
+import 'package:bravynix_school_erp/features/institutions/presentation/bloc/institution_scope_bloc.dart';
+import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_scope.dart';
+import 'package:bravynix_school_erp/features/notifications/presentation/view/notification_bell_button.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+/// The home for every role (PRD 6.1): the greeting, the ads, the cards of the role for the Institution or child chosen,
+/// the next events and Quick Access. The cards come in one call (HOME-01); Quick Access never waits for it.
+class HomePage extends StatelessWidget {
+  const new({this.clock = DateTime.now, super.key});
+
+  /// What "now" is, for the greeting.
+  final DateTime Function() clock;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = context.watch<SessionBloc>().state;
+    final active = state is SessionAuthenticated ? state.session.activeContext : null;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.homeTitle),
+        actions: [
+          const NotificationBellButton(),
+          IconButton(
+            key: const Key('home.profile'),
+            tooltip: l10n.openProfile,
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => context.push(AppRoutes.profile),
+          ),
+          IconButton(
+            key: const Key('home.logout'),
+            tooltip: l10n.logOut,
+            icon: const Icon(Icons.logout),
+            onPressed: () => context.read<SessionBloc>().add(const SessionLogoutRequested()),
+          ),
+        ],
+      ),
+      body: switch (active?.role) {
+        RoleCode.societyOwner || RoleCode.institutionAdmin => BlocProvider(
+          create: (_) =>
+              InstitutionScopeBloc(getIt<InstitutionsRepository>(), getIt<InstitutionChoiceStore>())
+                ..add(const InstitutionScopeStarted()),
+          child: _InstitutionHome(clock: clock),
+        ),
+        RoleCode.teacherStaff => HomeBody(
+          clock: clock,
+          scope: active?.homeInstitutionId == null ? null : InstitutionHome(active!.homeInstitutionId!),
+        ),
+        RoleCode.studentParent => _ChildHome(clock: clock),
+        _ => HomeBody(clock: clock),
+      },
+    );
+  }
+}
+
+/// An Owner's or an Admin's home: the Institution switcher over the cards of the one chosen. Quick Access is there
+/// even when the Institutions could not be read, or the Society has none yet and the Owner is about to add the first.
+class _InstitutionHome extends StatelessWidget {
+  const new({required this.clock});
+
+  final DateTime Function() clock;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BlocBuilder<InstitutionScopeBloc, InstitutionScopeState>(
+      builder: (context, state) => switch (state) {
+        InstitutionScopeReady(:final institutions, :final selected) => HomeBody(
+          // A new key per Institution reads its cards from the start.
+          key: ValueKey('home.${selected.id}'),
+          clock: clock,
+          scope: InstitutionHome(selected.id),
+          lead: [InstitutionSwitcher(institutions: institutions, selected: selected)],
+        ),
+        InstitutionScopeFailed(:final failure) => HomeBody(
+          clock: clock,
+          lead: [
+            InlineMessage.error(
+              apiErrorText(l10n, failure, notFound: l10n.errorInstitutionNotFound),
+              key: const Key('home.institutionsFailed'),
+              actionLabel: l10n.retry,
+              onAction: () => context.read<InstitutionScopeBloc>().add(const InstitutionScopeStarted()),
+            ),
+          ],
+        ),
+        _ => HomeBody(clock: clock),
+      },
+    );
+  }
+}
+
+/// A parent's home: the child panel, and the cards of the child chosen, unless their data is closed.
+class _ChildHome extends StatelessWidget {
+  const new({required this.clock});
+
+  final DateTime Function() clock;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = switch (context.watch<ActiveChildBloc>().state) {
+      ActiveChildReady(:final selected) => selected,
+      _ => null,
+    };
+    // A child who has left and still owes shows the Fees tab only, and a blocked child has no cards to read.
+    final feesOnly = selected?.feesOnly ?? false;
+    final readable = selected != null && !selected.isBlocked && !feesOnly;
+    return HomeBody(
+      key: ValueKey('home.child.${selected?.studentId}'),
+      clock: clock,
+      scope: readable ? ChildHome(selected.studentId) : null,
+      lead: const [ChildPanel()],
+      feesOnly: feesOnly,
+    );
+  }
+}
+
+/// The home of one scope: its cards are read in one call, and again when the person comes back from a screen they
+/// opened here, or pulls the page down. Without a [scope] there are no cards and the rest of the home shows.
+class HomeBody extends StatelessWidget {
+  const new({required this.clock, this.scope, this.lead = const [], this.feesOnly = false, super.key});
+
+  final DateTime Function() clock;
+  final HomeScope? scope;
+
+  /// What goes under the greeting: the Institution or child switcher, and its notices.
+  final List<Widget> lead;
+  final bool feesOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = this.scope;
+    if (scope == null) {
+      return HomeLayout(
+        clock: clock,
+        lead: lead,
+        feesOnly: feesOnly,
+        open: (location) async {
+          await context.push<Object?>(location);
+        },
+      );
+    }
+    return BlocProvider(
+      key: ValueKey(scope),
+      create: (_) => HomeBloc(getIt<HomeRepository>(), scope)..add(const HomeStarted()),
+      child: Builder(
+        builder: (context) {
+          final bloc = context.read<HomeBloc>();
+          return BlocBuilder<HomeBloc, HomeState>(
+            builder: (context, state) => HomeLayout(
+              clock: clock,
+              lead: lead,
+              feesOnly: feesOnly,
+              state: state,
+              isChild: scope is ChildHome,
+              open: (location) async {
+                await context.push<Object?>(location);
+                bloc.add(const HomeRefreshed());
+              },
+              onRetry: () => bloc.add(const HomeStarted()),
+              onRefresh: () async {
+                bloc.add(const HomeRefreshed());
+                await bloc.stream.firstWhere((state) => state is! HomeReady || !state.refreshing);
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Draws the home from what has been read so far.
+class HomeLayout extends StatelessWidget {
+  const new({
+    required this.clock,
+    required this.lead,
+    required this.feesOnly,
+    required this.open,
+    this.state,
+    this.isChild = false,
+    this.onRetry,
+    this.onRefresh,
+    super.key,
+  });
+
+  final DateTime Function() clock;
+  final List<Widget> lead;
+  final bool feesOnly;
+  final HomeOpen open;
+
+  /// Null when this home has no cards to read.
+  final HomeState? state;
+  final bool isChild;
+  final VoidCallback? onRetry;
+  final Future<void> Function()? onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final session = context.watch<SessionBloc>().state;
+    final person = session is SessionAuthenticated ? session.session.person : null;
+    final active = session is SessionAuthenticated ? session.session.activeContext : null;
+    final overview = switch (state) {
+      HomeReady(:final overview) => overview,
+      _ => null,
+    };
+    final refreshFailed = switch (state) {
+      HomeReady(:final refreshFailure) => refreshFailure != null,
+      _ => false,
+    };
+    final banners = overview?.banners;
+    final events = overview?.upcomingEvents;
+    const gap = SizedBox(height: AppSpacing.md);
+    final list = ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSpacing.screenMargin),
+      children: [
+        HomeHeader(
+          name: overview?.greeting?.firstName ?? person?.greetingName ?? '',
+          now: clock(),
+          date: overview?.greeting?.date,
+          roleName: overview?.greeting?.roleName,
+        ),
+        gap,
+        for (final widget in lead) ...[widget, const SizedBox(height: AppSpacing.sm)],
+        if (active != null) ...[
+          BlockedAccessNotice(active: active),
+          if (active.role == RoleCode.societyOwner)
+            SocietyBlocksSection(
+              // One bloc per Society, so switching Society reads that Society's blocks again.
+              key: ValueKey('home.blocks.${active.societyId}'),
+              societyName: active.societyName ?? '',
+            ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        switch (state) {
+          HomeLoading() => _HomeSkeleton(label: l10n.loading),
+          HomeFailed(:final failure) => InlineMessage.error(
+            apiErrorText(
+              l10n,
+              failure,
+              notFound: isChild ? l10n.homeChildNotFound : l10n.errorInstitutionNotFound,
+            ),
+            key: const Key('home.failed'),
+            actionLabel: l10n.retry,
+            onAction: onRetry,
+          ),
+          _ when overview != null && overview.failedCards.isNotEmpty => InlineMessage.warning(
+            l10n.homeSomeMissing,
+            key: const Key('home.missing'),
+            actionLabel: l10n.retry,
+            onAction: onRetry == null ? null : () => onRefresh?.call(),
+          ),
+          _ when refreshFailed => InlineMessage.warning(l10n.homeRefreshFailed, key: const Key('home.refreshFailed')),
+          _ => const SizedBox.shrink(),
+        },
+        if (banners != null && banners.isNotEmpty) ...[HomeBanners(banners: banners), gap],
+        if (overview != null && active != null) HomeRoleCards(role: active.role, overview: overview, open: open),
+        if (events != null) ...[HomeEventsCard(events: events, open: open), gap],
+        HomeQuickAccess(active: active, feesOnly: feesOnly, open: open),
+      ],
+    );
+    final refresh = onRefresh;
+    return refresh == null ? list : RefreshIndicator(onRefresh: refresh, child: list);
+  }
+}
+
+/// Placeholders for the cards while they are read. [SkeletonCards] scrolls on its own, which the home already does.
+class _HomeSkeleton extends StatelessWidget {
+  const new({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: label,
+      liveRegion: true,
+      child: const ExcludeSemantics(
+        child: Column(
+          children: [
+            SkeletonBox(height: 120, radius: AppRadius.card),
+            SizedBox(height: AppSpacing.sm),
+            SkeletonBox(height: 88, radius: AppRadius.card),
+            SizedBox(height: AppSpacing.sm),
+            SkeletonBox(height: 88, radius: AppRadius.card),
+            SizedBox(height: AppSpacing.md),
+          ],
+        ),
+      ),
+    );
+  }
+}
