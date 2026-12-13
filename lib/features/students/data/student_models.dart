@@ -108,9 +108,11 @@ abstract final class StudentModels {
     StudentDraft draft,
     EnrolmentDraft enrolment,
     List<GuardianDraft> guardians,
-    IdentityDraft identity,
-  ) => {
+    IdentityDraft identity, {
+    String? fromEnquiryId,
+  }) => {
     'institutionId': institutionId,
+    'fromEnquiryId': ?fromEnquiryId,
     ..._details(draft),
     if (draft.admissionDate != null) 'admissionDate': draft.admissionDate,
     'enrolment': {

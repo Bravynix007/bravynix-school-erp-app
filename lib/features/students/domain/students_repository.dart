@@ -101,12 +101,14 @@ abstract class StudentsRepository {
   /// exactly one primary, and the [identity] numbers when given. The answer carries the warnings of the write. 409
   /// `ADMISSION_NO_TAKEN`, `ROLL_NUMBER_TAKEN`, `AADHAAR_DUPLICATE_IN_INSTITUTION`, `ROLE_CONFLICT` and
   /// `ACCOUNT_BLOCKED` (a guardian's email); 422 `SECTION_NOT_IN_CLASS`, `YEAR_NOT_ACTIVE`, `INACTIVE_SECTION`,
-  /// `INVALID_AADHAAR` and `PRIMARY_GUARDIAN_REQUIRED`.
+  /// `INVALID_AADHAAR` and `PRIMARY_GUARDIAN_REQUIRED`. [fromEnquiryId] converts that Admitted enquiry into this student
+  /// in the same write (API design 10.29): 409 `ENQUIRY_ALREADY_CONVERTED`, 422 `ENQUIRY_NOT_ADMITTED`.
   Future<StudentSaved> create(
     String institutionId,
     StudentDraft draft, {
     required EnrolmentDraft enrolment,
     required List<GuardianDraft> guardians,
     IdentityDraft identity = const IdentityDraft(),
+    String? fromEnquiryId,
   });
 }

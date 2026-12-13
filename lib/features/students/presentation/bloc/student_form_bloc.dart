@@ -10,6 +10,7 @@ import 'package:bravynix_school_erp/features/masters/domain/place_choice.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
 import 'package:bravynix_school_erp/features/students/domain/student.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_draft.dart';
+import 'package:bravynix_school_erp/features/students/domain/student_prefill.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_profile.dart';
 import 'package:bravynix_school_erp/features/students/domain/students_repository.dart';
 import 'package:equatable/equatable.dart';
@@ -311,6 +312,7 @@ class StudentFormReady extends StudentFormState {
     required this.nextRowId,
     this.options,
     this.existing,
+    this.prefill,
     this.gender,
     this.bloodGroup,
     this.dateOfBirth,
@@ -329,6 +331,9 @@ class StudentFormReady extends StudentFormState {
 
   /// The student being edited, as last read; null when adding one.
   final StudentRecord? existing;
+
+  /// The Admitted enquiry a new student is added from; null for any other.
+  final StudentPrefill? prefill;
   final Gender? gender;
   final String? bloodGroup;
   final String? dateOfBirth;
@@ -375,6 +380,7 @@ class StudentFormReady extends StudentFormState {
   }) => StudentFormReady(
     options: options,
     existing: existing,
+    prefill: prefill,
     gender: gender == null ? this.gender : gender(),
     bloodGroup: bloodGroup == null ? this.bloodGroup : bloodGroup(),
     dateOfBirth: dateOfBirth == null ? this.dateOfBirth : dateOfBirth(),
@@ -394,6 +400,7 @@ class StudentFormReady extends StudentFormState {
   List<Object?> get props => [
     options,
     existing,
+    prefill,
     gender,
     bloodGroup,
     dateOfBirth,
@@ -421,11 +428,13 @@ class StudentFormSaved extends StudentFormState {
 
 /// Adds a student to an Institution (STU-02): the personal details, the class and section they start in, one to five
 /// guardians with one primary, and the Aadhaar and birth certificate numbers when known. Given a [studentId] instead it
-/// edits the personal and contact fields of that student (STU-04).
+/// edits the personal and contact fields of that student (STU-04). Given a [prefill] it starts from an Admitted enquiry
+/// and links the new student to it (convert, API design 10.29).
 class StudentFormBloc extends Bloc<StudentFormEvent, StudentFormState> {
   /// [institutionId] is where a new student is placed; [studentId] set edits that student instead.
-  new(this._students, this._options, {this.institutionId, this.studentId})
+  new(this._students, this._options, {this.institutionId, this.studentId, this.prefill})
     : assert((institutionId == null) != (studentId == null), 'Add at an Institution, or edit one student'),
+      assert(prefill == null || institutionId != null, 'Only a new student starts from an enquiry'),
       super(const StudentFormLoading()) {
     on<StudentFormStarted>(_onStarted);
     on<StudentGenderChosen>((event, emit) => _ready((ready) => emit(ready.copyWith(gender: () => event.gender))));
@@ -465,6 +474,9 @@ class StudentFormBloc extends Bloc<StudentFormEvent, StudentFormState> {
   /// The student being edited; null when adding one.
   final String? studentId;
 
+  /// The enquiry a new student starts from; null for a blank form.
+  final StudentPrefill? prefill;
+
   void _ready(void Function(StudentFormReady ready) work) {
     if (state case final StudentFormReady ready) work(ready);
   }
@@ -499,18 +511,51 @@ class StudentFormBloc extends Bloc<StudentFormEvent, StudentFormState> {
         return;
       }
       final options = await _options.read(institutionId!);
+      final guardians = _guardianRows(prefill);
       emit(
         StudentFormReady(
           options: options,
-          yearId: options.firstYearId,
-          // The first guardian is the primary one until another is chosen: exactly one is.
-          guardians: const [GuardianEntry(0, GuardianTexts(countryCode: Phone.indiaDialCode), isPrimary: true)],
-          nextRowId: 1,
+          prefill: prefill,
+          gender: prefill?.gender,
+          dateOfBirth: prefill?.dateOfBirth,
+          // The year and class the enquiry was admitted to, when the Institution still offers them.
+          yearId: options.years.any((year) => year.id == prefill?.academicYearId)
+              ? prefill!.academicYearId
+              : options.firstYearId,
+          classId: options.classes.any((choice) => choice.id == prefill?.classId) ? prefill!.classId : null,
+          guardians: guardians,
+          nextRowId: guardians.length,
         ),
       );
     } on ApiFailure catch (failure) {
       emit(StudentFormFailed(failure));
     }
+  }
+
+  /// The rows a new form starts with: the parents the enquiry gave, the first of them primary; else one empty row, which
+  /// is the primary one until another is chosen (exactly one is).
+  static List<GuardianEntry> _guardianRows(StudentPrefill? prefill) {
+    final parents = prefill?.guardians ?? const <GuardianPrefill>[];
+    if (parents.isEmpty) {
+      return const [GuardianEntry(0, GuardianTexts(countryCode: Phone.indiaDialCode), isPrimary: true)];
+    }
+    final hasPrimary = parents.any((parent) => parent.isPrimary);
+    return [
+      for (final (index, parent) in parents.indexed)
+        GuardianEntry(
+          index,
+          GuardianTexts(
+            firstName: parent.firstName,
+            countryCode: parent.phone?.countryCode ?? Phone.indiaDialCode,
+            number: parent.phone?.number ?? '',
+            email: parent.email ?? '',
+            occupation: parent.occupation ?? '',
+          ),
+          relation: parent.relation,
+          isPrimary: hasPrimary ? parent.isPrimary : index == 0,
+          isEmergencyContact: parent.isEmergencyContact,
+        ),
+    ];
   }
 
   void _onClassChosen(StudentClassChosen event, Emitter<StudentFormState> emit) => _ready((ready) {
@@ -600,6 +645,7 @@ class StudentFormBloc extends Bloc<StudentFormEvent, StudentFormState> {
             aadhaarNumber: Aadhaar.typed(event.texts.aadhaar),
             birthCertificateNumber: TypedText.text(event.texts.birthCertificate),
           ),
+          fromEnquiryId: ready.prefill?.fromEnquiryId,
         );
         emit(StudentFormSaved(saved));
       } on ApiFailure catch (failure) {

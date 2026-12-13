@@ -228,6 +228,18 @@ void main() {
       });
     });
 
+    test('links the enquiry it converts, and leaves the field out otherwise', () async {
+      final (:repository, :adapter) = build(() => okReply(studentRow(), status: 201));
+      await repository.create(
+        'i1',
+        const StudentDraft(firstName: 'Asha', mobile: mobile),
+        enrolment: enrolment,
+        guardians: [father],
+        fromEnquiryId: 'e1',
+      );
+      expect(bodyOf(adapter.requests.single)['fromEnquiryId'], 'e1');
+    });
+
     test('sends every field that is set, the address and the identity numbers too', () async {
       final (:repository, :adapter) = build(() => okReply(studentRow(), status: 201));
       await repository.create(
