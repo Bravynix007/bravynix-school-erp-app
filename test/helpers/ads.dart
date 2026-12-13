@@ -1,0 +1,50 @@
+import 'package:bravynix_school_erp/features/ads/domain/ad_banner.dart';
+import 'package:bravynix_school_erp/features/events/domain/event.dart';
+
+AdBanner banner({
+  String id = 'b1',
+  String title = 'Admissions open',
+  EventScope scope = EventScope.institution,
+  String? institutionId = 'i1',
+  String imageId = 'f1',
+  String? sourceImageUrl,
+  String? linkUrl = 'https://school.test/admissions',
+  AdAudience audience = AdAudience.everyone,
+  bool isLive = true,
+  bool canEdit = true,
+  int displayOrder = 0,
+}) => AdBanner(
+  id: id,
+  title: title,
+  imageId: imageId,
+  imageUrl: 'https://img.test/public/$imageId',
+  sourceImageUrl: sourceImageUrl,
+  linkUrl: linkUrl,
+  startDate: DateTime(2026, 12),
+  endDate: DateTime(2026, 12, 31),
+  audience: audience,
+  displayOrder: displayOrder,
+  scope: scope,
+  institutionId: scope == EventScope.society ? null : institutionId,
+  isLive: isLive,
+  canEdit: canEdit,
+  version: 3,
+);
+
+Map<String, Object?> bannerJson({String id = 'b1', Object? linkUrl = 'https://school.test/admissions'}) => {
+  'id': id,
+  'title': 'Admissions open',
+  'image': {'id': 'f1', 'url': 'https://img.test/public/f1'},
+  'sourceImageUrl': null,
+  'linkUrl': linkUrl,
+  'startDate': '2026-12-01',
+  'endDate': '2026-12-31',
+  'audience': 1,
+  'displayOrder': 0,
+  'scope': 2,
+  'institutionId': 'i1',
+  'isLive': true,
+  'canEdit': true,
+  'status': 1,
+  'version': 3,
+};

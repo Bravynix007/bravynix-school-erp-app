@@ -7,6 +7,7 @@ enum FilePurpose {
   staffDocument(6, _documents),
   paymentProof(7, _documents),
   eventImage(10, _images),
+  adBanner(11, _images),
   importCsv(12, ['text/csv']);
 
   new(this.code, this.contentTypes);

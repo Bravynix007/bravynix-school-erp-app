@@ -20,6 +20,12 @@ abstract class FilesRepository {
     CancelToken? cancelToken,
   });
 
+  /// FIL-04: has the server copy a picture from [url] (https) into storage as a banner picture of [institutionId], and
+  /// answers the Ready file. 422 `URL_NOT_ALLOWED` for an address that is not allowed (not https, or inside a private
+  /// network), 422 `URL_FETCH_FAILED` when it could not be read as a picture, 429 `RATE_LIMITED` after five tries in a
+  /// minute, 404 for an Institution the caller does not reach, and 403 for a role that has no banners.
+  Future<UploadedFile> importFromUrl({required String institutionId, required String url});
+
   /// FIL-03: a link to a private file that works for 5 minutes and makes a browser download it. 404 for a file the caller
   /// may not read, or that is not there.
   Future<Uri> downloadLink(String fileId);

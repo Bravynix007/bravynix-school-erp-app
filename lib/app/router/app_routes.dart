@@ -28,6 +28,11 @@ abstract final class AppRoutes {
   static String event(String id, {String? studentId}) =>
       '$events/${Uri.encodeComponent(id)}${studentId == null ? '' : '?studentId=${Uri.encodeQueryComponent(studentId)}'}';
 
+  /// Advertisements (ADS-01) and the form that adds a banner (ADS-02) or, with the banner as the route's `extra`, changes
+  /// one (ADS-03).
+  static const ads = '/ads';
+  static const adForm = '/ads/form';
+
   /// My Notes (NOTE-01), one note read in full and the form that adds or changes one (NOTE-02, NOTE-03). The note and
   /// the form take the note as the route's `extra`: no endpoint reads one note, so the list hands it over.
   static const notes = '/notes';

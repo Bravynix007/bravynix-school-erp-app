@@ -38,6 +38,14 @@ class FilesRepositoryImpl implements FilesRepository {
   }
 
   @override
+  Future<UploadedFile> importFromUrl({required String institutionId, required String url}) => _api.data(
+    'files/import-from-url',
+    method: HttpMethod.post,
+    body: {'institutionId': institutionId, 'url': url},
+    parse: FileModels.uploaded,
+  );
+
+  @override
   Future<Uri> downloadLink(String fileId) =>
       _api.data('files/${Uri.encodeComponent(fileId)}/download', parse: FileModels.link);
 }
