@@ -80,6 +80,23 @@ void main() {
     );
 
     blocTest<EnquiriesBloc, PagedListState<Enquiry>>(
+      'a filter chosen while a removal is on its way reads nothing, and keeps the outcome of the removal',
+      setUp: () => list([enquiry()]),
+      build: build,
+      seed: () => _Loaded([enquiry()], busyId: 'q1'),
+      act: (bloc) => bloc.add(const EnquiriesFiltered(EnquiryFilter(group: EnquiryGroup.pending))),
+      expect: () => <PagedListState<Enquiry>>[],
+      verify: (_) => verifyNever(
+        () => admissions.enquiries(
+          any(),
+          page: any(named: 'page'),
+          query: any(named: 'query'),
+          filter: any(named: 'filter'),
+        ),
+      ),
+    );
+
+    blocTest<EnquiriesBloc, PagedListState<Enquiry>>(
       'removes an enquiry and reads the list again, naming the one removed',
       setUp: () {
         list([]);
@@ -146,6 +163,29 @@ void main() {
       build: () => EnquiryFiltersBloc(years, 'i1'),
       act: (bloc) => bloc.add(const EnquiryFiltersStarted()),
       expect: () => [const EnquiryFiltersLoading(), const EnquiryFiltersFailed(_down)],
+    );
+
+    blocTest<EnquiryFiltersBloc, EnquiryFiltersState>(
+      'reads the years again after a failure, and then offers them',
+      setUp: () {
+        var calls = 0;
+        when(() => years.years('i1')).thenAnswer((_) async {
+          if (calls++ == 0) throw _down;
+          return [currentYear];
+        });
+      },
+      build: () => EnquiryFiltersBloc(years, 'i1'),
+      act: (bloc) async {
+        bloc.add(const EnquiryFiltersStarted());
+        await bloc.stream.firstWhere((state) => state is EnquiryFiltersFailed);
+        bloc.add(const EnquiryFiltersStarted());
+      },
+      expect: () => [
+        const EnquiryFiltersLoading(),
+        const EnquiryFiltersFailed(_down),
+        const EnquiryFiltersLoading(),
+        const EnquiryFiltersReady([currentYear]),
+      ],
     );
   });
 

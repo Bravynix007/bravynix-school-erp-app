@@ -686,6 +686,39 @@ void main() {
       expect(find.text('Save'), findsNothing);
     });
 
+    testWidgetsWithPictures('on a banner being changed, Save waits while a new picture is being copied', (
+      tester,
+    ) async {
+      when(
+        () => files.importFromUrl(
+          institutionId: any(named: 'institutionId'),
+          url: any(named: 'url'),
+        ),
+      ).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        return const UploadedFile(id: 'f9', contentType: 'image/png', sizeBytes: 10);
+      });
+      await pump(tester, existing: banner());
+      await tester.ensureVisible(find.byKey(const Key('adForm.imageLink')));
+      await type(tester, 'adForm.imageLink', 'https://cdn.test/a.png');
+      await tester.tap(find.byKey(const Key('adForm.useLink')));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('adForm.uploadingWait')), findsOneWidget);
+      // The banner still holds its old picture, so without the wait Save would send that one.
+      await tester.tap(find.text('Save'), warnIfMissed: false);
+      await tester.pump();
+      verifyNever(() => ads.change(any(), any()));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      await save(tester);
+      verify(
+        () => ads.change(
+          banner(),
+          any(that: isA<AdBannerInput>().having((input) => input.imageFileId, 'picture', 'f9')),
+        ),
+      ).called(1);
+    });
+
     testWidgetsWithPictures('Save waits while the picture is going', (tester) async {
       when(
         () => files.upload(
