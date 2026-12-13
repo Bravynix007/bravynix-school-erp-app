@@ -5239,6 +5239,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get enquiryDetailTitle => 'Enquiry';
+
+  @override
+  String get enquiryDetailPhone => 'Phone';
+
+  @override
+  String get enquiryDetailAlternate => 'Alternate number';
+
+  @override
+  String get enquiryFollowUpAction => 'Record follow-up';
+
+  @override
+  String get enquiryFollowUpTitle => 'Record follow-up';
+
+  @override
+  String get enquiryFollowUpStatus => 'Status';
+
+  @override
+  String get enquiryFollowUpSave => 'Save follow-up';
+
+  @override
+  String enquiryFollowUpSaved(String name) {
+    return 'Follow-up saved for $name';
+  }
+
+  @override
+  String get enquiryFollowUpNoDate => 'No date is needed once the enquiry is Admitted, Not interested or Closed.';
+
+  @override
+  String get enquiryConvert => 'Convert to student';
+
+  @override
+  String get enquiryConvertedNote => 'This enquiry became a student.';
+
+  @override
   String get enquirySectionQuick => 'The child';
 
   @override

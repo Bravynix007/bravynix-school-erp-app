@@ -61,8 +61,8 @@ void main() {
     expect(NotificationTargetType.fromCode(11), NotificationTargetType.platformDue);
     expect(NotificationTargetType.fromCode(12), NotificationTargetType.announcement);
     expect(NotificationTargetType.fromCode(13), NotificationTargetType.institutionFees);
-    // An enquiry (8) and an AI report (10) have no screen in this app yet.
-    expect(NotificationTargetType.fromCode(8), isNull);
+    expect(NotificationTargetType.fromCode(8), NotificationTargetType.enquiry);
+    // An AI report (10) has no screen in this app yet.
     expect(NotificationTargetType.fromCode(10), isNull);
   });
 }

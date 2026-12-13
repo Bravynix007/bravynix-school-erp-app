@@ -35,6 +35,9 @@ enum NotificationTargetType {
 
   /// A payment recorded: opens the Fees tab, where the receipt is.
   receipt(7),
+
+  /// An admission follow-up that is due: opens that enquiry (API design 10.29).
+  enquiry(8),
   marksSheet(9),
 
   /// A platform due raised for the Society: opens that due (BIL-02).

@@ -1,3 +1,4 @@
+import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 
@@ -11,6 +12,14 @@ abstract final class EnquiryText {
     EnquiryStatus.admitted => l10n.enquiryStatusAdmitted,
     EnquiryStatus.notInterested => l10n.enquiryStatusNotInterested,
     EnquiryStatus.closed => l10n.enquiryStatusClosed,
+  };
+
+  /// The colour of a status chip: Admitted is good news, an ended enquiry is quiet, Interested wants a push.
+  static StatusTone tone(EnquiryStatus status) => switch (status) {
+    EnquiryStatus.admitted => StatusTone.success,
+    EnquiryStatus.notInterested || EnquiryStatus.closed => StatusTone.neutral,
+    EnquiryStatus.interested => StatusTone.warning,
+    EnquiryStatus.newEnquiry || EnquiryStatus.followUp || EnquiryStatus.visited => StatusTone.info,
   };
 
   static String source(AppLocalizations l10n, EnquirySource source) => switch (source) {

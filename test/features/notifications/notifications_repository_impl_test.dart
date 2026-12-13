@@ -168,27 +168,31 @@ void main() {
     expect(preferences, const NotificationPreferences({NotificationCategory.fees: false}));
   });
 
-  test('a notice of a platform due, an announcement and the overdue list names its target', () async {
-    final (:repository, adapter: _) = build(
-      () => okReply([
-        inboxItemJson(id: 'p1', category: 10, target: {'type': 11, 'id': 'due1'}),
-        inboxItemJson(id: 'p2', category: 8, target: {'type': 12, 'id': 'ann1'}),
-        inboxItemJson(id: 'p3', category: 5, target: {'type': 13, 'id': 'ins1'}),
-        inboxItemJson(id: 'p4', category: 6, target: {'type': 8, 'id': 'enq1'}),
-      ]),
-    );
-    final page = await repository.inbox(InboxTab.onlyForYou);
-    expect(page.items.map((item) => item.target?.type), [
-      NotificationTargetType.platformDue,
-      NotificationTargetType.announcement,
-      NotificationTargetType.institutionFees,
-      null,
-    ]);
-    expect(page.items.map((item) => item.category), [
-      NotificationCategory.platformDue,
-      NotificationCategory.announcement,
-      NotificationCategory.fees,
-      NotificationCategory.admission,
-    ]);
-  });
+  test(
+    'a notice of a platform due, an announcement, the overdue list and a follow-up that is due names its target',
+    () async {
+      final (:repository, adapter: _) = build(
+        () => okReply([
+          inboxItemJson(id: 'p1', category: 10, target: {'type': 11, 'id': 'due1'}),
+          inboxItemJson(id: 'p2', category: 8, target: {'type': 12, 'id': 'ann1'}),
+          inboxItemJson(id: 'p3', category: 5, target: {'type': 13, 'id': 'ins1'}),
+          inboxItemJson(id: 'p4', category: 6, target: {'type': 8, 'id': 'enq1'}),
+        ]),
+      );
+      final page = await repository.inbox(InboxTab.onlyForYou);
+      expect(page.items.map((item) => item.target?.type), [
+        NotificationTargetType.platformDue,
+        NotificationTargetType.announcement,
+        NotificationTargetType.institutionFees,
+        NotificationTargetType.enquiry,
+      ]);
+      expect(page.items.last.target?.id, 'enq1');
+      expect(page.items.map((item) => item.category), [
+        NotificationCategory.platformDue,
+        NotificationCategory.announcement,
+        NotificationCategory.fees,
+        NotificationCategory.admission,
+      ]);
+    },
+  );
 }

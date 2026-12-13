@@ -198,6 +198,12 @@ abstract final class AppRoutes {
   static const admissions = '/admissions';
   static const enquiryForm = '/admissions/form';
 
+  /// One enquiry (ADM-03), which a notice opens by its ID, and the follow-up form (ADM-05), which takes the enquiry as the
+  /// route's `extra`.
+  static const enquiryPattern = '/admissions/enquiry/:id';
+  static String enquiry(String id) => '/admissions/enquiry/${Uri.encodeComponent(id)}';
+  static const enquiryFollowUp = '/admissions/follow-up';
+
   /// Moves a student to another section or roll number (STU-08); takes the student as the route's `extra`.
   static const studentMove = '/school-setup/students/move';
 

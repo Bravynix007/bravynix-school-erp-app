@@ -92,6 +92,13 @@ void main() {
               return TextButton(onPressed: () => context.pop(formResult), child: const Text('close form'));
             },
           ),
+          GoRoute(
+            path: AppRoutes.enquiryPattern,
+            builder: (context, state) => TextButton(
+              onPressed: () => context.pop(),
+              child: Text('enquiry ${state.pathParameters['id']}'),
+            ),
+          ),
         ],
       );
       addTearDown(router.dispose);
@@ -204,6 +211,25 @@ void main() {
       final args = opened.single! as EnquiryFormArgs;
       expect([args.institutionId, args.enquiry], ['i1', null]);
       await tester.tap(find.text('close form'));
+      await tester.pumpAndSettle();
+      verify(
+        () => admissions.enquiries(
+          'i1',
+          page: any(named: 'page'),
+          query: any(named: 'query'),
+          filter: any(named: 'filter'),
+        ),
+      ).called(1);
+    });
+
+    testWidgets('a tap on an enquiry opens it, and the list is read again when it closes', (tester) async {
+      list([enquiry()]);
+      await pump(tester);
+      clearInteractions(admissions);
+      await tester.tap(find.text('Asha Rao'));
+      await tester.pumpAndSettle();
+      expect(find.text('enquiry q1'), findsOneWidget);
+      await tester.tap(find.text('enquiry q1'));
       await tester.pumpAndSettle();
       verify(
         () => admissions.enquiries(

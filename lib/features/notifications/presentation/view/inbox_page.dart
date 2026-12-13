@@ -235,12 +235,13 @@ Future<void> _open(BuildContext context, InboxBloc bloc, InboxItem item) async {
 /// The screen a notice opens: an absent alert the child's attendance (it goes to guardians, who read the calendar), a
 /// diary entry the diary, an event the event, an exam notice the exam datesheet, a published result the child's
 /// results, a fee reminder or a payment recorded the Fees tab of the child (the receipt is listed there), marks
-/// submitted or changed (sent to the Owners and Admins) the marks of that sheet, the weekly overdue list Manage Fees, a
-/// platform due that due, and an announcement the notice read in full.
+/// submitted or changed (sent to the Owners and Admins) the marks of that sheet, a follow-up that is due that enquiry,
+/// the weekly overdue list Manage Fees, a platform due that due, and an announcement the notice read in full.
 String? _locationOf(InboxItem item) => switch (item.target?.type) {
   NotificationTargetType.attendance => AppRoutes.attendanceCalendar,
   NotificationTargetType.diary => AppRoutes.diaryOn(item.target!.day),
   NotificationTargetType.event => AppRoutes.event(item.target!.id, studentId: item.studentId),
+  NotificationTargetType.enquiry => AppRoutes.enquiry(item.target!.id),
   NotificationTargetType.exam => AppRoutes.examScheduleOf(item.target!.id),
   NotificationTargetType.result => AppRoutes.childResults,
   NotificationTargetType.feeAccount || NotificationTargetType.receipt => AppRoutes.childFees,
