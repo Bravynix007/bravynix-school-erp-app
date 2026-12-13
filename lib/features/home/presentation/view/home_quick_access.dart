@@ -103,6 +103,14 @@ class HomeQuickAccess extends StatelessWidget {
                   label: l10n.adsManageTitle,
                   onTap: () => open(AppRoutes.ads),
                 ),
+              // Only the Owner reads the Society's audit log (PRD 7.16).
+              if (active?.role == RoleCode.societyOwner)
+                QuickAccessTile(
+                  key: const Key('home.quick.audit'),
+                  icon: Icons.history_outlined,
+                  label: l10n.auditTitle,
+                  onTap: () => open(AppRoutes.audit),
+                ),
               QuickAccessTile(
                 key: const Key('home.quick.events'),
                 icon: Icons.event_outlined,

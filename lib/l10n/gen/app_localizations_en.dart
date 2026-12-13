@@ -331,6 +331,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickAccessTitle => 'Quick Access';
 
   @override
+  String get auditTitle => 'Audit';
+
+  @override
+  String get auditFilterInstitution => 'Institution';
+
+  @override
+  String get auditFilterAnyInstitution => 'All Institutions';
+
+  @override
+  String get auditFilterFrom => 'From';
+
+  @override
+  String get auditFilterTo => 'To';
+
+  @override
+  String get auditEmptyTitle => 'Nothing logged';
+
+  @override
+  String get auditEmptyMessage => 'No entry matches these filters.';
+
+  @override
+  String get auditOutcomeSuccess => 'Done';
+
+  @override
+  String get auditOutcomeDenied => 'Denied';
+
+  @override
+  String get auditOutcomeFailed => 'Failed';
+
+  @override
+  String get auditViaSupport => 'Support access';
+
+  @override
+  String auditViaSupportBy(String actor) {
+    return '$actor, with support access';
+  }
+
+  @override
+  String auditByActor(String name, String role) {
+    return '$name · $role';
+  }
+
+  @override
+  String get auditDetailTitle => 'Audit entry';
+
+  @override
+  String get auditDetailAction => 'Action';
+
+  @override
+  String get auditDetailBy => 'By';
+
+  @override
+  String get auditDetailWhen => 'When';
+
+  @override
+  String get auditDetailOutcome => 'Result';
+
+  @override
+  String get auditDetailRecord => 'Record';
+
+  @override
+  String get auditDetailReason => 'Reason';
+
+  @override
+  String get auditDetailRequest => 'Request';
+
+  @override
+  String get auditChanges => 'What changed';
+
+  @override
+  String auditBefore(String value) {
+    return 'Before: $value';
+  }
+
+  @override
+  String auditAfter(String value) {
+    return 'After: $value';
+  }
+
+  @override
+  String get auditNoValues => 'No values were recorded for this entry.';
+
+  @override
+  String get auditEmptyValue => 'empty';
+
+  @override
   String get homeGreetingMorning => 'Good morning';
 
   @override

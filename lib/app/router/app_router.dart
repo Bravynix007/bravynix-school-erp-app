@@ -16,6 +16,7 @@ import 'package:bravynix_school_erp/features/announcements/presentation/bloc/sen
 import 'package:bravynix_school_erp/features/announcements/presentation/view/send_notification_page.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_calendar_page.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_page.dart';
+import 'package:bravynix_school_erp/features/audit/presentation/view/audit_page.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/view/login_page.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_chooser_page.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
@@ -260,6 +261,7 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         builder: (_, _) => StaffOwnProfilePage(staffMemberId: session.state.teacherStaffMemberId!),
       ),
       GoRoute(path: AppRoutes.ads, builder: (_, _) => const AdsPage()),
+      GoRoute(path: AppRoutes.audit, builder: (_, _) => const AuditPage()),
       GoRoute(
         path: AppRoutes.adForm,
         builder: (_, state) => AdFormPage(banner: state.extra is AdBanner ? state.extra! as AdBanner : null),
