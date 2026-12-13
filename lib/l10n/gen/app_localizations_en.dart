@@ -377,6 +377,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditSystemActor => 'System';
 
   @override
+  String get auditUnnamedActor => 'Unnamed';
+
+  @override
   String get auditDetailTitle => 'Audit entry';
 
   @override

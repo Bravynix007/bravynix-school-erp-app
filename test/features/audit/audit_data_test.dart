@@ -36,7 +36,7 @@ void main() {
     test('read a Super Admin acting through support access, and a person with no role', () {
       expect(
         AuditModels.entry(auditJson(viaSupportAccess: true, roleCode: 1)).actor,
-        const AuditActor(displayName: 'Meera Iyer', roleCode: 1, viaSupportAccess: true),
+        const AuditActor(userId: 'u1', displayName: 'Meera Iyer', roleCode: 1, viaSupportAccess: true),
       );
       expect(AuditModels.entry(auditJson(roleCode: null)).actor.roleCode, isNull);
     });

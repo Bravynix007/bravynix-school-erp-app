@@ -17,6 +17,7 @@ import 'package:bravynix_school_erp/core/widgets/paged_list_view.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
+import 'package:bravynix_school_erp/features/admissions/domain/admissions_access.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/bloc/enquiries_bloc.dart';
@@ -25,7 +26,6 @@ import 'package:bravynix_school_erp/features/admissions/presentation/view/enquir
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_form_page.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_links.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_text.dart';
-import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_scope.dart';
@@ -66,7 +66,7 @@ class EnquiriesPage extends StatelessWidget {
                 child: EnquiriesView(
                   institutionName: institution.name,
                   opening: getIt<FileOpening>(),
-                  canManage: role == RoleCode.societyOwner || role == RoleCode.institutionAdmin,
+                  canManage: canManageAdmissions(role),
                 ),
               ),
             ),

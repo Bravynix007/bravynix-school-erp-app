@@ -11,6 +11,7 @@ abstract final class AuditModels {
       createdAt: DateTime.parse(json['createdAt'] as String),
       institutionId: json['institutionId'] as String?,
       actor: AuditActor(
+        userId: actor['userId'] as String?,
         displayName: actor['displayName'] as String?,
         roleCode: (actor['roleCode'] as num?)?.toInt(),
         viaSupportAccess: actor['viaSupportAccess'] as bool? ?? false,
