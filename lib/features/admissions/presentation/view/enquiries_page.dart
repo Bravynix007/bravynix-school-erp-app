@@ -317,7 +317,7 @@ class _EnquiryCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               StatusChip(label: EnquiryText.status(l10n, enquiry.status), tone: EnquiryText.tone(enquiry.status)),
-              if (enquiry.followUpDate case final day?)
+              if (enquiry.nextFollowUp case final day?)
                 Text(l10n.admissionsFollowUpOn(Formatters.schoolDate(day)), style: text.bodySmall),
               if (enquiry.assignedStaff case final staff?)
                 Text(l10n.admissionsAssignedTo(staff.name), style: text.bodySmall),

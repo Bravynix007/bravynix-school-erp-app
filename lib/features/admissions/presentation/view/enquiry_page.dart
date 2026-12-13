@@ -176,7 +176,7 @@ class _Body extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   StatusChip(label: EnquiryText.status(l10n, enquiry.status), tone: EnquiryText.tone(enquiry.status)),
-                  if (enquiry.followUpDate case final day?)
+                  if (enquiry.nextFollowUp case final day?)
                     Text(l10n.admissionsFollowUpOn(Formatters.schoolDate(day)), style: text.bodySmall),
                 ],
               ),
@@ -260,7 +260,7 @@ class _Body extends StatelessWidget {
               (l10n.enquiryFieldSourceDetail, enquiry.sourceDetail),
               (
                 l10n.enquiryFieldFollowUpDate,
-                enquiry.followUpDate == null ? null : Formatters.schoolDate(enquiry.followUpDate!),
+                enquiry.nextFollowUp == null ? null : Formatters.schoolDate(enquiry.nextFollowUp!),
               ),
               (l10n.enquiryFieldAssignedTo, enquiry.assignedStaff?.name),
               (l10n.enquiryFieldRemarks, enquiry.remarks),
