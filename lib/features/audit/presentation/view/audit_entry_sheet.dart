@@ -41,13 +41,15 @@ class AuditEntryDetail extends StatelessWidget {
           ),
           KeyValueRow(label: l10n.auditDetailWhen, value: Formatters.instant(entry.createdAt)),
           KeyValueRow(label: l10n.auditDetailOutcome, value: AuditText.outcome(l10n, entry.outcome)),
-          KeyValueRow(
-            label: l10n.auditDetailRecord,
-            value: [entry.entityType, ?entry.entityId].join(' '),
-            mono: entry.entityId != null,
-          ),
+          if (entry.entityType != null || entry.entityId != null)
+            KeyValueRow(
+              label: l10n.auditDetailRecord,
+              value: [?entry.entityType, ?entry.entityId].join(' '),
+              mono: entry.entityId != null,
+            ),
           if (entry.reason case final reason?) KeyValueRow(label: l10n.auditDetailReason, value: reason),
-          KeyValueRow(label: l10n.auditDetailRequest, value: entry.requestId, mono: true),
+          if (entry.requestId case final request?)
+            KeyValueRow(label: l10n.auditDetailRequest, value: request, mono: true),
           const SizedBox(height: AppSpacing.md),
           Semantics(header: true, child: Text(l10n.auditChanges, style: text.titleMedium)),
           const SizedBox(height: AppSpacing.xs),

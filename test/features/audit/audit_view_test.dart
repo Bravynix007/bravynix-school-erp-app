@@ -189,6 +189,26 @@ void main() {
       expect(find.text('Meera Iyer · Super Admin, with support access'), findsOneWidget);
     });
 
+    testWidgets('opens an entry no person made, with no record and no request ID', (tester) async {
+      answers([
+        AuditEntry(
+          id: 'a4',
+          createdAt: _someDay,
+          actor: const AuditActor(),
+          action: 'import.finished',
+          outcome: AuditOutcome.success,
+        ),
+      ]);
+      await pump(tester);
+      expect(find.text('System'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('audit.entry.a4')));
+      await tester.pumpAndSettle();
+      expect(find.text('Import finished (import.finished)'), findsOneWidget);
+      expect(find.text('Record'), findsNothing);
+      expect(find.text('Request'), findsNothing);
+      expect(find.text('No values were recorded for this entry.'), findsOneWidget);
+    });
+
     testWidgets('says so when an entry holds no values', (tester) async {
       answers([
         AuditEntry(

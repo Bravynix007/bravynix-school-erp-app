@@ -11,17 +11,17 @@ abstract final class AuditModels {
       createdAt: DateTime.parse(json['createdAt'] as String),
       institutionId: json['institutionId'] as String?,
       actor: AuditActor(
-        displayName: actor['displayName'] as String,
+        displayName: actor['displayName'] as String?,
         roleCode: (actor['roleCode'] as num?)?.toInt(),
         viaSupportAccess: actor['viaSupportAccess'] as bool? ?? false,
       ),
       action: json['action'] as String,
-      entityType: json['entityType'] as String,
+      entityType: json['entityType'] as String?,
       entityId: json['entityId'] as String?,
       // An outcome the app does not know reads as a failure, which is the safer thing to show.
       outcome: AuditOutcome.fromCode(json['outcome']) ?? AuditOutcome.failed,
       reason: json['reason'] as String?,
-      requestId: json['requestId'] as String,
+      requestId: json['requestId'] as String?,
       oldValues: _values(json['oldValues']),
       newValues: _values(json['newValues']),
     );

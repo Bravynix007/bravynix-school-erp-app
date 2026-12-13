@@ -224,10 +224,10 @@ abstract final class AppRoutes {
   static const classroomStudentPattern = '/classroom/:id';
   static String classroomStudent(String id) => '$classroom/${Uri.encodeComponent(id)}';
 
-  /// The component gallery, registered in debug and profile builds only.
   /// The Society's audit log, for its Owner.
   static const audit = '/audit';
 
+  /// The component gallery, registered in debug and profile builds only.
   static const gallery = '/gallery';
 
   /// Reachable without a session.
