@@ -327,6 +327,35 @@ void main() {
       expect(find.byKey(const Key('admissions.forbidden')), findsOneWidget);
     });
 
+    testWidgets('after the years failed to load, Try again reads them again and the year filter appears', (
+      tester,
+    ) async {
+      var yearCalls = 0;
+      when(() => years.years('i1')).thenAnswer((_) async {
+        if (yearCalls++ == 0) throw const ApiFailure.network();
+        return [earlierYear, currentYear];
+      });
+      var listCalls = 0;
+      when(
+        () => admissions.enquiries(
+          'i1',
+          page: any(named: 'page'),
+          query: any(named: 'query'),
+          filter: any(named: 'filter'),
+        ),
+      ).thenAnswer((_) async {
+        if (listCalls++ == 0) throw const ApiFailure.network();
+        return ItemsPage([enquiry()], page: 1, totalPages: 1);
+      });
+      await pump(tester);
+      expect(find.text('Try again'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(yearCalls, 2);
+      expect(find.text('Asha Rao'), findsOneWidget);
+      expect(find.text('Year'), findsOneWidget);
+    });
+
     testWidgets('reads whole at a large text scale on a small phone', (tester) async {
       list([
         enquiry(
@@ -432,6 +461,16 @@ void main() {
       await save(tester);
       verify(() => admissions.create('i1', quickDraft)).called(1);
       expect(closed, [true]);
+    });
+
+    testWidgets('an enquiry whose class is no longer offered makes Save ask for a class, and sends nothing', (
+      tester,
+    ) async {
+      when(() => classes.classes('i1')).thenAnswer((_) async => [pucClass]);
+      await pump(tester, existing: enquiry());
+      await save(tester);
+      verifyNever(() => admissions.update(any(), any()));
+      expect(find.text('This field is required.'), findsOneWidget);
     });
 
     testWidgets('names what the quick add lacks and sends nothing', (tester) async {
