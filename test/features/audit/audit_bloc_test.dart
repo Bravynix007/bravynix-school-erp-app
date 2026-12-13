@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/audit/domain/audit_entry.dart';
@@ -54,6 +56,36 @@ void main() {
         AuditLoaded(filter, [auditEntry(), auditEntry(id: 'a2')]),
       ],
     );
+
+    test('a late answer to an earlier filter is dropped even when it arrives last', () async {
+      final slow = Completer<AuditEntriesPage>();
+      const other = AuditFilter(institutionId: 'i2');
+      when(() => audit.entries(filter)).thenAnswer((_) => slow.future);
+      when(() => audit.entries(other)).thenAnswer((_) async => AuditEntriesPage([auditEntry(id: 'a2')]));
+      final bloc = AuditBloc(audit)
+        ..add(const AuditRequested(filter))
+        ..add(const AuditRequested(other));
+      await bloc.stream.firstWhere((state) => state is AuditLoaded);
+      slow.complete(AuditEntriesPage([auditEntry()]));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state, AuditLoaded(other, [auditEntry(id: 'a2')]));
+      await bloc.close();
+    });
+
+    test('a second Load more while one is on its way asks for nothing more', () async {
+      final slow = Completer<AuditEntriesPage>();
+      when(() => audit.entries(filter, cursor: 'c2')).thenAnswer((_) => slow.future);
+      final bloc = AuditBloc(audit)
+        ..emit(AuditLoaded(filter, [auditEntry()], nextCursor: 'c2'))
+        ..add(const AuditMoreRequested())
+        ..add(const AuditMoreRequested());
+      await Future<void>.delayed(Duration.zero);
+      slow.complete(AuditEntriesPage([auditEntry(id: 'a2')]));
+      await Future<void>.delayed(Duration.zero);
+      verify(() => audit.entries(filter, cursor: 'c2')).called(1);
+      expect(bloc.state, AuditLoaded(filter, [auditEntry(), auditEntry(id: 'a2')]));
+      await bloc.close();
+    });
 
     blocTest<AuditBloc, AuditState>(
       'keeps the entries and says why when loading more fails, and tries again from the same cursor',

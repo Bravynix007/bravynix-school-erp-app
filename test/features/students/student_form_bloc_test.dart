@@ -762,6 +762,30 @@ void main() {
       expect(state.nextRowId, 2);
     });
 
+    test(
+      'starts in the year the enquiry was admitted to when it is not the first, and in the first when it is gone',
+      () async {
+        const earlier = StudentPrefill(
+          fromEnquiryId: 'q1',
+          firstName: 'Aarav',
+          mobile: Phone(countryCode: '91', number: '9876500100'),
+          academicYearId: 'y0',
+          classId: 'k1',
+        );
+        expect((await started(earlier)).yearId, 'y0');
+        final gone = await started(
+          const StudentPrefill(
+            fromEnquiryId: 'q1',
+            firstName: 'Aarav',
+            mobile: Phone(countryCode: '91', number: '9876500100'),
+            academicYearId: 'y9',
+            classId: 'k1',
+          ),
+        );
+        expect(gone.yearId, 'y1');
+      },
+    );
+
     test('keeps one primary guardian when the draft names none, and one empty row when it has no parents', () async {
       final none = await started(
         const StudentPrefill(
