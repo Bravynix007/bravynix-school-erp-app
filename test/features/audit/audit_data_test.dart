@@ -41,6 +41,20 @@ void main() {
       expect(AuditModels.entry(auditJson(roleCode: null)).actor.roleCode, isNull);
     });
 
+    test('read an entry with no name, record or request ID, as a background job writes it', () {
+      final json = auditJson();
+      (json['actor']! as Map<String, Object?>)['displayName'] = null;
+      json
+        ..['entityType'] = null
+        ..['entityId'] = null
+        ..['requestId'] = null;
+      final entry = AuditModels.entry(json);
+      expect(entry.actor.displayName, isNull);
+      expect(entry.entityType, isNull);
+      expect(entry.entityId, isNull);
+      expect(entry.requestId, isNull);
+    });
+
     test('read an outcome the app does not know as a failure', () {
       expect(AuditModels.entry(auditJson(outcome: 9)).outcome, AuditOutcome.failed);
       expect(AuditModels.entry(auditJson(outcome: 2)).outcome, AuditOutcome.denied);
