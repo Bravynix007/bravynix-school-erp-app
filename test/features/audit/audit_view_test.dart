@@ -124,6 +124,40 @@ void main() {
       verify(() => audit.entries(const AuditFilter())).called(2);
     });
 
+    testWidgets('Try again after a failed read keeps the filter chosen', (tester) async {
+      answers([auditEntry()]);
+      await pump(tester);
+      when(() => audit.entries(const AuditFilter(institutionId: 'i2'))).thenThrow(const ApiFailure.network());
+      await tester.tap(find.text('Institution'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('audit.institution.option.i2')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('audit.failed')), findsOneWidget);
+      when(() => audit.entries(const AuditFilter(institutionId: 'i2')))
+          .thenAnswer((_) async => AuditEntriesPage([auditEntry(id: 'a7', action: 'fee.cancel')]));
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Fee cancel'), findsOneWidget);
+      verify(() => audit.entries(const AuditFilter(institutionId: 'i2'))).called(2);
+    });
+
+    testWidgets('the first-day calendar stops at the last day chosen', (tester) async {
+      answers([auditEntry()]);
+      await pump(tester);
+      await tester.tap(find.text('To'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('15'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('From'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('16'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      final filters = verify(() => audit.entries(captureAny(), cursor: any(named: 'cursor'))).captured;
+      expect((filters.last as AuditFilter).from, isNot(endsWith('-16')));
+    });
+
     testWidgets('with one Institution there is no Institution filter', (tester) async {
       when(institutions.institutions).thenAnswer((_) async => [summary()]);
       answers([auditEntry()]);

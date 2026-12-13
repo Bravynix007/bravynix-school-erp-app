@@ -1,11 +1,17 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/model/phone.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/bloc/enquiry_bloc.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_form_page.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_page.dart';
+import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
+import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
+import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_prefill.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_form_page.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -18,6 +24,9 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/admissions.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/mocks.dart';
+import '../../helpers/pump_app.dart';
+
+class _MockSessionBloc extends MockBloc<SessionEvent, SessionState> implements SessionBloc;
 
 const _prefill = StudentPrefill(
   fromEnquiryId: 'q2',
@@ -279,6 +288,17 @@ void main() {
       expect(find.byKey(const Key('enquiry.error')), findsNothing);
     });
 
+    testWidgets('says that only an Admitted enquiry can be converted when the API refuses it', (tester) async {
+      reads(admitted, id: 'q2');
+      when(
+        () => admissions.studentDraft('q2'),
+      ).thenThrow(const ApiFailure(statusCode: 422, code: 'ENQUIRY_NOT_ADMITTED', message: 'x'));
+      await pump(tester, id: 'q2');
+      await tester.tap(find.byKey(const Key('enquiry.convert')));
+      await tester.pumpAndSettle();
+      expect(find.text('Only an enquiry marked Admitted can be converted to a student.'), findsOneWidget);
+    });
+
     testWidgets('an enquiry that already became a student says so and offers no change', (tester) async {
       reads(enquiry(status: EnquiryStatus.admitted, convertedStudentId: 's1'));
       await pump(tester);
@@ -287,6 +307,42 @@ void main() {
         expect(find.byKey(Key('enquiry.$key')), findsNothing, reason: key);
       }
     });
+  });
+
+  group('the page works out what a person may do from their role', () {
+    tearDown(getIt.reset);
+
+    for (final (role, manages) in [
+      (RoleCode.societyOwner, true),
+      (RoleCode.institutionAdmin, true),
+      (RoleCode.teacherStaff, false),
+    ]) {
+      testWidgets('${manages ? 'lets' : 'does not let'} ${role.name} change and convert it', (tester) async {
+        reads(enquiry(status: EnquiryStatus.admitted, canConvert: true));
+        tester.view
+          ..physicalSize = const Size(400, 1400)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        getIt
+          ..registerSingleton<AdmissionsRepository>(admissions)
+          ..registerSingleton<FileOpening>(opening);
+        final session = _MockSessionBloc();
+        final active = AuthContext(role: role, societyId: 's1', societyName: 'Sunrise Education Trust');
+        when(() => session.state).thenReturn(
+          SessionAuthenticated(AuthSession(person: testPerson, contexts: [active], activeContext: active)),
+        );
+        await tester.pumpApp(
+          BlocProvider<SessionBloc>.value(
+            value: session,
+            child: const EnquiryPage(id: 'q1'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('enquiry.followUp')), findsOneWidget);
+        expect(find.byKey(const Key('enquiry.edit')), manages ? findsOneWidget : findsNothing);
+        expect(find.byKey(const Key('enquiry.convert')), manages ? findsOneWidget : findsNothing);
+      });
+    }
   });
 
   group('when it cannot be read', () {
