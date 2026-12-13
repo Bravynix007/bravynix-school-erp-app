@@ -41,7 +41,7 @@ AuditEntry auditEntry({
   id: id,
   createdAt: DateTime.utc(2026, 12, 10, 4, 45),
   institutionId: 'i1',
-  actor: AuditActor(displayName: 'Meera Iyer', roleCode: roleCode, viaSupportAccess: viaSupportAccess),
+  actor: AuditActor(userId: 'u1', displayName: 'Meera Iyer', roleCode: roleCode, viaSupportAccess: viaSupportAccess),
   action: action,
   entityType: 'student',
   entityId: 'st1',

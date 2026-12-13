@@ -21,7 +21,10 @@ enum AuditOutcome {
 
 /// Who did it.
 class AuditActor extends Equatable {
-  const new({this.displayName, this.roleCode, this.viaSupportAccess = false});
+  const new({this.userId, this.displayName, this.roleCode, this.viaSupportAccess = false});
+
+  /// The person's account; null for work no person did (a background import).
+  final String? userId;
 
   /// The name the person had when they acted; null for work no person did (a background import).
   final String? displayName;
@@ -33,7 +36,7 @@ class AuditActor extends Equatable {
   final bool viaSupportAccess;
 
   @override
-  List<Object?> get props => [displayName, roleCode, viaSupportAccess];
+  List<Object?> get props => [userId, displayName, roleCode, viaSupportAccess];
 }
 
 /// One entry of the Society's audit log (AUD-01): who did what to which record, when, and what it held before and after.

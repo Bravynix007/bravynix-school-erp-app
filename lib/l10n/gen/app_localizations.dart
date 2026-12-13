@@ -733,6 +733,12 @@ abstract class AppLocalizations {
   /// **'System'**
   String get auditSystemActor;
 
+  /// No description provided for @auditUnnamedActor.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get auditUnnamedActor;
+
   /// No description provided for @auditDetailTitle.
   ///
   /// In en, this message translates to:

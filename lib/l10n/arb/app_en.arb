@@ -119,6 +119,7 @@
   "auditByActor": "{name} · {role}",
   "@auditByActor": { "placeholders": { "name": { "type": "String" }, "role": { "type": "String" } } },
   "auditSystemActor": "System",
+  "auditUnnamedActor": "Unnamed",
   "auditDetailTitle": "Audit entry",
   "auditDetailAction": "Action",
   "auditDetailBy": "By",

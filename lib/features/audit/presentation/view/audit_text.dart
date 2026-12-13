@@ -29,7 +29,7 @@ abstract final class AuditText {
   /// The person, and their role when the API names one.
   static String actor(AppLocalizations l10n, AuditActor actor) {
     final role = RoleCode.fromCode(actor.roleCode);
-    final name = actor.displayName ?? l10n.auditSystemActor;
+    final name = actor.displayName ?? (actor.userId == null ? l10n.auditSystemActor : l10n.auditUnnamedActor);
     return role == null ? name : l10n.auditByActor(name, roleTitle(l10n, role));
   }
 

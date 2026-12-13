@@ -243,6 +243,21 @@ void main() {
       expect(find.text('No values were recorded for this entry.'), findsOneWidget);
     });
 
+    testWidgets('names a person with no kept name Unnamed, not System', (tester) async {
+      answers([
+        AuditEntry(
+          id: 'a5',
+          createdAt: _someDay,
+          actor: const AuditActor(userId: 'u9', roleCode: 2),
+          action: 'auth.login',
+          outcome: AuditOutcome.success,
+        ),
+      ]);
+      await pump(tester);
+      expect(find.text('Unnamed · Society Owner'), findsOneWidget);
+      expect(find.textContaining('System'), findsNothing);
+    });
+
     testWidgets('says so when an entry holds no values', (tester) async {
       answers([
         AuditEntry(
