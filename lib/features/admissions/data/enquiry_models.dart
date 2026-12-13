@@ -79,12 +79,13 @@ abstract final class EnquiryModels {
     );
   }
 
-  /// ADM-05: the version read, the new status, and the date and remark when there are any.
+  /// ADM-05: the version read, the new status, and the date and remark when there are any. A field left out is kept by
+  /// the server, so one the person cleared is sent as `null`.
   static Map<String, Object?> followUpBody(Enquiry enquiry, FollowUpDraft draft) => {
     'version': enquiry.version,
     'enquiryStatus': draft.status.code,
-    'followUpDate': ?draft.followUpDate,
-    'remarks': ?draft.remarks,
+    if (draft.clearsFollowUpDate) 'followUpDate': null else 'followUpDate': ?draft.followUpDate,
+    if (draft.clearsRemarks) 'remarks': null else 'remarks': ?draft.remarks,
   };
 
   static List<Enquiry> enquiries(Object? raw) => [for (final item in jsonList(raw)) enquiry(item)];

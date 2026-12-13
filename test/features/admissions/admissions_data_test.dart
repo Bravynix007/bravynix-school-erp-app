@@ -286,6 +286,15 @@ void main() {
       });
     });
 
+    test('sends a date and a remark the person cleared as null, because a field left out is kept', () async {
+      final (:repository, :adapter) = build(() => okReply(enquiryJson()));
+      await repository.followUp(
+        enquiry(),
+        const FollowUpDraft(status: EnquiryStatus.interested, clearsFollowUpDate: true, clearsRemarks: true),
+      );
+      expect(adapter.requests.single.data, {'version': 3, 'enquiryStatus': 4, 'followUpDate': null, 'remarks': null});
+    });
+
     test('leaves out a date and a remark that were not given', () async {
       final (:repository, :adapter) = build(() => okReply(enquiryJson(status: 6)));
       await repository.followUp(enquiry(), const FollowUpDraft(status: EnquiryStatus.notInterested));

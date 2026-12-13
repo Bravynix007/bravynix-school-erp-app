@@ -136,7 +136,14 @@ class FollowUpBloc extends Bloc<FollowUpEvent, FollowUpState> {
           FollowUpSaved(
             await _admissions.followUp(
               enquiry,
-              FollowUpDraft(status: editing.status, followUpDate: date, remarks: remarks.isEmpty ? null : remarks),
+              FollowUpDraft(
+                status: editing.status,
+                followUpDate: date,
+                remarks: remarks.isEmpty ? null : remarks,
+                // What the enquiry held and the form no longer shows is cleared, not left as it was.
+                clearsFollowUpDate: editing.asksForDate && date == null && enquiry.followUpDate != null,
+                clearsRemarks: remarks.isEmpty && enquiry.remarks != null,
+              ),
             ),
           ),
         );

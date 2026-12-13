@@ -209,6 +209,52 @@ void main() {
     );
 
     blocTest<FollowUpBloc, FollowUpState>(
+      'clears the date and the remark the enquiry had when the person took them away',
+      build: () {
+        when(() => admissions.followUp(any(), any())).thenAnswer((_) async => enquiry());
+        return build(of: enquiry(remarks: 'Call after lunch'));
+      },
+      act: (bloc) => bloc
+        ..add(const FollowUpDateChosen(null))
+        ..add(const FollowUpSubmitted('  ')),
+      verify: (_) => verify(
+        () => admissions.followUp(
+          enquiry(remarks: 'Call after lunch'),
+          const FollowUpDraft(status: EnquiryStatus.interested, clearsFollowUpDate: true, clearsRemarks: true),
+        ),
+      ).called(1),
+    );
+
+    blocTest<FollowUpBloc, FollowUpState>(
+      'clears nothing for an ended enquiry, whose date the server clears itself, or when the enquiry held none',
+      build: () {
+        when(() => admissions.followUp(any(), any())).thenAnswer((_) async => enquiry());
+        return build(of: enquiry(followUpDate: null));
+      },
+      act: (bloc) => bloc.add(const FollowUpSubmitted('')),
+      verify: (_) => verify(
+        () => admissions.followUp(
+          enquiry(followUpDate: null),
+          const FollowUpDraft(status: EnquiryStatus.interested),
+        ),
+      ).called(1),
+    );
+
+    blocTest<FollowUpBloc, FollowUpState>(
+      'an ended status does not send the date as cleared',
+      build: () {
+        when(() => admissions.followUp(any(), any())).thenAnswer((_) async => enquiry(status: EnquiryStatus.closed));
+        return build();
+      },
+      act: (bloc) => bloc
+        ..add(const FollowUpStatusChosen(EnquiryStatus.closed))
+        ..add(const FollowUpSubmitted('')),
+      verify: (_) => verify(
+        () => admissions.followUp(enquiry(), const FollowUpDraft(status: EnquiryStatus.closed)),
+      ).called(1),
+    );
+
+    blocTest<FollowUpBloc, FollowUpState>(
       'refuses a date before today and a remark that is too long before sending anything',
       build: build,
       act: (bloc) => bloc

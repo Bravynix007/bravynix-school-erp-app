@@ -114,7 +114,7 @@ void main() {
     expect(closed, [true]);
   });
 
-  testWidgets('a date can be taken away, and is then not sent', (tester) async {
+  testWidgets('a date can be taken away, and is then sent as cleared', (tester) async {
     when(() => admissions.followUp(any(), any())).thenAnswer((_) async => enquiry());
     await pump(tester);
     await tester.tap(find.byTooltip('Clear Follow-up date'));
@@ -122,7 +122,24 @@ void main() {
     expect(find.text('20-12-2026'), findsNothing);
     await save(tester);
     verify(
-      () => admissions.followUp(any(), const FollowUpDraft(status: EnquiryStatus.interested)),
+      () => admissions.followUp(
+        any(),
+        const FollowUpDraft(status: EnquiryStatus.interested, clearsFollowUpDate: true),
+      ),
+    ).called(1);
+  });
+
+  testWidgets('remarks that are emptied are sent as cleared', (tester) async {
+    when(() => admissions.followUp(any(), any())).thenAnswer((_) async => enquiry());
+    await pump(tester, of: enquiry(remarks: 'Call after lunch'));
+    expect(find.text('Call after lunch'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('enquiryFollowUp.remarks')), '');
+    await save(tester);
+    verify(
+      () => admissions.followUp(
+        any(),
+        const FollowUpDraft(status: EnquiryStatus.interested, followUpDate: '2026-12-20', clearsRemarks: true),
+      ),
     ).called(1);
   });
 
