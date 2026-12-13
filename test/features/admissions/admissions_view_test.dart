@@ -1,15 +1,23 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
+import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
+import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/bloc/enquiries_bloc.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/bloc/enquiry_filters_bloc.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/bloc/enquiry_form_bloc.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiries_page.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_form_page.dart';
+import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
+import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
+import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
+import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,9 +29,12 @@ import '../../helpers/academic_years.dart';
 import '../../helpers/admissions.dart';
 import '../../helpers/classes.dart';
 import '../../helpers/clipped_text.dart';
+import '../../helpers/institutions.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/staff.dart';
+
+class _MockSessionBloc extends MockBloc<SessionEvent, SessionState> implements SessionBloc;
 
 void main() {
   setUpAll(() {
@@ -59,6 +70,7 @@ void main() {
     Future<List<Object?>> pump(
       WidgetTester tester, {
       Object? formResult = true,
+      bool canManage = true,
       double textScale = 1,
       Size size = const Size(400, 900),
     }) async {
@@ -81,7 +93,7 @@ void main() {
                 ),
               ],
               child: Scaffold(
-                body: EnquiriesView(institutionName: 'Sri Vidya High School', opening: opening),
+                body: EnquiriesView(institutionName: 'Sri Vidya High School', opening: opening, canManage: canManage),
               ),
             ),
           ),
@@ -290,6 +302,27 @@ void main() {
       expect(find.byKey(const ValueKey('admissions.call.q1')), findsOneWidget);
       expect(find.byKey(const ValueKey('admissions.edit.q1')), findsNothing);
       expect(find.byKey(const ValueKey('admissions.delete.q1')), findsNothing);
+    });
+
+    testWidgets('a teacher may call, message and open an enquiry, and add, edit and delete none', (tester) async {
+      list([enquiry()]);
+      await pump(tester, canManage: false);
+      expect(find.byKey(const ValueKey('admissions.call.q1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('admissions.whatsapp.q1')), findsOneWidget);
+      expect(find.byKey(const Key('admissions.add')), findsNothing);
+      expect(find.byKey(const ValueKey('admissions.edit.q1')), findsNothing);
+      expect(find.byKey(const ValueKey('admissions.delete.q1')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('admissions.q1')));
+      await tester.pumpAndSettle();
+      expect(find.text('enquiry q1'), findsOneWidget);
+    });
+
+    testWidgets('a teacher with no enquiry given is told so, with nothing to add', (tester) async {
+      list([]);
+      await pump(tester, canManage: false);
+      expect(find.text('No enquiry has been given to you yet.'), findsOneWidget);
+      expect(find.byKey(const Key('admissions.add')), findsNothing);
+      expect(find.text('Add enquiry'), findsNothing);
     });
 
     testWidgets('says why a deletion was refused', (tester) async {
@@ -594,5 +627,52 @@ void main() {
       await pump(tester, existing: fullEnquiry, textScale: 2, size: const Size(320, 640));
       expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
     });
+  });
+
+  group('EnquiriesPage', () {
+    tearDown(getIt.reset);
+
+    for (final (role, manages) in [
+      (RoleCode.societyOwner, true),
+      (RoleCode.institutionAdmin, true),
+      (RoleCode.teacherStaff, false),
+    ]) {
+      testWidgets('${manages ? 'lets' : 'does not let'} ${role.name} add, edit and delete enquiries', (tester) async {
+        final admissions = MockAdmissionsRepository();
+        final years = MockAcademicYearsRepository();
+        final institutions = MockInstitutionsRepository();
+        when(() => years.years('i1')).thenAnswer((_) async => [currentYear]);
+        when(institutions.institutions).thenAnswer((_) async => [summary()]);
+        when(
+          () => admissions.enquiries(
+            'i1',
+            page: any(named: 'page'),
+            query: any(named: 'query'),
+            filter: any(named: 'filter'),
+          ),
+        ).thenAnswer((_) async => ItemsPage([enquiry()], page: 1, totalPages: 1));
+        getIt
+          ..registerSingleton<AdmissionsRepository>(admissions)
+          ..registerSingleton<AcademicYearsRepository>(years)
+          ..registerSingleton<InstitutionsRepository>(institutions)
+          ..registerSingleton<InstitutionChoiceStore>(InMemoryInstitutionChoiceStore())
+          ..registerSingleton<FileOpening>(MockFileOpening());
+        tester.view
+          ..physicalSize = const Size(400, 1400)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final session = _MockSessionBloc();
+        final active = AuthContext(role: role, societyId: 's1', societyName: 'Sunrise Education Trust');
+        when(() => session.state).thenReturn(
+          SessionAuthenticated(AuthSession(person: testPerson, contexts: [active], activeContext: active)),
+        );
+        await tester.pumpApp(BlocProvider<SessionBloc>.value(value: session, child: const EnquiriesPage()));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('admissions.call.q1')), findsOneWidget);
+        expect(find.byKey(const Key('admissions.add')), manages ? findsOneWidget : findsNothing);
+        expect(find.byKey(const ValueKey('admissions.edit.q1')), manages ? findsOneWidget : findsNothing);
+        expect(find.byKey(const ValueKey('admissions.delete.q1')), manages ? findsOneWidget : findsNothing);
+      });
+    }
   });
 }

@@ -1763,6 +1763,7 @@
   "admissionsNoMatchTitle": "No enquiries match \"{query}\"",
   "@admissionsNoMatchTitle": {"placeholders": {"query": {"type": "String"}}},
   "admissionsNoMatchMessage": "Check the spelling, or search by phone number or enquiry number.",
+  "admissionsEmptyTeacherMessage": "No enquiry has been given to you yet.",
   "admissionsNoFilterMatchTitle": "No enquiries in this selection",
   "admissionsNoFilterMatchMessage": "Try another year or status.",
   "admissionsCall": "Call",

@@ -5348,6 +5348,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admissionsNoMatchMessage => 'Check the spelling, or search by phone number or enquiry number.';
 
   @override
+  String get admissionsEmptyTeacherMessage => 'No enquiry has been given to you yet.';
+
+  @override
   String get admissionsNoFilterMatchTitle => 'No enquiries in this selection';
 
   @override
