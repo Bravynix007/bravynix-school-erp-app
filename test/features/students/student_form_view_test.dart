@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/model/gender.dart';
+import 'package:bravynix_school_erp/core/model/phone.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -17,6 +18,7 @@ import 'package:bravynix_school_erp/features/masters/domain/place_choice.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
 import 'package:bravynix_school_erp/features/students/domain/student.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_draft.dart';
+import 'package:bravynix_school_erp/features/students/domain/student_prefill.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/student_form_bloc.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_form_page.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -87,6 +89,39 @@ const _editing = StudentFormReady(
   nextRowId: 0,
 );
 
+/// An Admitted enquiry converted: the child and two parents, the mother's number missing.
+const _prefill = StudentPrefill(
+  fromEnquiryId: 'q1',
+  firstName: 'Aarav',
+  lastName: 'Menon',
+  mobile: Phone(countryCode: '91', number: '9876500100'),
+  contactEmail: 'parent@example.com',
+  addressLine1: 'Kochi',
+  academicYearId: 'y1',
+  classId: 'c1',
+);
+
+const _converting = StudentFormReady(
+  options: studentOptions,
+  prefill: _prefill,
+  yearId: 'y1',
+  classId: 'c1',
+  guardians: [
+    GuardianEntry(
+      0,
+      GuardianTexts(firstName: 'Ravi Menon', countryCode: '91', number: '9876500101'),
+      relation: GuardianRelation.father,
+      isPrimary: true,
+    ),
+    GuardianEntry(
+      1,
+      GuardianTexts(firstName: 'Sita Menon', countryCode: '91'),
+      relation: GuardianRelation.mother,
+    ),
+  ],
+  nextRowId: 2,
+);
+
 ApiFailure _failure(int status, String code, {List<FieldError> fields = const []}) =>
     ApiFailure(statusCode: status, code: code, message: 'server words', fieldErrors: fields);
 
@@ -109,6 +144,7 @@ void main() {
     when(() => masters.entries(MasterType.cities, parentId: 's1')).thenAnswer((_) async => [bengaluru, mysuru]);
     when(() => bloc.institutionId).thenReturn('i1');
     when(() => bloc.studentId).thenReturn(null);
+    when(() => bloc.prefill).thenReturn(null);
     // The form starts its own place picker and photo upload from these.
     getIt
       ..registerSingleton<MastersRepository>(masters)
@@ -145,6 +181,42 @@ void main() {
     await tester.tap(find.text(option).last);
     await tester.pumpAndSettle();
   }
+
+  group('converting an enquiry', () {
+    setUp(() => when(() => bloc.prefill).thenReturn(_prefill));
+
+    testWidgets('opens with what the enquiry gave, says so, and leaves the section and roll number to choose', (
+      tester,
+    ) async {
+      await pump(tester, _converting);
+      expect(find.text('Convert to student'), findsOneWidget);
+      expect(find.byKey(const Key('studentForm.fromEnquiry')), findsOneWidget);
+      expect(tester.widget<TextField>(field('studentForm.firstName')).controller!.text, 'Aarav');
+      expect(tester.widget<TextField>(field('studentForm.lastName')).controller!.text, 'Menon');
+      expect(tester.widget<TextField>(field('studentForm.mobileNumber')).controller!.text, '9876500100');
+      expect(tester.widget<TextField>(field('studentForm.contactEmail')).controller!.text, 'parent@example.com');
+      expect(tester.widget<TextField>(field('studentForm.line1')).controller!.text, 'Kochi');
+      expect(find.text('Ravi Menon'), findsOneWidget);
+      expect(find.text('Sita Menon'), findsOneWidget);
+    });
+
+    testWidgets('a blank form says nothing about an enquiry', (tester) async {
+      when(() => bloc.prefill).thenReturn(null);
+      await pump(tester, _empty);
+      expect(find.byKey(const Key('studentForm.fromEnquiry')), findsNothing);
+    });
+
+    testWidgets('says why the enquiry was refused above Save', (tester) async {
+      await pump(tester, _converting.copyWith(failure: () => _failure(409, 'ENQUIRY_ALREADY_CONVERTED')));
+      expect(find.textContaining('already became a student'), findsOneWidget);
+    });
+
+    testWidgets('keeps the note about the enquiry readable at a large text scale', (tester) async {
+      await pump(tester, _converting, textScale: 2, size: const Size(320, 8000));
+      expect(find.byKey(const Key('studentForm.fromEnquiry')), findsOneWidget);
+      expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16).where((line) => line.contains('Filled in')), isEmpty);
+    });
+  });
 
   group('adding', () {
     testWidgets('an empty form: the dial code starts as India and one guardian is offered', (tester) async {

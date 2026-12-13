@@ -276,3 +276,31 @@ class EnquiryDraft extends Equatable {
     assignedStaffId,
   ];
 }
+
+/// What a follow-up holds when it is sent (ADM-05): the new status, and for an open one the next day to follow up. An
+/// ended enquiry (6 or 7) has no follow-up date, so none is sent for it.
+class FollowUpDraft extends Equatable {
+  const new({
+    required this.status,
+    this.followUpDate,
+    this.remarks,
+    this.clearsFollowUpDate = false,
+    this.clearsRemarks = false,
+  });
+
+  final EnquiryStatus status;
+
+  /// `YYYY-MM-DD`, today or later; null for none.
+  final String? followUpDate;
+  final String? remarks;
+
+  /// The enquiry had a date and the person took it away. A field left out of ADM-05 keeps what it holds, so clearing
+  /// is sent as an explicit null.
+  final bool clearsFollowUpDate;
+
+  /// The enquiry had remarks and the person emptied them.
+  final bool clearsRemarks;
+
+  @override
+  List<Object?> get props => [status, followUpDate, remarks, clearsFollowUpDate, clearsRemarks];
+}

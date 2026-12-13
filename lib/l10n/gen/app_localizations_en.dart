@@ -3147,6 +3147,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentsAddTitle => 'Add student';
 
   @override
+  String get studentConvertTitle => 'Convert to student';
+
+  @override
+  String get studentFromEnquiryNote =>
+      'Filled in from the enquiry. Check the details, add the parents\' numbers that are missing, and choose the section and roll number.';
+
+  @override
   String get studentPhotoLabel => 'Student photo';
 
   @override
@@ -5232,6 +5239,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get enquiryDetailTitle => 'Enquiry';
+
+  @override
+  String get enquiryDetailPhone => 'Phone';
+
+  @override
+  String get enquiryDetailAlternate => 'Alternate number';
+
+  @override
+  String get enquiryFollowUpAction => 'Record follow-up';
+
+  @override
+  String get enquiryFollowUpTitle => 'Record follow-up';
+
+  @override
+  String get enquiryFollowUpStatus => 'Status';
+
+  @override
+  String get enquiryFollowUpSave => 'Save follow-up';
+
+  @override
+  String enquiryFollowUpSaved(String name) {
+    return 'Follow-up saved for $name';
+  }
+
+  @override
+  String get enquiryFollowUpNoDate => 'No date is needed once the enquiry is Admitted, Not interested or Closed.';
+
+  @override
+  String get enquiryConvert => 'Convert to student';
+
+  @override
+  String get enquiryConvertedNote => 'This enquiry became a student.';
+
+  @override
   String get enquirySectionQuick => 'The child';
 
   @override
@@ -5296,6 +5338,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorEnquiryNotFound => 'This enquiry could not be found. It may have been deleted.';
+
+  @override
+  String get errorStudentEnquiryAlreadyConverted =>
+      'This enquiry already became a student, so it cannot be converted again.';
+
+  @override
+  String get errorStudentEnquiryNotAdmitted => 'Only an enquiry marked Admitted can be converted to a student.';
 
   @override
   String get errorEnquiryAlreadyConverted => 'This enquiry already became a student, so it cannot be changed.';

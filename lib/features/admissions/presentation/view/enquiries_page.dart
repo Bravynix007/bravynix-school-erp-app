@@ -23,6 +23,7 @@ import 'package:bravynix_school_erp/features/admissions/presentation/bloc/enquir
 import 'package:bravynix_school_erp/features/admissions/presentation/bloc/enquiry_filters_bloc.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_error_text.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_form_page.dart';
+import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_links.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_text.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_scope.dart';
@@ -244,13 +245,6 @@ class _Filters extends StatelessWidget {
   }
 }
 
-StatusTone _tone(EnquiryStatus status) => switch (status) {
-  EnquiryStatus.admitted => StatusTone.success,
-  EnquiryStatus.notInterested || EnquiryStatus.closed => StatusTone.neutral,
-  EnquiryStatus.interested => StatusTone.warning,
-  EnquiryStatus.newEnquiry || EnquiryStatus.followUp || EnquiryStatus.visited => StatusTone.info,
-};
-
 class _EnquiryCard extends StatelessWidget {
   const new({
     required this.enquiry,
@@ -279,6 +273,13 @@ class _EnquiryCard extends StatelessWidget {
     }
   }
 
+  /// Opens the enquiry; whatever was recorded on it moves the list, so it is read again when the enquiry closes.
+  Future<void> _openDetail(BuildContext context) async {
+    final bloc = context.read<EnquiriesBloc>();
+    await context.push<void>(AppRoutes.enquiry(enquiry.id));
+    if (!bloc.isClosed) bloc.add(const PagedListRequested());
+  }
+
   Future<void> _confirmDelete(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<EnquiriesBloc>();
@@ -302,6 +303,7 @@ class _EnquiryCard extends StatelessWidget {
     final message = l10n.admissionsWhatsAppMessage(institutionName, enquiry.fullName, enquiry.className);
     return AppCard(
       key: ValueKey('admissions.${enquiry.id}'),
+      onTap: locked ? null : () => unawaited(_openDetail(context)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -314,7 +316,7 @@ class _EnquiryCard extends StatelessWidget {
             runSpacing: AppSpacing.xxs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              StatusChip(label: EnquiryText.status(l10n, enquiry.status), tone: _tone(enquiry.status)),
+              StatusChip(label: EnquiryText.status(l10n, enquiry.status), tone: EnquiryText.tone(enquiry.status)),
               if (enquiry.followUpDate case final day?)
                 Text(l10n.admissionsFollowUpOn(Formatters.schoolDate(day)), style: text.bodySmall),
               if (enquiry.assignedStaff case final staff?)
@@ -339,7 +341,7 @@ class _EnquiryCard extends StatelessWidget {
                     onPressed: locked
                         ? null
                         : () => unawaited(
-                            _open(context, Uri(scheme: 'tel', path: '+${phone.countryCode}${phone.number}')),
+                            _open(context, EnquiryLinks.call(phone)),
                           ),
                   ),
                   AppButton(
@@ -352,10 +354,7 @@ class _EnquiryCard extends StatelessWidget {
                     onPressed: locked
                         ? null
                         : () => unawaited(
-                            _open(
-                              context,
-                              Uri.https('wa.me', '/${phone.countryCode}${phone.number}', {'text': message}),
-                            ),
+                            _open(context, EnquiryLinks.whatsApp(phone, text: message)),
                           ),
                   ),
                   if (enquiry.convertedStudentId == null) ...[

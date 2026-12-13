@@ -5659,6 +5659,18 @@ abstract class AppLocalizations {
   /// **'Add student'**
   String get studentsAddTitle;
 
+  /// No description provided for @studentConvertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to student'**
+  String get studentConvertTitle;
+
+  /// No description provided for @studentFromEnquiryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in from the enquiry. Check the details, add the parents\' numbers that are missing, and choose the section and roll number.'**
+  String get studentFromEnquiryNote;
+
   /// No description provided for @studentPhotoLabel.
   ///
   /// In en, this message translates to:
@@ -9247,6 +9259,72 @@ abstract class AppLocalizations {
   /// **'Enquiry for {name} saved'**
   String enquirySaved(String name);
 
+  /// No description provided for @enquiryDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enquiry'**
+  String get enquiryDetailTitle;
+
+  /// No description provided for @enquiryDetailPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get enquiryDetailPhone;
+
+  /// No description provided for @enquiryDetailAlternate.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternate number'**
+  String get enquiryDetailAlternate;
+
+  /// No description provided for @enquiryFollowUpAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Record follow-up'**
+  String get enquiryFollowUpAction;
+
+  /// No description provided for @enquiryFollowUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record follow-up'**
+  String get enquiryFollowUpTitle;
+
+  /// No description provided for @enquiryFollowUpStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get enquiryFollowUpStatus;
+
+  /// No description provided for @enquiryFollowUpSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save follow-up'**
+  String get enquiryFollowUpSave;
+
+  /// No description provided for @enquiryFollowUpSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up saved for {name}'**
+  String enquiryFollowUpSaved(String name);
+
+  /// No description provided for @enquiryFollowUpNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date is needed once the enquiry is Admitted, Not interested or Closed.'**
+  String get enquiryFollowUpNoDate;
+
+  /// No description provided for @enquiryConvert.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to student'**
+  String get enquiryConvert;
+
+  /// No description provided for @enquiryConvertedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This enquiry became a student.'**
+  String get enquiryConvertedNote;
+
   /// No description provided for @enquirySectionQuick.
   ///
   /// In en, this message translates to:
@@ -9378,6 +9456,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This enquiry could not be found. It may have been deleted.'**
   String get errorEnquiryNotFound;
+
+  /// No description provided for @errorStudentEnquiryAlreadyConverted.
+  ///
+  /// In en, this message translates to:
+  /// **'This enquiry already became a student, so it cannot be converted again.'**
+  String get errorStudentEnquiryAlreadyConverted;
+
+  /// No description provided for @errorStudentEnquiryNotAdmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an enquiry marked Admitted can be converted to a student.'**
+  String get errorStudentEnquiryNotAdmitted;
 
   /// No description provided for @errorEnquiryAlreadyConverted.
   ///

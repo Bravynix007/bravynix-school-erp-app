@@ -176,11 +176,19 @@ class StudentsRepositoryImpl implements StudentsRepository {
     required EnrolmentDraft enrolment,
     required List<GuardianDraft> guardians,
     IdentityDraft identity = const IdentityDraft(),
+    String? fromEnquiryId,
   }) async {
     final answer = await _api.request(
       'students',
       method: HttpMethod.post,
-      body: StudentModels.createBody(institutionId, draft, enrolment, guardians, identity),
+      body: StudentModels.createBody(
+        institutionId,
+        draft,
+        enrolment,
+        guardians,
+        identity,
+        fromEnquiryId: fromEnquiryId,
+      ),
       parse: StudentModels.student,
     );
     return StudentSaved(answer.data, warnings: answer.warnings);

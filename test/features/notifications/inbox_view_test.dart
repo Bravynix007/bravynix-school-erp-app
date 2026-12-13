@@ -188,11 +188,18 @@ void main() {
       target: const NotificationTarget(type: NotificationTargetType.announcement, id: 'ann1'),
     );
 
+    final followUp = inboxItem(
+      id: 'p4',
+      title: 'Admission follow-up today',
+      category: NotificationCategory.admission,
+      target: const NotificationTarget(type: NotificationTargetType.enquiry, id: 'enq/1'),
+    );
+
     setUp(() => getIt.registerSingleton<InstitutionChoiceStore>(store));
     tearDown(getIt.reset);
 
     Future<void> pumpRouter(WidgetTester tester) async {
-      when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [due, overdue, announcement]));
+      when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [due, overdue, announcement, followUp]));
       tester.view
         ..physicalSize = const Size(400, 800)
         ..devicePixelRatio = 1;
@@ -208,6 +215,7 @@ void main() {
           ),
           GoRoute(path: AppRoutes.platformDuePattern, builder: (_, state) => Text('due ${state.pathParameters['id']}')),
           GoRoute(path: AppRoutes.fees, builder: (_, _) => const Text('manage fees')),
+          GoRoute(path: AppRoutes.enquiryPattern, builder: (_, state) => Text('enquiry ${state.pathParameters['id']}')),
           GoRoute(
             path: AppRoutes.notice,
             builder: (_, state) => NoticePage(item: state.extra! as InboxItem),
@@ -249,6 +257,13 @@ void main() {
       expect(find.byKey(const Key('notice.title')), findsOneWidget);
       expect(find.text('The school stays closed on Friday for the holiday.'), findsOneWidget);
       expect(find.text('From: Green Valley School · 17-11-2026 10:15'), findsOneWidget);
+    });
+
+    testWidgets('a follow-up that is due opens that enquiry', (tester) async {
+      await pumpRouter(tester);
+      await tester.tap(find.byKey(const ValueKey('inbox.item.p4')));
+      await tester.pumpAndSettle();
+      expect(find.text('enquiry enq/1'), findsOneWidget);
     });
 
     testWidgets('the gear opens the notification settings', (tester) async {

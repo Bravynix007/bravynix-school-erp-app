@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/features/masters/domain/place_choice.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
 import 'package:bravynix_school_erp/features/students/domain/student.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_draft.dart';
+import 'package:bravynix_school_erp/features/students/domain/student_prefill.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/student_form_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -686,6 +687,200 @@ void main() {
       final again = await bloc.stream.firstWhere((state) => state is StudentFormReady);
       expect((again as StudentFormReady).failure, isNull);
       verify(() => students.student('p1')).called(2);
+    });
+  });
+
+  group('from an enquiry', () {
+    const prefill = StudentPrefill(
+      fromEnquiryId: 'q1',
+      firstName: 'Aarav',
+      lastName: 'Menon',
+      gender: Gender.male,
+      dateOfBirth: '2018-04-02',
+      mobile: Phone(countryCode: '91', number: '9876500100'),
+      contactEmail: 'parent@example.com',
+      addressLine1: 'Kochi',
+      academicYearId: 'y1',
+      classId: 'k1',
+      guardians: [
+        GuardianPrefill(
+          firstName: 'Ravi Menon',
+          relation: GuardianRelation.father,
+          phone: Phone(countryCode: '91', number: '9876500101'),
+          email: 'parent@example.com',
+          occupation: 'Engineer',
+          isPrimary: true,
+          isEmergencyContact: true,
+        ),
+        GuardianPrefill(
+          firstName: 'Sita Menon',
+          relation: GuardianRelation.mother,
+          isPrimary: false,
+          isEmergencyContact: false,
+        ),
+      ],
+    );
+
+    StudentFormBloc from(StudentPrefill prefill) => StudentFormBloc(
+      students,
+      SectionOptionsSource(years: years, classes: classes, sections: sections),
+      institutionId: 'i1',
+      prefill: prefill,
+    );
+
+    Future<StudentFormReady> started(StudentPrefill prefill) async {
+      final bloc = from(prefill)..add(const StudentFormStarted());
+      return (await bloc.stream.firstWhere((state) => state is StudentFormReady)) as StudentFormReady;
+    }
+
+    test('starts with the child, the year and class they were admitted to, and the parents as guardians', () async {
+      final state = await started(prefill);
+      expect(state.prefill, prefill);
+      expect([state.gender, state.dateOfBirth, state.yearId, state.classId], [Gender.male, '2018-04-02', 'y1', 'k1']);
+      expect(state.sectionId, isNull);
+      expect(state.guardians, const [
+        GuardianEntry(
+          0,
+          GuardianTexts(
+            firstName: 'Ravi Menon',
+            countryCode: '91',
+            number: '9876500101',
+            email: 'parent@example.com',
+            occupation: 'Engineer',
+          ),
+          relation: GuardianRelation.father,
+          isPrimary: true,
+          isEmergencyContact: true,
+        ),
+        // A parent with no number on the enquiry starts with an empty one, which Save asks for.
+        GuardianEntry(
+          1,
+          GuardianTexts(firstName: 'Sita Menon', countryCode: '91'),
+          relation: GuardianRelation.mother,
+        ),
+      ]);
+      expect(state.nextRowId, 2);
+    });
+
+    test('keeps one primary guardian when the draft names none, and one empty row when it has no parents', () async {
+      final none = await started(
+        const StudentPrefill(
+          fromEnquiryId: 'q1',
+          firstName: 'Aarav',
+          mobile: Phone(countryCode: '91', number: '9876500100'),
+          academicYearId: 'y1',
+          classId: 'k1',
+          guardians: [
+            GuardianPrefill(
+              firstName: 'A',
+              relation: GuardianRelation.father,
+              isPrimary: false,
+              isEmergencyContact: false,
+            ),
+            GuardianPrefill(
+              firstName: 'B',
+              relation: GuardianRelation.mother,
+              isPrimary: false,
+              isEmergencyContact: false,
+            ),
+          ],
+        ),
+      );
+      expect(none.guardians.map((entry) => entry.isPrimary), [true, false]);
+      final bare = await started(
+        const StudentPrefill(
+          fromEnquiryId: 'q1',
+          firstName: 'Aarav',
+          mobile: Phone(countryCode: '91', number: '9876500100'),
+          academicYearId: 'y1',
+          classId: 'k1',
+        ),
+      );
+      expect(bare.guardians, const [GuardianEntry(0, GuardianTexts(countryCode: '91'), isPrimary: true)]);
+    });
+
+    test('falls back to the current year, and no class, when the Institution no longer offers them', () async {
+      final state = await started(
+        const StudentPrefill(
+          fromEnquiryId: 'q1',
+          firstName: 'Aarav',
+          mobile: Phone(countryCode: '91', number: '9876500100'),
+          academicYearId: 'gone',
+          classId: 'gone',
+        ),
+      );
+      expect([state.yearId, state.classId], ['y1', null]);
+    });
+
+    test('sends the enquiry with the new student, so the server converts it', () async {
+      when(
+        () => students.create(
+          any(),
+          any(),
+          enrolment: any(named: 'enrolment'),
+          guardians: any(named: 'guardians'),
+          identity: any(named: 'identity'),
+          fromEnquiryId: any(named: 'fromEnquiryId'),
+        ),
+      ).thenAnswer((_) async => _saved);
+      final bloc = from(prefill)..add(const StudentFormStarted());
+      await bloc.stream.firstWhere((state) => state is StudentFormReady);
+      bloc
+        ..add(const StudentSectionChosen('e1'))
+        ..add(StudentGuardianEdited(1, _texts(first: 'Sita Menon', number: '9876500102')))
+        ..add(
+          const StudentFormSubmitted(
+            StudentTexts(
+              firstName: 'Aarav',
+              mobileCountryCode: '91',
+              mobileNumber: '9876500100',
+              rollNumber: '7',
+            ),
+            _india,
+          ),
+        );
+      await bloc.stream.firstWhere((state) => state is StudentFormSaved);
+      final captured = verify(
+        () => students.create(
+          any(),
+          any(),
+          enrolment: captureAny(named: 'enrolment'),
+          guardians: captureAny(named: 'guardians'),
+          identity: any(named: 'identity'),
+          fromEnquiryId: captureAny(named: 'fromEnquiryId'),
+        ),
+      ).captured;
+      expect(captured[0], const EnrolmentDraft(academicYearId: 'y1', classId: 'k1', sectionId: 'e1', rollNumber: '7'));
+      expect((captured[1] as List<GuardianDraft>).map((guardian) => guardian.phone.number), [
+        '9876500101',
+        '9876500102',
+      ]);
+      expect(captured[2], 'q1');
+    });
+
+    test('asks for the number of a parent the enquiry had none for, and sends nothing without it', () async {
+      final bloc = from(prefill)..add(const StudentFormStarted());
+      await bloc.stream.firstWhere((state) => state is StudentFormReady);
+      bloc
+        ..add(const StudentSectionChosen('e1'))
+        ..add(
+          const StudentFormSubmitted(
+            StudentTexts(firstName: 'Aarav', mobileCountryCode: '91', mobileNumber: '9876500100', rollNumber: '7'),
+            _india,
+          ),
+        );
+      final state = await bloc.stream.firstWhere((state) => state is StudentFormReady && state.failure != null);
+      expect((state as StudentFormReady).failure!.fieldError('guardians[1].phone.number')?.code, 'REQUIRED');
+      verifyNever(
+        () => students.create(
+          any(),
+          any(),
+          enrolment: any(named: 'enrolment'),
+          guardians: any(named: 'guardians'),
+          identity: any(named: 'identity'),
+          fromEnquiryId: any(named: 'fromEnquiryId'),
+        ),
+      );
     });
   });
 }

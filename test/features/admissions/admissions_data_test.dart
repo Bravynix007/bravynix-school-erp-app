@@ -8,6 +8,8 @@ import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/features/admissions/data/admissions_repository_impl.dart';
 import 'package:bravynix_school_erp/features/admissions/data/enquiry_models.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
+import 'package:bravynix_school_erp/features/students/domain/student_draft.dart';
+import 'package:bravynix_school_erp/features/students/domain/student_prefill.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/admissions.dart';
@@ -257,5 +259,118 @@ void main() {
     await repository.remove('q/1');
     expect(adapter.requests.single.method, 'DELETE');
     expect(adapter.requests.single.uri.path, '/v1/admission-enquiries/q%2F1');
+  });
+
+  test('reads one enquiry by its ID', () async {
+    final (:repository, :adapter) = build(() => okReply(enquiryJson()));
+    expect(await repository.enquiry('q/1'), enquiry());
+    expect(adapter.requests.single.method, 'GET');
+    expect(adapter.requests.single.uri.path, '/v1/admission-enquiries/q%2F1');
+  });
+
+  group('following up', () {
+    test('sends the version read, the new status, and the date and remark when there are any', () async {
+      final (:repository, :adapter) = build(() => okReply(enquiryJson()));
+      final saved = await repository.followUp(
+        enquiry(),
+        const FollowUpDraft(status: EnquiryStatus.interested, followUpDate: '2026-12-30', remarks: 'Visit Friday'),
+      );
+      expect(saved.status, EnquiryStatus.interested);
+      final request = adapter.requests.single;
+      expect([request.method, request.uri.path], ['POST', '/v1/admission-enquiries/q1/follow-up']);
+      expect(request.data, {
+        'version': 3,
+        'enquiryStatus': 4,
+        'followUpDate': '2026-12-30',
+        'remarks': 'Visit Friday',
+      });
+    });
+
+    test('sends a date and a remark the person cleared as null, because a field left out is kept', () async {
+      final (:repository, :adapter) = build(() => okReply(enquiryJson()));
+      await repository.followUp(
+        enquiry(),
+        const FollowUpDraft(status: EnquiryStatus.interested, clearsFollowUpDate: true, clearsRemarks: true),
+      );
+      expect(adapter.requests.single.data, {'version': 3, 'enquiryStatus': 4, 'followUpDate': null, 'remarks': null});
+    });
+
+    test('leaves out a date and a remark that were not given', () async {
+      final (:repository, :adapter) = build(() => okReply(enquiryJson(status: 6)));
+      await repository.followUp(enquiry(), const FollowUpDraft(status: EnquiryStatus.notInterested));
+      expect(adapter.requests.single.data, {'version': 3, 'enquiryStatus': 6});
+    });
+  });
+
+  group('the student draft', () {
+    Map<String, Object?> draftJson({Object? motherPhone, Object? address = const {'line1': 'Kochi'}}) => {
+      'fromEnquiryId': 'q1',
+      'institutionId': 'i1',
+      'firstName': 'Aarav',
+      'lastName': null,
+      'gender': 1,
+      'dateOfBirth': '2018-04-02',
+      'mobile': {'countryCode': '91', 'number': '9876500100'},
+      'contactEmail': 'parent@example.com',
+      'address': address,
+      'enrolment': {'academicYearId': 'y1', 'classId': 'k1', 'sectionId': null, 'rollNumber': null},
+      'guardians': [
+        {
+          'firstName': 'Ravi Menon',
+          'lastName': null,
+          'relation': 1,
+          'phone': {'countryCode': '91', 'number': '9876500101'},
+          'email': 'parent@example.com',
+          'occupation': 'Engineer',
+          'isPrimary': true,
+          'isEmergencyContact': true,
+        },
+        {
+          'firstName': 'Sita Menon',
+          'lastName': null,
+          'relation': 2,
+          'phone': motherPhone,
+          'email': null,
+          'occupation': null,
+          'isPrimary': false,
+          'isEmergencyContact': false,
+        },
+      ],
+    };
+
+    test('is read with the father first and a parent without a number kept as none', () async {
+      final (:repository, :adapter) = build(() => okReply(draftJson()));
+      final draft = await repository.studentDraft('q1');
+      expect(adapter.requests.single.uri.path, '/v1/admission-enquiries/q1/student-draft');
+      expect(draft.fromEnquiryId, 'q1');
+      expect(
+        [draft.firstName, draft.lastName, draft.gender, draft.dateOfBirth],
+        ['Aarav', null, Gender.male, '2018-04-02'],
+      );
+      expect(draft.mobile, const Phone(countryCode: '91', number: '9876500100'));
+      expect([draft.addressLine1, draft.academicYearId, draft.classId], ['Kochi', 'y1', 'k1']);
+      expect(draft.guardians, const [
+        GuardianPrefill(
+          firstName: 'Ravi Menon',
+          relation: GuardianRelation.father,
+          phone: Phone(countryCode: '91', number: '9876500101'),
+          email: 'parent@example.com',
+          occupation: 'Engineer',
+          isPrimary: true,
+          isEmergencyContact: true,
+        ),
+        GuardianPrefill(
+          firstName: 'Sita Menon',
+          relation: GuardianRelation.mother,
+          isPrimary: false,
+          isEmergencyContact: false,
+        ),
+      ]);
+    });
+
+    test('has no address when the enquiry gave none', () async {
+      final (:repository, adapter: _) = build(() => okReply(draftJson(address: null)));
+      expect((await repository.studentDraft('q1')).addressLine1, isNull);
+    });
   });
 }

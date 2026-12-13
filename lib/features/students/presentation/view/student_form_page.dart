@@ -31,6 +31,7 @@ import 'package:bravynix_school_erp/features/people/presentation/view/person_for
 import 'package:bravynix_school_erp/features/sections/domain/section_options.dart';
 import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
 import 'package:bravynix_school_erp/features/students/domain/student.dart';
+import 'package:bravynix_school_erp/features/students/domain/student_prefill.dart';
 import 'package:bravynix_school_erp/features/students/domain/students_repository.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/student_form_bloc.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_error_text.dart';
@@ -42,13 +43,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// What the form needs: the Institution a new student is added to, or the student to edit. Exactly one is set.
+/// What the form needs: the Institution a new student is added to, or the student to edit. Exactly one is set. A new
+/// student can start from an Admitted enquiry ([prefill], ADM-07), which the save then converts.
 class StudentFormArgs {
-  const new add(String this.institutionId) : studentId = null;
-  const new edit(String this.studentId) : institutionId = null;
+  const new add(String this.institutionId) : studentId = null, prefill = null;
+  const new edit(String this.studentId) : institutionId = null, prefill = null;
+  const new convert(String this.institutionId, StudentPrefill this.prefill) : studentId = null;
 
   final String? institutionId;
   final String? studentId;
+  final StudentPrefill? prefill;
 }
 
 /// What the snackbar says once a student is added: the name, and a line for each second look the server asked for.
@@ -76,6 +80,7 @@ class StudentFormPage extends StatelessWidget {
       ),
       institutionId: args.institutionId,
       studentId: args.studentId,
+      prefill: args.prefill,
     )..add(const StudentFormStarted()),
     child: const StudentFormView(),
   );
@@ -88,7 +93,12 @@ class StudentFormView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final editing = context.read<StudentFormBloc>().studentId != null;
-    final title = editing ? l10n.studentEditTitle : l10n.studentsAddTitle;
+    final converting = context.read<StudentFormBloc>().prefill != null;
+    final title = editing
+        ? l10n.studentEditTitle
+        : converting
+        ? l10n.studentConvertTitle
+        : l10n.studentsAddTitle;
     return BlocListener<StudentFormBloc, StudentFormState>(
       listenWhen: (previous, current) => current is StudentFormSaved,
       listener: (context, state) {
@@ -208,15 +218,18 @@ class _FormBodyState extends State<_FormBody> {
   void initState() {
     super.initState();
     final existing = widget.state.existing;
-    _firstName = TextEditingController(text: existing?.firstName);
-    _lastName = TextEditingController(text: existing?.lastName);
+    final prefill = widget.state.prefill;
+    _firstName = TextEditingController(text: existing?.firstName ?? prefill?.firstName);
+    _lastName = TextEditingController(text: existing?.lastName ?? prefill?.lastName);
     _admissionNo = TextEditingController(text: existing?.admissionNo);
-    _contactEmail = TextEditingController(text: existing?.contactEmail);
-    _mobileCode = TextEditingController(text: existing?.mobile?.countryCode ?? Phone.indiaDialCode);
-    _mobileNumber = TextEditingController(text: existing?.mobile?.number);
+    _contactEmail = TextEditingController(text: existing?.contactEmail ?? prefill?.contactEmail);
+    _mobileCode = TextEditingController(
+      text: existing?.mobile?.countryCode ?? prefill?.mobile.countryCode ?? Phone.indiaDialCode,
+    );
+    _mobileNumber = TextEditingController(text: existing?.mobile?.number ?? prefill?.mobile.number);
     _alternate = TextEditingController(text: existing?.alternateNumber);
     _nationality = TextEditingController(text: existing?.nationality);
-    _line1 = TextEditingController(text: existing?.address.line1);
+    _line1 = TextEditingController(text: existing?.address.line1 ?? prefill?.addressLine1);
     _line2 = TextEditingController(text: existing?.address.line2);
     _pincode = TextEditingController(text: existing?.address.pincode);
   }
@@ -345,6 +358,10 @@ class _FormBodyState extends State<_FormBody> {
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.screenMargin),
                 children: [
+                  if (state.prefill != null) ...[
+                    InlineMessage.info(l10n.studentFromEnquiryNote, key: const Key('studentForm.fromEnquiry')),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
                   SectionHeader(title: l10n.personFormPhoto),
                   const SizedBox(height: AppSpacing.xs),
                   AppCard(

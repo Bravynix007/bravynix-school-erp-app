@@ -2,6 +2,8 @@ import 'package:bravynix_school_erp/core/model/gender.dart';
 import 'package:bravynix_school_erp/core/model/phone.dart';
 import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
+import 'package:bravynix_school_erp/features/students/domain/student_draft.dart';
+import 'package:bravynix_school_erp/features/students/domain/student_prefill.dart';
 
 /// JSON → domain for ADM-01 to ADM-04, and the bodies of ADM-02 and ADM-04. Unknown fields are ignored, as /v1 only ever
 /// adds fields (API design 5.2).
@@ -45,6 +47,46 @@ abstract final class EnquiryModels {
       version: (json['version'] as num).toInt(),
     );
   }
+
+  /// ADM-07: the Add Student body the enquiry fills in. A parent with no number comes back with `phone: null`.
+  static StudentPrefill studentDraft(Object? raw) {
+    final json = jsonObject(raw);
+    final address = json['address'];
+    final enrolment = jsonObject(json['enrolment']);
+    return StudentPrefill(
+      fromEnquiryId: json['fromEnquiryId'] as String,
+      firstName: json['firstName'] as String,
+      lastName: json['lastName'] as String?,
+      gender: Gender.fromCode(json['gender']),
+      dateOfBirth: json['dateOfBirth'] as String?,
+      mobile: Phone.fromJson(json['mobile']),
+      contactEmail: json['contactEmail'] as String?,
+      addressLine1: address == null ? null : jsonObject(address)['line1'] as String?,
+      academicYearId: enrolment['academicYearId'] as String,
+      classId: enrolment['classId'] as String,
+      guardians: [
+        for (final item in jsonList(json['guardians']))
+          GuardianPrefill(
+            firstName: jsonObject(item)['firstName'] as String,
+            relation: GuardianRelation.fromCode(jsonObject(item)['relation']),
+            phone: jsonObject(item)['phone'] == null ? null : Phone.fromJson(jsonObject(item)['phone']),
+            email: jsonObject(item)['email'] as String?,
+            occupation: jsonObject(item)['occupation'] as String?,
+            isPrimary: jsonObject(item)['isPrimary'] as bool,
+            isEmergencyContact: jsonObject(item)['isEmergencyContact'] as bool,
+          ),
+      ],
+    );
+  }
+
+  /// ADM-05: the version read, the new status, and the date and remark when there are any. A field left out is kept by
+  /// the server, so one the person cleared is sent as `null`.
+  static Map<String, Object?> followUpBody(Enquiry enquiry, FollowUpDraft draft) => {
+    'version': enquiry.version,
+    'enquiryStatus': draft.status.code,
+    if (draft.clearsFollowUpDate) 'followUpDate': null else 'followUpDate': ?draft.followUpDate,
+    if (draft.clearsRemarks) 'remarks': null else 'remarks': ?draft.remarks,
+  };
 
   static List<Enquiry> enquiries(Object? raw) => [for (final item in jsonList(raw)) enquiry(item)];
 
