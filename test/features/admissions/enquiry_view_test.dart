@@ -107,6 +107,13 @@ void main() {
 
   void reads(Enquiry row, {String id = 'q1'}) => when(() => admissions.enquiry(id)).thenAnswer((_) async => row);
 
+  testWidgets('shows the day to follow up while the enquiry is open', (tester) async {
+    reads(enquiry());
+    await pump(tester);
+    expect(find.text('Follow up on 20-12-2026'), findsOneWidget);
+    expect(find.text('20-12-2026'), findsOneWidget);
+  });
+
   testWidgets('shows the enquiry: who, where it stands, how to reach them, the parents and the follow-up', (
     tester,
   ) async {
@@ -115,7 +122,9 @@ void main() {
     expect(find.text('Bala Kumar'), findsOneWidget);
     expect(find.text('Class 1 · ENQ/2026-27/0002'), findsOneWidget);
     expect(find.text('Admitted'), findsOneWidget);
-    expect(find.text('Follow up on 22-12-2026'), findsOneWidget);
+    // Admitted: the server keeps the date it had, but there is nothing left to follow up.
+    expect(find.textContaining('Follow up on'), findsNothing);
+    expect(find.text('22-12-2026'), findsNothing);
     for (final text in [
       '+91 9000000001',
       'bala@example.com',

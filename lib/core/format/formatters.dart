@@ -36,6 +36,9 @@ abstract final class Formatters {
     return '${ist.year.toString().padLeft(4, '0')}-${_two(ist.month)}-${_two(ist.day)}';
   }
 
+  /// The hour of the day, 0 to 23, in IST at an instant: what "Good morning" is told from.
+  static int schoolHour(DateTime value) => value.toUtc().add(_ist).hour;
+
   /// An instant → `23-10-2026 10:15` in IST.
   static String instant(DateTime value) {
     final ist = value.toUtc().add(_ist);

@@ -1,0 +1,344 @@
+import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
+import 'package:bravynix_school_erp/features/attendance/domain/attendance_calendar.dart';
+import 'package:bravynix_school_erp/features/events/domain/event.dart';
+import 'package:equatable/equatable.dart';
+
+/// Whose home screen to read: an Institution for an Owner, an Admin or a teacher, a child for a parent (API design
+/// 10.27). The API takes exactly one of the two.
+sealed class HomeScope extends Equatable {
+  const new();
+}
+
+final class InstitutionHome extends HomeScope {
+  const new(this.institutionId);
+
+  final String institutionId;
+
+  @override
+  List<Object?> get props => [institutionId];
+}
+
+final class ChildHome extends HomeScope {
+  const new(this.studentId);
+
+  final String studentId;
+
+  @override
+  List<Object?> get props => [studentId];
+}
+
+/// The greeting header: the app adds "Good morning" and the like from the hour.
+class HomeGreeting extends Equatable {
+  const new({required this.roleName, required this.date, this.firstName});
+
+  /// Null for a person who gave no first name.
+  final String? firstName;
+  final String roleName;
+
+  /// Today in IST.
+  final DateTime date;
+
+  @override
+  List<Object?> get props => [firstName, roleName, date];
+}
+
+/// A picture of the carousel, and the address a tap on it opens.
+class HomeBanner extends Equatable {
+  const new({required this.id, required this.title, required this.imageUrl, this.linkUrl});
+
+  final String id;
+  final String title;
+  final String imageUrl;
+  final String? linkUrl;
+
+  @override
+  List<Object?> get props => [id, title, imageUrl, linkUrl];
+}
+
+/// The four tiles of an Owner or an Admin.
+class HomeTiles extends Equatable {
+  const new({
+    required this.totalStudents,
+    required this.teachersAndStaff,
+    required this.pendingAdmissions,
+    required this.upcomingEvents,
+  });
+
+  final int totalStudents;
+  final int teachersAndStaff;
+  final int pendingAdmissions;
+  final int upcomingEvents;
+
+  @override
+  List<Object?> get props => [totalStudents, teachersAndStaff, pendingAdmissions, upcomingEvents];
+}
+
+/// An enquiry as a card of the home screen: who, for which class, where it stands and when to follow up.
+class HomeEnquiry extends Equatable {
+  const new({
+    required this.id,
+    required this.enquiryNo,
+    required this.studentName,
+    required this.className,
+    required this.status,
+    this.followUpDate,
+    this.assignedStaffName,
+  });
+
+  final String id;
+  final String enquiryNo;
+  final String studentName;
+  final String className;
+  final EnquiryStatus status;
+
+  /// `YYYY-MM-DD`.
+  final String? followUpDate;
+  final String? assignedStaffName;
+
+  @override
+  List<Object?> get props => [id, enquiryNo, studentName, className, status, followUpDate, assignedStaffName];
+}
+
+/// One period of today's timetable.
+class HomeLesson extends Equatable {
+  const new({
+    required this.periodNo,
+    required this.startTime,
+    required this.endTime,
+    required this.isBreak,
+    this.label,
+    this.subjectName,
+    this.teacherName,
+    this.sectionName,
+    this.className,
+  });
+
+  final int periodNo;
+  final String? label;
+
+  /// `HH:mm`.
+  final String startTime;
+  final String endTime;
+  final bool isBreak;
+  final String? subjectName;
+  final String? teacherName;
+  final String? sectionName;
+  final String? className;
+
+  @override
+  List<Object?> get props => [
+    periodNo,
+    label,
+    startTime,
+    endTime,
+    isBreak,
+    subjectName,
+    teacherName,
+    sectionName,
+    className,
+  ];
+}
+
+/// The attendance card of a class teacher: how the section they lead stands today.
+class HomeClassAttendance extends Equatable {
+  const new({
+    required this.sectionId,
+    required this.sectionName,
+    required this.className,
+    required this.isHoliday,
+    required this.rosterCount,
+    required this.presentCount,
+    required this.isSubmitted,
+    required this.canMark,
+    this.holidayTitle,
+  });
+
+  final String sectionId;
+  final String sectionName;
+  final String className;
+  final bool isHoliday;
+  final String? holidayTitle;
+  final int rosterCount;
+
+  /// Students on the roll who are Present; everyone until a session is submitted.
+  final int presentCount;
+  final bool isSubmitted;
+
+  /// Whether the Mark button is offered now.
+  final bool canMark;
+
+  @override
+  List<Object?> get props => [
+    sectionId,
+    sectionName,
+    className,
+    isHoliday,
+    holidayTitle,
+    rosterCount,
+    presentCount,
+    isSubmitted,
+    canMark,
+  ];
+}
+
+/// The attendance card of a parent: the child's day, and the month so far.
+class HomeChildAttendance extends Equatable {
+  const new({required this.todayStatus, this.holidayTitle, this.monthPercentage});
+
+  final DayStatus todayStatus;
+  final String? holidayTitle;
+
+  /// Null while no day of the month was marked.
+  final num? monthPercentage;
+
+  @override
+  List<Object?> get props => [todayStatus, holidayTitle, monthPercentage];
+}
+
+/// A diary entry as a card of the home screen.
+class HomeDiaryEntry extends Equatable {
+  const new({
+    required this.id,
+    required this.day,
+    required this.subjectName,
+    required this.description,
+    this.teacherName,
+    this.sectionName,
+    this.className,
+  });
+
+  final String id;
+  final DateTime day;
+  final String subjectName;
+  final String description;
+  final String? teacherName;
+  final String? sectionName;
+  final String? className;
+
+  @override
+  List<Object?> get props => [id, day, subjectName, description, teacherName, sectionName, className];
+}
+
+/// A result a teacher's sections last had published.
+class HomeResult extends Equatable {
+  const new({
+    required this.publicationId,
+    required this.examName,
+    required this.totalStudents,
+    required this.passedStudents,
+    this.sectionName,
+    this.className,
+    this.classAveragePercentage,
+  });
+
+  final String publicationId;
+  final String examName;
+  final String? sectionName;
+  final String? className;
+  final int totalStudents;
+  final int passedStudents;
+
+  /// A decimal as text, for example `78.50`; null when no mark was entered.
+  final String? classAveragePercentage;
+
+  @override
+  List<Object?> get props => [
+    publicationId,
+    examName,
+    sectionName,
+    className,
+    totalStudents,
+    passedStudents,
+    classAveragePercentage,
+  ];
+}
+
+/// One result of the child, without its subjects.
+class HomeMarks extends Equatable {
+  const new({
+    required this.examName,
+    required this.totalObtained,
+    required this.totalMax,
+    required this.percentage,
+    required this.isPassed,
+    this.gradeName,
+  });
+
+  final String examName;
+  final num totalObtained;
+  final num totalMax;
+  final num percentage;
+  final String? gradeName;
+  final bool isPassed;
+
+  @override
+  List<Object?> get props => [examName, totalObtained, totalMax, percentage, gradeName, isPassed];
+}
+
+/// Every card of HOME-01 but the unread count, which the bell reads on its own so that it can read it again on the way back from the inbox. A card the role does not have, one with nothing to say and one that could not be computed
+/// are all null; [failedCards] names the last kind, so the screen can tell the person something is missing.
+class HomeOverview extends Equatable {
+  const new({
+    this.greeting,
+    this.banners,
+    this.upcomingEvents,
+    this.tiles,
+    this.actionRequired,
+    this.recentAdmissions,
+    this.todayTimetable,
+    this.classAttendance,
+    this.childAttendance,
+    this.recentDiaryEntries,
+    this.recentResults,
+    this.recentMarks,
+    this.diaryNotes,
+    this.failedCards = const {},
+  });
+
+  final HomeGreeting? greeting;
+  final List<HomeBanner>? banners;
+  final List<SchoolEvent>? upcomingEvents;
+
+  /// Owner and Admin.
+  final HomeTiles? tiles;
+  final List<HomeEnquiry>? actionRequired;
+  final List<HomeEnquiry>? recentAdmissions;
+
+  /// Teacher and parent.
+  final List<HomeLesson>? todayTimetable;
+
+  /// Teacher: the section they lead.
+  final HomeClassAttendance? classAttendance;
+
+  /// Parent: the child.
+  final HomeChildAttendance? childAttendance;
+
+  /// Teacher.
+  final List<HomeDiaryEntry>? recentDiaryEntries;
+  final List<HomeResult>? recentResults;
+
+  /// Parent.
+  final List<HomeMarks>? recentMarks;
+  final List<HomeDiaryEntry>? diaryNotes;
+
+  /// The names of the cards that could not be computed (`meta.failedCards`).
+  final Set<String> failedCards;
+
+  @override
+  List<Object?> get props => [
+    greeting,
+    banners,
+    upcomingEvents,
+    tiles,
+    actionRequired,
+    recentAdmissions,
+    todayTimetable,
+    classAttendance,
+    childAttendance,
+    recentDiaryEntries,
+    recentResults,
+    recentMarks,
+    diaryNotes,
+    failedCards,
+  ];
+}

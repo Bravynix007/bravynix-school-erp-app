@@ -1,13 +1,17 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
+import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/blocks/domain/blocks_repository.dart';
 import 'package:bravynix_school_erp/features/blocks/domain/section_block.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
-import 'package:bravynix_school_erp/features/home/presentation/home_page.dart';
+import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
+import 'package:bravynix_school_erp/features/home/domain/home_repository.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_page.dart';
+import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/notifications_repository.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -24,12 +28,23 @@ class _MockSessionBloc extends MockBloc<SessionEvent, SessionState> implements S
 class _MockActiveChildBloc extends MockBloc<ActiveChildEvent, ActiveChildState> implements ActiveChildBloc;
 
 void main() {
+  setUpAll(() => registerFallbackValue(const InstitutionHome('i1')));
   // Every home has the bell, which reads the unread count.
   late MockNotificationsRepository notifications;
   setUp(() {
     notifications = MockNotificationsRepository();
     when(notifications.unreadCount).thenAnswer((_) async => 0);
     getIt.registerSingleton<NotificationsRepository>(notifications);
+    // These tests are about the tiles and the notices; the cards come from home_cards_test.dart. The home reads none
+    // for an Owner or an Admin whose Society has no Institution, and an empty answer for a parent's child.
+    final home = MockHomeRepository();
+    when(() => home.overview(any())).thenAnswer((_) async => const HomeOverview());
+    getIt.registerSingleton<HomeRepository>(home);
+    final institutions = MockInstitutionsRepository();
+    when(institutions.institutions).thenAnswer((_) async => []);
+    getIt
+      ..registerSingleton<InstitutionsRepository>(institutions)
+      ..registerSingleton<InstitutionChoiceStore>(InMemoryInstitutionChoiceStore());
   });
   tearDown(getIt.reset);
 
@@ -41,7 +56,7 @@ void main() {
 
   testWidgets('greets the person by first name', (tester) async {
     await pumpHome(tester, testPerson);
-    expect(find.text('Welcome, Asha'), findsOneWidget);
+    expect(find.text('Asha'), findsOneWidget);
   });
 
   testWidgets('the bell shows how many notices are unread', (tester) async {
@@ -53,7 +68,7 @@ void main() {
 
   testWidgets('greets a person with no name yet by their email', (tester) async {
     await pumpHome(tester, const Person(id: 'p2', email: 'new.owner@two-worlds.test', preferredLanguage: 'en'));
-    expect(find.text('Welcome, new.owner@two-worlds.test'), findsOneWidget);
+    expect(find.text('new.owner@two-worlds.test'), findsOneWidget);
   });
 
   group('parent', () {
@@ -67,14 +82,14 @@ void main() {
     );
     const parent = AuthContext(role: RoleCode.studentParent, children: [diya]);
 
-    Future<void> pumpParent(WidgetTester tester, AuthContext active, ActiveChildState state) {
+    Future<void> pumpParent(WidgetTester tester, AuthContext active, ActiveChildState state) async {
       final session = _MockSessionBloc();
       when(() => session.state).thenReturn(
         SessionAuthenticated(AuthSession(person: testPerson, contexts: [active], activeContext: active)),
       );
       final child = _MockActiveChildBloc();
       when(() => child.state).thenReturn(state);
-      return tester.pumpApp(
+      await tester.pumpApp(
         MultiBlocProvider(
           providers: [
             BlocProvider<SessionBloc>.value(value: session),
@@ -83,6 +98,8 @@ void main() {
           child: const HomePage(),
         ),
       );
+      // The child's cards are read before the tiles below them are on screen.
+      await tester.pumpAndSettle();
     }
 
     testWidgets("a parent's home opens on the child they are viewing", (tester) async {
@@ -529,7 +546,7 @@ void main() {
       await pumpAs(tester, ownerNorth);
       await tester.pumpAndSettle();
       expect(find.textContaining('Blocked in'), findsNothing);
-      expect(find.text('Welcome, Asha'), findsOneWidget);
+      expect(find.text('Asha'), findsOneWidget);
     });
   });
 }

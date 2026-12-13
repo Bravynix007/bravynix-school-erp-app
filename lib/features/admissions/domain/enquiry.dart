@@ -167,6 +167,10 @@ class Enquiry extends Equatable {
   /// First name and last name, as one line.
   String get fullName => [firstName, ?lastName].join(' ');
 
+  /// The day to follow up, while there is something to follow up: the server keeps the date of an Admitted or ended
+  /// enquiry, but it no longer means anything.
+  String? get nextFollowUp => status.isOpen ? followUpDate : null;
+
   @override
   List<Object?> get props => [
     id,

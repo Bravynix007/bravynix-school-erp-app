@@ -10,6 +10,7 @@ import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_of_notice_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/push/domain/push_messaging.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -93,6 +94,10 @@ void main() {
 
   tearDown(getIt.reset);
 
+  /// The last request that was not the home reading its cards again for a child that was switched to.
+  RequestOptions lastRead(FakeHttpAdapter adapter) =>
+      adapter.requests.lastWhere((request) => request.uri.path != '/v1/home');
+
   testWidgets('with no session, starts on sign-in', (tester) async {
     await start(tester, reply: (_) async => throw StateError('no call expected'));
     expect(find.text('Sign in'), findsOneWidget);
@@ -102,16 +107,20 @@ void main() {
     final adapter = await start(
       tester,
       tokens: const AuthTokens(accessToken: 'a', refreshToken: 'r'),
-      reply: (path) async => path == 'society/access-blocks'
+      reply: (path) async => path == 'society/access-blocks' || path == 'institutions'
           ? okReply([])
           : okReply({
               'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': 'en'},
               'contexts': [_owner('s1')],
             }),
     );
-    // An Owner's home also asks what is blocked in the Society (SOC-02), and how many notices are unread (NTF-02).
-    expect(adapter.paths, unorderedEquals(['/v1/me', '/v1/society/access-blocks', '/v1/notifications/unread-count']));
-    expect(find.text('Welcome, Asha'), findsOneWidget);
+    // An Owner's home also asks what is blocked in the Society (SOC-02), which Institutions there are (INS-01) and how
+    // many notices are unread (NTF-02). With no Institution there are no cards to read.
+    expect(
+      adapter.paths,
+      unorderedEquals(['/v1/me', '/v1/society/access-blocks', '/v1/institutions', '/v1/notifications/unread-count']),
+    );
+    expect(find.byKey(const Key('home.greeting')), findsOneWidget);
   });
 
   testWidgets('the accent picked in Profile colours the app at once and is the one it opens in next time', (
@@ -240,7 +249,7 @@ void main() {
     await tester.tap(find.text('Annual Day'));
     await tester.pumpAndSettle();
     expect(find.text('20-11-2026 to 22-11-2026'), findsOneWidget);
-    expect(adapter.requests.last.uri.queryParameters, {'studentId': 's2'});
+    expect(lastRead(adapter).uri.queryParameters, {'studentId': 's2'});
   });
 
   testWidgets('a parent reads the timetable of the child shown, and of the sibling after switching', (tester) async {
@@ -417,8 +426,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('inbox.item.n1')));
     await tester.pumpAndSettle();
     expect(find.text('Annual Day'), findsOneWidget);
-    expect(adapter.requests.last.uri.path, '/v1/events/e1');
-    expect(adapter.requests.last.uri.queryParameters, {'studentId': 's2'});
+    expect(lastRead(adapter).uri.path, '/v1/events/e1');
+    expect(lastRead(adapter).uri.queryParameters, {'studentId': 's2'});
     // The event names its child itself, so the child shown at the top is left as it was.
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -495,10 +504,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(shows), findsOneWidget);
         expect(find.text('Arun'), findsOneWidget);
-        expect(adapter.requests.last.uri.path, '/v1/$path');
-        expect(adapter.requests.last.uri.queryParameters['studentId'] ?? 's2', 's2');
+        expect(lastRead(adapter).uri.path, '/v1/$path');
+        expect(lastRead(adapter).uri.queryParameters['studentId'] ?? 's2', 's2');
         for (final MapEntry(:key, :value) in asks.entries) {
-          expect(adapter.requests.last.uri.queryParameters[key], value, reason: key);
+          expect(lastRead(adapter).uri.queryParameters[key], value, reason: key);
         }
       });
     }
@@ -851,14 +860,14 @@ void main() {
       );
       expect(find.text('Choose a role'), findsOneWidget);
       expect(find.text('North Trust'), findsOneWidget);
-      expect(find.text('Welcome, Asha'), findsNothing);
+      expect(find.byKey(const Key('home.greeting')), findsNothing);
 
       await tester.tap(find.text('South Trust'));
       await tester.pumpAndSettle();
 
       final call = adapter.requests.singleWhere((request) => request.uri.path == '/v1/auth/context');
       expect(call.data, {'roleCode': 2, 'societyId': 's2'});
-      expect(find.text('Welcome, Asha'), findsOneWidget);
+      expect(find.byKey(const Key('home.greeting')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('home.profile')));
       await tester.pumpAndSettle();

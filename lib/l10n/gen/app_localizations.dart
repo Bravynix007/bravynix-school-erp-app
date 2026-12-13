@@ -397,18 +397,6 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get homeTitle;
 
-  /// No description provided for @homeWelcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome, {name}'**
-  String homeWelcome(String name);
-
-  /// No description provided for @homeComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Your home screen arrives with the next modules of the build plan.'**
-  String get homeComingSoon;
-
   /// No description provided for @inboxTitle.
   ///
   /// In en, this message translates to:
@@ -660,6 +648,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick Access'**
   String get quickAccessTitle;
+
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get homeGreetingMorning;
+
+  /// No description provided for @homeGreetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get homeGreetingAfternoon;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @homeDateRole.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {role}'**
+  String homeDateRole(String date, String role);
+
+  /// No description provided for @homeChildNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This child could not be found. Their access may have changed.'**
+  String get homeChildNotFound;
+
+  /// No description provided for @homeSomeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of this page could not be loaded.'**
+  String get homeSomeMissing;
+
+  /// No description provided for @homeRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh. Showing what was loaded before.'**
+  String get homeRefreshFailed;
+
+  /// No description provided for @homeBannerPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertisement: {title}'**
+  String homeBannerPicture(String title);
+
+  /// No description provided for @homeBannerOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get homeBannerOpenFailed;
+
+  /// No description provided for @homeTileStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Students'**
+  String get homeTileStudents;
+
+  /// No description provided for @homeTileStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Teachers & Staff'**
+  String get homeTileStaff;
+
+  /// No description provided for @homeTilePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Admissions'**
+  String get homeTilePending;
+
+  /// No description provided for @homeTileEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Events'**
+  String get homeTileEvents;
+
+  /// No description provided for @homeActionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Action Required'**
+  String get homeActionRequired;
+
+  /// No description provided for @homeActionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No follow-ups are due.'**
+  String get homeActionNone;
+
+  /// No description provided for @homeViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get homeViewAll;
+
+  /// No description provided for @homeRecentAdmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Admissions'**
+  String get homeRecentAdmissions;
+
+  /// No description provided for @homeRecentAdmissionsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No enquiries yet.'**
+  String get homeRecentAdmissionsNone;
+
+  /// No description provided for @homeEnquiryFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow up {date}'**
+  String homeEnquiryFollowUp(String date);
+
+  /// No description provided for @homeUpcomingEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Events'**
+  String get homeUpcomingEvents;
+
+  /// No description provided for @homeEventsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No events are coming up.'**
+  String get homeEventsNone;
+
+  /// No description provided for @homeSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get homeSeeAll;
+
+  /// No description provided for @homeTimetableToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Timetable'**
+  String get homeTimetableToday;
+
+  /// No description provided for @homeTimetableNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No periods today.'**
+  String get homeTimetableNone;
+
+  /// No description provided for @homeFullWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Full week'**
+  String get homeFullWeek;
+
+  /// No description provided for @homePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period {number}'**
+  String homePeriod(int number);
+
+  /// No description provided for @homeBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get homeBreak;
+
+  /// No description provided for @homeLessonTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String homeLessonTimes(String start, String end);
+
+  /// No description provided for @homeAttendanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get homeAttendanceTitle;
+
+  /// No description provided for @homeAttendanceClass.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / {total} present today'**
+  String homeAttendanceClass(int count, int total);
+
+  /// No description provided for @homeAttendanceNotSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted yet'**
+  String get homeAttendanceNotSubmitted;
+
+  /// No description provided for @homeAttendanceSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get homeAttendanceSubmitted;
+
+  /// No description provided for @homeAttendanceHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday: {title}'**
+  String homeAttendanceHoliday(String title);
+
+  /// No description provided for @homeAttendanceMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark'**
+  String get homeAttendanceMark;
+
+  /// No description provided for @homeAttendanceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {status}'**
+  String homeAttendanceToday(String status);
+
+  /// No description provided for @homeAttendanceMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{percentage}% attended this month'**
+  String homeAttendanceMonth(String percentage);
+
+  /// No description provided for @homeDiaryEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary Entries'**
+  String get homeDiaryEntries;
+
+  /// No description provided for @homeDiaryNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary & Homework Notes'**
+  String get homeDiaryNotes;
+
+  /// No description provided for @homeDiaryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing written yet.'**
+  String get homeDiaryNone;
+
+  /// No description provided for @homeRecentResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Exam Results'**
+  String get homeRecentResults;
+
+  /// No description provided for @homeRecentResultsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No results are published yet.'**
+  String get homeRecentResultsNone;
+
+  /// No description provided for @homeRecentMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Marks'**
+  String get homeRecentMarks;
+
+  /// No description provided for @homeRecentMarksNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No marks are published yet.'**
+  String get homeRecentMarksNone;
+
+  /// No description provided for @homeMarksLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{obtained} / {total} · {percentage}%'**
+  String homeMarksLine(String obtained, String total, String percentage);
 
   /// No description provided for @eventsTitle.
   ///

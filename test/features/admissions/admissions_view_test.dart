@@ -135,6 +135,12 @@ void main() {
       expect(find.text('Assigned to Kavya Nair'), findsOneWidget);
     });
 
+    testWidgets('shows no follow-up day on an Admitted or ended enquiry, though the server keeps it', (tester) async {
+      list([enquiry(status: EnquiryStatus.admitted), enquiry(id: 'q2', status: EnquiryStatus.closed)]);
+      await pump(tester);
+      expect(find.textContaining('Follow up on'), findsNothing);
+    });
+
     testWidgets('a status group reads the list again for those statuses', (tester) async {
       list([enquiry()]);
       await pump(tester);
