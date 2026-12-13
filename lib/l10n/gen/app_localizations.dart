@@ -5659,6 +5659,18 @@ abstract class AppLocalizations {
   /// **'Add student'**
   String get studentsAddTitle;
 
+  /// No description provided for @studentConvertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to student'**
+  String get studentConvertTitle;
+
+  /// No description provided for @studentFromEnquiryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in from the enquiry. Check the details, add the parents\' numbers that are missing, and choose the section and roll number.'**
+  String get studentFromEnquiryNote;
+
   /// No description provided for @studentPhotoLabel.
   ///
   /// In en, this message translates to:
@@ -9378,6 +9390,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This enquiry could not be found. It may have been deleted.'**
   String get errorEnquiryNotFound;
+
+  /// No description provided for @errorStudentEnquiryAlreadyConverted.
+  ///
+  /// In en, this message translates to:
+  /// **'This enquiry already became a student, so it cannot be converted again.'**
+  String get errorStudentEnquiryAlreadyConverted;
+
+  /// No description provided for @errorStudentEnquiryNotAdmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an enquiry marked Admitted can be converted to a student.'**
+  String get errorStudentEnquiryNotAdmitted;
 
   /// No description provided for @errorEnquiryAlreadyConverted.
   ///

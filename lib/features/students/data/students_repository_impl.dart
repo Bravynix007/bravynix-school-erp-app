@@ -181,7 +181,14 @@ class StudentsRepositoryImpl implements StudentsRepository {
     final answer = await _api.request(
       'students',
       method: HttpMethod.post,
-      body: StudentModels.createBody(institutionId, draft, enrolment, guardians, identity, fromEnquiryId: fromEnquiryId),
+      body: StudentModels.createBody(
+        institutionId,
+        draft,
+        enrolment,
+        guardians,
+        identity,
+        fromEnquiryId: fromEnquiryId,
+      ),
       parse: StudentModels.student,
     );
     return StudentSaved(answer.data, warnings: answer.warnings);

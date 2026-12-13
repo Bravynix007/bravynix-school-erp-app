@@ -3147,6 +3147,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentsAddTitle => 'Add student';
 
   @override
+  String get studentConvertTitle => 'Convert to student';
+
+  @override
+  String get studentFromEnquiryNote =>
+      'Filled in from the enquiry. Check the details, add the parents\' numbers that are missing, and choose the section and roll number.';
+
+  @override
   String get studentPhotoLabel => 'Student photo';
 
   @override
@@ -5296,6 +5303,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorEnquiryNotFound => 'This enquiry could not be found. It may have been deleted.';
+
+  @override
+  String get errorStudentEnquiryAlreadyConverted =>
+      'This enquiry already became a student, so it cannot be converted again.';
+
+  @override
+  String get errorStudentEnquiryNotAdmitted => 'Only an enquiry marked Admitted can be converted to a student.';
 
   @override
   String get errorEnquiryAlreadyConverted => 'This enquiry already became a student, so it cannot be changed.';
