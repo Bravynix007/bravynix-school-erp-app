@@ -649,6 +649,162 @@ abstract class AppLocalizations {
   /// **'Quick Access'**
   String get quickAccessTitle;
 
+  /// No description provided for @auditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit'**
+  String get auditTitle;
+
+  /// No description provided for @auditFilterInstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Institution'**
+  String get auditFilterInstitution;
+
+  /// No description provided for @auditFilterAnyInstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'All Institutions'**
+  String get auditFilterAnyInstitution;
+
+  /// No description provided for @auditFilterFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get auditFilterFrom;
+
+  /// No description provided for @auditFilterTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get auditFilterTo;
+
+  /// No description provided for @auditEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged'**
+  String get auditEmptyTitle;
+
+  /// No description provided for @auditEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No entry matches these filters.'**
+  String get auditEmptyMessage;
+
+  /// No description provided for @auditOutcomeSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get auditOutcomeSuccess;
+
+  /// No description provided for @auditOutcomeDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get auditOutcomeDenied;
+
+  /// No description provided for @auditOutcomeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get auditOutcomeFailed;
+
+  /// No description provided for @auditViaSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support access'**
+  String get auditViaSupport;
+
+  /// No description provided for @auditViaSupportBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor}, with support access'**
+  String auditViaSupportBy(String actor);
+
+  /// No description provided for @auditByActor.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {role}'**
+  String auditByActor(String name, String role);
+
+  /// No description provided for @auditDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit entry'**
+  String get auditDetailTitle;
+
+  /// No description provided for @auditDetailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get auditDetailAction;
+
+  /// No description provided for @auditDetailBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By'**
+  String get auditDetailBy;
+
+  /// No description provided for @auditDetailWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get auditDetailWhen;
+
+  /// No description provided for @auditDetailOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get auditDetailOutcome;
+
+  /// No description provided for @auditDetailRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get auditDetailRecord;
+
+  /// No description provided for @auditDetailReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get auditDetailReason;
+
+  /// No description provided for @auditDetailRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get auditDetailRequest;
+
+  /// No description provided for @auditChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed'**
+  String get auditChanges;
+
+  /// No description provided for @auditBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before: {value}'**
+  String auditBefore(String value);
+
+  /// No description provided for @auditAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After: {value}'**
+  String auditAfter(String value);
+
+  /// No description provided for @auditNoValues.
+  ///
+  /// In en, this message translates to:
+  /// **'No values were recorded for this entry.'**
+  String get auditNoValues;
+
+  /// No description provided for @auditEmptyValue.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get auditEmptyValue;
+
   /// No description provided for @homeGreetingMorning.
   ///
   /// In en, this message translates to:

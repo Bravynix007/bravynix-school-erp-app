@@ -414,7 +414,7 @@ void main() {
     }
   });
 
-  group('the admissions and banners tiles', () {
+  group('the admissions, banners and audit tiles', () {
     setUp(() {
       final blocks = MockBlocksRepository();
       when(blocks.societyBlocks).thenAnswer((_) async => []);
@@ -435,6 +435,8 @@ void main() {
         await tester.pumpApp(BlocProvider<SessionBloc>.value(value: session, child: const HomePage()));
         expect(find.byKey(const Key('home.quick.admissions')), shown ? findsOneWidget : findsNothing);
         expect(find.byKey(const Key('home.quick.ads')), shown ? findsOneWidget : findsNothing);
+        final ownerOnly = role == RoleCode.societyOwner;
+        expect(find.byKey(const Key('home.quick.audit')), ownerOnly ? findsOneWidget : findsNothing);
       });
     }
   });
