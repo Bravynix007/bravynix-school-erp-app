@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
@@ -267,6 +269,33 @@ void main() {
       await tester.drag(find.byType(ListView).first, const Offset(0, 600));
       await tester.pumpAndSettle();
       verify(() => home.overview(any())).called(1);
+    });
+
+    testWidgets('keeps the pull-down spinner until the new cards are in', (tester) async {
+      await pumpHome(tester, _admin, size: const Size(400, 800));
+      final refreshed = Completer<HomeOverview>();
+      when(() => home.overview(any())).thenAnswer((_) => refreshed.future);
+      await tester.drag(find.byType(ListView).first, const Offset(0, 600));
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(RefreshProgressIndicator), findsOneWidget);
+      refreshed.complete(adminHome);
+      await tester.pumpAndSettle();
+      expect(find.byType(RefreshProgressIndicator), findsNothing);
+    });
+
+    testWidgets('greets by the first name the cards carry, not the one the session holds', (tester) async {
+      homeAnswers(
+        HomeOverview(
+          greeting: HomeGreeting(firstName: 'Ananya', roleName: 'Institution Admin', date: DateTime(2026, 12, 13)),
+          actionRequired: adminHome.actionRequired,
+          upcomingEvents: const [],
+        ),
+      );
+      await pumpHome(tester, _admin);
+      expect(find.text('Ananya'), findsOneWidget);
+      expect(find.text('Asha'), findsNothing);
     });
 
     testWidgets('a card that could not be read is left out and the page says so, with Try again', (tester) async {

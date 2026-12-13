@@ -118,6 +118,7 @@
   "@auditViaSupportBy": { "placeholders": { "actor": { "type": "String" } } },
   "auditByActor": "{name} · {role}",
   "@auditByActor": { "placeholders": { "name": { "type": "String" }, "role": { "type": "String" } } },
+  "auditSystemActor": "System",
   "auditDetailTitle": "Audit entry",
   "auditDetailAction": "Action",
   "auditDetailBy": "By",

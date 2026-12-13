@@ -95,6 +95,9 @@ class HomeEnquiry extends Equatable {
   final String? followUpDate;
   final String? assignedStaffName;
 
+  /// The server keeps the date of an Admitted or ended enquiry, but there is nothing left to follow up.
+  String? get nextFollowUp => status.isOpen ? followUpDate : null;
+
   @override
   List<Object?> get props => [id, enquiryNo, studentName, className, status, followUpDate, assignedStaffName];
 }

@@ -21,9 +21,10 @@ enum AuditOutcome {
 
 /// Who did it.
 class AuditActor extends Equatable {
-  const new({required this.displayName, this.roleCode, this.viaSupportAccess = false});
+  const new({this.displayName, this.roleCode, this.viaSupportAccess = false});
 
-  final String displayName;
+  /// The name the person had when they acted; null for work no person did (a background import).
+  final String? displayName;
 
   /// 1 Super Admin to 5 Parent; null when the person acted with no role (a login).
   final int? roleCode;
@@ -42,9 +43,9 @@ class AuditEntry extends Equatable {
     required this.createdAt,
     required this.actor,
     required this.action,
-    required this.entityType,
     required this.outcome,
-    required this.requestId,
+    this.entityType,
+    this.requestId,
     this.institutionId,
     this.entityId,
     this.reason,
@@ -59,13 +60,13 @@ class AuditEntry extends Equatable {
 
   /// `area.verb`, as the API writes it: `student.create`.
   final String action;
-  final String entityType;
+  final String? entityType;
   final String? entityId;
   final AuditOutcome outcome;
 
   /// Why a denied or failed action was, when the server says.
   final String? reason;
-  final String requestId;
+  final String? requestId;
 
   /// What the record held before and after, as the API shows it (secrets are already masked there).
   final Map<String, Object?>? oldValues;

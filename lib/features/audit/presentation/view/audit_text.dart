@@ -29,7 +29,8 @@ abstract final class AuditText {
   /// The person, and their role when the API names one.
   static String actor(AppLocalizations l10n, AuditActor actor) {
     final role = RoleCode.fromCode(actor.roleCode);
-    return role == null ? actor.displayName : l10n.auditByActor(actor.displayName, roleTitle(l10n, role));
+    final name = actor.displayName ?? l10n.auditSystemActor;
+    return role == null ? name : l10n.auditByActor(name, roleTitle(l10n, role));
   }
 
   /// A value of a record as one line: text and numbers as they are, a list or an object as compact JSON.

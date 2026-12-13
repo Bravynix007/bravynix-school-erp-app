@@ -727,6 +727,12 @@ abstract class AppLocalizations {
   /// **'{name} · {role}'**
   String auditByActor(String name, String role);
 
+  /// No description provided for @auditSystemActor.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get auditSystemActor;
+
   /// No description provided for @auditDetailTitle.
   ///
   /// In en, this message translates to:
