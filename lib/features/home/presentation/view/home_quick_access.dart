@@ -69,8 +69,11 @@ class HomeQuickAccess extends StatelessWidget {
                   label: l10n.marksVerifyTitle,
                   onTap: () => open(AppRoutes.marksVerify),
                 ),
-              // An Owner or an Admin follows up the enquiries of parents who may join (PRD 7.13).
-              if (active?.role == RoleCode.societyOwner || active?.role == RoleCode.institutionAdmin)
+              // An Owner or an Admin follows up the enquiries of parents who may join; a teacher, those given to them
+              // (PRD 6.2, 7.13).
+              if (active?.role == RoleCode.societyOwner ||
+                  active?.role == RoleCode.institutionAdmin ||
+                  active?.role == RoleCode.teacherStaff)
                 QuickAccessTile(
                   key: const Key('home.quick.admissions'),
                   icon: Icons.how_to_reg_outlined,

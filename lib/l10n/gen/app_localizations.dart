@@ -9463,6 +9463,12 @@ abstract class AppLocalizations {
   /// **'Check the spelling, or search by phone number or enquiry number.'**
   String get admissionsNoMatchMessage;
 
+  /// No description provided for @admissionsEmptyTeacherMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No enquiry has been given to you yet.'**
+  String get admissionsEmptyTeacherMessage;
+
   /// No description provided for @admissionsNoFilterMatchTitle.
   ///
   /// In en, this message translates to:

@@ -421,20 +421,21 @@ void main() {
       getIt.registerSingleton<BlocksRepository>(blocks);
     });
 
-    for (final (role, shown) in [
-      (RoleCode.societyOwner, true),
-      (RoleCode.institutionAdmin, true),
-      (RoleCode.teacherStaff, false),
+    // A teacher is given enquiries to follow up (PRD 6.2), but manages no banners.
+    for (final (role, admissions, ads) in [
+      (RoleCode.societyOwner, true, true),
+      (RoleCode.institutionAdmin, true, true),
+      (RoleCode.teacherStaff, true, false),
     ]) {
-      testWidgets('${shown ? 'is' : 'is not'} there for ${role.name}', (tester) async {
+      testWidgets('are there as they should be for ${role.name}', (tester) async {
         final session = _MockSessionBloc();
         final active = AuthContext(role: role, societyId: 's1', societyName: 'North Trust');
         when(() => session.state).thenReturn(
           SessionAuthenticated(AuthSession(person: testPerson, contexts: [active], activeContext: active)),
         );
         await tester.pumpApp(BlocProvider<SessionBloc>.value(value: session, child: const HomePage()));
-        expect(find.byKey(const Key('home.quick.admissions')), shown ? findsOneWidget : findsNothing);
-        expect(find.byKey(const Key('home.quick.ads')), shown ? findsOneWidget : findsNothing);
+        expect(find.byKey(const Key('home.quick.admissions')), admissions ? findsOneWidget : findsNothing);
+        expect(find.byKey(const Key('home.quick.ads')), ads ? findsOneWidget : findsNothing);
         final ownerOnly = role == RoleCode.societyOwner;
         expect(find.byKey(const Key('home.quick.audit')), ownerOnly ? findsOneWidget : findsNothing);
       });
