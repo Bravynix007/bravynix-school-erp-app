@@ -2013,5 +2013,18 @@
   "aiVoiceSpeakerOff": "Stop reading answers aloud",
   "errorVoicePermission": "Mic permission is needed to use voice input",
   "errorVoiceUnavailable": "Voice input is not available on this device",
-  "errorVoiceNoSpeech": "No speech detected. Please try again."
+  "errorVoiceNoSpeech": "No speech detected. Please try again.",
+  "aiReport": "Report",
+  "aiReportedLabel": "Reported",
+  "aiReportTitle": "Report this answer",
+  "aiReportQuestion": "What was wrong with this answer?",
+  "aiReportWrong": "Wrong answer",
+  "aiReportUnsafe": "Suspicious or unsafe",
+  "aiReportOther": "Other",
+  "aiReportComment": "Comment",
+  "aiReportCommentMissing": "Tell us what was wrong.",
+  "aiReportSend": "Send report",
+  "aiReportSent": "Thanks. BravyNix will look at this answer.",
+  "aiReportAlready": "You have already reported this answer.",
+  "errorAiReportNotFound": "This answer is no longer in today's chat."
 }

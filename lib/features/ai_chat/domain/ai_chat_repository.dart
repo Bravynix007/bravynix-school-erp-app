@@ -15,4 +15,13 @@ abstract class AiChatRepository {
   /// [ApiFailure] by the first read of the stream. Cancelling the subscription stops the answer, and the server does
   /// not count it.
   Stream<AiStreamEvent> ask(String studentId, String message);
+
+  /// AI-04: reports an answer of today's chat. [comment] is required for [AiReportReason.other]. 404 for a child that is
+  /// not theirs or an answer that is not in today's chat, 409 `ALREADY_REPORTED`.
+  Future<void> report(
+    String studentId, {
+    required String messageId,
+    required AiReportReason reason,
+    String? comment,
+  });
 }

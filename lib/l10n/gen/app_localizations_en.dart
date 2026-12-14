@@ -6095,4 +6095,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorVoiceNoSpeech => 'No speech detected. Please try again.';
+
+  @override
+  String get aiReport => 'Report';
+
+  @override
+  String get aiReportedLabel => 'Reported';
+
+  @override
+  String get aiReportTitle => 'Report this answer';
+
+  @override
+  String get aiReportQuestion => 'What was wrong with this answer?';
+
+  @override
+  String get aiReportWrong => 'Wrong answer';
+
+  @override
+  String get aiReportUnsafe => 'Suspicious or unsafe';
+
+  @override
+  String get aiReportOther => 'Other';
+
+  @override
+  String get aiReportComment => 'Comment';
+
+  @override
+  String get aiReportCommentMissing => 'Tell us what was wrong.';
+
+  @override
+  String get aiReportSend => 'Send report';
+
+  @override
+  String get aiReportSent => 'Thanks. BravyNix will look at this answer.';
+
+  @override
+  String get aiReportAlready => 'You have already reported this answer.';
+
+  @override
+  String get errorAiReportNotFound => 'This answer is no longer in today\'s chat.';
 }

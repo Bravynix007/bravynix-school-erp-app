@@ -29,6 +29,22 @@ abstract final class AiChatModels {
     for (final item in jsonList(jsonObject(raw)['suggestions'])) item as String,
   ];
 
+  /// The body of AI-04; a comment of spaces only is no comment.
+  static Map<String, Object?> reportBody({
+    required String studentId,
+    required String messageId,
+    required AiReportReason reason,
+    String? comment,
+  }) {
+    final text = comment?.trim();
+    return {
+      'studentId': studentId,
+      'messageId': messageId,
+      'reason': reason.code,
+      if (text != null && text.isNotEmpty) 'comment': text,
+    };
+  }
+
   /// One event of the stream; an event the app does not know is skipped (`null`), so a later version may add some.
   static AiStreamEvent? streamEvent(SseEvent event) {
     final json = jsonObject(jsonDecode(event.data));

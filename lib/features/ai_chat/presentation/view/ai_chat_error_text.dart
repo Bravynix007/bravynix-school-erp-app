@@ -33,3 +33,8 @@ String aiVoiceErrorText(AppLocalizations l10n, VoiceInputProblem problem) => swi
   VoiceInputProblem.unavailable => l10n.errorVoiceUnavailable,
   VoiceInputProblem.noSpeech => l10n.errorVoiceNoSpeech,
 };
+
+/// Copy for the report of an answer (API design 10.25): 404 when the answer is no longer in today's chat. A report of an
+/// answer that was reported before is not an error; the sheet says so as a result.
+String aiReportErrorText(AppLocalizations l10n, ApiFailure failure) =>
+    apiErrorText(l10n, failure, notFound: l10n.errorAiReportNotFound);

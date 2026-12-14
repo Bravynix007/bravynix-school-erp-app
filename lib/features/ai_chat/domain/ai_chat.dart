@@ -3,6 +3,18 @@ import 'package:equatable/equatable.dart';
 /// Who wrote a message of the chat.
 enum AiSender { user, assistant }
 
+/// Why a parent reports an answer (API design 10.25).
+enum AiReportReason {
+  wrongAnswer(1),
+  unsafe(2),
+  other(3);
+
+  new(this.code);
+
+  /// The number the API takes.
+  final int code;
+}
+
 /// One message of today's chat (API design 10.23a).
 class AiMessage extends Equatable {
   const new({required this.id, required this.sender, required this.content, required this.createdAt});

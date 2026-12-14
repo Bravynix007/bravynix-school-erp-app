@@ -138,4 +138,42 @@ void main() {
       await expectLater(repositoryWith(adapter).ask('s1', 'Hi').toList(), throwsA(isA<ApiFailure>()));
     });
   });
+
+  group('report', () {
+    test('posts the reason and the trimmed comment of one answer of the child', () async {
+      final adapter = FakeHttpAdapter((_) async => okReply({'id': 'r1', 'reportStatus': 1}, status: 201));
+      await repositoryWith(adapter).report(
+        's1',
+        messageId: 'm2',
+        reason: AiReportReason.other,
+        comment: '  Not what the school taught  ',
+      );
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.uri.path, endsWith('/ai/reports'));
+      expect(bodyOf(request), {
+        'studentId': 's1',
+        'messageId': 'm2',
+        'reason': 3,
+        'comment': 'Not what the school taught',
+      });
+    });
+
+    test('leaves out an empty comment, and uses the numbers of the API for the reasons', () async {
+      final adapter = FakeHttpAdapter((_) async => okReply({'id': 'r1'}, status: 201));
+      final repository = repositoryWith(adapter);
+      await repository.report('s1', messageId: 'm2', reason: AiReportReason.wrongAnswer, comment: '   ');
+      await repository.report('s1', messageId: 'm2', reason: AiReportReason.unsafe);
+      expect(adapter.requests.map((r) => bodyOf(r)['reason']), [1, 2]);
+      expect(adapter.requests.every((r) => !bodyOf(r).containsKey('comment')), isTrue);
+    });
+
+    test('an answer reported before is the failure ALREADY_REPORTED', () async {
+      final adapter = FakeHttpAdapter((_) async => errorReply(409, 'ALREADY_REPORTED'));
+      await expectLater(
+        repositoryWith(adapter).report('s1', messageId: 'm2', reason: AiReportReason.wrongAnswer),
+        throwsA(isA<ApiFailure>().having((f) => f.code, 'code', 'ALREADY_REPORTED')),
+      );
+    });
+  });
 }
