@@ -9,7 +9,7 @@ import 'fake_http.dart';
 /// A Dio adapter for a call that streams. A reply with an SSE body arrives in [chunks], one piece at a time; a refusal
 /// is the envelope, as for any other call. Every request is recorded.
 class SseHttpAdapter implements HttpClientAdapter {
-  new({this.chunks = const [], this.refusal, this.status = 200, this.fail});
+  new({this.chunks = const [], this.refusal, this.status = 200, this.fail, this.hold = false});
 
   final List<String> chunks;
   final FakeReply? refusal;
@@ -17,7 +17,13 @@ class SseHttpAdapter implements HttpClientAdapter {
 
   /// Ends the body with this error instead of closing it, as a dropped connection does.
   final Exception? fail;
+
+  /// Keeps the body open after the last chunk, as a server that is still answering does.
+  final bool hold;
   final List<RequestOptions> requests = [];
+
+  /// The future Dio hands the adapter, which completes when the caller cancels the request.
+  Future<void>? cancelFuture;
 
   @override
   Future<ResponseBody> fetch(
@@ -26,6 +32,7 @@ class SseHttpAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    this.cancelFuture = cancelFuture;
     final refusal = this.refusal;
     if (refusal != null) {
       return ResponseBody.fromString(
@@ -41,6 +48,7 @@ class SseHttpAdapter implements HttpClientAdapter {
         yield Uint8List.fromList(utf8.encode(chunk));
       }
       if (fail != null) throw fail!;
+      if (hold) await Completer<void>().future;
     }
 
     return ResponseBody(

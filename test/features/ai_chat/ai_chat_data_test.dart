@@ -30,11 +30,11 @@ void main() {
   const config = AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://api.test/v1');
   const device = AppDevice(platform: DevicePlatform.android, appVersion: '1.4.2');
 
-  AiChatRepositoryImpl repositoryWith(HttpClientAdapter adapter) => AiChatRepositoryImpl(
+  AiChatRepositoryImpl repositoryWith(HttpClientAdapter adapter, {TokenStorage? tokens}) => AiChatRepositoryImpl(
     api: createApiClient(
       config: config,
       device: device,
-      tokens: InMemoryTokenStorage(),
+      tokens: tokens ?? InMemoryTokenStorage(),
       events: ApiEvents(),
       language: () => 'en',
       adapter: adapter,
@@ -123,6 +123,52 @@ void main() {
         );
       });
     }
+
+    for (final (status, code) in [(429, 'AI_DAILY_LIMIT'), (403, 'AI_DISABLED')]) {
+      test('a refusal after a token refresh, $code, keeps its code', () async {
+        // The first try finds the access token expired; the repeat, with the fresh one, is refused as a stream too.
+        final tokens = InMemoryTokenStorage();
+        await tokens.write(const AuthTokens(accessToken: 'old', refreshToken: 'r1'));
+        final adapter = FakeHttpAdapter((options) async {
+          if (options.path.endsWith('auth/refresh')) return okReply({'accessToken': 'new', 'refreshToken': 'r2'});
+          return options.headers['Authorization'] == 'Bearer new'
+              ? errorReply(status, code)
+              : errorReply(401, 'TOKEN_EXPIRED');
+        });
+        await expectLater(
+          repositoryWith(adapter, tokens: tokens).ask('s1', 'Hi').toList(),
+          throwsA(isA<ApiFailure>().having((f) => f.code, 'code', code).having((f) => f.statusCode, 'status', status)),
+        );
+        expect(adapter.paths, ['/v1/ai/messages', '/v1/auth/refresh', '/v1/ai/messages']);
+      });
+    }
+
+    test('a session refused on the repeat after a refresh ends with the code the server gave', () async {
+      final tokens = InMemoryTokenStorage();
+      await tokens.write(const AuthTokens(accessToken: 'old', refreshToken: 'r1'));
+      final adapter = FakeHttpAdapter((options) async {
+        if (options.path.endsWith('auth/refresh')) return okReply({'accessToken': 'new', 'refreshToken': 'r2'});
+        return options.headers['Authorization'] == 'Bearer new'
+            ? errorReply(401, 'SESSION_REVOKED')
+            : errorReply(401, 'TOKEN_EXPIRED');
+      });
+      await expectLater(
+        repositoryWith(adapter, tokens: tokens).ask('s1', 'Hi').toList(),
+        throwsA(isA<ApiFailure>().having((f) => f.code, 'code', 'SESSION_REVOKED')),
+      );
+    });
+
+    test('stopping early, as closing the screen does, cancels the request so the server stops', () async {
+      final adapter = SseHttpAdapter(
+        chunks: [
+          sseEvent('start', {'questionId': 'q1'}),
+        ],
+        hold: true,
+      );
+      expect(await repositoryWith(adapter).ask('s1', 'Hi').first, const AiStarted('q1'));
+      // Dio completes this future when the caller cancels; it never completes if nothing cancels.
+      await adapter.cancelFuture!.timeout(const Duration(seconds: 2));
+    });
 
     test('a connection that breaks in the middle is a network failure', () async {
       final adapter = SseHttpAdapter(
