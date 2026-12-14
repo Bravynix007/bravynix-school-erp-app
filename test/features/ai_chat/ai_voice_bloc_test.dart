@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/storage/speaker_choice_store.dart';
 import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
@@ -131,6 +133,22 @@ void main() {
       },
       // Once before listening, and once more as the test closes the screen.
       verify: (_) => expect(synthesizer.stops, 2),
+    );
+
+    blocTest<AiVoiceBloc, AiVoiceState>(
+      'a stop that comes while the reading is still being stopped never starts the listening',
+      setUp: () => synthesizer.holdStop = Completer<void>(),
+      build: bloc,
+      act: (b) async {
+        b.add(const AiVoiceMicToggled());
+        await settle();
+        b.add(const AiVoiceMicToggled());
+        await settle();
+        synthesizer.holdStop!.complete();
+        await settle();
+      },
+      expect: () => [const AiVoiceState(listening: true), const AiVoiceState()],
+      verify: (_) => expect(recognizer.listens, 0),
     );
 
     blocTest<AiVoiceBloc, AiVoiceState>(

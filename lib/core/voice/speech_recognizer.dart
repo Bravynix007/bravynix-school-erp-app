@@ -61,10 +61,14 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   StreamController<SpeechHeard>? _controller;
   bool _heard = false;
 
+  /// The person tapped stop. It can come before the phone has begun to listen, when there is nothing to stop yet.
+  bool _stopAsked = false;
+
   @override
   Stream<SpeechHeard> listen() {
     final controller = _controller = StreamController<SpeechHeard>();
     _heard = false;
+    _stopAsked = false;
     unawaited(_start(controller));
     return controller.stream;
   }
@@ -78,11 +82,14 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
         throw VoiceInputException(allowed ? VoiceInputProblem.unavailable : VoiceInputProblem.permissionDenied);
       }
       final locales = await _speech.locales();
+      if (_stopAsked) return _end(controller);
       final indian = locales.any((locale) => locale.localeId == _indianEnglish);
       await _speech.listen(
         onResult: _onResult,
         listenOptions: SpeechListenOptions(cancelOnError: true, localeId: indian ? _indianEnglish : null),
       );
+      // Stop came while the phone was starting to listen: it is listening now, so it is stopped now.
+      if (_stopAsked) await _speech.stop();
     } on VoiceInputException catch (problem) {
       _fail(controller, problem);
     } on ListenFailedException {
@@ -100,15 +107,15 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   void _onError(SpeechRecognitionError error) {
     final controller = _controller;
     if (controller == null) return;
-    // Going quiet after words is the end of the phrase, not a failure.
-    if (_heard && voiceProblemOf(error.errorMsg) == VoiceInputProblem.noSpeech) return;
+    // Going quiet after words is the end of the phrase, and so is a stop with nothing said: neither is a failure.
+    if ((_heard || _stopAsked) && voiceProblemOf(error.errorMsg) == VoiceInputProblem.noSpeech) return;
     _fail(controller, VoiceInputException(voiceProblemOf(error.errorMsg)));
   }
 
   void _onStatus(String status) {
     final controller = _controller;
     if (controller == null || status != SpeechToText.doneStatus) return;
-    if (!_heard) {
+    if (!_heard && !_stopAsked) {
       _fail(controller, const VoiceInputException(VoiceInputProblem.noSpeech));
     } else {
       _end(controller);
@@ -127,5 +134,8 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   }
 
   @override
-  Future<void> stop() => _speech.stop();
+  Future<void> stop() {
+    _stopAsked = true;
+    return _speech.stop();
+  }
 }

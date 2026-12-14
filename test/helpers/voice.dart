@@ -39,9 +39,15 @@ class FakeSpeechSynthesizer implements SpeechSynthesizer {
   final List<String> spoken = [];
   int stops = 0;
 
+  /// When set, a stop does not end until it is completed: the phone is slow to stop reading.
+  Completer<void>? holdStop;
+
   @override
   Future<void> speak(String text) async => spoken.add(text);
 
   @override
-  Future<void> stop() async => stops += 1;
+  Future<void> stop() async {
+    stops += 1;
+    await holdStop?.future;
+  }
 }

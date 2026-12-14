@@ -132,6 +132,9 @@ class _Conversation extends StatefulWidget {
 class _ConversationState extends State<_Conversation> {
   final _input = TextEditingController();
 
+  /// The messages that were there when the screen opened: they are not announced again.
+  late final Set<String> _earlier = {for (final message in widget.ready.messages) message.id};
+
   @override
   void dispose() {
     _input.dispose();
@@ -182,6 +185,7 @@ class _ConversationState extends State<_Conversation> {
           mine: message.sender == AiSender.user,
           spoken: message.sender == AiSender.user ? l10n.aiChatYouSaid : l10n.aiChatBuddySaid,
           text: message.content,
+          announce: message.sender == AiSender.assistant && !_earlier.contains(message.id),
           // Every answer has the Report button (PRD 7.15).
           footer: message.sender == AiSender.assistant
               ? _ReportButton(
@@ -342,11 +346,21 @@ class _ReportButton extends StatelessWidget {
 
 /// One message: the person's own to the right, the assistant's to the left. It is read out with who said it.
 class _Bubble extends StatelessWidget {
-  const new({required this.mine, required this.spoken, required this.text, this.footer, super.key});
+  const new({
+    required this.mine,
+    required this.spoken,
+    required this.text,
+    this.footer,
+    this.announce = false,
+    super.key,
+  });
 
   final bool mine;
   final String spoken;
   final String text;
+
+  /// A screen reader reads the message out when it appears: an answer that has just come, whole.
+  final bool announce;
 
   /// Under the words, outside what is read out as the message.
   final Widget? footer;
@@ -371,6 +385,7 @@ class _Bubble extends StatelessWidget {
           children: [
             Semantics(
               label: '$spoken: $text',
+              liveRegion: announce,
               excludeSemantics: true,
               child: Text(
                 text,
