@@ -482,6 +482,9 @@ void main() {
       await tester.tap(find.byKey(const Key('aiChat.send')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('aiChat.report.m2')), findsOneWidget);
+      // The person's own question, which the done event brings too, cannot be reported (a report of it is a 404).
+      expect(find.text('Hi'), findsOneWidget);
+      expect(find.byKey(const ValueKey('aiChat.report.m1')), findsNothing);
     });
 
     testWidgets('large text: the sheet and the button are not cut', (tester) async {
