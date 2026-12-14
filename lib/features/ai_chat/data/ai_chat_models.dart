@@ -1,0 +1,48 @@
+import 'dart:convert';
+
+import 'package:bravynix_school_erp/core/network/json_shape.dart';
+import 'package:bravynix_school_erp/core/network/sse_parser.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
+
+/// JSON → domain for AI-01 to AI-03. Unknown fields are ignored, as /v1 only ever adds fields (API design 5.2).
+abstract final class AiChatModels {
+  static AiMessage message(Object? raw) {
+    final json = jsonObject(raw);
+    return AiMessage(
+      id: json['id'] as String,
+      sender: json['sender'] == 'user' ? AiSender.user : AiSender.assistant,
+      content: json['content'] as String,
+      createdAt: DateTime.parse(json['createdAt'] as String),
+    );
+  }
+
+  static AiConversation conversation(Object? raw) {
+    final json = jsonObject(raw);
+    return AiConversation(
+      messages: [for (final item in jsonList(json['messages'])) message(item)],
+      dailyLimit: (json['dailyLimit'] as num).toInt(),
+      remainingToday: (json['remainingToday'] as num).toInt(),
+    );
+  }
+
+  static List<String> suggestions(Object? raw) => [
+    for (final item in jsonList(jsonObject(raw)['suggestions'])) item as String,
+  ];
+
+  /// One event of the stream; an event the app does not know is skipped (`null`), so a later version may add some.
+  static AiStreamEvent? streamEvent(SseEvent event) {
+    final json = jsonObject(jsonDecode(event.data));
+    return switch (event.event) {
+      'start' => AiStarted(json['questionId'] as String),
+      'delta' => AiDelta(json['text'] as String),
+      'done' => AiDone(
+        question: message(json['question']),
+        answer: message(json['answer']),
+        suggestions: [for (final item in jsonList(json['suggestions'])) item as String],
+        remainingToday: (json['remainingToday'] as num).toInt(),
+      ),
+      'error' => AiStreamFailed(code: json['code'] as String, message: (json['message'] as String?) ?? ''),
+      _ => null,
+    };
+  }
+}

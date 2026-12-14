@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
@@ -75,9 +76,24 @@ class HomePage extends StatelessWidget {
         RoleCode.studentParent => _ChildHome(clock: clock),
         _ => HomeBody(clock: clock),
       },
+      // Chat Buddy is for a student's parent, about a child whose data is open (PRD 7.15).
+      floatingActionButton: active?.role == RoleCode.studentParent && _chatOpen(context)
+          ? AppFab(
+              key: const Key('home.chat'),
+              icon: Icons.chat_bubble_outline,
+              label: l10n.aiChatOpen,
+              onPressed: () => context.push(AppRoutes.aiChat),
+            )
+          : null,
     );
   }
 }
+
+/// The child chosen may be talked about: their data is not blocked and they have not left owing fees only.
+bool _chatOpen(BuildContext context) => switch (context.watch<ActiveChildBloc>().state) {
+  ActiveChildReady(:final selected) => !selected.isBlocked && !selected.feesOnly,
+  _ => false,
+};
 
 /// An Owner's or an Admin's home: the Institution switcher over the cards of the one chosen. Quick Access is there
 /// even when the Institutions could not be read, or the Society has none yet and the Owner is about to add the first.
@@ -239,7 +255,13 @@ class HomeLayout extends StatelessWidget {
     const gap = SizedBox(height: AppSpacing.md);
     final list = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.screenMargin),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenMargin,
+        AppSpacing.screenMargin,
+        AppSpacing.screenMargin,
+        // A child's home has the chat button over its last card.
+        isChild && !feesOnly ? AppFab.listClearance(context, l10n.aiChatOpen) : AppSpacing.screenMargin,
+      ),
       children: [
         HomeHeader(
           name: overview?.greeting?.firstName ?? person?.greetingName ?? '',

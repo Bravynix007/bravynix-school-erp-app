@@ -11,6 +11,7 @@ import 'package:bravynix_school_erp/features/admissions/presentation/view/enquir
 import 'package:bravynix_school_erp/features/ads/domain/ad_banner.dart';
 import 'package:bravynix_school_erp/features/ads/presentation/view/ad_form_page.dart';
 import 'package:bravynix_school_erp/features/ads/presentation/view/ads_page.dart';
+import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_chat_page.dart';
 import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
     show NotifyTarget;
 import 'package:bravynix_school_erp/features/announcements/presentation/view/send_notification_page.dart';
@@ -330,6 +331,7 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         builder: (_, state) => DiaryPage(day: state.uri.queryParameters['day']),
       ),
       GoRoute(path: AppRoutes.timetable, builder: (_, _) => const TimetablePage()),
+      GoRoute(path: AppRoutes.aiChat, builder: (_, _) => const AiChatPage()),
       GoRoute(
         path: AppRoutes.examSchedule,
         builder: (_, state) => ExamSchedulePage(examId: state.uri.queryParameters['examId']),

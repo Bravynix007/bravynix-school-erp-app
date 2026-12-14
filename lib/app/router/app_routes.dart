@@ -88,6 +88,9 @@ abstract final class AppRoutes {
   static const sectionTimetable = '/timetable/section';
   static const timetableEntryForm = '/timetable/entry';
 
+  /// Chat Buddy: today's chat with the assistant about the child chosen on the home (AI-01 to AI-03).
+  static const aiChat = '/ai-chat';
+
   /// A teacher's papers to mark and invigilate and a parent's child's datesheet (EXM-10, EXM-05).
   static const examSchedule = '/exam-schedule';
 

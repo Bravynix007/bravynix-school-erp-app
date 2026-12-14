@@ -6012,4 +6012,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorSendNotFound => 'That section or person is no longer available.';
+
+  @override
+  String get aiChatTitle => 'Chat Buddy';
+
+  @override
+  String get aiChatOpen => 'Chat Buddy';
+
+  @override
+  String aiChatGreeting(String name) {
+    return 'Hey $name! What would you like to explore today?';
+  }
+
+  @override
+  String get aiChatInputLabel => 'Your question';
+
+  @override
+  String get aiChatInputHint => 'Type your question';
+
+  @override
+  String get aiChatSend => 'Send';
+
+  @override
+  String get aiChatThinking => 'Thinking';
+
+  @override
+  String get aiChatYouSaid => 'You said';
+
+  @override
+  String get aiChatBuddySaid => 'Chat Buddy said';
+
+  @override
+  String get aiChatSuggestionsLabel => 'Ideas to ask';
+
+  @override
+  String aiChatQuestionsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions left today',
+      one: '1 question left today',
+      zero: 'No questions left today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorAiDisabled => 'The assistant is not available for this school.';
+
+  @override
+  String get errorAiDailyLimit => 'Daily query limit reached.';
+
+  @override
+  String get errorAiMonthlyLimit => 'Monthly AI limit reached for this school.';
+
+  @override
+  String get errorAiPaused => 'The assistant is paused for now. Try again later.';
+
+  @override
+  String get errorAiUnavailable => 'The assistant is busy, please try again.';
 }

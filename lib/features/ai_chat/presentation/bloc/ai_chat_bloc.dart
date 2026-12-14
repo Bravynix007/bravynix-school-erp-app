@@ -1,0 +1,191 @@
+import 'package:bloc/bloc.dart';
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
+import 'package:equatable/equatable.dart';
+
+sealed class AiChatEvent extends Equatable {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// The chat is opened, and Try again after it could not be read.
+final class AiChatStarted extends AiChatEvent {
+  const new();
+}
+
+/// A question is sent: typed, spoken or tapped as a suggestion.
+final class AiChatQuestionSent extends AiChatEvent {
+  const new(this.text);
+
+  final String text;
+
+  @override
+  List<Object?> get props => [text];
+}
+
+sealed class AiChatState extends Equatable {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class AiChatLoading extends AiChatState {
+  const new();
+}
+
+class AiChatFailed extends AiChatState {
+  const new(this.failure);
+
+  final ApiFailure failure;
+
+  @override
+  List<Object?> get props => [failure];
+}
+
+/// Today's chat. While a question is being answered, [pending] holds it and [streamed] the words that have come.
+class AiChatReady extends AiChatState {
+  const new({
+    required this.messages,
+    required this.suggestions,
+    required this.remainingToday,
+    required this.dailyLimit,
+    this.pending,
+    this.streamed = '',
+    this.failure,
+    this.failedQuestion,
+  });
+
+  final List<AiMessage> messages;
+  final List<String> suggestions;
+  final int remainingToday;
+  final int dailyLimit;
+
+  /// The question on its way, shown as the person's own message.
+  final String? pending;
+
+  /// The words of the answer that have arrived.
+  final String streamed;
+
+  /// Why the last question got no answer, and the question, which Try again sends once more.
+  final ApiFailure? failure;
+  final String? failedQuestion;
+
+  bool get answering => pending != null;
+
+  /// A question may be sent: none is being answered and some are left today.
+  bool get canAsk => !answering && remainingToday > 0;
+
+  AiChatReady _with({
+    List<AiMessage>? messages,
+    List<String>? suggestions,
+    int? remainingToday,
+    String? pending,
+    String streamed = '',
+    ApiFailure? failure,
+    String? failedQuestion,
+  }) => AiChatReady(
+    messages: messages ?? this.messages,
+    suggestions: suggestions ?? this.suggestions,
+    remainingToday: remainingToday ?? this.remainingToday,
+    dailyLimit: dailyLimit,
+    pending: pending,
+    streamed: streamed,
+    failure: failure,
+    failedQuestion: failedQuestion,
+  );
+
+  /// The question got no answer. The daily limit also says that none are left, whatever was read before.
+  AiChatReady _failed(ApiFailure failure, String question) => _with(
+    remainingToday: failure.code == 'AI_DAILY_LIMIT' ? 0 : null,
+    failure: failure,
+    failedQuestion: question,
+  );
+
+  @override
+  List<Object?> get props => [
+    messages,
+    suggestions,
+    remainingToday,
+    dailyLimit,
+    pending,
+    streamed,
+    failure,
+    failedQuestion,
+  ];
+}
+
+/// The chat of a parent about one child (API design 10.23a, 10.24). The answer is shown as it arrives, word by word;
+/// closing the screen stops the answer and the server does not count it.
+class AiChatBloc extends Bloc<AiChatEvent, AiChatState> {
+  new(this._chat, this.studentId) : super(const AiChatLoading()) {
+    on<AiChatStarted>(_onStarted);
+    on<AiChatQuestionSent>(_onQuestionSent);
+  }
+
+  final AiChatRepository _chat;
+  final String studentId;
+
+  Future<void> _onStarted(AiChatStarted event, Emitter<AiChatState> emit) async {
+    emit(const AiChatLoading());
+    try {
+      final conversation = await _chat.today(studentId);
+      emit(
+        AiChatReady(
+          messages: conversation.messages,
+          suggestions: await _suggestions(),
+          remainingToday: conversation.remainingToday,
+          dailyLimit: conversation.dailyLimit,
+        ),
+      );
+    } on ApiFailure catch (failure) {
+      emit(AiChatFailed(failure));
+    }
+  }
+
+  /// The chips are a help: the chat opens without them when they cannot be read.
+  Future<List<String>> _suggestions() async {
+    try {
+      return await _chat.suggestions(studentId);
+    } on ApiFailure {
+      return const [];
+    }
+  }
+
+  Future<void> _onQuestionSent(AiChatQuestionSent event, Emitter<AiChatState> emit) async {
+    final current = state;
+    final text = event.text.trim();
+    if (current is! AiChatReady || !current.canAsk || text.isEmpty) return;
+    var latest = current._with(pending: text);
+    emit(latest);
+    var streamed = '';
+    await emit.forEach<AiStreamEvent>(
+      _chat.ask(studentId, text),
+      onData: (streamEvent) {
+        return latest = switch (streamEvent) {
+          AiStarted() => latest,
+          AiDelta(:final text) => latest._with(pending: latest.pending, streamed: streamed += text),
+          AiDone(:final question, :final answer, :final suggestions, :final remainingToday) => latest._with(
+            messages: [...latest.messages, question, answer],
+            suggestions: suggestions,
+            remainingToday: remainingToday,
+          ),
+          AiStreamFailed(:final code, :final message) => latest._failed(
+            ApiFailure(statusCode: 503, code: code, message: message),
+            text,
+          ),
+        };
+      },
+      onError: (error, _) {
+        return latest = latest._failed(error is ApiFailure ? error : const ApiFailure.unexpected(0), text);
+      },
+    );
+    // A stream that ends with no answer and no error is a connection that broke.
+    if (!emit.isDone && latest.answering) {
+      emit(latest._failed(const ApiFailure.network(), text));
+    }
+  }
+}

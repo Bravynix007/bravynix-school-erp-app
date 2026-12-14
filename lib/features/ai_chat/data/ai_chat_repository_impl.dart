@@ -1,0 +1,25 @@
+import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/features/ai_chat/data/ai_chat_models.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
+
+class AiChatRepositoryImpl implements AiChatRepository {
+  const new({required this._api});
+
+  final ApiClient _api;
+
+  @override
+  Future<AiConversation> today(String studentId) =>
+      _api.data('ai/conversations/today', query: {'studentId': studentId}, parse: AiChatModels.conversation);
+
+  @override
+  Future<List<String>> suggestions(String studentId) =>
+      _api.data('ai/suggestions', query: {'studentId': studentId}, parse: AiChatModels.suggestions);
+
+  @override
+  Stream<AiStreamEvent> ask(String studentId, String message) => _api.serverEvents(
+    'ai/messages',
+    body: {'studentId': studentId, 'message': message},
+    parse: AiChatModels.streamEvent,
+  );
+}

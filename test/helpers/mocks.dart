@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/features/academic_years/domain/academic_year
 import 'package:bravynix_school_erp/features/achievements/domain/achievements_repository.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
 import 'package:bravynix_school_erp/features/ads/domain/ads_repository.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
 import 'package:bravynix_school_erp/features/announcements/domain/announcements_repository.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_repository.dart';
 import 'package:bravynix_school_erp/features/audit/domain/audit_repository.dart';
@@ -134,3 +135,5 @@ const twoRoleSession = AuthSession(person: testPerson, contexts: [ownerNorth, ow
 class MockNotesRepository extends Mock implements NotesRepository;
 
 class MockChecklistsRepository extends Mock implements ChecklistsRepository;
+
+class MockAiChatRepository extends Mock implements AiChatRepository;

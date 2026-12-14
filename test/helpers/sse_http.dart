@@ -1,0 +1,60 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+
+import 'fake_http.dart';
+
+/// A Dio adapter for a call that streams. A reply with an SSE body arrives in [chunks], one piece at a time; a refusal
+/// is the envelope, as for any other call. Every request is recorded.
+class SseHttpAdapter implements HttpClientAdapter {
+  new({this.chunks = const [], this.refusal, this.status = 200, this.fail});
+
+  final List<String> chunks;
+  final FakeReply? refusal;
+  final int status;
+
+  /// Ends the body with this error instead of closing it, as a dropped connection does.
+  final Exception? fail;
+  final List<RequestOptions> requests = [];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    final refusal = this.refusal;
+    if (refusal != null) {
+      return ResponseBody.fromString(
+        jsonEncode(refusal.body),
+        refusal.status,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+    }
+    Stream<Uint8List> body() async* {
+      for (final chunk in chunks) {
+        yield Uint8List.fromList(utf8.encode(chunk));
+      }
+      if (fail != null) throw fail!;
+    }
+
+    return ResponseBody(
+      body(),
+      status,
+      headers: {
+        Headers.contentTypeHeader: ['text/event-stream'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// One event as the server writes it.
+String sseEvent(String name, Map<String, Object?> data) => 'event: $name\ndata: ${jsonEncode(data)}\n\n';
