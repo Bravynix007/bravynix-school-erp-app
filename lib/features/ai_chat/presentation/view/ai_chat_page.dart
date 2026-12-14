@@ -139,6 +139,7 @@ class _ConversationState extends State<_Conversation> {
     final bloc = context.read<AiChatBloc>();
     final state = bloc.state;
     if (state is! AiChatReady || !state.canAsk || text.trim().isEmpty) return;
+    context.read<AiVoiceBloc>().add(const AiVoiceQuestionSent());
     bloc.add(AiChatQuestionSent(text));
     _input.clear();
   }
