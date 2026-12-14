@@ -3,7 +3,9 @@ import 'package:bravynix_school_erp/core/storage/speaker_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
 import 'package:bravynix_school_erp/core/voice/speech_synthesizer.dart';
+import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
+import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_chip_group.dart';
@@ -15,6 +17,7 @@ import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.d
 import 'package:bravynix_school_erp/features/ai_chat/presentation/bloc/ai_chat_bloc.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/bloc/ai_voice_bloc.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_chat_error_text.dart';
+import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_report_sheet.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -144,6 +147,19 @@ class _ConversationState extends State<_Conversation> {
     _input.clear();
   }
 
+  Future<void> _report(AiMessage message) async {
+    final bloc = context.read<AiChatBloc>();
+    final outcome = await showAiReportSheet(context, studentId: bloc.studentId, messageId: message.id);
+    if (outcome == null || !mounted) return;
+    bloc.add(AiChatAnswerReported(message.id));
+    final l10n = AppLocalizations.of(context);
+    AppSnackbar.show(
+      context,
+      message: outcome == AiReportOutcome.sent ? l10n.aiReportSent : l10n.aiReportAlready,
+      kind: outcome == AiReportOutcome.sent ? AppSnackbarKind.success : AppSnackbarKind.info,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -162,9 +178,18 @@ class _ConversationState extends State<_Conversation> {
       ),
       for (final message in ready.messages)
         _Bubble(
+          key: ValueKey('aiChat.message.${message.id}'),
           mine: message.sender == AiSender.user,
           spoken: message.sender == AiSender.user ? l10n.aiChatYouSaid : l10n.aiChatBuddySaid,
           text: message.content,
+          // Every answer has the Report button (PRD 7.15).
+          footer: message.sender == AiSender.assistant
+              ? _ReportButton(
+                  key: ValueKey('aiChat.report.${message.id}'),
+                  reported: ready.reported.contains(message.id),
+                  onPressed: () => _report(message),
+                )
+              : null,
         ),
       if (ready.pending case final question?) _Bubble(mine: true, spoken: l10n.aiChatYouSaid, text: question),
       if (ready.answering)
@@ -295,13 +320,36 @@ class _ConversationState extends State<_Conversation> {
   }
 }
 
+/// The Report button under an answer, which says Reported once the person has reported it.
+class _ReportButton extends StatelessWidget {
+  const new({required this.reported, required this.onPressed, super.key});
+
+  final bool reported;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AppButton(
+      label: reported ? l10n.aiReportedLabel : l10n.aiReport,
+      icon: reported ? Icons.check : Icons.flag_outlined,
+      variant: AppButtonVariant.text,
+      size: AppButtonSize.small,
+      onPressed: reported ? null : onPressed,
+    );
+  }
+}
+
 /// One message: the person's own to the right, the assistant's to the left. It is read out with who said it.
 class _Bubble extends StatelessWidget {
-  const new({required this.mine, required this.spoken, required this.text, super.key});
+  const new({required this.mine, required this.spoken, required this.text, this.footer, super.key});
 
   final bool mine;
   final String spoken;
   final String text;
+
+  /// Under the words, outside what is read out as the message.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -317,13 +365,20 @@ class _Bubble extends StatelessWidget {
           color: mine ? scheme.primaryContainer : scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
-        child: Semantics(
-          label: '$spoken: $text',
-          excludeSemantics: true,
-          child: Text(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(color: mine ? scheme.onPrimaryContainer : scheme.onSurface),
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              label: '$spoken: $text',
+              excludeSemantics: true,
+              child: Text(
+                text,
+                style: theme.textTheme.bodyMedium?.copyWith(color: mine ? scheme.onPrimaryContainer : scheme.onSurface),
+              ),
+            ),
+            ?footer,
+          ],
         ),
       ),
     );

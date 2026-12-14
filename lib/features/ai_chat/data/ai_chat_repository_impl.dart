@@ -22,4 +22,17 @@ class AiChatRepositoryImpl implements AiChatRepository {
     body: {'studentId': studentId, 'message': message},
     parse: AiChatModels.streamEvent,
   );
+
+  @override
+  Future<void> report(
+    String studentId, {
+    required String messageId,
+    required AiReportReason reason,
+    String? comment,
+  }) => _api.data(
+    'ai/reports',
+    method: HttpMethod.post,
+    body: AiChatModels.reportBody(studentId: studentId, messageId: messageId, reason: reason, comment: comment),
+    parse: (_) {},
+  );
 }

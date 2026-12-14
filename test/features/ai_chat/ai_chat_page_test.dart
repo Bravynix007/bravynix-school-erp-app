@@ -342,4 +342,160 @@ void main() {
       await tester.pumpAndSettle();
     });
   });
+
+  group('report', () {
+    setUpAll(() => registerFallbackValue(AiReportReason.other));
+
+    void stubReport({Object? error}) {
+      final call = when(
+        () => repository.report(
+          any(),
+          messageId: any(named: 'messageId'),
+          reason: any(named: 'reason'),
+          comment: any(named: 'comment'),
+        ),
+      );
+      error == null ? call.thenAnswer((_) async {}) : call.thenThrow(error);
+    }
+
+    void withChat() => when(() => repository.today('s1')).thenAnswer(
+      (_) async => aiConversation(
+        messages: [aiMessage('m1', AiSender.user, 'Hello'), aiMessage('m2', AiSender.assistant, 'Hi Diya')],
+      ),
+    );
+
+    testWidgets('every answer has a Report button, and nothing else does', (tester) async {
+      withChat();
+      await pumpChat(tester);
+      expect(find.byKey(const ValueKey('aiChat.report.m2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('aiChat.report.m1')), findsNothing);
+      expect(find.text('Report'), findsOneWidget);
+    });
+
+    testWidgets('a reason is needed to send; Wrong answer sends, says thanks and the button says Reported', (
+      tester,
+    ) async {
+      withChat();
+      stubReport();
+      await pumpChat(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      expect(find.text('Report this answer'), findsOneWidget);
+      expect(find.text('Wrong answer'), findsOneWidget);
+      expect(find.text('Suspicious or unsafe'), findsOneWidget);
+      expect(find.text('Other'), findsOneWidget);
+      // No reason chosen: the button waits.
+      await tester.tap(find.byKey(const Key('aiReport.send')));
+      await tester.pumpAndSettle();
+      verifyNever(
+        () => repository.report(
+          any(),
+          messageId: any(named: 'messageId'),
+          reason: any(named: 'reason'),
+          comment: any(named: 'comment'),
+        ),
+      );
+
+      await tester.tap(find.text('Wrong answer'));
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('aiReport.comment')), 'The date is wrong');
+      await tester.tap(find.byKey(const Key('aiReport.send')));
+      await tester.pumpAndSettle();
+      verify(
+        () =>
+            repository.report('s1', messageId: 'm2', reason: AiReportReason.wrongAnswer, comment: 'The date is wrong'),
+      ).called(1);
+      expect(find.text('Report this answer'), findsNothing);
+      expect(find.text('Thanks. BravyNix will look at this answer.'), findsOneWidget);
+      expect(find.text('Reported'), findsOneWidget);
+      expect(find.text('Report'), findsNothing);
+    });
+
+    testWidgets('Other needs a comment, and says so under the box', (tester) async {
+      withChat();
+      stubReport();
+      await pumpChat(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Other'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('aiReport.send')));
+      await tester.pumpAndSettle();
+      expect(find.text('Tell us what was wrong.'), findsOneWidget);
+      verifyNever(
+        () => repository.report(
+          any(),
+          messageId: any(named: 'messageId'),
+          reason: any(named: 'reason'),
+          comment: any(named: 'comment'),
+        ),
+      );
+      await tester.enterText(find.byKey(const Key('aiReport.comment')), 'It said something odd');
+      await tester.tap(find.byKey(const Key('aiReport.send')));
+      await tester.pumpAndSettle();
+      verify(
+        () => repository.report('s1', messageId: 'm2', reason: AiReportReason.other, comment: 'It said something odd'),
+      ).called(1);
+    });
+
+    testWidgets('an answer reported before says so, and its button says Reported', (tester) async {
+      withChat();
+      stubReport(
+        error: const ApiFailure(statusCode: 409, code: 'ALREADY_REPORTED', message: 'x'),
+      );
+      await pumpChat(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Suspicious or unsafe'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('aiReport.send')));
+      await tester.pumpAndSettle();
+      expect(find.text('You have already reported this answer.'), findsOneWidget);
+      expect(find.text('Reported'), findsOneWidget);
+    });
+
+    testWidgets('a failure keeps the sheet open with the reason to try again; Cancel closes it', (tester) async {
+      withChat();
+      stubReport(
+        error: const ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: 'x'),
+      );
+      await pumpChat(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Wrong answer'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('aiReport.send')));
+      await tester.pumpAndSettle();
+      expect(find.text("This answer is no longer in today's chat."), findsOneWidget);
+      expect(find.text('Report this answer'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('aiReport.cancel')));
+      await tester.pumpAndSettle();
+      expect(find.text('Report this answer'), findsNothing);
+      expect(find.text('Report'), findsOneWidget);
+    });
+
+    testWidgets('a new answer gets its Report button once it is stored', (tester) async {
+      when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => Stream.value(aiDone(question: 'Hi', answer: 'Hello!')));
+      await pumpChat(tester);
+      expect(find.text('Report'), findsNothing);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Hi');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('aiChat.report.m2')), findsOneWidget);
+      // The person's own question, which the done event brings too, cannot be reported (a report of it is a 404).
+      expect(find.text('Hi'), findsOneWidget);
+      expect(find.byKey(const ValueKey('aiChat.report.m1')), findsNothing);
+    });
+
+    testWidgets('large text: the sheet and the button are not cut', (tester) async {
+      withChat();
+      await pumpChat(tester, textScale: 2);
+      expect(tester.takeException(), isNull);
+      expect(clippedParagraphs(tester), isEmpty);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(clippedParagraphs(tester), isEmpty);
+    });
+  });
 }

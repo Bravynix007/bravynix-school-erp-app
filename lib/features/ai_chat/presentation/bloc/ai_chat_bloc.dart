@@ -26,6 +26,16 @@ final class AiChatQuestionSent extends AiChatEvent {
   List<Object?> get props => [text];
 }
 
+/// An answer was reported, or had been: its Report button says so from now on.
+final class AiChatAnswerReported extends AiChatEvent {
+  const new(this.messageId);
+
+  final String messageId;
+
+  @override
+  List<Object?> get props => [messageId];
+}
+
 sealed class AiChatState extends Equatable {
   const new();
 
@@ -57,6 +67,7 @@ class AiChatReady extends AiChatState {
     this.streamed = '',
     this.failure,
     this.failedQuestion,
+    this.reported = const {},
   });
 
   final List<AiMessage> messages;
@@ -73,6 +84,9 @@ class AiChatReady extends AiChatState {
   /// Why the last question got no answer, and the question, which Try again sends once more.
   final ApiFailure? failure;
   final String? failedQuestion;
+
+  /// The answers of this chat that the person has reported while it was open.
+  final Set<String> reported;
 
   bool get answering => pending != null;
 
@@ -96,6 +110,7 @@ class AiChatReady extends AiChatState {
     streamed: streamed,
     failure: failure,
     failedQuestion: failedQuestion,
+    reported: reported,
   );
 
   /// The question got no answer. The daily limit also says that none are left, whatever was read before.
@@ -115,6 +130,7 @@ class AiChatReady extends AiChatState {
     streamed,
     failure,
     failedQuestion,
+    reported,
   ];
 }
 
@@ -124,6 +140,7 @@ class AiChatBloc extends Bloc<AiChatEvent, AiChatState> {
   new(this._chat, this.studentId) : super(const AiChatLoading()) {
     on<AiChatStarted>(_onStarted);
     on<AiChatQuestionSent>(_onQuestionSent);
+    on<AiChatAnswerReported>(_onAnswerReported);
   }
 
   final AiChatRepository _chat;
@@ -153,6 +170,24 @@ class AiChatBloc extends Bloc<AiChatEvent, AiChatState> {
     } on ApiFailure {
       return const [];
     }
+  }
+
+  void _onAnswerReported(AiChatAnswerReported event, Emitter<AiChatState> emit) {
+    final current = state;
+    if (current is! AiChatReady) return;
+    emit(
+      AiChatReady(
+        messages: current.messages,
+        suggestions: current.suggestions,
+        remainingToday: current.remainingToday,
+        dailyLimit: current.dailyLimit,
+        pending: current.pending,
+        streamed: current.streamed,
+        failure: current.failure,
+        failedQuestion: current.failedQuestion,
+        reported: {...current.reported, event.messageId},
+      ),
+    );
   }
 
   Future<void> _onQuestionSent(AiChatQuestionSent event, Emitter<AiChatState> emit) async {

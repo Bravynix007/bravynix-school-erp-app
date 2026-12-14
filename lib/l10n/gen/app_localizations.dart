@@ -10842,6 +10842,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No speech detected. Please try again.'**
   String get errorVoiceNoSpeech;
+
+  /// No description provided for @aiReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get aiReport;
+
+  /// No description provided for @aiReportedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported'**
+  String get aiReportedLabel;
+
+  /// No description provided for @aiReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this answer'**
+  String get aiReportTitle;
+
+  /// No description provided for @aiReportQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What was wrong with this answer?'**
+  String get aiReportQuestion;
+
+  /// No description provided for @aiReportWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong answer'**
+  String get aiReportWrong;
+
+  /// No description provided for @aiReportUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspicious or unsafe'**
+  String get aiReportUnsafe;
+
+  /// No description provided for @aiReportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get aiReportOther;
+
+  /// No description provided for @aiReportComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get aiReportComment;
+
+  /// No description provided for @aiReportCommentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what was wrong.'**
+  String get aiReportCommentMissing;
+
+  /// No description provided for @aiReportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get aiReportSend;
+
+  /// No description provided for @aiReportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. BravyNix will look at this answer.'**
+  String get aiReportSent;
+
+  /// No description provided for @aiReportAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already reported this answer.'**
+  String get aiReportAlready;
+
+  /// No description provided for @errorAiReportNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This answer is no longer in today\'s chat.'**
+  String get errorAiReportNotFound;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
