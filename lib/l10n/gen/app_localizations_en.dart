@@ -6014,7 +6014,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorSendNotFound => 'That section or person is no longer available.';
 
   @override
-  String get aiChatTitle => 'AI Chatbot';
+  String get aiChatTitle => 'Chat Buddy';
 
   @override
   String get aiChatOpen => 'Chat Buddy';

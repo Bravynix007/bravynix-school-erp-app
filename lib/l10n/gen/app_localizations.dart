@@ -10702,7 +10702,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiChatTitle.
   ///
   /// In en, this message translates to:
-  /// **'AI Chatbot'**
+  /// **'Chat Buddy'**
   String get aiChatTitle;
 
   /// No description provided for @aiChatOpen.

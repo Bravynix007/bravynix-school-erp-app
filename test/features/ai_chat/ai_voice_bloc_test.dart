@@ -77,6 +77,24 @@ void main() {
     );
   });
 
+  group('a new question', () {
+    blocTest<AiVoiceBloc, AiVoiceState>(
+      'cuts short the reading of the answer before it',
+      build: bloc,
+      act: (b) async {
+        b.add(const AiVoiceAnswered('Long answer.'));
+        await settle();
+        b.add(const AiVoiceQuestionSent());
+        await settle();
+      },
+      verify: (_) {
+        // Once for the question, and once more as the test closes the screen.
+        expect(synthesizer.stops, 2);
+        expect(synthesizer.spoken, ['Long answer.']);
+      },
+    );
+  });
+
   group('the mic', () {
     blocTest<AiVoiceBloc, AiVoiceState>(
       'one tap starts listening, the words come as they are said, and one tap stops it',
