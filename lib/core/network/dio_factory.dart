@@ -34,7 +34,9 @@ ApiClient createApiClient({
     return dio;
   }
 
-  final bare = build()..interceptors.add(headers);
+  // The bare one repeats a call after a token refresh, and a repeated stream call is refused as a stream too: its
+  // refusal is read here, so the repeat reports the same codes as the first try.
+  final bare = build()..interceptors.addAll([headers, StreamErrorInterceptor()]);
   final main = build()
     ..interceptors.addAll([
       headers,
