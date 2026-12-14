@@ -1,0 +1,131 @@
+import 'dart:async';
+
+import 'package:speech_to_text/speech_recognition_error.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+
+/// Why the phone could not turn speech into text (PRD 7.15, "Voice errors").
+enum VoiceInputProblem {
+  /// The person has not allowed the microphone.
+  permissionDenied,
+
+  /// The phone has no speech recogniser, or it stopped working.
+  unavailable,
+
+  /// The mic was on and nothing was said.
+  noSpeech,
+}
+
+class VoiceInputException implements Exception {
+  const new(this.problem);
+
+  final VoiceInputProblem problem;
+
+  @override
+  String toString() => 'VoiceInputException($problem)';
+}
+
+/// What has been heard so far: the words of the whole phrase, which grow while the person speaks.
+class SpeechHeard {
+  const new(this.text, {this.isFinal = false});
+
+  final String text;
+  final bool isFinal;
+}
+
+/// Turns speech into text on the phone. The phone's own recogniser does the work; nothing is sent to BravyNix until the
+/// person sends the written question.
+abstract interface class SpeechRecognizer {
+  /// Starts listening. The stream gives what is heard, ends when listening ends (the person stopped it, or went quiet)
+  /// and fails with a [VoiceInputException] when it cannot listen or heard nothing.
+  Stream<SpeechHeard> listen();
+
+  /// Ends listening; the stream gives the last words and closes.
+  Future<void> stop();
+}
+
+/// The problem an error of the Android or iOS recogniser stands for.
+VoiceInputProblem voiceProblemOf(String errorMessage) => switch (errorMessage) {
+  'error_no_match' || 'error_speech_timeout' => VoiceInputProblem.noSpeech,
+  'error_permission' || 'error_insufficient_permissions' => VoiceInputProblem.permissionDenied,
+  _ => VoiceInputProblem.unavailable,
+};
+
+/// The recogniser of the phone, through the `speech_to_text` plugin. Indian English is used when the phone has it.
+class DeviceSpeechRecognizer implements SpeechRecognizer {
+  new([SpeechToText? speech]) : _speech = speech ?? SpeechToText();
+
+  static const _indianEnglish = 'en_IN';
+
+  final SpeechToText _speech;
+  StreamController<SpeechHeard>? _controller;
+  bool _heard = false;
+
+  @override
+  Stream<SpeechHeard> listen() {
+    final controller = _controller = StreamController<SpeechHeard>();
+    _heard = false;
+    unawaited(_start(controller));
+    return controller.stream;
+  }
+
+  Future<void> _start(StreamController<SpeechHeard> controller) async {
+    try {
+      final ready = await _speech.initialize(onError: _onError, onStatus: _onStatus);
+      if (!ready) {
+        // `false` is a refused microphone, or a phone with no recogniser.
+        final allowed = await _speech.hasPermission;
+        throw VoiceInputException(allowed ? VoiceInputProblem.unavailable : VoiceInputProblem.permissionDenied);
+      }
+      final locales = await _speech.locales();
+      final indian = locales.any((locale) => locale.localeId == _indianEnglish);
+      await _speech.listen(
+        onResult: _onResult,
+        listenOptions: SpeechListenOptions(cancelOnError: true, localeId: indian ? _indianEnglish : null),
+      );
+    } on VoiceInputException catch (problem) {
+      _fail(controller, problem);
+    } on ListenFailedException {
+      _fail(controller, const VoiceInputException(VoiceInputProblem.unavailable));
+    } on SpeechToTextNotInitializedException {
+      _fail(controller, const VoiceInputException(VoiceInputProblem.unavailable));
+    }
+  }
+
+  void _onResult(SpeechRecognitionResult result) {
+    _heard = result.recognizedWords.isNotEmpty;
+    _controller?.add(SpeechHeard(result.recognizedWords, isFinal: result.finalResult));
+  }
+
+  void _onError(SpeechRecognitionError error) {
+    final controller = _controller;
+    if (controller == null) return;
+    // Going quiet after words is the end of the phrase, not a failure.
+    if (_heard && voiceProblemOf(error.errorMsg) == VoiceInputProblem.noSpeech) return;
+    _fail(controller, VoiceInputException(voiceProblemOf(error.errorMsg)));
+  }
+
+  void _onStatus(String status) {
+    final controller = _controller;
+    if (controller == null || status != SpeechToText.doneStatus) return;
+    if (!_heard) {
+      _fail(controller, const VoiceInputException(VoiceInputProblem.noSpeech));
+    } else {
+      _end(controller);
+    }
+  }
+
+  void _fail(StreamController<SpeechHeard> controller, VoiceInputException problem) {
+    if (controller.isClosed) return;
+    controller.addError(problem);
+    _end(controller);
+  }
+
+  void _end(StreamController<SpeechHeard> controller) {
+    if (_controller == controller) _controller = null;
+    if (!controller.isClosed) unawaited(controller.close());
+  }
+
+  @override
+  Future<void> stop() => _speech.stop();
+}

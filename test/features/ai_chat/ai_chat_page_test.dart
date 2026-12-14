@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/storage/speaker_choice_store.dart';
+import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
+import 'package:bravynix_school_erp/core/voice/speech_synthesizer.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_chat_page.dart';
@@ -17,6 +20,7 @@ import '../../helpers/ai_chat.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/voice.dart';
 
 class _MockActiveChildBloc extends MockBloc<ActiveChildEvent, ActiveChildState> implements ActiveChildBloc;
 
@@ -29,10 +33,20 @@ void main() {
   );
 
   late MockAiChatRepository repository;
+  late FakeSpeechRecognizer recognizer;
+  late FakeSpeechSynthesizer synthesizer;
+  late InMemorySpeakerChoiceStore choice;
 
   setUp(() {
     repository = MockAiChatRepository();
-    getIt.registerSingleton<AiChatRepository>(repository);
+    recognizer = FakeSpeechRecognizer();
+    synthesizer = FakeSpeechSynthesizer();
+    choice = InMemorySpeakerChoiceStore();
+    getIt
+      ..registerSingleton<AiChatRepository>(repository)
+      ..registerSingleton<SpeechRecognizer>(recognizer)
+      ..registerSingleton<SpeechSynthesizer>(synthesizer)
+      ..registerSingleton<SpeakerChoiceStore>(choice);
     when(() => repository.today('s1')).thenAnswer((_) async => aiConversation());
     when(() => repository.suggestions('s1')).thenAnswer((_) async => ['How is attendance?', 'Explain fractions']);
   });
@@ -56,6 +70,7 @@ void main() {
     expect(find.text('How is attendance?'), findsOneWidget);
     expect(find.text('Explain fractions'), findsOneWidget);
     expect(find.text('20 questions left today'), findsOneWidget);
+    expect(find.text('Type or tap the mic to speak with AI'), findsOneWidget);
   });
 
   testWidgets("shows today's earlier messages", (tester) async {
@@ -189,5 +204,123 @@ void main() {
     await pumpChat(tester, textScale: 2);
     expect(tester.takeException(), isNull);
     expect(clippedParagraphs(tester), isEmpty);
+  });
+
+  group('voice', () {
+    testWidgets(
+      'the mic is a switch: the words fill the message box as they are said, and the box is closed meanwhile',
+      (
+        tester,
+      ) async {
+        await pumpChat(tester);
+        await tester.tap(find.byKey(const Key('aiChat.mic')));
+        await tester.pumpAndSettle();
+        expect(find.text("I'm listening\nSpeak naturally"), findsOneWidget);
+        expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+        expect(find.text('How is attendance?'), findsNothing);
+        expect(
+          tester
+              .widget<IconButton>(
+                find.descendant(of: find.byKey(const Key('aiChat.send')), matching: find.byType(IconButton)),
+              )
+              .onPressed,
+          isNull,
+        );
+
+        recognizer.say('How is my');
+        await tester.pump();
+        expect(find.text('How is my'), findsOneWidget);
+        recognizer.say('How is my attendance', isFinal: true);
+        await tester.pump();
+
+        // One more tap stops it, and the words stay to be read and sent.
+        await tester.tap(find.byKey(const Key('aiChat.mic')));
+        await tester.pumpAndSettle();
+        expect(find.text("I'm listening\nSpeak naturally"), findsNothing);
+        expect(find.text('How is my attendance'), findsOneWidget);
+        expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
+        expect(recognizer.stops, 1);
+      },
+    );
+
+    testWidgets('what was heard can be sent as the question', (tester) async {
+      when(() => repository.ask('s1', 'How is my attendance')).thenAnswer((_) => Stream.value(aiDone()));
+      await pumpChat(tester);
+      await tester.tap(find.byKey(const Key('aiChat.mic')));
+      await tester.pumpAndSettle();
+      recognizer.say('How is my attendance', isFinal: true);
+      await tester.pump();
+      await recognizer.finish();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+      verify(() => repository.ask('s1', 'How is my attendance')).called(1);
+    });
+
+    for (final (problem, text) in [
+      (VoiceInputProblem.permissionDenied, 'Mic permission is needed to use voice input'),
+      (VoiceInputProblem.unavailable, 'Voice input is not available on this device'),
+      (VoiceInputProblem.noSpeech, 'No speech detected. Please try again.'),
+    ]) {
+      testWidgets('says "$text" for $problem, and the next tap clears it', (tester) async {
+        await pumpChat(tester);
+        await tester.tap(find.byKey(const Key('aiChat.mic')));
+        await tester.pumpAndSettle();
+        await recognizer.fail(problem);
+        await tester.pumpAndSettle();
+        expect(find.text(text), findsOneWidget);
+        expect(find.text("I'm listening\nSpeak naturally"), findsNothing);
+        await tester.tap(find.byKey(const Key('aiChat.mic')));
+        await tester.pumpAndSettle();
+        expect(find.text(text), findsNothing);
+        expect(find.text("I'm listening\nSpeak naturally"), findsOneWidget);
+        await recognizer.finish();
+        await tester.pumpAndSettle();
+      });
+    }
+
+    testWidgets('a new answer is read aloud, and the messages of earlier today are not', (tester) async {
+      when(() => repository.today('s1')).thenAnswer(
+        (_) async => aiConversation(messages: [aiMessage('m0', AiSender.assistant, 'Earlier answer')]),
+      );
+      when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => Stream.value(aiDone(question: 'Hi', answer: 'Hello!')));
+      await pumpChat(tester);
+      expect(synthesizer.spoken, isEmpty);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Hi');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+      expect(synthesizer.spoken, ['Hello!']);
+    });
+
+    testWidgets('the speaker button turns the voice off and on, and the phone remembers', (tester) async {
+      when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => Stream.value(aiDone(question: 'Hi', answer: 'Hello!')));
+      await pumpChat(tester);
+      expect(find.byTooltip('Stop reading answers aloud'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('aiChat.speaker')));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Read answers aloud'), findsOneWidget);
+      expect(await choice.read(), isFalse);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Hi');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+      expect(synthesizer.spoken, isEmpty);
+      expect(find.text('Hello!'), findsOneWidget);
+    });
+
+    testWidgets('opens with the voice off when the phone remembers it off', (tester) async {
+      await choice.write(on: false);
+      await pumpChat(tester);
+      expect(find.byTooltip('Read answers aloud'), findsOneWidget);
+    });
+
+    testWidgets('large text with the mic on: nothing is cut', (tester) async {
+      await pumpChat(tester, textScale: 2);
+      await tester.tap(find.byKey(const Key('aiChat.mic')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(clippedParagraphs(tester), isEmpty);
+      await recognizer.finish();
+      await tester.pumpAndSettle();
+    });
   });
 }
