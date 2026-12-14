@@ -28,6 +28,10 @@
 	<string>BravyNix uses the camera to take a photo of a student or a staff member.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>BravyNix lets you choose a photo of a student or a staff member from your photos.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>BravyNix listens when you tap the mic in Chat Buddy, so you can ask by speaking.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>BravyNix turns what you say in Chat Buddy into text on the phone's speech service.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

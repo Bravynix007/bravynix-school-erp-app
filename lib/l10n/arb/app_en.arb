@@ -1993,7 +1993,7 @@
   "aiChatGreeting": "Hey {name}! What would you like to explore today?",
   "@aiChatGreeting": { "placeholders": { "name": { "type": "String" } } },
   "aiChatInputLabel": "Your question",
-  "aiChatInputHint": "Type your question",
+  "aiChatInputHint": "Type or tap the mic to speak with AI",
   "aiChatSend": "Send",
   "aiChatThinking": "Thinking",
   "aiChatYouSaid": "You said",
@@ -2005,5 +2005,13 @@
   "errorAiDailyLimit": "Daily query limit reached.",
   "errorAiMonthlyLimit": "Monthly AI limit reached for this school.",
   "errorAiPaused": "The assistant is paused for now. Try again later.",
-  "errorAiUnavailable": "The assistant is busy, please try again."
+  "errorAiUnavailable": "The assistant is busy, please try again.",
+  "aiVoiceListening": "I'm listening\nSpeak naturally",
+  "aiVoiceMicStart": "Speak your question",
+  "aiVoiceMicStop": "Stop listening",
+  "aiVoiceSpeakerOn": "Read answers aloud",
+  "aiVoiceSpeakerOff": "Stop reading answers aloud",
+  "errorVoicePermission": "Mic permission is needed to use voice input",
+  "errorVoiceUnavailable": "Voice input is not available on this device",
+  "errorVoiceNoSpeech": "No speech detected. Please try again."
 }

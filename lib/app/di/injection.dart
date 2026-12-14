@@ -10,7 +10,10 @@ import 'package:bravynix_school_erp/core/storage/accent_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/child_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
+import 'package:bravynix_school_erp/core/storage/speaker_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
+import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
+import 'package:bravynix_school_erp/core/voice/speech_synthesizer.dart';
 import 'package:bravynix_school_erp/features/academic_years/data/academic_years_repository_impl.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/achievements/data/achievements_repository_impl.dart';
@@ -149,6 +152,9 @@ Future<void> configureDependencies(
     ..registerLazySingleton<DiaryRepository>(() => DiaryRepositoryImpl(api: getIt()))
     ..registerLazySingleton<TimetableRepository>(() => TimetableRepositoryImpl(api: getIt()))
     ..registerLazySingleton<AiChatRepository>(() => AiChatRepositoryImpl(api: getIt()))
+    ..registerLazySingleton<SpeechRecognizer>(DeviceSpeechRecognizer.new)
+    ..registerLazySingleton<SpeechSynthesizer>(DeviceSpeechSynthesizer.new)
+    ..registerLazySingleton<SpeakerChoiceStore>(PreferencesSpeakerChoiceStore.new)
     ..registerLazySingleton<ClassesRepository>(() => ClassesRepositoryImpl(api: getIt()))
     ..registerLazySingleton(() => ClassCatalogue(getIt(), getIt()))
     ..registerLazySingleton<SectionsRepository>(() => SectionsRepositoryImpl(api: getIt()))

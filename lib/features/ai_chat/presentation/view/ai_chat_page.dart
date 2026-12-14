@@ -1,5 +1,8 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/core/storage/speaker_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
+import 'package:bravynix_school_erp/core/voice/speech_synthesizer.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
@@ -10,6 +13,7 @@ import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/bloc/ai_chat_bloc.dart';
+import 'package:bravynix_school_erp/features/ai_chat/presentation/bloc/ai_voice_bloc.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_chat_error_text.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
@@ -26,24 +30,51 @@ class AiChatPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      body: Column(
-        children: [
-          AppTopBar(title: l10n.aiChatTitle, onBack: () => context.pop(), backTooltip: l10n.back),
-          Expanded(
-            child: BlocBuilder<ActiveChildBloc, ActiveChildState>(
-              builder: (context, child) => child is ActiveChildReady
-                  ? BlocProvider(
-                      key: ValueKey(child.selected.studentId),
-                      create: (_) =>
-                          AiChatBloc(getIt<AiChatRepository>(), child.selected.studentId)..add(const AiChatStarted()),
-                      child: _Chat(child: child.selected),
-                    )
-                  : const SizedBox.shrink(),
+    return BlocProvider(
+      create: (_) =>
+          AiVoiceBloc(getIt<SpeechRecognizer>(), getIt<SpeechSynthesizer>(), getIt<SpeakerChoiceStore>())
+            ..add(const AiVoiceStarted()),
+      child: Scaffold(
+        body: Column(
+          children: [
+            AppTopBar(
+              title: l10n.aiChatTitle,
+              onBack: () => context.pop(),
+              backTooltip: l10n.back,
+              actions: const [_SpeakerButton()],
             ),
-          ),
-        ],
+            Expanded(
+              child: BlocBuilder<ActiveChildBloc, ActiveChildState>(
+                builder: (context, child) => child is ActiveChildReady
+                    ? BlocProvider(
+                        key: ValueKey(child.selected.studentId),
+                        create: (_) =>
+                            AiChatBloc(getIt<AiChatRepository>(), child.selected.studentId)..add(const AiChatStarted()),
+                        child: _Chat(child: child.selected),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Turns the spoken answers off and on; the phone remembers which.
+class _SpeakerButton extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final on = context.select<AiVoiceBloc, bool>((bloc) => bloc.state.speakerOn);
+    return AppIconButton(
+      key: const Key('aiChat.speaker'),
+      icon: on ? Icons.volume_up_outlined : Icons.volume_off_outlined,
+      tooltip: on ? l10n.aiVoiceSpeakerOff : l10n.aiVoiceSpeakerOn,
+      onPressed: () => context.read<AiVoiceBloc>().add(const AiVoiceSpeakerToggled()),
     );
   }
 }
@@ -56,20 +87,31 @@ class _Chat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<AiChatBloc, AiChatState>(
-      builder: (context, state) => switch (state) {
-        AiChatLoading() => Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenMargin),
-          child: SkeletonCards(semanticLabel: l10n.loading, heights: const [64, 96, 64]),
-        ),
-        AiChatFailed(:final failure) => StatePanel.error(
-          key: const Key('aiChat.failed'),
-          title: aiChatErrorText(l10n, failure),
-          actionLabel: aiChatCanRetry(failure) ? l10n.retry : null,
-          onAction: aiChatCanRetry(failure) ? () => context.read<AiChatBloc>().add(const AiChatStarted()) : null,
-        ),
-        AiChatReady() => _Conversation(child: child, ready: state),
+    return BlocListener<AiChatBloc, AiChatState>(
+      // An answer that has just come is read aloud; the messages read when the chat opens are not.
+      listenWhen: (before, now) =>
+          before is AiChatReady && now is AiChatReady && now.messages.length > before.messages.length,
+      listener: (context, state) {
+        final messages = (state as AiChatReady).messages;
+        if (messages.last.sender == AiSender.assistant) {
+          context.read<AiVoiceBloc>().add(AiVoiceAnswered(messages.last.content));
+        }
       },
+      child: BlocBuilder<AiChatBloc, AiChatState>(
+        builder: (context, state) => switch (state) {
+          AiChatLoading() => Padding(
+            padding: const EdgeInsets.all(AppSpacing.screenMargin),
+            child: SkeletonCards(semanticLabel: l10n.loading, heights: const [64, 96, 64]),
+          ),
+          AiChatFailed(:final failure) => StatePanel.error(
+            key: const Key('aiChat.failed'),
+            title: aiChatErrorText(l10n, failure),
+            actionLabel: aiChatCanRetry(failure) ? l10n.retry : null,
+            onAction: aiChatCanRetry(failure) ? () => context.read<AiChatBloc>().add(const AiChatStarted()) : null,
+          ),
+          AiChatReady() => _Conversation(child: child, ready: state),
+        },
+      ),
     );
   }
 }
@@ -97,6 +139,7 @@ class _ConversationState extends State<_Conversation> {
     final bloc = context.read<AiChatBloc>();
     final state = bloc.state;
     if (state is! AiChatReady || !state.canAsk || text.trim().isEmpty) return;
+    context.read<AiVoiceBloc>().add(const AiVoiceQuestionSent());
     bloc.add(AiChatQuestionSent(text));
     _input.clear();
   }
@@ -108,6 +151,8 @@ class _ConversationState extends State<_Conversation> {
     final failure = ready.failure;
     final question = ready.failedQuestion;
     final retry = failure != null && question != null && aiChatCanRetry(failure);
+    final voice = context.watch<AiVoiceBloc>().state;
+    final problem = voice.problem;
     final rows = <Widget>[
       _Bubble(
         key: const Key('aiChat.greeting'),
@@ -130,82 +175,122 @@ class _ConversationState extends State<_Conversation> {
           text: ready.streamed.isEmpty ? '${l10n.aiChatThinking}…' : ready.streamed,
         ),
     ];
-    return Column(
-      children: [
-        Expanded(
-          // Newest at the bottom, and the list stays there as the answer grows.
-          child: ListView(
-            key: const Key('aiChat.messages'),
-            reverse: true,
-            padding: const EdgeInsets.all(AppSpacing.screenMargin),
-            children: rows.reversed.toList(),
+    // At large text the box would be a narrow strip beside two buttons: the buttons go under it.
+    final stacked = MediaQuery.textScalerOf(context).scale(14) > 20;
+    final field = AppTextField(
+      key: const Key('aiChat.input'),
+      label: l10n.aiChatInputLabel,
+      // At large text the label says enough: the hint would fill the box.
+      hint: stacked ? null : l10n.aiChatInputHint,
+      controller: _input,
+      enabled: ready.canAsk && !voice.listening,
+      maxLines: 3,
+      maxLength: 1000,
+      textInputAction: TextInputAction.send,
+      onSubmitted: _send,
+    );
+    final buttons = [
+      AppIconButton(
+        key: const Key('aiChat.mic'),
+        icon: voice.listening ? Icons.stop_circle_outlined : Icons.mic_none,
+        tooltip: voice.listening ? l10n.aiVoiceMicStop : l10n.aiVoiceMicStart,
+        tonal: voice.listening,
+        onPressed: ready.canAsk || voice.listening
+            ? () => context.read<AiVoiceBloc>().add(const AiVoiceMicToggled())
+            : null,
+      ),
+      AppIconButton(
+        key: const Key('aiChat.send'),
+        icon: Icons.send,
+        tooltip: l10n.aiChatSend,
+        onPressed: ready.canAsk && !voice.listening ? () => _send(_input.text) : null,
+      ),
+    ];
+    return BlocListener<AiVoiceBloc, AiVoiceState>(
+      // What is heard goes into the message box, to be read and sent, or changed first.
+      listenWhen: (before, now) => before.heard != now.heard && now.heard.isNotEmpty,
+      listener: (context, state) => _input.value = TextEditingValue(
+        text: state.heard,
+        selection: TextSelection.collapsed(offset: state.heard.length),
+      ),
+      child: Column(
+        children: [
+          Expanded(
+            // Newest at the bottom, and the list stays there as the answer grows.
+            child: ListView(
+              key: const Key('aiChat.messages'),
+              reverse: true,
+              padding: const EdgeInsets.all(AppSpacing.screenMargin),
+              children: rows.reversed.toList(),
+            ),
           ),
-        ),
-        if (failure != null)
+          if (failure != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
+              child: InlineMessage.error(
+                aiChatErrorText(l10n, failure),
+                key: const Key('aiChat.error'),
+                actionLabel: retry ? l10n.retry : null,
+                onAction: retry ? () => _send(question) : null,
+              ),
+            ),
+          if (problem != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
+              child: InlineMessage.error(aiVoiceErrorText(l10n, problem), key: const Key('aiChat.voiceProblem')),
+            ),
+          if (voice.listening)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
+              child: InlineMessage.info(l10n.aiVoiceListening, key: const Key('aiChat.listening')),
+            ),
+          if (ready.canAsk && !voice.listening && ready.suggestions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
+              child: ChoiceChipGroup<String>(
+                options: ready.suggestions,
+                labelOf: (suggestion) => suggestion,
+                selected: null,
+                // At large text one long word fills a line: the chips then go in a row that scrolls, one line each.
+                scrollable: MediaQuery.textScalerOf(context).scale(14) > 24,
+                onSelected: _send,
+              ),
+            ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
-            child: InlineMessage.error(
-              aiChatErrorText(l10n, failure),
-              key: const Key('aiChat.error'),
-              actionLabel: retry ? l10n.retry : null,
-              onAction: retry ? () => _send(question) : null,
+            padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.xs),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                l10n.aiChatQuestionsLeft(ready.remainingToday),
+                key: const Key('aiChat.left'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
           ),
-        if (ready.canAsk && ready.suggestions.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
-            child: ChoiceChipGroup<String>(
-              options: ready.suggestions,
-              labelOf: (suggestion) => suggestion,
-              selected: null,
-              // At large text one long word fills a line: the chips then go in a row that scrolls, one line each.
-              scrollable: MediaQuery.textScalerOf(context).scale(14) > 24,
-              onSelected: _send,
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
+              child: stacked
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        field,
+                        Row(mainAxisSize: MainAxisSize.min, children: buttons),
+                      ],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(child: field),
+                        const SizedBox(width: AppSpacing.xs),
+                        ...buttons,
+                      ],
+                    ),
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.xs),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              l10n.aiChatQuestionsLeft(ready.remainingToday),
-              key: const Key('aiChat.left'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: AppTextField(
-                    key: const Key('aiChat.input'),
-                    label: l10n.aiChatInputLabel,
-                    hint: l10n.aiChatInputHint,
-                    controller: _input,
-                    enabled: ready.canAsk,
-                    maxLines: 3,
-                    maxLength: 1000,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: _send,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                AppIconButton(
-                  key: const Key('aiChat.send'),
-                  icon: Icons.send,
-                  tooltip: l10n.aiChatSend,
-                  onPressed: ready.canAsk ? () => _send(_input.text) : null,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

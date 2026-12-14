@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 
@@ -25,3 +26,10 @@ bool aiChatCanRetry(ApiFailure failure) => !const {
   'FORBIDDEN',
   'NOT_FOUND',
 }.contains(failure.code);
+
+/// Copy for what can go wrong with the mic (PRD 7.15, "Voice errors").
+String aiVoiceErrorText(AppLocalizations l10n, VoiceInputProblem problem) => switch (problem) {
+  VoiceInputProblem.permissionDenied => l10n.errorVoicePermission,
+  VoiceInputProblem.unavailable => l10n.errorVoiceUnavailable,
+  VoiceInputProblem.noSpeech => l10n.errorVoiceNoSpeech,
+};

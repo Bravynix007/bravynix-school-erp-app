@@ -10726,7 +10726,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiChatInputHint.
   ///
   /// In en, this message translates to:
-  /// **'Type your question'**
+  /// **'Type or tap the mic to speak with AI'**
   String get aiChatInputHint;
 
   /// No description provided for @aiChatSend.
@@ -10794,6 +10794,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The assistant is busy, please try again.'**
   String get errorAiUnavailable;
+
+  /// No description provided for @aiVoiceListening.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m listening\nSpeak naturally'**
+  String get aiVoiceListening;
+
+  /// No description provided for @aiVoiceMicStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak your question'**
+  String get aiVoiceMicStart;
+
+  /// No description provided for @aiVoiceMicStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get aiVoiceMicStop;
+
+  /// No description provided for @aiVoiceSpeakerOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Read answers aloud'**
+  String get aiVoiceSpeakerOn;
+
+  /// No description provided for @aiVoiceSpeakerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading answers aloud'**
+  String get aiVoiceSpeakerOff;
+
+  /// No description provided for @errorVoicePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic permission is needed to use voice input'**
+  String get errorVoicePermission;
+
+  /// No description provided for @errorVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input is not available on this device'**
+  String get errorVoiceUnavailable;
+
+  /// No description provided for @errorVoiceNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech detected. Please try again.'**
+  String get errorVoiceNoSpeech;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

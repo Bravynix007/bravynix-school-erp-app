@@ -6028,7 +6028,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiChatInputLabel => 'Your question';
 
   @override
-  String get aiChatInputHint => 'Type your question';
+  String get aiChatInputHint => 'Type or tap the mic to speak with AI';
 
   @override
   String get aiChatSend => 'Send';
@@ -6071,4 +6071,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorAiUnavailable => 'The assistant is busy, please try again.';
+
+  @override
+  String get aiVoiceListening => 'I\'m listening\nSpeak naturally';
+
+  @override
+  String get aiVoiceMicStart => 'Speak your question';
+
+  @override
+  String get aiVoiceMicStop => 'Stop listening';
+
+  @override
+  String get aiVoiceSpeakerOn => 'Read answers aloud';
+
+  @override
+  String get aiVoiceSpeakerOff => 'Stop reading answers aloud';
+
+  @override
+  String get errorVoicePermission => 'Mic permission is needed to use voice input';
+
+  @override
+  String get errorVoiceUnavailable => 'Voice input is not available on this device';
+
+  @override
+  String get errorVoiceNoSpeech => 'No speech detected. Please try again.';
 }
