@@ -66,32 +66,3 @@ class SseHttpAdapter implements HttpClientAdapter {
 
 /// One event as the server writes it.
 String sseEvent(String name, Map<String, Object?> data) => 'event: $name\ndata: ${jsonEncode(data)}\n\n';
-
-/// A Dio adapter whose reply is chosen by [answer] for each request, for a call that is repeated: the first reply and
-/// the repeat differ. A reply is the envelope of a refusal, or an ordinary answer.
-class ScriptedHttpAdapter implements HttpClientAdapter {
-  new(this.answer);
-
-  final FakeReply Function(RequestOptions options) answer;
-  final List<RequestOptions> requests = [];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requests.add(options);
-    final reply = answer(options);
-    return ResponseBody.fromString(
-      jsonEncode(reply.body),
-      reply.status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}

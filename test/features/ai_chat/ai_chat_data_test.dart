@@ -129,7 +129,7 @@ void main() {
         // The first try finds the access token expired; the repeat, with the fresh one, is refused as a stream too.
         final tokens = InMemoryTokenStorage();
         await tokens.write(const AuthTokens(accessToken: 'old', refreshToken: 'r1'));
-        final adapter = ScriptedHttpAdapter((options) {
+        final adapter = FakeHttpAdapter((options) async {
           if (options.path.endsWith('auth/refresh')) return okReply({'accessToken': 'new', 'refreshToken': 'r2'});
           return options.headers['Authorization'] == 'Bearer new'
               ? errorReply(status, code)
@@ -139,14 +139,14 @@ void main() {
           repositoryWith(adapter, tokens: tokens).ask('s1', 'Hi').toList(),
           throwsA(isA<ApiFailure>().having((f) => f.code, 'code', code).having((f) => f.statusCode, 'status', status)),
         );
-        expect(adapter.requests.map((r) => r.uri.path), ['/v1/ai/messages', '/v1/auth/refresh', '/v1/ai/messages']);
+        expect(adapter.paths, ['/v1/ai/messages', '/v1/auth/refresh', '/v1/ai/messages']);
       });
     }
 
     test('a session refused on the repeat after a refresh ends with the code the server gave', () async {
       final tokens = InMemoryTokenStorage();
       await tokens.write(const AuthTokens(accessToken: 'old', refreshToken: 'r1'));
-      final adapter = ScriptedHttpAdapter((options) {
+      final adapter = FakeHttpAdapter((options) async {
         if (options.path.endsWith('auth/refresh')) return okReply({'accessToken': 'new', 'refreshToken': 'r2'});
         return options.headers['Authorization'] == 'Bearer new'
             ? errorReply(401, 'SESSION_REVOKED')
