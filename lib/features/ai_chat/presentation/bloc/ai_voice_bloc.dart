@@ -36,6 +36,11 @@ final class AiVoiceAnswered extends AiVoiceEvent {
   List<Object?> get props => [text];
 }
 
+/// A new question goes out: the reading of the answer before it is cut short.
+final class AiVoiceQuestionSent extends AiVoiceEvent {
+  const new();
+}
+
 class AiVoiceState extends Equatable {
   const new({this.speakerOn = true, this.listening = false, this.heard = '', this.problem});
 
@@ -67,6 +72,7 @@ class AiVoiceBloc extends Bloc<AiVoiceEvent, AiVoiceState> {
     on<AiVoiceMicToggled>(_onMic);
     on<AiVoiceSpeakerToggled>(_onSpeaker);
     on<AiVoiceAnswered>(_onAnswered);
+    on<AiVoiceQuestionSent>((event, emit) => _synthesizer.stop());
   }
 
   final SpeechRecognizer _recognizer;

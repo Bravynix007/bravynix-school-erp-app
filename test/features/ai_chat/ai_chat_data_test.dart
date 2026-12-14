@@ -19,6 +19,13 @@ Map<String, Object?> _message(String id, String sender, String content) => {
   'createdAt': '2026-12-14T09:00:00.000Z',
 };
 
+/// A message as the done event of AI-03 carries it: no `sender`, which the event's two keys say (API design 10.24).
+Map<String, Object?> _doneMessage(String id, String content) => {
+  'id': id,
+  'content': content,
+  'createdAt': '2026-12-14T09:00:00.000Z',
+};
+
 void main() {
   const config = AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://api.test/v1');
   const device = AppDevice(platform: DevicePlatform.android, appVersion: '1.4.2');
@@ -68,8 +75,8 @@ void main() {
           'event: future\ndata: {"x":1}\n\n',
           sseEvent('delta', {'text': 'make food.'}),
           sseEvent('done', {
-            'question': _message('m1', 'user', 'What is photosynthesis?'),
-            'answer': _message('m2', 'assistant', 'Plants make food.'),
+            'question': _doneMessage('m1', 'What is photosynthesis?'),
+            'answer': _doneMessage('m2', 'Plants make food.'),
             'suggestions': ['Explain it simply'],
             'remainingToday': 19,
           }),
@@ -79,6 +86,8 @@ void main() {
       expect(events.map((e) => e.runtimeType), [AiStarted, AiDelta, AiDelta, AiDone]);
       expect((events[1] as AiDelta).text, 'Plants ');
       final done = events.last as AiDone;
+      expect(done.question.sender, AiSender.user);
+      expect(done.answer.sender, AiSender.assistant);
       expect(done.answer.content, 'Plants make food.');
       expect(done.remainingToday, 19);
       final request = adapter.requests.single;

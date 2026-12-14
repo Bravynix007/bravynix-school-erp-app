@@ -292,6 +292,25 @@ void main() {
       expect(synthesizer.spoken, ['Hello!']);
     });
 
+    testWidgets('sending the next question stops the reading of the answer before it', (tester) async {
+      when(() => repository.ask('s1', 'one'))
+          .thenAnswer((_) => Stream.value(aiDone(question: 'one', answer: 'Answer one.')));
+      when(() => repository.ask('s1', 'two'))
+          .thenAnswer((_) => Stream.value(aiDone(question: 'two', answer: 'Answer two.')));
+      await pumpChat(tester);
+      for (final question in ['one', 'two']) {
+        await tester.enterText(find.byKey(const Key('aiChat.input')), question);
+        await tester.tap(find.byKey(const Key('aiChat.send')));
+        await tester.pumpAndSettle();
+        if (question == 'one') {
+          expect(synthesizer.spoken, ['Answer one.']);
+        }
+      }
+      // Once for each question sent: the second one cuts short the reading of the first answer.
+      expect(synthesizer.stops, 2);
+      expect(synthesizer.spoken, ['Answer one.', 'Answer two.']);
+    });
+
     testWidgets('the speaker button turns the voice off and on, and the phone remembers', (tester) async {
       when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => Stream.value(aiDone(question: 'Hi', answer: 'Hello!')));
       await pumpChat(tester);
@@ -463,6 +482,9 @@ void main() {
       await tester.tap(find.byKey(const Key('aiChat.send')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('aiChat.report.m2')), findsOneWidget);
+      // The person's own question, which the done event brings too, cannot be reported (a report of it is a 404).
+      expect(find.text('Hi'), findsOneWidget);
+      expect(find.byKey(const ValueKey('aiChat.report.m1')), findsNothing);
     });
 
     testWidgets('large text: the sheet and the button are not cut', (tester) async {

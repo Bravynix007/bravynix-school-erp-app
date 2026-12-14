@@ -1988,7 +1988,7 @@
   "@sendSent": { "placeholders": { "count": { "type": "int" } } },
   "errorAudienceNotAllowed": "You can't send to this audience.",
   "errorSendNotFound": "That section or person is no longer available.",
-  "aiChatTitle": "AI Chatbot",
+  "aiChatTitle": "Chat Buddy",
   "aiChatOpen": "Chat Buddy",
   "aiChatGreeting": "Hey {name}! What would you like to explore today?",
   "@aiChatGreeting": { "placeholders": { "name": { "type": "String" } } },
