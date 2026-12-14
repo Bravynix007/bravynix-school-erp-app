@@ -6134,4 +6134,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorAiReportNotFound => 'This answer is no longer in today\'s chat.';
+
+  @override
+  String get aiReportsTitle => 'AI reports';
+
+  @override
+  String get aiReportsIntro =>
+      'Answers of the AI assistant that parents reported. You see why and what BravyNix did, never the chat.';
+
+  @override
+  String get aiReportsEmptyTitle => 'No AI reports';
+
+  @override
+  String get aiReportsEmptyMessage => 'No parent has reported an answer.';
+
+  @override
+  String get aiReportsEmptyFiltered => 'No report has this status.';
+
+  @override
+  String get aiReportsStatusAll => 'All';
+
+  @override
+  String get aiReportStatusNew => 'New';
+
+  @override
+  String get aiReportStatusInReview => 'In review';
+
+  @override
+  String get aiReportStatusResolved => 'Resolved';
+
+  @override
+  String get aiReportDetailTitle => 'AI report';
+
+  @override
+  String get aiReportReasonLabel => 'Reason';
+
+  @override
+  String get aiReportReportedOnLabel => 'Reported on';
+
+  @override
+  String get aiReportParentComment => 'Parent\'s comment';
+
+  @override
+  String get aiReportAnswerTitle => 'The reported answer';
+
+  @override
+  String get aiReportWhatWasDone => 'What BravyNix did';
+
+  @override
+  String get aiReportResolvedOnLabel => 'Resolved on';
+
+  @override
+  String get aiReportChatDeleted => 'The reported answer and the chat were deleted when the report was resolved.';
+
+  @override
+  String get aiReportWaiting => 'BravyNix has not looked at this report yet.';
+
+  @override
+  String get aiReportInReviewNote => 'BravyNix is looking at this report.';
+
+  @override
+  String get errorAiReportMissing => 'This report could not be found. It may belong to another school.';
 }

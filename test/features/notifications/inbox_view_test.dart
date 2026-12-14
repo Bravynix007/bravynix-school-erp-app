@@ -195,13 +195,21 @@ void main() {
       target: const NotificationTarget(type: NotificationTargetType.enquiry, id: 'enq/1'),
     );
 
+    final aiReport = inboxItem(
+      id: 'p5',
+      title: 'New AI report',
+      category: NotificationCategory.aiReport,
+      target: const NotificationTarget(type: NotificationTargetType.aiReport, id: 'rep/1'),
+    );
+
     setUp(() => getIt.registerSingleton<InstitutionChoiceStore>(store));
     tearDown(getIt.reset);
 
     Future<void> pumpRouter(WidgetTester tester) async {
-      when(() => bloc.state).thenReturn(InboxLoaded(InboxTab.onlyForYou, [due, overdue, announcement, followUp]));
+      when(() => bloc.state)
+          .thenReturn(InboxLoaded(InboxTab.onlyForYou, [due, overdue, announcement, followUp, aiReport]));
       tester.view
-        ..physicalSize = const Size(400, 800)
+        ..physicalSize = const Size(400, 1100)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final router = GoRouter(
@@ -214,6 +222,7 @@ void main() {
             ),
           ),
           GoRoute(path: AppRoutes.platformDuePattern, builder: (_, state) => Text('due ${state.pathParameters['id']}')),
+          GoRoute(path: AppRoutes.aiReportPattern, builder: (_, state) => Text('report ${state.pathParameters['id']}')),
           GoRoute(path: AppRoutes.fees, builder: (_, _) => const Text('manage fees')),
           GoRoute(path: AppRoutes.enquiryPattern, builder: (_, state) => Text('enquiry ${state.pathParameters['id']}')),
           GoRoute(
@@ -239,6 +248,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('inbox.item.p1')));
       await tester.pumpAndSettle();
       expect(find.text('due due1'), findsOneWidget);
+    });
+
+    testWidgets('an AI report opens that report', (tester) async {
+      await pumpRouter(tester);
+      await tester.tap(find.byKey(const ValueKey('inbox.item.p5')));
+      await tester.pumpAndSettle();
+      expect(find.text('report rep/1'), findsOneWidget);
     });
 
     testWidgets('the weekly overdue list opens Manage Fees of the Institution it names', (tester) async {

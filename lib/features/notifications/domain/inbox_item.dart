@@ -40,6 +40,9 @@ enum NotificationTargetType {
   enquiry(8),
   marksSheet(9),
 
+  /// A new AI report for the school: opens that report (AI-06).
+  aiReport(10),
+
   /// A platform due raised for the Society: opens that due (BIL-02).
   platformDue(11),
 

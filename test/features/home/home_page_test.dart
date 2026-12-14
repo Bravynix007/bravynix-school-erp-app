@@ -512,6 +512,8 @@ void main() {
         expect(find.byKey(const Key('home.quick.ads')), ads ? findsOneWidget : findsNothing);
         final ownerOnly = role == RoleCode.societyOwner;
         expect(find.byKey(const Key('home.quick.audit')), ownerOnly ? findsOneWidget : findsNothing);
+        // An Owner and an Admin read the AI reports of their schools; a teacher does not.
+        expect(find.byKey(const Key('home.quick.aiReports')), ads ? findsOneWidget : findsNothing);
       });
     }
   });

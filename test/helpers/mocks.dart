@@ -3,6 +3,7 @@ import 'package:bravynix_school_erp/features/achievements/domain/achievements_re
 import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
 import 'package:bravynix_school_erp/features/ads/domain/ads_repository.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
+import 'package:bravynix_school_erp/features/ai_reports/domain/ai_reports_repository.dart';
 import 'package:bravynix_school_erp/features/announcements/domain/announcements_repository.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_repository.dart';
 import 'package:bravynix_school_erp/features/audit/domain/audit_repository.dart';
@@ -137,3 +138,5 @@ class MockNotesRepository extends Mock implements NotesRepository;
 class MockChecklistsRepository extends Mock implements ChecklistsRepository;
 
 class MockAiChatRepository extends Mock implements AiChatRepository;
+
+class MockAiReportsRepository extends Mock implements AiReportsRepository;

@@ -24,6 +24,8 @@ import 'package:bravynix_school_erp/features/ads/data/ads_repository_impl.dart';
 import 'package:bravynix_school_erp/features/ads/domain/ads_repository.dart';
 import 'package:bravynix_school_erp/features/ai_chat/data/ai_chat_repository_impl.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
+import 'package:bravynix_school_erp/features/ai_reports/data/ai_reports_repository_impl.dart';
+import 'package:bravynix_school_erp/features/ai_reports/domain/ai_reports_repository.dart';
 import 'package:bravynix_school_erp/features/announcements/data/announcements_repository_impl.dart';
 import 'package:bravynix_school_erp/features/announcements/domain/announcements_repository.dart';
 import 'package:bravynix_school_erp/features/attendance/data/attendance_repository_impl.dart';
@@ -204,5 +206,6 @@ Future<void> configureDependencies(
     ..registerLazySingleton<ChildChoiceStore>(PreferencesChildChoiceStore.new)
     ..registerLazySingleton<AccentChoiceStore>(PreferencesAccentChoiceStore.new)
     ..registerLazySingleton<MastersRepository>(() => MastersRepositoryImpl(api: getIt()))
-    ..registerLazySingleton<PlatformDuesRepository>(() => PlatformDuesRepositoryImpl(api: getIt()));
+    ..registerLazySingleton<PlatformDuesRepository>(() => PlatformDuesRepositoryImpl(api: getIt()))
+    ..registerLazySingleton<AiReportsRepository>(() => AiReportsRepositoryImpl(api: getIt()));
 }

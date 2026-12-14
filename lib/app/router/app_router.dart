@@ -12,6 +12,8 @@ import 'package:bravynix_school_erp/features/ads/domain/ad_banner.dart';
 import 'package:bravynix_school_erp/features/ads/presentation/view/ad_form_page.dart';
 import 'package:bravynix_school_erp/features/ads/presentation/view/ads_page.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_chat_page.dart';
+import 'package:bravynix_school_erp/features/ai_reports/presentation/view/ai_report_page.dart';
+import 'package:bravynix_school_erp/features/ai_reports/presentation/view/ai_reports_page.dart';
 import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
     show NotifyTarget;
 import 'package:bravynix_school_erp/features/announcements/presentation/view/send_notification_page.dart';
@@ -292,6 +294,11 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
       GoRoute(
         path: AppRoutes.platformDuePattern,
         builder: (_, state) => PlatformDuePage(id: state.pathParameters['id']!),
+      ),
+      GoRoute(path: AppRoutes.aiReports, builder: (_, _) => const AiReportsPage()),
+      GoRoute(
+        path: AppRoutes.aiReportPattern,
+        builder: (_, state) => AiReportPage(id: state.pathParameters['id']!),
       ),
       GoRoute(path: AppRoutes.schoolSetup, builder: (_, _) => const SchoolSetupPage()),
       GoRoute(path: AppRoutes.institutions, builder: (_, _) => const InstitutionsPage()),
