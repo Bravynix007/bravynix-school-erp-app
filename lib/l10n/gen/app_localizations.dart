@@ -10698,6 +10698,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That section or person is no longer available.'**
   String get errorSendNotFound;
+
+  /// No description provided for @aiChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat Buddy'**
+  String get aiChatTitle;
+
+  /// No description provided for @aiChatOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat Buddy'**
+  String get aiChatOpen;
+
+  /// No description provided for @aiChatGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hey {name}! What would you like to explore today?'**
+  String aiChatGreeting(String name);
+
+  /// No description provided for @aiChatInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question'**
+  String get aiChatInputLabel;
+
+  /// No description provided for @aiChatInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your question'**
+  String get aiChatInputHint;
+
+  /// No description provided for @aiChatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get aiChatSend;
+
+  /// No description provided for @aiChatThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get aiChatThinking;
+
+  /// No description provided for @aiChatYouSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You said'**
+  String get aiChatYouSaid;
+
+  /// No description provided for @aiChatBuddySaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat Buddy said'**
+  String get aiChatBuddySaid;
+
+  /// No description provided for @aiChatSuggestionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideas to ask'**
+  String get aiChatSuggestionsLabel;
+
+  /// No description provided for @aiChatQuestionsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No questions left today} =1{1 question left today} other{{count} questions left today}}'**
+  String aiChatQuestionsLeft(int count);
+
+  /// No description provided for @errorAiDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant is not available for this school.'**
+  String get errorAiDisabled;
+
+  /// No description provided for @errorAiDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily query limit reached.'**
+  String get errorAiDailyLimit;
+
+  /// No description provided for @errorAiMonthlyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly AI limit reached for this school.'**
+  String get errorAiMonthlyLimit;
+
+  /// No description provided for @errorAiPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant is paused for now. Try again later.'**
+  String get errorAiPaused;
+
+  /// No description provided for @errorAiUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant is busy, please try again.'**
+  String get errorAiUnavailable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -18,8 +18,9 @@ class HeadersInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    // A call that streams has set its own Accept (`text/event-stream`), which stays.
+    options.headers.putIfAbsent('Accept', () => 'application/json');
     options.headers.addAll({
-      'Accept': 'application/json',
       'Accept-Language': language(),
       'X-App-Version': device.appVersion,
       'X-App-Platform': device.platform.name,

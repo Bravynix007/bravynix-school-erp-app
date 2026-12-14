@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' show log;
 import 'dart:io' show HttpHeaders, SocketException;
 
@@ -6,6 +7,7 @@ import 'package:bravynix_school_erp/core/network/api_events.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/network/interceptors/auth_interceptor.dart';
 import 'package:bravynix_school_erp/core/network/interceptors/headers_interceptor.dart';
+import 'package:bravynix_school_erp/core/network/sse_parser.dart';
 import 'package:dio/dio.dart';
 
 enum HttpMethod { get, post, put, patch, delete }
@@ -61,6 +63,42 @@ class ApiClient {
       return _unwrap(response, parse);
     } on Object catch (error, stackTrace) {
       throw _asFailure(path, error, stackTrace, response);
+    }
+  }
+
+  /// A call whose answer is a `text/event-stream` (the AI chat, API design 10.24). A refusal before the stream starts is
+  /// the usual envelope and throws an [ApiFailure]; so does a connection that breaks half way. Cancelling the
+  /// subscription closes the connection, which tells the server to stop. Each stream may go [timeout] without a byte.
+  /// [parse] reads one event; `null` skips an event the app does not know. An event that does not match its model is
+  /// an [ApiFailure.unexpected], as for any other answer.
+  Stream<T> serverEvents<T extends Object>(
+    String path, {
+    required Object body,
+    required T? Function(SseEvent event) parse,
+    Duration timeout = const Duration(seconds: 30),
+  }) async* {
+    final cancel = CancelToken();
+    Response<ResponseBody>? response;
+    try {
+      response = await _dio.request<ResponseBody>(
+        path,
+        data: body,
+        cancelToken: cancel,
+        options: Options(
+          method: 'POST',
+          responseType: ResponseType.stream,
+          headers: {HttpHeaders.acceptHeader: 'text/event-stream'},
+          receiveTimeout: timeout,
+        ),
+      );
+      await for (final event in parseSse(response.data!.stream)) {
+        final parsed = parse(event);
+        if (parsed != null) yield parsed;
+      }
+    } on Object catch (error, stackTrace) {
+      throw _asFailure(path, error, stackTrace, response);
+    } finally {
+      cancel.cancel();
     }
   }
 

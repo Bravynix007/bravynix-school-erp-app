@@ -19,6 +19,8 @@ import 'package:bravynix_school_erp/features/admissions/data/admissions_reposito
 import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
 import 'package:bravynix_school_erp/features/ads/data/ads_repository_impl.dart';
 import 'package:bravynix_school_erp/features/ads/domain/ads_repository.dart';
+import 'package:bravynix_school_erp/features/ai_chat/data/ai_chat_repository_impl.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
 import 'package:bravynix_school_erp/features/announcements/data/announcements_repository_impl.dart';
 import 'package:bravynix_school_erp/features/announcements/domain/announcements_repository.dart';
 import 'package:bravynix_school_erp/features/attendance/data/attendance_repository_impl.dart';
@@ -146,6 +148,7 @@ Future<void> configureDependencies(
     ..registerLazySingleton<AttendanceRepository>(() => AttendanceRepositoryImpl(api: getIt()))
     ..registerLazySingleton<DiaryRepository>(() => DiaryRepositoryImpl(api: getIt()))
     ..registerLazySingleton<TimetableRepository>(() => TimetableRepositoryImpl(api: getIt()))
+    ..registerLazySingleton<AiChatRepository>(() => AiChatRepositoryImpl(api: getIt()))
     ..registerLazySingleton<ClassesRepository>(() => ClassesRepositoryImpl(api: getIt()))
     ..registerLazySingleton(() => ClassCatalogue(getIt(), getIt()))
     ..registerLazySingleton<SectionsRepository>(() => SectionsRepositoryImpl(api: getIt()))

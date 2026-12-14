@@ -1,0 +1,210 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
+import 'package:bravynix_school_erp/features/ai_chat/presentation/bloc/ai_chat_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../helpers/ai_chat.dart';
+import '../../helpers/mocks.dart';
+
+void main() {
+  late MockAiChatRepository repository;
+
+  setUp(() {
+    repository = MockAiChatRepository();
+    when(() => repository.today('s1')).thenAnswer((_) async => aiConversation());
+    when(() => repository.suggestions('s1')).thenAnswer((_) async => ['How is attendance?']);
+  });
+
+  AiChatBloc bloc() => AiChatBloc(repository, 's1');
+
+  AiChatReady ready({
+    List<AiMessage> messages = const [],
+    int remaining = 20,
+    List<String> suggestions = const ['How is attendance?'],
+    String? pending,
+    String streamed = '',
+    ApiFailure? failure,
+    String? failedQuestion,
+  }) => AiChatReady(
+    messages: messages,
+    suggestions: suggestions,
+    remainingToday: remaining,
+    dailyLimit: 20,
+    pending: pending,
+    streamed: streamed,
+    failure: failure,
+    failedQuestion: failedQuestion,
+  );
+
+  group('opening the chat', () {
+    blocTest<AiChatBloc, AiChatState>(
+      "reads today's chat and the suggestions",
+      build: bloc,
+      act: (b) => b.add(const AiChatStarted()),
+      expect: () => [const AiChatLoading(), ready()],
+    );
+
+    blocTest<AiChatBloc, AiChatState>(
+      'opens with no chips when the suggestions cannot be read',
+      setUp: () => when(() => repository.suggestions('s1')).thenThrow(const ApiFailure.network()),
+      build: bloc,
+      act: (b) => b.add(const AiChatStarted()),
+      expect: () => [const AiChatLoading(), ready(suggestions: const [])],
+    );
+
+    blocTest<AiChatBloc, AiChatState>(
+      'fails when the chat cannot be read, and Try again reads it once more',
+      setUp: () => when(() => repository.today('s1')).thenThrow(const ApiFailure.network()),
+      build: bloc,
+      act: (b) => b
+        ..add(const AiChatStarted())
+        ..add(const AiChatStarted()),
+      expect: () => [
+        const AiChatLoading(),
+        const AiChatFailed(ApiFailure.network()),
+        const AiChatLoading(),
+        const AiChatFailed(ApiFailure.network()),
+      ],
+    );
+  });
+
+  group('asking', () {
+    blocTest<AiChatBloc, AiChatState>(
+      'shows the question, then the answer word by word, then both as stored',
+      build: bloc,
+      act: (b) async {
+        when(() => repository.ask('s1', 'What is photosynthesis?')).thenAnswer(
+          (_) => Stream.fromIterable([
+            const AiStarted('q1'),
+            const AiDelta('Plants '),
+            const AiDelta('make food.'),
+            aiDone(),
+          ]),
+        );
+        b.add(const AiChatStarted());
+        await b.stream.firstWhere((s) => s is AiChatReady);
+        b.add(const AiChatQuestionSent('  What is photosynthesis?  '));
+      },
+      skip: 2,
+      expect: () => [
+        ready(pending: 'What is photosynthesis?'),
+        ready(pending: 'What is photosynthesis?', streamed: 'Plants '),
+        ready(pending: 'What is photosynthesis?', streamed: 'Plants make food.'),
+        ready(
+          messages: [
+            aiMessage('m1', AiSender.user, 'What is photosynthesis?'),
+            aiMessage('m2', AiSender.assistant, 'Plants make food.'),
+          ],
+          remaining: 19,
+          suggestions: const ['Explain it simply'],
+        ),
+      ],
+    );
+
+    blocTest<AiChatBloc, AiChatState>(
+      'an answer that cannot be given keeps the question to send again, and counts nothing',
+      build: bloc,
+      act: (b) async {
+        when(() => repository.ask('s1', 'Hi')).thenAnswer(
+          (_) => Stream.fromIterable([
+            const AiStarted('q1'),
+            const AiStreamFailed(code: 'AI_UNAVAILABLE', message: 'busy'),
+          ]),
+        );
+        b.add(const AiChatStarted());
+        await b.stream.firstWhere((s) => s is AiChatReady);
+        b.add(const AiChatQuestionSent('Hi'));
+      },
+      skip: 2,
+      expect: () => [
+        ready(pending: 'Hi'),
+        ready(
+          failure: const ApiFailure(statusCode: 503, code: 'AI_UNAVAILABLE', message: 'busy'),
+          failedQuestion: 'Hi',
+        ),
+      ],
+    );
+
+    blocTest<AiChatBloc, AiChatState>(
+      'a refusal at the daily limit says none are left, whatever was read before',
+      build: bloc,
+      act: (b) async {
+        when(() => repository.ask('s1', 'Hi')).thenAnswer(
+          (_) => Stream.error(const ApiFailure(statusCode: 429, code: 'AI_DAILY_LIMIT', message: 'limit')),
+        );
+        b.add(const AiChatStarted());
+        await b.stream.firstWhere((s) => s is AiChatReady);
+        b.add(const AiChatQuestionSent('Hi'));
+      },
+      skip: 2,
+      expect: () => [
+        ready(pending: 'Hi'),
+        ready(
+          remaining: 0,
+          failure: const ApiFailure(statusCode: 429, code: 'AI_DAILY_LIMIT', message: 'limit'),
+          failedQuestion: 'Hi',
+        ),
+      ],
+      verify: (b) => expect((b.state as AiChatReady).canAsk, isFalse),
+    );
+
+    blocTest<AiChatBloc, AiChatState>(
+      'a connection that ends with no answer is a network failure',
+      build: bloc,
+      act: (b) async {
+        when(() => repository.ask('s1', 'Hi')).thenAnswer(
+          (_) => Stream.fromIterable([const AiStarted('q1'), const AiDelta('Pla')]),
+        );
+        b.add(const AiChatStarted());
+        await b.stream.firstWhere((s) => s is AiChatReady);
+        b.add(const AiChatQuestionSent('Hi'));
+      },
+      skip: 2,
+      expect: () => [
+        ready(pending: 'Hi'),
+        ready(pending: 'Hi', streamed: 'Pla'),
+        ready(failure: const ApiFailure.network(), failedQuestion: 'Hi'),
+      ],
+    );
+
+    blocTest<AiChatBloc, AiChatState>(
+      'a second question while one is answered, or an empty one, is ignored',
+      build: bloc,
+      act: (b) async {
+        final open = StreamController<AiStreamEvent>();
+        addTearDown(open.close);
+        when(() => repository.ask('s1', 'First')).thenAnswer((_) => open.stream);
+        b.add(const AiChatStarted());
+        await b.stream.firstWhere((s) => s is AiChatReady);
+        b
+          ..add(const AiChatQuestionSent('   '))
+          ..add(const AiChatQuestionSent('First'))
+          ..add(const AiChatQuestionSent('Second'));
+        await Future<void>.delayed(Duration.zero);
+      },
+      skip: 2,
+      expect: () => [ready(pending: 'First')],
+      verify: (_) {
+        verify(() => repository.ask('s1', 'First')).called(1);
+        verifyNever(() => repository.ask('s1', 'Second'));
+      },
+    );
+
+    blocTest<AiChatBloc, AiChatState>(
+      'no question is sent when none are left today',
+      setUp: () => when(() => repository.today('s1')).thenAnswer((_) async => aiConversation(remainingToday: 0)),
+      build: bloc,
+      act: (b) async {
+        b.add(const AiChatStarted());
+        await b.stream.firstWhere((s) => s is AiChatReady);
+        b.add(const AiChatQuestionSent('Hi'));
+        await Future<void>.delayed(Duration.zero);
+      },
+      verify: (_) => verifyNever(() => repository.ask(any(), any())),
+    );
+  });
+}

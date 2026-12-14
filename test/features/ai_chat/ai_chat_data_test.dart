@@ -1,0 +1,141 @@
+import 'package:bravynix_school_erp/app/config/app_config.dart';
+import 'package:bravynix_school_erp/core/device/app_device.dart';
+import 'package:bravynix_school_erp/core/network/api_events.dart';
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/network/dio_factory.dart';
+import 'package:bravynix_school_erp/core/storage/token_storage.dart';
+import 'package:bravynix_school_erp/features/ai_chat/data/ai_chat_repository_impl.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fake_http.dart';
+import '../../helpers/sse_http.dart';
+
+Map<String, Object?> _message(String id, String sender, String content) => {
+  'id': id,
+  'sender': sender,
+  'content': content,
+  'createdAt': '2026-12-14T09:00:00.000Z',
+};
+
+void main() {
+  const config = AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://api.test/v1');
+  const device = AppDevice(platform: DevicePlatform.android, appVersion: '1.4.2');
+
+  AiChatRepositoryImpl repositoryWith(HttpClientAdapter adapter) => AiChatRepositoryImpl(
+    api: createApiClient(
+      config: config,
+      device: device,
+      tokens: InMemoryTokenStorage(),
+      events: ApiEvents(),
+      language: () => 'en',
+      adapter: adapter,
+    ),
+  );
+
+  test("reads today's chat of a child and the suggestions", () async {
+    final adapter = FakeHttpAdapter((options) async {
+      if (options.uri.path.endsWith('suggestions')) {
+        return okReply({
+          'suggestions': ['How is attendance?', 'Explain fractions'],
+        });
+      }
+      return okReply({
+        'date': '2026-12-14',
+        'messages': [_message('m1', 'user', 'Hi'), _message('m2', 'assistant', 'Hello!')],
+        'dailyLimit': 20,
+        'remainingToday': 18,
+      });
+    });
+    final repository = repositoryWith(adapter);
+    final today = await repository.today('s1');
+    expect(today.remainingToday, 18);
+    expect(today.dailyLimit, 20);
+    expect(today.messages.map((m) => m.sender), [AiSender.user, AiSender.assistant]);
+    expect(await repository.suggestions('s1'), ['How is attendance?', 'Explain fractions']);
+    expect(adapter.requests.map((r) => r.uri.queryParameters['studentId']), ['s1', 's1']);
+  });
+
+  group('ask', () {
+    test('posts the question asking for a stream, and reads the events in order', () async {
+      final adapter = SseHttpAdapter(
+        chunks: [
+          sseEvent('start', {'questionId': 'q1'}),
+          // One event cut across two pieces, and an event the app does not know.
+          'event: delta\ndata: {"text":"Plants "}',
+          '\n\n',
+          'event: future\ndata: {"x":1}\n\n',
+          sseEvent('delta', {'text': 'make food.'}),
+          sseEvent('done', {
+            'question': _message('m1', 'user', 'What is photosynthesis?'),
+            'answer': _message('m2', 'assistant', 'Plants make food.'),
+            'suggestions': ['Explain it simply'],
+            'remainingToday': 19,
+          }),
+        ],
+      );
+      final events = await repositoryWith(adapter).ask('s1', 'What is photosynthesis?').toList();
+      expect(events.map((e) => e.runtimeType), [AiStarted, AiDelta, AiDelta, AiDone]);
+      expect((events[1] as AiDelta).text, 'Plants ');
+      final done = events.last as AiDone;
+      expect(done.answer.content, 'Plants make food.');
+      expect(done.remainingToday, 19);
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.headers['Accept'], 'text/event-stream');
+      expect(bodyOf(request), {'studentId': 's1', 'message': 'What is photosynthesis?'});
+    });
+
+    test('an error event is an event, not an exception', () async {
+      final adapter = SseHttpAdapter(
+        chunks: [
+          sseEvent('start', {'questionId': 'q1'}),
+          sseEvent('error', {'code': 'AI_UNAVAILABLE', 'message': 'busy'}),
+        ],
+      );
+      final events = await repositoryWith(adapter).ask('s1', 'Hi').toList();
+      expect(events.last, const AiStreamFailed(code: 'AI_UNAVAILABLE', message: 'busy'));
+    });
+
+    for (final (status, code) in [
+      (429, 'AI_DAILY_LIMIT'),
+      (429, 'AI_MONTHLY_LIMIT'),
+      (403, 'AI_DISABLED'),
+      (503, 'AI_PAUSED'),
+      (403, 'CHILD_ACCESS_BLOCKED'),
+      (423, 'SECTION_BLOCKED'),
+    ]) {
+      test('a refusal before the stream, $code, arrives as the failure with its code', () async {
+        final adapter = SseHttpAdapter(refusal: errorReply(status, code));
+        await expectLater(
+          repositoryWith(adapter).ask('s1', 'Hi').toList(),
+          throwsA(isA<ApiFailure>().having((f) => f.code, 'code', code).having((f) => f.statusCode, 'status', status)),
+        );
+      });
+    }
+
+    test('a connection that breaks in the middle is a network failure', () async {
+      final adapter = SseHttpAdapter(
+        chunks: [
+          sseEvent('start', {'questionId': 'q1'}),
+        ],
+        fail: const FormatException('cut'),
+      );
+      final events = <AiStreamEvent>[];
+      Object? error;
+      try {
+        await repositoryWith(adapter).ask('s1', 'Hi').forEach(events.add);
+      } on Object catch (caught) {
+        error = caught;
+      }
+      expect(events, [const AiStarted('q1')]);
+      expect(error, isA<ApiFailure>());
+    });
+
+    test('an event that does not match its model is an unexpected failure', () async {
+      final adapter = SseHttpAdapter(chunks: ['event: delta\ndata: {"nope":1}\n\n']);
+      await expectLater(repositoryWith(adapter).ask('s1', 'Hi').toList(), throwsA(isA<ApiFailure>()));
+    });
+  });
+}

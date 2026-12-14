@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_events.dart';
 import 'package:bravynix_school_erp/core/network/interceptors/auth_interceptor.dart';
 import 'package:bravynix_school_erp/core/network/interceptors/headers_interceptor.dart';
+import 'package:bravynix_school_erp/core/network/interceptors/stream_error_interceptor.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:dio/dio.dart';
 
@@ -37,6 +38,8 @@ ApiClient createApiClient({
   final main = build()
     ..interceptors.addAll([
       headers,
+      // Before the auth interceptor, which reads the code of a 401 from the body.
+      StreamErrorInterceptor(),
       AuthInterceptor(storage: tokens, refresher: DioTokenRefresher(bare), retryDio: bare, events: events),
     ]);
   return ApiClient(main, events: events);
