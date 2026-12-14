@@ -152,6 +152,42 @@ void main() {
       verify: (b) => expect((b.state as AiChatReady).canAsk, isFalse),
     );
 
+    for (final (status, code) in [(429, 'AI_MONTHLY_LIMIT'), (403, 'AI_DISABLED'), (503, 'AI_PAUSED')]) {
+      blocTest<AiChatBloc, AiChatState>(
+        'a refusal, $code, closes the chat to new questions: each would get the same refusal',
+        build: bloc,
+        act: (b) async {
+          when(() => repository.ask('s1', 'Hi')).thenAnswer(
+            (_) => Stream.error(ApiFailure(statusCode: status, code: code, message: 'no')),
+          );
+          b.add(const AiChatStarted());
+          await b.stream.firstWhere((s) => s is AiChatReady);
+          b.add(const AiChatQuestionSent('Hi'));
+          await b.stream.firstWhere((s) => s is AiChatReady && s.failure != null);
+          b.add(const AiChatQuestionSent('Again'));
+        },
+        verify: (b) {
+          expect((b.state as AiChatReady).canAsk, isFalse);
+          verify(() => repository.ask('s1', 'Hi')).called(1);
+          verifyNever(() => repository.ask('s1', 'Again'));
+        },
+      );
+    }
+
+    blocTest<AiChatBloc, AiChatState>(
+      'a refusal that may pass, the model being unavailable, leaves the chat open',
+      build: bloc,
+      act: (b) async {
+        when(() => repository.ask('s1', 'Hi')).thenAnswer(
+          (_) => Stream.error(const ApiFailure(statusCode: 503, code: 'AI_UNAVAILABLE', message: 'busy')),
+        );
+        b.add(const AiChatStarted());
+        await b.stream.firstWhere((s) => s is AiChatReady);
+        b.add(const AiChatQuestionSent('Hi'));
+      },
+      verify: (b) => expect((b.state as AiChatReady).canAsk, isTrue),
+    );
+
     blocTest<AiChatBloc, AiChatState>(
       'a connection that ends with no answer is a network failure',
       build: bloc,

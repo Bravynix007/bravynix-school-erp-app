@@ -15,11 +15,12 @@ String aiChatErrorText(AppLocalizations l10n, ApiFailure failure) => switch (fai
 };
 
 /// Whether sending the question again may work: not after a refusal that stands until tomorrow or until someone
-/// changes a setting.
+/// changes a setting or resumes the assistant.
 bool aiChatCanRetry(ApiFailure failure) => !const {
   'AI_DISABLED',
   'AI_DAILY_LIMIT',
   'AI_MONTHLY_LIMIT',
+  'AI_PAUSED',
   'CHILD_ACCESS_BLOCKED',
   'SECTION_BLOCKED',
   'FORBIDDEN',

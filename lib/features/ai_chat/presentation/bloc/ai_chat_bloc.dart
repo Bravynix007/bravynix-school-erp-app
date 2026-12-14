@@ -76,8 +76,12 @@ class AiChatReady extends AiChatState {
 
   bool get answering => pending != null;
 
-  /// A question may be sent: none is being answered and some are left today.
-  bool get canAsk => !answering && remainingToday > 0;
+  /// The refusals that stand for the rest of the day or until someone changes a setting: every new question would get
+  /// the same answer, so the chat stops taking them (a screen opened again reads the state afresh).
+  static const _standingRefusals = {'AI_DAILY_LIMIT', 'AI_MONTHLY_LIMIT', 'AI_DISABLED', 'AI_PAUSED'};
+
+  /// A question may be sent: none is being answered, some are left today, and nothing refused the chat.
+  bool get canAsk => !answering && remainingToday > 0 && !_standingRefusals.contains(failure?.code);
 
   AiChatReady _with({
     List<AiMessage>? messages,
