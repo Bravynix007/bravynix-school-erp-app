@@ -10930,7 +10930,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiReportsIntro.
   ///
   /// In en, this message translates to:
-  /// **'Answers of the AI assistant that parents reported. You see why and what BravyNix did, never the chat.'**
+  /// **'Answers of the AI assistant that students or parents reported. You see why and what BravyNix did, never the chat.'**
   String get aiReportsIntro;
 
   /// No description provided for @aiReportsEmptyTitle.
@@ -10942,7 +10942,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiReportsEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'No parent has reported an answer.'**
+  /// **'No student or parent has reported an answer.'**
   String get aiReportsEmptyMessage;
 
   /// No description provided for @aiReportsEmptyFiltered.
@@ -10993,11 +10993,11 @@ abstract class AppLocalizations {
   /// **'Reported on'**
   String get aiReportReportedOnLabel;
 
-  /// No description provided for @aiReportParentComment.
+  /// No description provided for @aiReportsCommentLabel.
   ///
   /// In en, this message translates to:
-  /// **'Parent\'s comment'**
-  String get aiReportParentComment;
+  /// **'Comment from the student or parent'**
+  String get aiReportsCommentLabel;
 
   /// No description provided for @aiReportAnswerTitle.
   ///

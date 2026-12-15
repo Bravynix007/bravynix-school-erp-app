@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/ai_reports/domain/ai_report.dart';
@@ -65,6 +67,25 @@ void main() {
         AiReportsLoaded(AiReportStatus.inReview, [first], nextCursor: 'c2', loadingMore: true),
         AiReportsLoaded(AiReportStatus.inReview, [first, second]),
       ],
+    );
+
+    blocTest<AiReportsBloc, AiReportsState>(
+      'a second Load more while one is on its way asks for nothing',
+      build: bloc,
+      setUp: () {
+        final held = Completer<AiReportsBatch>();
+        when(() => repository.reports()).thenAnswer((_) async => AiReportsBatch([first], nextCursor: 'c2'));
+        when(() => repository.reports(cursor: 'c2')).thenAnswer((_) => held.future);
+      },
+      act: (b) async {
+        b.add(const AiReportsRequested());
+        await b.stream.firstWhere((s) => s is AiReportsLoaded);
+        b
+          ..add(const AiReportsMoreRequested())
+          ..add(const AiReportsMoreRequested());
+        await Future<void>.delayed(Duration.zero);
+      },
+      verify: (_) => verify(() => repository.reports(cursor: 'c2')).called(1),
     );
 
     blocTest<AiReportsBloc, AiReportsState>(
