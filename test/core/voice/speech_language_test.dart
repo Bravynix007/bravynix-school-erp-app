@@ -44,6 +44,12 @@ void main() {
       expect(speechLocaleFor(language: 'en', available: available), 'en_IN');
     });
 
+    test('is the Indian region of the language, whatever order the phone lists its regions in', () {
+      expect(speechLocaleFor(language: 'ta', available: const ['ta_LK', 'ta_SG', 'ta_IN']), 'ta_IN');
+      expect(speechLocaleFor(language: 'ta', available: const ['ta_IN', 'ta_LK']), 'ta_IN');
+      expect(speechLocaleFor(language: 'ta', available: const ['ta_LK', 'en_IN']), 'ta_LK');
+    });
+
     test('is another region of the chosen language when its own is missing', () {
       expect(speechLocaleFor(language: 'bn-IN', available: available), 'bn_BD');
     });

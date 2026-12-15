@@ -288,6 +288,13 @@ void main() {
       verify(() => tts.speak(any())).called(2);
     });
 
+    test('asks the phone for its voices once, however many answers and languages follow', () async {
+      await synthesizer.speak('Plants make food.');
+      await synthesizer.speak('पौधे अपना भोजन बनाते हैं।');
+      await synthesizer.speak('செடிகள் உணவை உருவாக்கும்.');
+      verify(() => tts.getVoices).called(1);
+    });
+
     test('reads an answer in the language it is written in, and changes language with the answer', () async {
       await synthesizer.speak('Plants make food.');
       await synthesizer.speak('पौधे अपना भोजन बनाते हैं।');
