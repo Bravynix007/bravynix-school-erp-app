@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/format/money.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
@@ -402,6 +403,7 @@ class _ReceiptCard extends StatelessWidget {
     final download = busy || !receipt.isPdfReady
         ? null
         : () => context.read<StudentFeesBloc>().add(StudentFeesReceiptOpened(receipt.id));
+    void view() => unawaited(context.push(AppRoutes.receipt(receipt.id, number: receipt.receiptNo)));
     return AppCard(
       key: ValueKey('studentFees.receipt.${receipt.id}'),
       child: Column(
@@ -440,6 +442,22 @@ class _ReceiptCard extends StatelessWidget {
                     onPressed: busy ? null : cancel,
                   ),
                 ),
+              // Nothing to view until the PDF is drawn; Download stays, disabled, beside "being prepared".
+              if (receipt.isPdfReady)
+                Semantics(
+                  container: true,
+                  label: l10n.feesReceiptViewLabel(receipt.receiptNo),
+                  excludeSemantics: true,
+                  button: true,
+                  onTap: view,
+                  child: AppButton(
+                    key: ValueKey('studentFees.view.${receipt.id}'),
+                    label: l10n.fileView,
+                    variant: AppButtonVariant.tonal,
+                    size: AppButtonSize.medium,
+                    onPressed: view,
+                  ),
+                ),
               Semantics(
                 container: true,
                 label: l10n.feesReceiptDownloadLabel(receipt.receiptNo),
@@ -449,7 +467,7 @@ class _ReceiptCard extends StatelessWidget {
                 onTap: download,
                 child: AppButton(
                   key: ValueKey('studentFees.download.${receipt.id}'),
-                  label: l10n.feesReceiptDownload,
+                  label: l10n.fileDownload,
                   variant: AppButtonVariant.text,
                   size: AppButtonSize.medium,
                   loading: opening,

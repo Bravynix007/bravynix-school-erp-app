@@ -14,6 +14,7 @@ extension AttendanceMarkCode on AttendanceMark {
 class RosterStudent extends Equatable {
   const new({
     required this.enrolmentId,
+    required this.studentId,
     required this.rollNumber,
     required this.firstName,
     required this.mark,
@@ -23,6 +24,9 @@ class RosterStudent extends Equatable {
 
   /// What a register names a student by (ATT-02).
   final String enrolmentId;
+
+  /// The student, whose profile a tap on the row opens.
+  final String studentId;
   final String rollNumber;
   final String firstName;
   final String? lastName;
@@ -34,7 +38,7 @@ class RosterStudent extends Equatable {
   String get fullName => [firstName, ?lastName].join(' ');
 
   @override
-  List<Object?> get props => [enrolmentId, rollNumber, firstName, lastName, mark, photoFileId];
+  List<Object?> get props => [enrolmentId, studentId, rollNumber, firstName, lastName, mark, photoFileId];
 }
 
 /// The register already taken for the day: who took it, and when. Its [version] is what a correction sends back.

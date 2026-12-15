@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:bravynix_school_erp/app/config/app_config.dart';
@@ -9,8 +10,9 @@ import 'package:bravynix_school_erp/core/network/dio_factory.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/features/files/data/file_models.dart';
 import 'package:bravynix_school_erp/features/files/data/files_repository_impl.dart';
-import 'package:bravynix_school_erp/features/files/data/object_uploader.dart';
+import 'package:bravynix_school_erp/features/files/data/object_store.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_purpose.dart';
+import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -56,7 +58,7 @@ void main() {
     return (
       repository: FilesRepositoryImpl(
         api: client,
-        uploader: ObjectUploader(ObjectUploader.createDio(adapter: adapter)),
+        store: ObjectStore(ObjectStore.createDio(adapter: adapter)),
       ),
       adapter: adapter,
     );
@@ -209,7 +211,7 @@ void main() {
       );
       final repository = FilesRepositoryImpl(
         api: client,
-        uploader: ObjectUploader(ObjectUploader.createDio(adapter: reading)),
+        store: ObjectStore(ObjectStore.createDio(adapter: reading)),
       );
       final seen = <double>[];
       await repository.upload(
@@ -320,15 +322,57 @@ void main() {
       final taken = await failureOf(() => errorReply(409, 'ALREADY_UPLOADED'));
       expect(taken.code, 'ALREADY_UPLOADED');
       final expired = await failureOf(() => (status: 403, body: 'denied', headers: const {}));
-      expect([expired.statusCode, expired.code], [403, ObjectUploader.refused]);
+      expect([expired.statusCode, expired.code], [403, ObjectStore.refused]);
+    });
+  });
+
+  group('reading a file through its link', () {
+    final link = Uri.parse('https://store.test/get/token?sig=1');
+
+    ObjectStore reading(_Bytes adapter) => ObjectStore(ObjectStore.createDio(adapter: adapter));
+
+    test("is the store's own read, for the repository", () async {
+      final (:repository, :adapter) = build(
+        store: (_) async => (status: 200, body: 'PDF', headers: const <String, String>{}),
+      );
+      expect(utf8.decode(await repository.fetch(link)), '"PDF"');
+      expect(adapter.paths, ['/get/token']);
+    });
+
+    test('gets the bytes from the store, with no Authorization header', () async {
+      final adapter = _Bytes(200, pdf.bytes);
+      final bytes = await reading(adapter).fetch(link);
+      expect(bytes, pdf.bytes);
+      expect(adapter.seen!.uri, link);
+      expect(adapter.seen!.method, 'GET');
+      expect(adapter.seen!.headers.containsKey('Authorization'), isFalse);
+    });
+
+    test('says LINK_REFUSED when the store will not give the file, whatever its body says', () async {
+      await expectLater(
+        reading(_Bytes(403, Uint8List.fromList('<Error><Code>AccessDenied</Code></Error>'.codeUnits))).fetch(link),
+        throwsA(
+          isA<ApiFailure>()
+              .having((failure) => failure.code, 'code', FilesRepository.linkRefused)
+              .having((failure) => failure.statusCode, 'statusCode', 403),
+        ),
+      );
+    });
+
+    test('says the network failures as for the API', () async {
+      final dio = ObjectStore.createDio(adapter: const _Throwing(DioExceptionType.connectionError));
+      await expectLater(
+        ObjectStore(dio).fetch(link),
+        throwsA(isA<ApiFailure>().having((failure) => failure.code, 'code', ApiFailure.networkError)),
+      );
     });
   });
 
   group('the network', () {
     Future<ApiFailure> failureOf(DioExceptionType type) async {
-      final dio = ObjectUploader.createDio(adapter: _Throwing(type));
+      final dio = ObjectStore.createDio(adapter: _Throwing(type));
       try {
-        await ObjectUploader(dio).send(FileModels.grant(grantJson()).ticket, photo);
+        await ObjectStore(dio).send(FileModels.grant(grantJson()).ticket, photo);
       } on ApiFailure catch (failure) {
         return failure;
       }
@@ -385,6 +429,24 @@ class _Throwing implements HttpClientAdapter {
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) =>
       Future.error(DioException(requestOptions: options, type: type));
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// The store answering [status] with [bytes] as they are, and keeping the request it was sent.
+class _Bytes implements HttpClientAdapter {
+  new(this.status, this.bytes);
+
+  final int status;
+  final Uint8List bytes;
+  RequestOptions? seen;
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) {
+    seen = options;
+    return Future.value(ResponseBody.fromBytes(bytes, status));
+  }
 
   @override
   void close({bool force = false}) {}

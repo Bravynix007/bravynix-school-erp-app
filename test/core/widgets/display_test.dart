@@ -162,6 +162,30 @@ void main() {
       expect(tester.getSize(find.byType(PersonListTile)).height, greaterThanOrEqualTo(56));
     });
 
+    testWidgets('PersonListTile ends in a chevron when it opens the person, beside a trailing chip too', (
+      tester,
+    ) async {
+      Future<void> pump({VoidCallback? onTap, Widget? trailing}) => tester.pumpApp(
+        Scaffold(
+          body: PersonListTile(name: 'Asha Rao', subtitle: 'Class 7-B', trailing: trailing, onTap: onTap),
+        ),
+      );
+      const chip = StatusChip(label: 'Paid', tone: StatusTone.success);
+      await pump(onTap: () {});
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      await pump(onTap: () {}, trailing: chip);
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byIcon(Icons.chevron_right)).dx,
+        greaterThan(tester.getTopRight(find.text('Paid')).dx),
+        reason: 'after the chip, at the end of the row',
+      );
+      await pump(trailing: chip);
+      expect(find.byIcon(Icons.chevron_right), findsNothing, reason: 'a row that opens nothing has no chevron');
+      await pump();
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
+    });
+
     testWidgets('PersonListTile draws the photo of the file it is given, or the initial when it has none', (
       tester,
     ) async {

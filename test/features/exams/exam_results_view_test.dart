@@ -21,6 +21,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/exams.dart';
 import '../../helpers/mocks.dart';
+import '../../helpers/opened_routes.dart';
 import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/results.dart';
@@ -448,5 +449,22 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(clippedParagraphs(tester, unbreakable: 320 - 6 * 16), isEmpty);
     });
+  });
+
+  testWidgets('opens the profile of a student whose row is tapped', (tester) async {
+    when(() => repository.results('e1', 'sec1')).thenAnswer((_) async => sectionResult);
+    when(() => repository.preview('e1', 'sec1')).thenAnswer((_) async => readyPreview);
+    final opened = await pumpWithRoutes(
+      tester,
+      home: BlocProvider(
+        create: (_) => ExamResultsBloc(repository, 'e1', 'sec1')..add(const ResultsRequested()),
+        child: const Scaffold(body: SectionResultsView()),
+      ),
+      patterns: [AppRoutes.studentPattern],
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ravi Menon'));
+    await tester.pumpAndSettle();
+    expect(opened, [AppRoutes.student('s2')]);
   });
 }

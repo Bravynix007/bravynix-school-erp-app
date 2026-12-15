@@ -139,6 +139,27 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('the back button is an arrow, or a cross for a screen that is closed', (tester) async {
+      Future<void> pump({IconData? icon}) => tester.pumpApp(
+        Scaffold(
+          body: Column(
+            children: [
+              if (icon == null)
+                AppTopBar(title: 'Fee receipt', onBack: () {}, backTooltip: 'Back')
+              else
+                AppTopBar(title: 'Fee receipt', onBack: () {}, backTooltip: 'Close', backIcon: icon),
+            ],
+          ),
+        ),
+      );
+      await pump();
+      expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+      await pump(icon: Icons.close);
+      expect(find.byIcon(Icons.arrow_back), findsNothing);
+      expect(find.widgetWithIcon(IconButton, Icons.close), findsOneWidget);
+      expect(find.byTooltip('Close'), findsOneWidget);
+    });
+
     testWidgets('the title is a heading', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpApp(

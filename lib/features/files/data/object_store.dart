@@ -1,18 +1,21 @@
+import 'dart:typed_data';
+
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/files/data/file_models.dart';
 import 'package:bravynix_school_erp/features/files/domain/chosen_file.dart';
+import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:dio/dio.dart';
 
-/// Sends the file to the store the ticket names (API design 15.1 step 2): a multipart form with every field of the
-/// ticket and then the file (`POST`, the local store), or the bytes alone with the headers the ticket names (`PUT`,
-/// R2). Either way there is no Authorization header, because the ticket is the permission. This is the one place
-/// the app talks to the store, so it has its own Dio, with no base address and none of the API's interceptors.
-class ObjectUploader {
+/// The file store (R2, or the local store in development). It takes a file the store's ticket names (API design 15.1
+/// step 2) and reads one back through a short-lived link (FIL-03, FEE-15). Neither carries an Authorization header,
+/// because the ticket or the link is the permission. This is the one place the app talks to the store, so it has its
+/// own Dio, with no base address and none of the API's interceptors.
+class ObjectStore {
   const new(this._dio);
 
   final Dio _dio;
 
-  /// A file of 5 MB on a slow connection needs longer than an API call (15 seconds).
+  /// A file of 5 MB on a slow connection needs longer than an API call (15 seconds), either way.
   static const sendTimeout = Duration(seconds: 60);
 
   /// A plain Dio for the store; tests pass an adapter through [adapter].
@@ -73,7 +76,22 @@ class ObjectUploader {
     }
   }
 
-  static ApiFailure _failure(DioException error) {
+  /// Reads the file behind [link], a short-lived link the API gave (FIL-03, FEE-15). Throws [ApiFailure]: the network
+  /// ones as for the API, and [FilesRepository.linkRefused] when the store will not give the file (most often a link that ran out).
+  Future<Uint8List> fetch(Uri link, {CancelToken? cancelToken}) async {
+    try {
+      final response = await _dio.getUri<List<int>>(
+        link,
+        options: Options(responseType: ResponseType.bytes),
+        cancelToken: cancelToken,
+      );
+      return Uint8List.fromList(response.data ?? const []);
+    } on DioException catch (error) {
+      throw _failure(error, refusedCode: FilesRepository.linkRefused);
+    }
+  }
+
+  static ApiFailure _failure(DioException error, {String refusedCode = refused}) {
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
@@ -85,7 +103,7 @@ class ObjectUploader {
         final code = body is Map<String, dynamic> ? body['code'] : null;
         return ApiFailure(
           statusCode: error.response?.statusCode ?? 0,
-          code: code is String ? code : refused,
+          code: code is String ? code : refusedCode,
           message: 'The store refused the file',
         );
       case DioExceptionType.cancel:
@@ -96,6 +114,6 @@ class ObjectUploader {
     }
   }
 
-  /// The code when the store refuses without saying why.
+  /// The code when the store refuses an upload without saying why.
   static const refused = 'UPLOAD_REFUSED';
 }

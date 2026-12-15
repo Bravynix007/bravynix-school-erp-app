@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/attendance_status_selector.dart';
 import 'package:bravynix_school_erp/core/widgets/day_picker.dart';
+import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_repository.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_roster.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/bloc/attendance_bloc.dart';
@@ -18,6 +20,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/attendance.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/mocks.dart';
+import '../../helpers/opened_routes.dart';
 import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 
@@ -444,5 +447,18 @@ void main() {
         expect(clippedParagraphs(tester, unbreakable: 320 - 6 * 16), isEmpty);
       });
     }
+  });
+
+  testWidgets('opens the profile of a student whose row is tapped, and keeps the marks', (tester) async {
+    final opened = await pumpWithRoutes(tester, home: screen(), patterns: [AppRoutes.studentPattern]);
+    await tester.pumpAndSettle();
+    final row = find.descendant(
+      of: find.byKey(const ValueKey('attendance.student.e1')),
+      matching: find.byType(PersonListTile),
+    );
+    expect(find.descendant(of: row, matching: find.byIcon(Icons.chevron_right)), findsOneWidget);
+    await tester.tap(find.text('Asha Rao'));
+    await tester.pumpAndSettle();
+    expect(opened, [AppRoutes.student('s1')]);
   });
 }

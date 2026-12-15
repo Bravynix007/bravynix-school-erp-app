@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
@@ -15,14 +18,16 @@ import 'package:bravynix_school_erp/features/staff/presentation/view/staff_error
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 /// The documents tab of the staff profile (PRD 7.5): the files kept with the record (STF-14), a way to add one (STF-15),
-/// to take one off (DOC-03) and to open its file (FIL-03). Its blocs are provided above the tabs, and what joins them
-/// is there too (the profile page), so another tab does not lose a file that is on its way up, a title that is half
-/// written, or the word that a document was added. Showing the tab is what reads the list, the first time.
+/// to take one off (DOC-03), and to view its file in the app or download it (FIL-03). Its blocs are provided above the
+/// tabs, and what joins them is there too (the profile page), so another tab does not lose a file that is on its way
+/// up, a title that is half written, or the word that a document was added. Showing the tab is what reads the list, the
+/// first time.
 ///
-/// Without [picking] the view is the staff member's own (STF-14 for a teacher): the list and Open, with nothing to add and
-/// nothing to take off.
+/// Without [picking] the view is the staff member's own (STF-14 for a teacher): the list, View and Download, with
+/// nothing to add and nothing to take off.
 class StaffDocumentsView extends StatefulWidget {
   const new({this.picking, super.key});
 
@@ -126,7 +131,6 @@ class _Documents extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final bloc = context.read<StaffDocumentsBloc>();
     return AppCard(
       child: state.documents.isEmpty
           ? Text(l10n.staffDocumentsNone, key: const Key('staffDocuments.none'), style: text.bodyMedium)
@@ -135,39 +139,76 @@ class _Documents extends StatelessWidget {
               children: [
                 for (final (index, document) in state.documents.indexed) ...[
                   if (index > 0) const Divider(height: AppSpacing.md * 2),
-                  Text(document.title, style: text.titleMedium),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    l10n.filesNameAndSize(document.file.fileName, Formatters.fileSize(document.file.sizeBytes)),
-                    style: text.bodySmall,
-                  ),
-                  Text(
-                    l10n.staffDocumentOn(Formatters.schoolDate(Formatters.schoolDay(document.createdAt))),
-                    style: text.bodySmall,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  AppButton(
-                    key: Key('staffDocuments.open.${document.id}'),
-                    label: l10n.staffDocumentOpen,
-                    variant: AppButtonVariant.secondary,
-                    icon: Icons.open_in_new,
-                    loading: state.opening == document.id,
-                    onPressed: state.busy ? null : () => bloc.add(StaffDocumentsOpened(document.id)),
-                  ),
-                  if (canRemove) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    AppButton(
-                      key: Key('staffDocuments.remove.${document.id}'),
-                      label: l10n.staffDocumentRemove,
-                      variant: AppButtonVariant.secondary,
-                      loading: state.removing == document.id,
-                      onPressed: state.busy ? null : () => _confirmRemove(context, document),
-                    ),
-                  ],
+                  ..._rows(context, document),
                 ],
               ],
             ),
     );
+  }
+
+  /// One document: its title and file, View (the in-app viewer), Download (the phone's own handling of the link, as
+  /// before) and, for an admin, Remove. Each button names the document for screen readers.
+  List<Widget> _rows(BuildContext context, Document document) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final bloc = context.read<StaffDocumentsBloc>();
+    void view() => unawaited(
+      context.push(
+        AppRoutes.storedFile(document.file.id, title: document.title, contentType: document.file.contentType),
+      ),
+    );
+    final download = state.busy ? null : () => bloc.add(StaffDocumentsOpened(document.id));
+    return [
+      Text(document.title, style: text.titleMedium),
+      const SizedBox(height: AppSpacing.xxs),
+      Text(
+        l10n.filesNameAndSize(document.file.fileName, Formatters.fileSize(document.file.sizeBytes)),
+        style: text.bodySmall,
+      ),
+      Text(
+        l10n.staffDocumentOn(Formatters.schoolDate(Formatters.schoolDay(document.createdAt))),
+        style: text.bodySmall,
+      ),
+      const SizedBox(height: AppSpacing.xs),
+      Semantics(
+        container: true,
+        label: l10n.staffDocumentViewLabel(document.title),
+        excludeSemantics: true,
+        button: true,
+        onTap: view,
+        child: AppButton(
+          key: Key('staffDocuments.view.${document.id}'),
+          label: l10n.fileView,
+          onPressed: view,
+        ),
+      ),
+      const SizedBox(height: AppSpacing.xs),
+      Semantics(
+        container: true,
+        label: l10n.staffDocumentDownloadLabel(document.title),
+        excludeSemantics: true,
+        button: true,
+        enabled: download != null,
+        onTap: download,
+        child: AppButton(
+          key: Key('staffDocuments.download.${document.id}'),
+          label: l10n.fileDownload,
+          variant: AppButtonVariant.secondary,
+          loading: state.opening == document.id,
+          onPressed: download,
+        ),
+      ),
+      if (canRemove) ...[
+        const SizedBox(height: AppSpacing.xs),
+        AppButton(
+          key: Key('staffDocuments.remove.${document.id}'),
+          label: l10n.staffDocumentRemove,
+          variant: AppButtonVariant.secondary,
+          loading: state.removing == document.id,
+          onPressed: state.busy ? null : () => _confirmRemove(context, document),
+        ),
+      ],
+    ];
   }
 }
 

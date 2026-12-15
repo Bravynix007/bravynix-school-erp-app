@@ -19,6 +19,7 @@ abstract final class MarksSheetModels {
     final json = jsonObject(raw);
     return RosterStudent(
       enrolmentId: json['studentEnrolmentId'] as String,
+      studentId: json['studentId'] as String,
       rollNumber: json['rollNumber'] as String,
       name: [json['firstName'] as String, json['lastName'] as String?].nonNulls.join(' '),
       photoFileId: json['photoFileId'] as String?,

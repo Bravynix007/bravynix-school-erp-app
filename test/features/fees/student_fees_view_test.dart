@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
@@ -18,6 +19,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/fees.dart';
 import '../../helpers/mocks.dart';
+import '../../helpers/opened_routes.dart';
 import '../../helpers/pump_app.dart';
 
 class _MockActiveChildBloc extends MockBloc<ActiveChildEvent, ActiveChildState> implements ActiveChildBloc;
@@ -315,6 +317,35 @@ void main() {
       expect(preparing, isSemantics(isButton: true, hasEnabledState: true, isEnabled: false));
       expect(preparing.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
       handle.dispose();
+    });
+
+    testWidgets('are viewed in the app, as the receipt with its number', (tester) async {
+      final opened = await pumpWithRoutes(
+        tester,
+        home: const StudentFeesPage(args: args),
+        patterns: [AppRoutes.receiptPattern],
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('studentFees.view.r1')));
+      await tester.pumpAndSettle();
+      expect(opened, [AppRoutes.receipt('r1', number: 'GVS/2026-27/000123')]);
+      verifyNever(() => repository.receiptLink(any()));
+    });
+
+    testWidgets('are named for a screen reader on View as well', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpStaff(tester);
+      expect(
+        find.semantics.byLabel('View receipt GVS/2026-27/000123').evaluate().single,
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('have nothing to view while the PDF is being prepared', (tester) async {
+      await pumpStaff(tester);
+      expect(find.byKey(const ValueKey('studentFees.view.r1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('studentFees.view.r2')), findsNothing);
     });
 
     testWidgets('cannot be downloaded while the PDF is being prepared', (tester) async {

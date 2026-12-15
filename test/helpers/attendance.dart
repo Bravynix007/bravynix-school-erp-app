@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/features/sections/domain/section_options.dar
 
 const asha = RosterStudent(
   enrolmentId: 'e1',
+  studentId: 's1',
   rollNumber: '1',
   firstName: 'Asha',
   lastName: 'Rao',
@@ -14,12 +15,14 @@ const asha = RosterStudent(
 );
 const bea = RosterStudent(
   enrolmentId: 'e2',
+  studentId: 's2',
   rollNumber: '2',
   firstName: 'Bea',
   mark: AttendanceMark.present,
 );
 const cy = RosterStudent(
   enrolmentId: 'e3',
+  studentId: 's3',
   rollNumber: '3',
   firstName: 'Cy',
   lastName: 'Nair',
@@ -46,6 +49,7 @@ final takenRoll = AttendanceRoster(
     asha,
     RosterStudent(
       enrolmentId: 'e2',
+      studentId: 's2',
       rollNumber: '2',
       firstName: 'Bea',
       mark: AttendanceMark.absent,

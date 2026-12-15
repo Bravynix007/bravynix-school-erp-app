@@ -17,6 +17,7 @@ class AppTopBar extends StatelessWidget {
     this.leading,
     this.onBack,
     this.backTooltip,
+    this.backIcon = Icons.arrow_back,
     this.actions = const [],
     super.key,
   }) : assert(onBack == null || backTooltip != null, 'The back button needs a tooltip: it is its spoken name');
@@ -32,6 +33,9 @@ class AppTopBar extends StatelessWidget {
   final Widget? leading;
   final VoidCallback? onBack;
   final String? backTooltip;
+
+  /// The back button's icon: a cross for a screen that is closed rather than gone back from, such as a file viewer.
+  final IconData backIcon;
   final List<Widget> actions;
 
   /// The least height of the bar, below the status bar.
@@ -47,7 +51,7 @@ class AppTopBar extends StatelessWidget {
         ? IconButton(
             onPressed: onBack,
             tooltip: backTooltip,
-            icon: const Icon(Icons.arrow_back),
+            icon: Icon(backIcon),
             style: IconButton.styleFrom(minimumSize: const Size.square(AppSpacing.minTouchTarget)),
           )
         : leading;
