@@ -1,6 +1,5 @@
 import 'package:bloc/bloc.dart';
 import 'package:bravynix_school_erp/core/photos/photo_links.dart';
-import 'package:bravynix_school_erp/core/widgets/user_avatar.dart' show UserAvatar;
 import 'package:equatable/equatable.dart';
 
 sealed class AvatarPhotoEvent extends Equatable {
@@ -42,7 +41,7 @@ final class AvatarPhotoReady extends AvatarPhotoState {
   List<Object?> get props => [link];
 }
 
-/// The photo of one [UserAvatar]: from the file ID the record holds to an address the image can load. An address
+/// The photo of one `UserAvatar`: from the file ID the record holds to an address the image can load. An address
 /// already known is the first state, so a tile that scrolls back into view shows its photo at once.
 class AvatarPhotoBloc extends Bloc<AvatarPhotoEvent, AvatarPhotoState> {
   new(this._links, this._fileId) : super(_first(_links, _fileId)) {

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/photos/photo_links.dart';
@@ -10,8 +9,8 @@ import 'package:bravynix_school_erp/features/files/domain/files_repository.dart'
 /// - an address is kept for [linkLife], a little under the five minutes it works for, and a refusal for [missLife], so
 ///   a photo the person may not open is not asked for again with every redraw;
 /// - while an address is being fetched, everyone who asks for it gets the same answer;
-/// - at most [parallel] addresses are fetched at a time, so a long list does not queue fifty calls ahead of the one the
-///   person tapped.
+/// - at most [parallel] addresses are fetched at a time, and the one asked for last goes first, so the faces on the
+///   screen now are not kept waiting behind those of a list that was scrolled past, nor behind a different person's.
 class CachedPhotoLinks implements PhotoLinks {
   new(this._files, {DateTime Function()? now}) : _now = now ?? DateTime.now;
 
@@ -23,7 +22,9 @@ class CachedPhotoLinks implements PhotoLinks {
   final DateTime Function() _now;
   final Map<String, _Kept> _kept = {};
   final Map<String, Future<Uri?>> _asked = {};
-  final Queue<Completer<void>> _waiting = Queue();
+
+  /// Those waiting for a turn, the one asked for last at the end.
+  final List<_Waiting> _waiting = [];
   var _running = 0;
 
   /// Incremented by [clear], so an answer that was on its way when the person signed out is not kept for the next one.
@@ -38,7 +39,12 @@ class CachedPhotoLinks implements PhotoLinks {
   Future<Uri?> linkOf(String fileId) {
     final kept = _keptFor(fileId);
     if (kept != null) return Future.value(kept.link);
-    return _asked[fileId] ??= _fetch(fileId);
+    final asked = _asked[fileId];
+    if (asked == null) return _asked[fileId] = _fetch(fileId);
+    // Asked again, so it is on the screen again: it goes ahead of those that were asked for before.
+    final index = _waiting.indexWhere((waiting) => waiting.fileId == fileId);
+    if (index >= 0) _waiting.add(_waiting.removeAt(index));
+    return asked;
   }
 
   @override
@@ -58,8 +64,10 @@ class CachedPhotoLinks implements PhotoLinks {
 
   Future<Uri?> _fetch(String fileId) async {
     final generation = _generation;
-    await _takeTurn();
+    await _takeTurn(fileId);
     try {
+      // The person signed out, or changed role, while this waited: nobody is asking for it any more.
+      if (generation != _generation) return null;
       final link = await _files.downloadLink(fileId);
       _keep(generation, fileId, link, linkLife);
       return link;
@@ -77,22 +85,22 @@ class CachedPhotoLinks implements PhotoLinks {
     _kept[fileId] = _Kept(link, _now().add(life));
   }
 
-  Future<void> _takeTurn() {
+  Future<void> _takeTurn(String fileId) {
     if (_running < parallel) {
       _running++;
       return Future.value();
     }
-    final turn = Completer<void>();
+    final turn = _Waiting(fileId);
     _waiting.add(turn);
-    return turn.future;
+    return turn.turn.future;
   }
 
   void _giveTurn() {
     if (_waiting.isEmpty) {
       _running--;
     } else {
-      // The place goes straight to the next in line.
-      _waiting.removeFirst().complete();
+      // The place goes straight to the newest of those waiting.
+      _waiting.removeLast().turn.complete();
     }
   }
 }
@@ -102,4 +110,11 @@ class _Kept {
 
   final Uri? link;
   final DateTime until;
+}
+
+class _Waiting {
+  new(this.fileId);
+
+  final String fileId;
+  final Completer<void> turn = Completer();
 }
