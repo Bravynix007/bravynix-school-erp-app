@@ -91,7 +91,7 @@ void main() {
     // Fees too, which a teacher is told is not theirs to see.
     expect(find.byKey(const Key('student.fees')), findsOneWidget);
     // The photo is shown, as the initials while there is none, and only an Admin changes it.
-    expect(find.text('AR'), findsOneWidget);
+    expect(find.text('A'), findsOneWidget);
     expect(find.byKey(const Key('profilePhoto.choose')), findsNothing);
   });
 

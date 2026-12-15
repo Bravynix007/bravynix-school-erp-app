@@ -1,3 +1,5 @@
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 
 enum AvatarSize {
@@ -13,23 +15,27 @@ enum AvatarSize {
   final double dimension;
 }
 
-/// A round avatar: the photo when there is one, otherwise the person's
-/// initials on the accent wash. The photo is passed as an [ImageProvider], so
-/// tests and offline screens never touch the network.
+/// Whether a picture of a person fits beside their name at the phone's text size. At the largest sizes the name and its
+/// details need the whole row more than the picture does, so rows drop it.
+bool avatarFitsBesideText(BuildContext context) => MediaQuery.textScalerOf(context).scale(14) / 14 < 2;
+
+/// A round avatar: the photo when there is one, otherwise the first letter of the person's name on the accent wash. The
+/// photo is passed as an [ImageProvider], so tests and offline screens never touch the network; screens that hold a
+/// file ID use `UserAvatar`, which finds the photo. While the photo's address is being fetched, [loading] shows a
+/// pulsing placeholder in its place.
 class AppAvatar extends StatelessWidget {
-  const new({required this.name, this.image, this.size = AvatarSize.medium, super.key});
+  const new({required this.name, this.image, this.loading = false, this.size = AvatarSize.medium, super.key});
 
   final String name;
   final ImageProvider? image;
+  final bool loading;
   final AvatarSize size;
 
-  /// "Asha Rao" gives AR; one word gives its first letter.
-  static String initialsOf(String name) {
-    final words = name.trim().split(RegExp(r'\s+')).where((word) => word.isNotEmpty).toList();
-    if (words.isEmpty) return '?';
-    final first = words.first.characters.first;
-    final last = words.length > 1 ? words.last.characters.first : '';
-    return (first + last).toUpperCase();
+  /// "Asha Rao" gives A, whatever the length of the name; no name gives "?". One character is one user-perceived
+  /// character, so an emoji or a letter with a mark is not cut in two.
+  static String initialOf(String name) {
+    final trimmed = name.trim();
+    return trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase();
   }
 
   @override
@@ -44,14 +50,16 @@ class AppAvatar extends StatelessWidget {
       label: name,
       image: true,
       child: ExcludeSemantics(
-        child: CircleAvatar(
-          radius: size.dimension / 2,
-          backgroundColor: scheme.primaryContainer,
-          foregroundImage: image,
-          // A picture that cannot be loaded leaves the initials.
-          onForegroundImageError: image == null ? null : (_, _) {},
-          child: Text(initialsOf(name), style: textStyle?.copyWith(color: scheme.onPrimaryContainer)),
-        ),
+        child: loading
+            ? SkeletonBox(width: size.dimension, height: size.dimension, radius: AppRadius.full)
+            : CircleAvatar(
+                radius: size.dimension / 2,
+                backgroundColor: scheme.primaryContainer,
+                foregroundImage: image,
+                // A picture that cannot be loaded leaves the initial.
+                onForegroundImageError: image == null ? null : (_, _) {},
+                child: Text(initialOf(name), style: textStyle?.copyWith(color: scheme.onPrimaryContainer)),
+              ),
       ),
     );
   }

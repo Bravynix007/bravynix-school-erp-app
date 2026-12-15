@@ -16,6 +16,8 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/classroom.dart';
 import '../../helpers/clipped_text.dart';
+import '../../helpers/photo_links.dart';
+import '../../helpers/pump_app.dart';
 
 class _MockClassroomBloc extends MockBloc<PagedListEvent, PagedListState<ClassroomEntry>> implements ClassroomBloc;
 
@@ -49,14 +51,16 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     return tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        routerConfig: router,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+      noPhotos(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
         ),
       ),
     );
@@ -69,6 +73,12 @@ void main() {
     expect(find.text('Bala'), findsOneWidget);
     expect(find.text('Roll 3'), findsOneWidget);
     expect(find.byType(OutlinedButton), findsNothing);
+  });
+
+  testWidgets('draws each student with their photo, or their initial when they have none', (tester) async {
+    await pump(tester, const PagedListLoaded<ClassroomEntry>([ashaEntry, balaEntry]));
+    expect(avatarOf('Asha Rao', photoFileId: 'f1'), findsOneWidget);
+    expect(avatarOf('Bala'), findsOneWidget);
   });
 
   testWidgets('opens the student of the card tapped', (tester) async {

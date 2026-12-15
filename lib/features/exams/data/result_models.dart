@@ -31,6 +31,7 @@ abstract final class ResultModels {
       studentId: json['studentId'] as String,
       rollNumber: json['rollNumber'] as String,
       name: [json['firstName'] as String, json['lastName'] as String?].nonNulls.join(' '),
+      photoFileId: json['photoFileId'] as String?,
       totalObtained: (json['totalObtained'] as num).toDouble(),
       totalMax: (json['totalMax'] as num).toDouble(),
       marks: [for (final mark in jsonList(json['marks'])) _mark(mark)],

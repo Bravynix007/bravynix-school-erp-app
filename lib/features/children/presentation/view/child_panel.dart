@@ -1,6 +1,8 @@
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/switcher_card.dart';
+import 'package:bravynix_school_erp/core/widgets/user_avatar.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -33,6 +35,8 @@ class ChildPanel extends StatelessWidget {
               idOf: (child) => child.studentId,
               titleOf: (child) => child.fullName,
               subtitleOf: detail,
+              leadingOf: (child) =>
+                  UserAvatar(name: child.fullName, photoFileId: child.photoFileId, size: AvatarSize.large),
               detail: state.selected.classSection.isEmpty ? l10n.childNoClass : detail(state.selected),
               hint: l10n.childSwitchHint,
               sheetTitle: l10n.childSwitchTitle,

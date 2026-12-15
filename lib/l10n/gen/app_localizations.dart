@@ -2617,12 +2617,6 @@ abstract class AppLocalizations {
   /// **'This sheet was cancelled. Its marks can no longer be changed.'**
   String get marksCancelledNote;
 
-  /// No description provided for @marksStudent.
-  ///
-  /// In en, this message translates to:
-  /// **'{roll}. {name}'**
-  String marksStudent(String roll, String name);
-
   /// No description provided for @marksFieldLabel.
   ///
   /// In en, this message translates to:
@@ -7153,12 +7147,6 @@ abstract class AppLocalizations {
   /// **'LV'**
   String get attendanceMarkLeaveShort;
 
-  /// No description provided for @attendanceStudentMark.
-  ///
-  /// In en, this message translates to:
-  /// **'{name}, roll {roll}'**
-  String attendanceStudentMark(String name, String roll);
-
   /// No description provided for @attendanceSubmit.
   ///
   /// In en, this message translates to:
@@ -8424,12 +8412,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load more'**
   String get feesLoadMore;
-
-  /// No description provided for @feesRoll.
-  ///
-  /// In en, this message translates to:
-  /// **'Roll {number}'**
-  String feesRoll(String number);
 
   /// No description provided for @feesAdmissionId.
   ///

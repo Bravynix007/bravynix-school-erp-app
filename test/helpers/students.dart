@@ -16,6 +16,7 @@ const asha = StudentSummary(
   admissionNo: 'A-2026-014',
   firstName: 'Asha',
   lastName: 'Rao',
+  photoFileId: 'f1',
   placement: StudentPlacement(
     academicYearId: 'y1',
     classId: 'c1',
@@ -73,7 +74,7 @@ Map<String, Object?> studentRow({
   'admissionNo': admissionNo,
   'firstName': firstName,
   'lastName': lastName,
-  'photoFileId': null,
+  'photoFileId': id == 'p1' ? 'f1' : null,
   'placement': {
     'enrolmentId': 'n1',
     'academicYearId': 'y1',

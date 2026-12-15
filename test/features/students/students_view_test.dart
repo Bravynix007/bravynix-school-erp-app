@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
+import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/students.dart';
 
@@ -75,6 +76,12 @@ void main() {
     expect(find.text('Bala'), findsOneWidget);
     expect(find.text('Roll 2'), findsOneWidget);
     expect(find.text('Blocked'), findsOneWidget);
+  });
+
+  testWidgets('draws each student with her photo, or her initial when she has none', (tester) async {
+    await pump(tester, const _Loaded([ashaEntry, balaEntry]));
+    expect(avatarOf('Asha Rao', photoFileId: 'f1'), findsOneWidget);
+    expect(avatarOf('Bala'), findsOneWidget);
   });
 
   group('filters', () {
@@ -356,11 +363,13 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(
-          theme: AppTheme.light(),
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       );
       return opened;
@@ -429,11 +438,13 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(
-          theme: AppTheme.light(),
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       );
       return opened;
@@ -506,11 +517,13 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(
-          theme: AppTheme.light(),
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       );
       return opened;
@@ -612,11 +625,13 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(
-          theme: AppTheme.light(),
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       );
       return opened;
@@ -740,11 +755,13 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(
-          theme: AppTheme.light(),
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       );
       return opened;

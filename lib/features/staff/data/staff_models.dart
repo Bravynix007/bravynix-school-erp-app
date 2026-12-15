@@ -15,6 +15,7 @@ abstract final class StaffModels {
       lastName: json['lastName'] as String?,
       employeeCode: json['employeeCode'] as String?,
       designationId: json['designationId'] as String?,
+      photoFileId: json['photoFileId'] as String?,
       classCategoryId: json['classCategoryId'] as String,
       mobile: Phone.fromJson(json['mobile']),
       isBlocked: json['isBlocked'] as bool,

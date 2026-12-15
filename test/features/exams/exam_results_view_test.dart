@@ -21,6 +21,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/exams.dart';
 import '../../helpers/mocks.dart';
+import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/results.dart';
 
@@ -62,14 +63,16 @@ void main() {
       await pump(tester, readyPreview);
       expect(find.text('1 of 2 students passed'), findsOneWidget);
       expect(find.text('Class average: 62.9%'), findsOneWidget);
-      expect(find.text('1. Asha Rao'), findsOneWidget);
+      expect(find.text('Asha Rao'), findsOneWidget);
       expect(find.text('Marks: 580/620, Percentage: 93.55%'), findsOneWidget);
       expect(find.text('Grade A1'), findsOneWidget);
       expect(find.text('Marks: 200/620, Percentage: 32.26%'), findsOneWidget);
       expect(find.text('Failed'), findsOneWidget);
       expect(find.text('Passed'), findsOneWidget);
       // A student with no mark has no result.
-      expect(find.text('10. Meera'), findsOneWidget);
+      expect(find.text('Meera'), findsOneWidget);
+      expect(avatarOf('Asha Rao', photoFileId: 'f1'), findsOneWidget);
+      expect(avatarOf('Meera'), findsOneWidget);
       expect(find.text('No marks yet'), findsOneWidget);
       expect(find.byKey(const Key('results.published')), findsNothing);
       expect(find.byKey(const Key('results.blocker.SHEETS_NOT_LOCKED')), findsNothing);
@@ -133,7 +136,7 @@ void main() {
       expect(find.text('This exam or section could not be found. It may have been removed.'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
-      expect(find.text('1. Asha Rao'), findsOneWidget);
+      expect(find.text('Asha Rao'), findsOneWidget);
     });
 
     testWidgets('say a role that may not read them has no access', (tester) async {
@@ -308,7 +311,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('resultsSection.option.sec1')));
       await tester.pumpAndSettle();
       expect(find.text('Section: Class 1 · Section A'), findsOneWidget);
-      expect(find.text('1. Asha Rao'), findsOneWidget);
+      expect(find.text('Asha Rao'), findsOneWidget);
       verify(() => repository.results('e1', 'sec1')).called(1);
       await tester.tap(find.text('Section: Class 1 · Section A'));
       await tester.pumpAndSettle();
@@ -356,11 +359,13 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(
-          theme: AppTheme.light(),
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -400,7 +405,7 @@ void main() {
 
     testWidgets('is not offered when every paper is Locked, the marks being final', (tester) async {
       await pumpRouted(tester, sectionResult);
-      expect(find.text('1. Asha Rao'), findsOneWidget);
+      expect(find.text('Asha Rao'), findsOneWidget);
       expect(find.byKey(const ValueKey('results.edit.s1')), findsNothing);
     });
   });

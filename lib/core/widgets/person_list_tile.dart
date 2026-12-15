@@ -2,18 +2,19 @@ import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
+import 'package:bravynix_school_erp/core/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 
-/// A row for a student, teacher or parent: avatar, name, one line of detail,
+/// A row for a student, teacher or parent: avatar (the photo of [photoFileId], or the first letter of the name), name, one line of detail,
 /// and an optional widget on the right (a status chip, an amount). At large
 /// text the right-hand widget moves under the name, so the name keeps its
 /// width. The row reads as one item: name, detail, then the trailing widget.
 class PersonListTile extends StatelessWidget {
-  const new({required this.name, this.subtitle, this.image, this.trailing, this.onTap, super.key});
+  const new({required this.name, this.subtitle, this.photoFileId, this.trailing, this.onTap, super.key});
 
   final String name;
   final String? subtitle;
-  final ImageProvider? image;
+  final String? photoFileId;
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -22,8 +23,7 @@ class PersonListTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final stacked = scale >= 1.3;
-    // At the largest text sizes the name and detail need the whole row more than the picture does.
-    final showAvatar = scale < 2;
+    final showAvatar = avatarFitsBesideText(context);
     return Semantics(
       button: onTap != null,
       child: RingInkWell(
@@ -37,7 +37,7 @@ class PersonListTile extends StatelessWidget {
                 children: [
                   if (showAvatar) ...[
                     ExcludeSemantics(
-                      child: AppAvatar(name: name, image: image),
+                      child: UserAvatar(name: name, photoFileId: photoFileId),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                   ],

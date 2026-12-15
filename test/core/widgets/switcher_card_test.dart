@@ -7,12 +7,18 @@ import '../../helpers/pump_app.dart';
 void main() {
   const options = ['a', 'b', 'c'];
 
-  Widget card({List<String> shown = options, String selected = 'b', ValueChanged<String>? onSelected}) => Scaffold(
+  Widget card({
+    List<String> shown = options,
+    String selected = 'b',
+    ValueChanged<String>? onSelected,
+    Widget Function(String option)? leadingOf,
+  }) => Scaffold(
     body: SwitcherCard<String>(
       options: shown,
       selected: selected,
       idOf: (option) => option,
       titleOf: (option) => 'Option $option',
+      leadingOf: leadingOf,
       hint: 'Change',
       sheetTitle: 'Pick one',
       optionKeyPrefix: 'switch.option',
@@ -51,5 +57,34 @@ void main() {
     await tester.pumpApp(card(shown: const ['b']));
     expect(find.text('Option b'), findsOneWidget);
     expect(find.text('Change'), findsNothing);
+  });
+
+  group('a picture before the name', () {
+    Widget picture(String option) => Icon(Icons.school, key: ValueKey('picture.$option'));
+
+    testWidgets('shows the one of the selected option, and none of the others', (tester) async {
+      await tester.pumpApp(card(leadingOf: picture));
+      expect(find.byKey(const ValueKey('picture.b')), findsOneWidget);
+      expect(find.byKey(const ValueKey('picture.a')), findsNothing);
+      expect(find.text('Option b'), findsOneWidget);
+    });
+
+    testWidgets('is not read out, as the name beside it says all there is to say', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(
+        card(
+          leadingOf: (option) => Semantics(label: 'Picture of $option', child: picture(option)),
+        ),
+      );
+      expect(find.bySemanticsLabel('Picture of b'), findsNothing);
+      expect(find.byKey(const ValueKey('picture.b')), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('is left out at the largest text size, which leaves the room to the words', (tester) async {
+      await tester.pumpAppScaled(card(leadingOf: picture), textScale: 2);
+      expect(find.byKey(const ValueKey('picture.b')), findsNothing);
+      expect(find.text('Option b'), findsOneWidget);
+    });
   });
 }

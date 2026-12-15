@@ -11,6 +11,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/marks_sheets.dart';
 import '../../helpers/mocks.dart';
+import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 
 /// A paper's marks screen (EXM-11 to EXM-13), on a real bloc over a fake repository.
@@ -54,8 +55,10 @@ void main() {
       expect(find.text('Mathematics, Term 1'), findsOneWidget);
       expect(find.text('Maximum 100, passing 35'), findsOneWidget);
       expect(find.descendant(of: find.byKey(const Key('marks.status')), matching: find.text('Draft')), findsOneWidget);
-      expect(find.text('1. Asha Rao'), findsOneWidget);
-      expect(find.text('10. Meera'), findsOneWidget);
+      expect(find.text('Asha Rao'), findsOneWidget);
+      expect(find.text('Meera'), findsOneWidget);
+      expect(avatarOf('Asha Rao', photoFileId: 'f1'), findsOneWidget);
+      expect(avatarOf('Meera'), findsOneWidget);
       expect(typedIn(tester, 'n1'), '40');
       expect(typedIn(tester, 'n3'), '87.5');
       expect(typedIn(tester, 'n2'), '');
@@ -97,7 +100,7 @@ void main() {
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('marks.empty')), findsNothing);
-      expect(find.text('1. Asha Rao'), findsOneWidget);
+      expect(find.text('Asha Rao'), findsOneWidget);
     });
 
     testWidgets("does not show a sheet to a teacher who is not the paper's", (tester) async {

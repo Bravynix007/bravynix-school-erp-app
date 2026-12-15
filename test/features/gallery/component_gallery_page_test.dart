@@ -4,6 +4,8 @@ import 'package:bravynix_school_erp/features/gallery/presentation/component_gall
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/pump_app.dart';
+
 /// The gallery has a loading button whose spinner never stops, so
 /// pumpAndSettle would never return.
 Future<void> _settle(WidgetTester tester) async {
@@ -18,11 +20,13 @@ Future<void> _pump(WidgetTester tester, {double textScale = 1}) async {
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      home: MediaQuery(
-        data: MediaQueryData(size: const Size(360, 740), textScaler: TextScaler.linear(textScale)),
-        child: const ComponentGalleryPage(),
+    noPhotos(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: MediaQuery(
+          data: MediaQueryData(size: const Size(360, 740), textScaler: TextScaler.linear(textScale)),
+          child: const ComponentGalleryPage(),
+        ),
       ),
     ),
   );
@@ -141,11 +145,13 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          home: MediaQuery(
-            data: MediaQueryData(size: const Size(320, 640), textScaler: TextScaler.linear(scale)),
-            child: const ComponentGalleryPage(),
+        noPhotos(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: MediaQuery(
+              data: MediaQueryData(size: const Size(320, 640), textScaler: TextScaler.linear(scale)),
+              child: const ComponentGalleryPage(),
+            ),
           ),
         ),
       );

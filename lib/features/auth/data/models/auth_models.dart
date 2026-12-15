@@ -47,6 +47,7 @@ abstract final class AuthModels {
               studentId: child['studentId'] as String,
               firstName: child['firstName'] as String,
               lastName: child['lastName'] as String?,
+              photoFileId: child['photoFileId'] as String?,
               institutionName: child['institutionName'] as String? ?? '',
               className: child['className'] as String?,
               sectionName: child['sectionName'] as String?,

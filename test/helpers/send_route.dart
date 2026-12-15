@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'pump_app.dart';
+
 /// Pumps [home] on a router that has the Send Notification location, and answers the `extra` each opening of it carried.
 Future<List<Object?>> pumpWithSendRoute(WidgetTester tester, {required Widget home}) async {
   final opened = <Object?>[];
@@ -26,11 +28,13 @@ Future<List<Object?>> pumpWithSendRoute(WidgetTester tester, {required Widget ho
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    MaterialApp.router(
-      theme: AppTheme.light(),
-      routerConfig: router,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+    noPhotos(
+      MaterialApp.router(
+        theme: AppTheme.light(),
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
     ),
   );
   return opened;

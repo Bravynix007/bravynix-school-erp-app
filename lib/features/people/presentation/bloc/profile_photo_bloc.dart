@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
-import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
+import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/features/files/presentation/bloc/file_upload_bloc.dart' show FileUploadBloc;
 import 'package:equatable/equatable.dart';
 
@@ -58,16 +58,16 @@ final class ProfilePhotoRefused<T> extends ProfilePhotoState<T> {
 }
 
 /// The photo on the profile of one record of type [T] (API design 15.2): a student (purpose 3) or a staff member
-/// (purpose 4). It fetches a link to the photo the record holds and, where [save] is given, sets or takes it off; the
+/// (purpose 4). It asks [PhotoLinks] for the address of the photo the record holds and, where [save] is given, sets or takes it off; the
 /// file itself is uploaded by a [FileUploadBloc] beside it. A photo the caller may not open (FIL-03 is 404) shows as
 /// none, so the profile falls back to the initials.
 class ProfilePhotoBloc<T> extends Bloc<ProfilePhotoEvent, ProfilePhotoState<T>> {
-  new(this._files, T record, {required this.photoOf, this.save, this.read}) : super(ProfilePhotoIdle(record, null)) {
+  new(this._links, T record, {required this.photoOf, this.save, this.read}) : super(ProfilePhotoIdle(record, null)) {
     on<ProfilePhotoRequested>(_onRequested);
     on<ProfilePhotoSaved>(_onSaved);
   }
 
-  final FilesRepository _files;
+  final PhotoLinks _links;
 
   /// The ID of the file the record holds as its photo.
   final String? Function(T record) photoOf;
@@ -82,14 +82,9 @@ class ProfilePhotoBloc<T> extends Bloc<ProfilePhotoEvent, ProfilePhotoState<T>> 
 
   bool get canChange => save != null;
 
-  Future<Uri?> _linkOf(T record) async {
+  Future<Uri?> _linkOf(T record) {
     final fileId = photoOf(record);
-    if (fileId == null) return null;
-    try {
-      return await _files.downloadLink(fileId);
-    } on ApiFailure {
-      return null;
-    }
+    return fileId == null ? Future.value() : _links.linkOf(fileId);
   }
 
   Future<void> _onRequested(ProfilePhotoRequested event, Emitter<ProfilePhotoState<T>> emit) async {

@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/optional_date_field.dart';
+import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -164,16 +165,15 @@ class _FormState extends State<_Form> {
                   InlineMessage.error(banner, key: const Key('studentMove.error')),
                   const SizedBox(height: AppSpacing.sm),
                 ],
-                Text(summary.fullName, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  [
+                PersonListTile(
+                  key: const Key('studentMove.now'),
+                  name: summary.fullName,
+                  photoFileId: summary.photoFileId,
+                  subtitle: [
                     ?widget.entry.placeName,
                     l10n.studentsRoll(placement.rollNumber),
                     l10n.studentMoveSince(Formatters.schoolDate(placement.startDate)),
                   ].join(' · '),
-                  key: const Key('studentMove.now'),
-                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppCard(

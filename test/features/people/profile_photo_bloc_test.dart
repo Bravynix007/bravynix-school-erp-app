@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/features/files/data/cached_photo_links.dart';
 import 'package:bravynix_school_erp/features/people/presentation/bloc/profile_photo_bloc.dart';
 import 'package:bravynix_school_erp/features/staff/data/staff_models.dart';
 import 'package:bravynix_school_erp/features/staff/domain/staff_member.dart';
@@ -29,7 +30,7 @@ void main() {
   /// The bloc as a staff profile makes it; [save] and [read] are left out for a profile that only looks.
   ProfilePhotoBloc<StaffMember> build(StaffMember member, {bool canChange = true, bool canRead = false}) =>
       ProfilePhotoBloc<StaffMember>(
-        files,
+        CachedPhotoLinks(files),
         member,
         photoOf: (member) => member.photoFileId,
         save: canChange ? (member, fileId) => staff.setPhoto(member.id, fileId) : null,

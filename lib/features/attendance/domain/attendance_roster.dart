@@ -18,6 +18,7 @@ class RosterStudent extends Equatable {
     required this.firstName,
     required this.mark,
     this.lastName,
+    this.photoFileId,
   });
 
   /// What a register names a student by (ATT-02).
@@ -27,10 +28,13 @@ class RosterStudent extends Equatable {
   final String? lastName;
   final AttendanceMark mark;
 
+  /// The photo, shown by `UserAvatar`; null when there is none.
+  final String? photoFileId;
+
   String get fullName => [firstName, ?lastName].join(' ');
 
   @override
-  List<Object?> get props => [enrolmentId, rollNumber, firstName, lastName, mark];
+  List<Object?> get props => [enrolmentId, rollNumber, firstName, lastName, mark, photoFileId];
 }
 
 /// The register already taken for the day: who took it, and when. Its [version] is what a correction sends back.

@@ -69,7 +69,7 @@ void main() {
         rosterJson(
           canMark: false,
           students: [
-            studentJson(),
+            studentJson(photoFileId: 'f1'),
             studentJson(enrolment: 'e2', student: 's2', roll: '2', firstName: 'Bea', lastName: null, status: 2),
           ],
           session: {
@@ -90,6 +90,7 @@ void main() {
       expect(roll.students.map((student) => student.mark), [AttendanceMark.present, AttendanceMark.absent]);
       expect(roll.students.last.fullName, 'Bea');
       expect(roll.students.first.fullName, 'Asha Rao');
+      expect(roll.students.map((student) => student.photoFileId), ['f1', null]);
     });
 
     test('read a holiday, and a day with no register', () {

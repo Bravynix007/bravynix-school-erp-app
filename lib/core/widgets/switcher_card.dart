@@ -1,3 +1,5 @@
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_bottom_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/selection_tile.dart';
@@ -17,6 +19,7 @@ class SwitcherCard<T> extends StatelessWidget {
     required this.optionKeyPrefix,
     required this.onSelected,
     this.subtitleOf,
+    this.leadingOf,
     this.detail,
     super.key,
   });
@@ -28,6 +31,10 @@ class SwitcherCard<T> extends StatelessWidget {
 
   /// A second line for an option in the sheet (an Institution's code, a child's class).
   final String? Function(T option)? subtitleOf;
+
+  /// A picture before the name on the card: a child's photo, an Institution's logo. Left out at the largest text sizes,
+  /// as a person's row leaves out their avatar.
+  final Widget Function(T option)? leadingOf;
 
   /// Under the name on the card: what to know about the selected option at a glance.
   final String? detail;
@@ -46,16 +53,26 @@ class SwitcherCard<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final canSwitch = options.length > 1;
+    final leading = avatarFitsBesideText(context) ? leadingOf?.call(selected) : null;
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(titleOf(selected), style: theme.textTheme.titleMedium),
+        if (detail != null && detail!.isNotEmpty) Text(detail!, style: theme.textTheme.bodySmall),
+        if (canSwitch) Text(hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
+      ],
+    );
     return AppCard(
       onTap: canSwitch ? () => _choose(context) : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(titleOf(selected), style: theme.textTheme.titleMedium),
-          if (detail != null && detail!.isNotEmpty) Text(detail!, style: theme.textTheme.bodySmall),
-          if (canSwitch) Text(hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
-        ],
-      ),
+      child: leading == null
+          ? texts
+          : Row(
+              children: [
+                ExcludeSemantics(child: leading),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: texts),
+              ],
+            ),
     );
   }
 

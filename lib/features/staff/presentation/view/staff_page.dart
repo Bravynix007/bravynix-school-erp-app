@@ -127,6 +127,7 @@ class _StaffCard extends StatelessWidget {
         children: [
           PersonListTile(
             name: summary.fullName,
+            photoFileId: summary.photoFileId,
             subtitle: detail,
             trailing: summary.isBlocked ? StatusChip(label: l10n.staffBlocked, tone: StatusTone.error) : null,
             onTap: locked ? null : () => _openProfile(context),

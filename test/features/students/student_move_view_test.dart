@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
+import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 
 class _MockMoveBloc extends MockBloc<StudentMoveEvent, StudentMoveState> implements StudentMoveBloc;
@@ -24,6 +25,7 @@ const _asha = StudentSummary(
   institutionId: 'i1',
   firstName: 'Asha',
   lastName: 'Rao',
+  photoFileId: 'f1',
   placement: StudentPlacement(
     academicYearId: 'y1',
     classId: 'k1',
@@ -102,6 +104,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Asha Rao'), findsOneWidget);
+    expect(avatarOf('Asha Rao', photoFileId: 'f1'), findsOneWidget);
     expect(find.text('Class 1 · Section A · Roll 14 · since 01-06-2026'), findsOneWidget);
     expect(tester.widget<TextField>(field('studentMove.rollNumber')).controller!.text, '14');
     expect(find.text('Class 1 · Section A'), findsWidgets);
@@ -439,11 +442,13 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(
-          theme: AppTheme.light(),
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       );
       await tester.tap(find.text('open'));

@@ -13,6 +13,7 @@ import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/reason_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
@@ -381,7 +382,11 @@ class _StudentCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${student.rollNumber}. ${student.name}', style: text.titleSmall),
+          PersonListTile(
+            name: student.name,
+            photoFileId: student.photoFileId,
+            subtitle: l10n.studentsRoll(student.rollNumber),
+          ),
           const SizedBox(height: AppSpacing.xxs),
           if (percentage == null)
             Text(l10n.resultsNoMarks, style: text.bodyMedium)

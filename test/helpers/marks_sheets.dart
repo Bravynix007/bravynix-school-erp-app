@@ -1,6 +1,6 @@
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 
-const asha = RosterStudent(enrolmentId: 'n1', rollNumber: '1', name: 'Asha Rao');
+const asha = RosterStudent(enrolmentId: 'n1', rollNumber: '1', name: 'Asha Rao', photoFileId: 'f1');
 const ravi = RosterStudent(enrolmentId: 'n2', rollNumber: '2', name: 'Ravi Menon');
 const meera = RosterStudent(enrolmentId: 'n3', rollNumber: '10', name: 'Meera');
 
@@ -62,6 +62,7 @@ Map<String, Object?> sheetJson({
         'rollNumber': student.rollNumber,
         'firstName': student.name.split(' ').first,
         'lastName': student.name.contains(' ') ? student.name.split(' ').last : null,
+        'photoFileId': student.photoFileId,
       },
   ],
   'lines':

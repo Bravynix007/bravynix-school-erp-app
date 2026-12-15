@@ -17,6 +17,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
 import '../../helpers/fees.dart';
+import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/students.dart';
 
@@ -130,6 +131,13 @@ void main() {
       expect(find.descendant(of: asha, matching: find.text('Partially paid')), findsOneWidget);
       expect(find.descendant(of: asha, matching: find.text('Paid ₹20,000.00')), findsOneWidget);
       expect(find.descendant(of: asha, matching: find.text('Pending ₹18,000.00')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: asha,
+          matching: avatarOf('Asha Rao', photoFileId: 'f1'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a student no structure bills as having none', (tester) async {
@@ -139,6 +147,7 @@ void main() {
       expect(find.descendant(of: bala, matching: find.text('Section A · Roll 8')), findsOneWidget);
       expect(find.descendant(of: bala, matching: find.text('No fees structure')), findsOneWidget);
       expect(find.descendant(of: bala, matching: find.textContaining('Paid')), findsNothing);
+      expect(find.descendant(of: bala, matching: avatarOf('Bala')), findsOneWidget);
     });
 
     testWidgets('the three payment statuses', (tester) async {
@@ -384,11 +393,13 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp.router(
-          theme: AppTheme.light(),
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       );
       return opened;

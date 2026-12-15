@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
+import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
@@ -22,7 +23,6 @@ import 'package:bravynix_school_erp/features/classroom/presentation/bloc/classro
 import 'package:bravynix_school_erp/features/classroom/presentation/view/classroom_error_text.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_results_tile.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/student_fees_tile.dart';
-import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/people/presentation/bloc/profile_photo_bloc.dart';
 import 'package:bravynix_school_erp/features/people/presentation/view/personal_rows.dart';
 import 'package:bravynix_school_erp/features/people/presentation/view/profile_photo_section.dart';
@@ -97,8 +97,8 @@ class ClassroomStudentView extends StatelessWidget {
           ),
           // The teacher sees the photo and does not change it (STU-04 is the Admin's).
           ClassroomStudentLoaded(:final entry) => BlocProvider(
-            create: (_) => ProfilePhotoBloc<ClassroomStudent>(
-              getIt<FilesRepository>(),
+            create: (context) => ProfilePhotoBloc<ClassroomStudent>(
+              context.read<PhotoLinks>(),
               entry.student,
               photoOf: (student) => student.photoFileId,
             )..add(const ProfilePhotoRequested()),

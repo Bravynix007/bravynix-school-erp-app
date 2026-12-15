@@ -34,6 +34,7 @@ class StaffSummary extends Equatable {
     this.lastName,
     this.employeeCode,
     this.designationId,
+    this.photoFileId,
   });
 
   final String id;
@@ -44,13 +45,26 @@ class StaffSummary extends Equatable {
   final String classCategoryId;
   final Phone mobile;
 
+  /// The photo, shown by `UserAvatar`; null when there is none.
+  final String? photoFileId;
+
   /// The "Blocked" badge (STF-06).
   final bool isBlocked;
 
   String get fullName => [firstName, ?lastName].join(' ');
 
   @override
-  List<Object?> get props => [id, firstName, lastName, employeeCode, designationId, classCategoryId, mobile, isBlocked];
+  List<Object?> get props => [
+    id,
+    firstName,
+    lastName,
+    employeeCode,
+    designationId,
+    photoFileId,
+    classCategoryId,
+    mobile,
+    isBlocked,
+  ];
 }
 
 /// A row of the list with the names its IDs stand for.

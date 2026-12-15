@@ -60,6 +60,7 @@ abstract final class FeeModels {
       admissionNo: json['admissionNo'] as String?,
       rollNumber: json['rollNumber'] as String,
       sectionName: json['sectionName'] as String?,
+      photoFileId: json['photoFileId'] as String?,
       account: account == null
           ? null
           : FeeAccountBrief(

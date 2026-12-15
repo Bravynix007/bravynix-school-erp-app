@@ -1,6 +1,7 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/documents/domain/documents_repository.dart';
+import 'package:bravynix_school_erp/features/files/data/cached_photo_links.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
@@ -60,6 +61,7 @@ void main() {
       const StaffOwnProfilePage(staffMemberId: 'f1'),
       textScale: textScale,
       size: const Size(320, 2800),
+      photoLinks: CachedPhotoLinks(files),
     );
     await tester.pumpAndSettle();
   }
