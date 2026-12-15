@@ -154,7 +154,7 @@ Future<void> configureDependencies(
     ..registerLazySingleton<DiaryRepository>(() => DiaryRepositoryImpl(api: getIt()))
     ..registerLazySingleton<TimetableRepository>(() => TimetableRepositoryImpl(api: getIt()))
     ..registerLazySingleton<AiChatRepository>(() => AiChatRepositoryImpl(api: getIt()))
-    ..registerLazySingleton<SpeechRecognizer>(DeviceSpeechRecognizer.new)
+    ..registerLazySingleton<SpeechRecognizer>(() => DeviceSpeechRecognizer(() => language.value))
     ..registerLazySingleton<SpeechSynthesizer>(DeviceSpeechSynthesizer.new)
     ..registerLazySingleton<SpeakerChoiceStore>(PreferencesSpeakerChoiceStore.new)
     ..registerLazySingleton<ClassesRepository>(() => ClassesRepositoryImpl(api: getIt()))

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bravynix_school_erp/core/voice/speech_language.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -51,13 +52,15 @@ VoiceInputProblem voiceProblemOf(String errorMessage) => switch (errorMessage) {
   _ => VoiceInputProblem.unavailable,
 };
 
-/// The recogniser of the phone, through the `speech_to_text` plugin. Indian English is used when the phone has it.
+/// The recogniser of the phone, through the `speech_to_text` plugin. It listens in the language the person chose for the
+/// app when the recogniser has it, and in Indian English otherwise (PRD 7.15).
 class DeviceSpeechRecognizer implements SpeechRecognizer {
-  new([SpeechToText? speech]) : _speech = speech ?? SpeechToText();
-
-  static const _indianEnglish = 'en_IN';
+  new(this._appLanguage, [SpeechToText? speech]) : _speech = speech ?? SpeechToText();
 
   final SpeechToText _speech;
+
+  /// The language code of the app, read each time the mic is turned on: it follows what the person chose (ME-02).
+  final String Function() _appLanguage;
   StreamController<SpeechHeard>? _controller;
   bool _heard = false;
 
@@ -83,10 +86,10 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
       }
       final locales = await _speech.locales();
       if (_stopAsked) return _end(controller);
-      final indian = locales.any((locale) => locale.localeId == _indianEnglish);
+      final locale = speechLocaleFor(language: _appLanguage(), available: locales.map((l) => l.localeId));
       await _speech.listen(
         onResult: _onResult,
-        listenOptions: SpeechListenOptions(cancelOnError: true, localeId: indian ? _indianEnglish : null),
+        listenOptions: SpeechListenOptions(cancelOnError: true, localeId: locale),
       );
       // Stop came while the phone was starting to listen: it is listening now, so it is stopped now.
       if (_stopAsked) await _speech.stop();
