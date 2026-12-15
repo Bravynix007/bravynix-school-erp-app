@@ -325,6 +325,25 @@ void main() {
       expect(find.text('typed first'), findsOneWidget);
     });
 
+    testWidgets('a second listening keeps what was typed after the words of the first were sent', (tester) async {
+      when(() => repository.ask('s1', 'First words')).thenAnswer((_) => Stream.value(aiDone(question: 'First words')));
+      await pumpChat(tester);
+      await tester.tap(find.byKey(const Key('aiChat.mic')));
+      await tester.pump();
+      recognizer.say('First words', isFinal: true);
+      await tester.pump();
+      await recognizer.finish();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'typed after');
+      await tester.tap(find.byKey(const Key('aiChat.mic')));
+      await tester.pump();
+      // The words of the first listening go away as the second begins: that must not clear the box.
+      expect(find.text('typed after'), findsOneWidget);
+    });
+
     testWidgets('the mic can still be switched off after the questions have closed', (tester) async {
       final stream = StreamController<AiStreamEvent>();
       addTearDown(stream.close);
@@ -476,6 +495,43 @@ void main() {
       expect(find.text('Thanks. BravyNix will look at this answer.'), findsOneWidget);
       expect(find.text('Reported'), findsOneWidget);
       expect(find.text('Report'), findsNothing);
+    });
+
+    testWidgets('an answer that was reported still reads Reported after the next question and its answer', (
+      tester,
+    ) async {
+      withChat();
+      stubReport();
+      when(
+        () => repository.ask('s1', 'Next'),
+      ).thenAnswer(
+        (_) => Stream.value(
+          AiDone(
+            question: aiMessage('m3', AiSender.user, 'Next'),
+            answer: aiMessage('m4', AiSender.assistant, 'Sure.'),
+            suggestions: const [],
+            remainingToday: 18,
+          ),
+        ),
+      );
+      await pumpChat(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Wrong answer'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('aiReport.send')));
+      await tester.pumpAndSettle();
+      expect(find.text('Reported'), findsOneWidget);
+      // The thanks goes away by itself; it would cover the send button.
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Next');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+      // The new answer can be reported; the one before it still says Reported.
+      expect(find.text('Reported'), findsOneWidget);
+      expect(find.text('Report'), findsOneWidget);
     });
 
     testWidgets('Other marks the comment as required for a screen reader, and the other reasons do not', (
