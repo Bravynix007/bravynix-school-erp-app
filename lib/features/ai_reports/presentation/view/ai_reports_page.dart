@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_chip_group.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
@@ -19,7 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// The AI reports of the schools of an Owner or an Admin (PRD 7.15, AI-05): the answers parents reported, newest first,
+/// The AI reports of the schools of an Owner or an Admin (PRD 7.15, AI-05): the answers that students or parents reported, newest first,
 /// narrowed by status. Each opens to what BravyNix did about it; the chat itself is only BravyNix's to read.
 class AiReportsPage extends StatelessWidget {
   const new({super.key});
@@ -38,24 +39,30 @@ class AiReportsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.aiReportsTitle)),
-      body: BlocBuilder<AiReportsBloc, AiReportsState>(
-        builder: (context, state) => ListView(
-          padding: const EdgeInsets.all(AppSpacing.screenMargin),
-          children: [
-            Text(l10n.aiReportsIntro, style: Theme.of(context).textTheme.bodyMedium),
-            const SizedBox(height: AppSpacing.sm),
-            ChoiceChipGroup<AiReportStatus?>(
-              key: const Key('aiReports.status'),
-              options: const [null, ...AiReportStatus.values],
-              labelOf: (status) => status == null ? l10n.aiReportsStatusAll : aiReportStatusText(l10n, status),
-              selected: state.status,
-              onSelected: (status) => context.read<AiReportsBloc>().add(AiReportsRequested(status: status)),
+      body: Column(
+        children: [
+          AppTopBar(title: l10n.aiReportsTitle, onBack: () => context.pop(), backTooltip: l10n.back),
+          Expanded(
+            child: BlocBuilder<AiReportsBloc, AiReportsState>(
+              builder: (context, state) => ListView(
+                padding: const EdgeInsets.all(AppSpacing.screenMargin),
+                children: [
+                  Text(l10n.aiReportsIntro, style: Theme.of(context).textTheme.bodyMedium),
+                  const SizedBox(height: AppSpacing.sm),
+                  ChoiceChipGroup<AiReportStatus?>(
+                    key: const Key('aiReports.status'),
+                    options: const [null, ...AiReportStatus.values],
+                    labelOf: (status) => status == null ? l10n.aiReportsStatusAll : aiReportStatusText(l10n, status),
+                    selected: state.status,
+                    onSelected: (status) => context.read<AiReportsBloc>().add(AiReportsRequested(status: status)),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  ..._content(context, l10n, state),
+                ],
+              ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            ..._content(context, l10n, state),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

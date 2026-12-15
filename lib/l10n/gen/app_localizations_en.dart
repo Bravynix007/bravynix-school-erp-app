@@ -6140,13 +6140,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiReportsIntro =>
-      'Answers of the AI assistant that parents reported. You see why and what BravyNix did, never the chat.';
+      'Answers of the AI assistant that students or parents reported. You see why and what BravyNix did, never the chat.';
 
   @override
   String get aiReportsEmptyTitle => 'No AI reports';
 
   @override
-  String get aiReportsEmptyMessage => 'No parent has reported an answer.';
+  String get aiReportsEmptyMessage => 'No student or parent has reported an answer.';
 
   @override
   String get aiReportsEmptyFiltered => 'No report has this status.';
@@ -6173,7 +6173,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiReportReportedOnLabel => 'Reported on';
 
   @override
-  String get aiReportParentComment => 'Parent\'s comment';
+  String get aiReportsCommentLabel => 'Comment from the student or parent';
 
   @override
   String get aiReportAnswerTitle => 'The reported answer';

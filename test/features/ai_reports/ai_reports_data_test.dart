@@ -85,6 +85,13 @@ void main() {
       expect(page.nextCursor, isNull);
     });
 
+    test('has no cursor when the API says there is no more, whatever cursor came with it', () async {
+      final (:repository, adapter: _) = build(
+        () => okReply([aiReportJson()], meta: {'limit': 20, 'nextCursor': 'stale', 'hasMore': false}),
+      );
+      expect((await repository.reports()).nextCursor, isNull);
+    });
+
     test('reads one report by its ID, encoded', () async {
       final (:repository, :adapter) = build(() => okReply(aiReportJson(id: 'a/b')));
       final report = await repository.report('a/b');

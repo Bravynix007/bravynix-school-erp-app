@@ -1,12 +1,16 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
 import 'package:bravynix_school_erp/features/ai_reports/domain/ai_report.dart';
 import 'package:bravynix_school_erp/features/ai_reports/domain/ai_reports_repository.dart';
 import 'package:bravynix_school_erp/features/ai_reports/presentation/view/ai_report_page.dart';
 import 'package:bravynix_school_erp/features/ai_reports/presentation/view/ai_reports_page.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/ai_reports.dart';
@@ -70,7 +74,7 @@ void main() {
     testWidgets('says so when there is none, and when none has the status', (tester) async {
       listAnswers([]);
       await pump(tester);
-      expect(find.text('No parent has reported an answer.'), findsOneWidget);
+      expect(find.text('No student or parent has reported an answer.'), findsOneWidget);
       await tester.tap(find.descendant(of: find.byKey(const Key('aiReports.status')), matching: find.text('Resolved')));
       await tester.pumpAndSettle();
       expect(find.text('No report has this status.'), findsOneWidget);
@@ -135,6 +139,41 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('aiReports.moreFailed')), findsOneWidget);
       expect(find.byKey(const Key('aiReports.card.r1')), findsOneWidget);
+      // The button now offers the same page again.
+      expect(
+        find.descendant(of: find.byKey(const Key('aiReports.more')), matching: find.text('Try again')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a tap on a report opens it', (tester) async {
+      listAnswers([aiReport(id: 'rep/1')]);
+      final router = GoRouter(
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const AiReportsPage()),
+          GoRoute(
+            path: AppRoutes.aiReportPattern,
+            builder: (_, state) => Text('opened ${state.pathParameters['id']}'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      tester.view
+        ..physicalSize = const Size(320, 1400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('aiReports.card.rep/1')));
+      await tester.pumpAndSettle();
+      expect(find.text('opened rep/1'), findsOneWidget);
     });
 
     testWidgets('large text on a narrow phone: nothing is cut', (tester) async {
@@ -154,20 +193,23 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('a new report shows why, what the parent wrote and the answer, and that BravyNix has not looked', (
-      tester,
-    ) async {
-      when(() => repository.report('r1')).thenAnswer(
-        (_) async => aiReport(reason: AiReportReason.other, comment: 'It told my child something wrong'),
-      );
-      await pump(tester);
-      expect(find.text('Green Valley School'), findsOneWidget);
-      expect(find.text('Other'), findsOneWidget);
-      expect(find.text('14-12-2026'), findsOneWidget);
-      expect(find.byKey(const Key('aiReport.comment')), findsOneWidget);
-      expect(find.text('Paris is in Germany.'), findsOneWidget);
-      expect(find.text('BravyNix has not looked at this report yet.'), findsOneWidget);
-    });
+    testWidgets(
+      'a new report shows why, what the student or parent wrote and the answer, and that BravyNix has not looked',
+      (
+        tester,
+      ) async {
+        when(() => repository.report('r1')).thenAnswer(
+          (_) async => aiReport(reason: AiReportReason.other, comment: 'It told my child something wrong'),
+        );
+        await pump(tester);
+        expect(find.text('Green Valley School'), findsOneWidget);
+        expect(find.text('Other'), findsOneWidget);
+        expect(find.text('14-12-2026'), findsOneWidget);
+        expect(find.byKey(const Key('aiReport.comment')), findsOneWidget);
+        expect(find.text('Paris is in Germany.'), findsOneWidget);
+        expect(find.text('BravyNix has not looked at this report yet.'), findsOneWidget);
+      },
+    );
 
     testWidgets('a report in review says BravyNix is looking at it', (tester) async {
       when(() => repository.report('r1')).thenAnswer((_) async => aiReport(status: AiReportStatus.inReview));

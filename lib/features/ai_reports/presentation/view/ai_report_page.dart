@@ -19,7 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// One AI report of the person's schools (AI-06): why it was reported, what the parent wrote, the answer, and what
+/// One AI report of the person's schools (AI-06): why it was reported, what the student or parent wrote, the answer, and what
 /// BravyNix did. View only, and with no copy of the chat.
 class AiReportPage extends StatelessWidget {
   const new({required this.id, super.key});
@@ -108,7 +108,7 @@ class _Report extends StatelessWidget {
         ),
         if (report.comment case final comment?) ...[
           const SizedBox(height: AppSpacing.md),
-          SectionHeader(title: l10n.aiReportParentComment),
+          SectionHeader(title: l10n.aiReportsCommentLabel),
           const SizedBox(height: AppSpacing.xs),
           AppCard(child: Text(comment, key: const Key('aiReport.comment'))),
         ],
