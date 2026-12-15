@@ -22,7 +22,7 @@ void main() {
   group('the recogniser of the phone', () {
     late _MockSpeechToText speech;
     late DeviceSpeechRecognizer recognizer;
-    late String phoneLocale;
+    late String appLanguage;
     late SpeechErrorListener onError;
     late SpeechStatusListener onStatus;
     late SpeechResultListener onResult;
@@ -33,8 +33,8 @@ void main() {
 
     setUp(() {
       speech = _MockSpeechToText();
-      phoneLocale = 'en-US';
-      recognizer = DeviceSpeechRecognizer(speech, () => phoneLocale);
+      appLanguage = 'en';
+      recognizer = DeviceSpeechRecognizer(() => appLanguage, speech);
       locales = [LocaleName('en_US', 'English'), LocaleName('en_IN', 'English (India)')];
       options = null;
       listens = 0;
@@ -117,17 +117,24 @@ void main() {
       await second.cancel();
     });
 
-    test('listens in the language of the phone when the recogniser has it', () async {
-      phoneLocale = 'hi-IN';
-      locales = [LocaleName('en_IN', 'English'), LocaleName('hi_IN', 'Hindi')];
+    test('listens in the language the person chose in the app when the recogniser has it', () async {
+      appLanguage = 'hi';
+      locales = [LocaleName('en_IN', 'English'), LocaleName('hi_IN', 'Hindi'), LocaleName('ta_IN', 'Tamil')];
       final heard = recognizer.listen().listen((_) {});
       await settle();
       expect(options?.localeId, 'hi_IN');
       await heard.cancel();
+
+      // The person changes the language of the app (ME-02): the next time the mic is on, it follows.
+      appLanguage = 'ta';
+      final next = recognizer.listen().listen((_) {});
+      await settle();
+      expect(options?.localeId, 'ta_IN');
+      await next.cancel();
     });
 
-    test('listens in Indian English when the recogniser does not have the language of the phone', () async {
-      phoneLocale = 'or-IN';
+    test('listens in Indian English when the recogniser does not have the chosen language', () async {
+      appLanguage = 'or';
       final heard = recognizer.listen().listen((_) {});
       await settle();
       expect(options?.localeId, 'en_IN');

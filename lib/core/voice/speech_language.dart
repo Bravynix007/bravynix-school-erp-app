@@ -30,12 +30,13 @@ String? _localeOfRune(int rune) {
 }
 
 /// The language the phone's recogniser is asked to listen in. A phone cannot tell which language a person is about to
-/// speak, so it is the language of the phone when the recogniser has it, and Indian English otherwise (also for a phone in
-/// English, which is how a student in India usually speaks to it). Null leaves the choice to the recogniser.
-String? speechLocaleFor({required String phoneLocale, required Iterable<String> available}) {
+/// speak, so it is the language the person chose for the app (a code such as `hi`, or a tag such as `hi-IN`) when the
+/// recogniser has it, and Indian English otherwise (also for English, which is how a student in India usually speaks to
+/// it). Null leaves the choice to the recogniser.
+String? speechLocaleFor({required String language, required Iterable<String> available}) {
   String normal(String id) => id.replaceAll('_', '-').toLowerCase();
-  final phone = normal(phoneLocale);
-  final language = phone.split('-').first;
+  final chosen = normal(language);
+  final code = chosen.split('-').first;
   final ids = available.toList();
   String? find(bool Function(String normalId) test) {
     for (final id in ids) {
@@ -44,10 +45,10 @@ String? speechLocaleFor({required String phoneLocale, required Iterable<String> 
     return null;
   }
 
-  if (language != 'en') {
-    final exact = find((id) => id == phone);
+  if (code != 'en') {
+    final exact = find((id) => id == chosen);
     if (exact != null) return exact;
-    final sameLanguage = find((id) => id.split('-').first == language);
+    final sameLanguage = find((id) => id.split('-').first == code);
     if (sameLanguage != null) return sameLanguage;
   }
   return find((id) => id == 'en-in');

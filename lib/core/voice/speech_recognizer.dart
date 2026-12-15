@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:bravynix_school_erp/core/voice/speech_language.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
@@ -53,15 +52,15 @@ VoiceInputProblem voiceProblemOf(String errorMessage) => switch (errorMessage) {
   _ => VoiceInputProblem.unavailable,
 };
 
-/// The recogniser of the phone, through the `speech_to_text` plugin. It listens in the language of the phone when it has
-/// it, and in Indian English otherwise (PRD 7.15).
+/// The recogniser of the phone, through the `speech_to_text` plugin. It listens in the language the person chose for the
+/// app when the recogniser has it, and in Indian English otherwise (PRD 7.15).
 class DeviceSpeechRecognizer implements SpeechRecognizer {
-  new([SpeechToText? speech, String Function()? phoneLocale])
-    : _speech = speech ?? SpeechToText(),
-      _phoneLocale = phoneLocale ?? (() => PlatformDispatcher.instance.locale.toLanguageTag());
+  new(this._appLanguage, [SpeechToText? speech]) : _speech = speech ?? SpeechToText();
 
   final SpeechToText _speech;
-  final String Function() _phoneLocale;
+
+  /// The language code of the app, read each time the mic is turned on: it follows what the person chose (ME-02).
+  final String Function() _appLanguage;
   StreamController<SpeechHeard>? _controller;
   bool _heard = false;
 
@@ -87,7 +86,7 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
       }
       final locales = await _speech.locales();
       if (_stopAsked) return _end(controller);
-      final locale = speechLocaleFor(phoneLocale: _phoneLocale(), available: locales.map((l) => l.localeId));
+      final locale = speechLocaleFor(language: _appLanguage(), available: locales.map((l) => l.localeId));
       await _speech.listen(
         onResult: _onResult,
         listenOptions: SpeechListenOptions(cancelOnError: true, localeId: locale),

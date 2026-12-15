@@ -33,27 +33,33 @@ void main() {
   group('the language the mic listens in', () {
     const available = ['en_US', 'en_IN', 'hi_IN', 'ta_IN', 'bn_BD'];
 
-    test('is the language of the phone, in its own region when the recogniser has it', () {
-      expect(speechLocaleFor(phoneLocale: 'hi-IN', available: available), 'hi_IN');
-      expect(speechLocaleFor(phoneLocale: 'ta_IN', available: available), 'ta_IN');
+    test('is the language the person chose, in its own region when the recogniser has it', () {
+      expect(speechLocaleFor(language: 'hi-IN', available: available), 'hi_IN');
+      expect(speechLocaleFor(language: 'ta_IN', available: available), 'ta_IN');
     });
 
-    test('is another region of the language of the phone when its own is missing', () {
-      expect(speechLocaleFor(phoneLocale: 'bn-IN', available: available), 'bn_BD');
+    test('is found from the bare language code the app keeps', () {
+      expect(speechLocaleFor(language: 'hi', available: available), 'hi_IN');
+      expect(speechLocaleFor(language: 'ta', available: available), 'ta_IN');
+      expect(speechLocaleFor(language: 'en', available: available), 'en_IN');
     });
 
-    test('is Indian English for a phone in English, whatever its region', () {
-      expect(speechLocaleFor(phoneLocale: 'en-US', available: available), 'en_IN');
-      expect(speechLocaleFor(phoneLocale: 'en-GB', available: available), 'en_IN');
+    test('is another region of the chosen language when its own is missing', () {
+      expect(speechLocaleFor(language: 'bn-IN', available: available), 'bn_BD');
     });
 
-    test('is Indian English when the recogniser has not the language of the phone', () {
-      expect(speechLocaleFor(phoneLocale: 'or-IN', available: available), 'en_IN');
+    test('is Indian English for English, whatever its region', () {
+      expect(speechLocaleFor(language: 'en-US', available: available), 'en_IN');
+      expect(speechLocaleFor(language: 'en-GB', available: available), 'en_IN');
+    });
+
+    test('is Indian English when the recogniser has not the chosen language', () {
+      expect(speechLocaleFor(language: 'or-IN', available: available), 'en_IN');
     });
 
     test('is left to the recogniser when it has neither', () {
-      expect(speechLocaleFor(phoneLocale: 'or-IN', available: const ['en_US', 'de_DE']), isNull);
-      expect(speechLocaleFor(phoneLocale: 'hi-IN', available: const []), isNull);
+      expect(speechLocaleFor(language: 'or-IN', available: const ['en_US', 'de_DE']), isNull);
+      expect(speechLocaleFor(language: 'hi-IN', available: const []), isNull);
     });
   });
 }
