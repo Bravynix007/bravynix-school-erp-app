@@ -9,6 +9,7 @@ import 'package:bravynix_school_erp/core/widgets/app_dialog.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/reason_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
@@ -241,9 +242,10 @@ class _MarksFormState extends State<_MarksForm> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    l10n.marksStudent(student.rollNumber, student.name),
-                    style: Theme.of(context).textTheme.titleSmall,
+                  PersonListTile(
+                    name: student.name,
+                    photoFileId: student.photoFileId,
+                    subtitle: l10n.studentsRoll(student.rollNumber),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   MarksInput(

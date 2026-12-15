@@ -21,6 +21,7 @@ abstract final class MarksSheetModels {
       enrolmentId: json['studentEnrolmentId'] as String,
       rollNumber: json['rollNumber'] as String,
       name: [json['firstName'] as String, json['lastName'] as String?].nonNulls.join(' '),
+      photoFileId: json['photoFileId'] as String?,
     );
   }
 

@@ -19,6 +19,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/academic_years.dart';
 import '../../helpers/clipped_text.dart';
+import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 
 class _MockPromotionBloc extends MockBloc<PromotionEvent, PromotionState> implements PromotionBloc;
@@ -28,6 +29,7 @@ const _asha = StudentSummary(
   institutionId: 'i1',
   firstName: 'Asha',
   lastName: 'Rao',
+  photoFileId: 'f1',
   placement: StudentPlacement(
     academicYearId: 'y1',
     classId: 'k1',
@@ -147,6 +149,7 @@ void main() {
       await pump(tester, _one, entry: _entry);
       expect(find.text('Promote student'), findsOneWidget);
       expect(find.text('Asha Rao'), findsOneWidget);
+      expect(avatarOf('Asha Rao', photoFileId: 'f1'), findsOneWidget);
       expect(find.text('Class 1 · Section A · Roll 14'), findsOneWidget);
       expect(find.byKey(const Key('promotion.sourceClass')), findsNothing);
       expect(find.byKey(const Key('promotion.keepRollNumbers')), findsNothing);

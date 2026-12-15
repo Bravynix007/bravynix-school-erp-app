@@ -63,12 +63,16 @@ class LinkedChild extends Equatable {
     this.lastName,
     this.className,
     this.sectionName,
+    this.photoFileId,
   });
 
   final String studentId;
   final String firstName;
   final String? lastName;
   final String institutionName;
+
+  /// The photo, shown by `UserAvatar`; null when there is none.
+  final String? photoFileId;
 
   /// The current placement; both are null while the child has none.
   final String? className;
@@ -91,6 +95,7 @@ class LinkedChild extends Equatable {
     studentId,
     firstName,
     lastName,
+    photoFileId,
     institutionName,
     className,
     sectionName,

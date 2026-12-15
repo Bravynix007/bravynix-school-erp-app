@@ -34,6 +34,7 @@ abstract final class AttendanceModels {
       rollNumber: json['rollNumber'] as String,
       firstName: json['firstName'] as String,
       lastName: json['lastName'] as String?,
+      photoFileId: json['photoFileId'] as String?,
       // A status the app does not know would be shown as a wrong mark; refuse the answer rather than show it.
       mark: AttendanceMarkCode.fromCode(code) ?? (throw FormatException('Unknown attendance status $code')),
     );

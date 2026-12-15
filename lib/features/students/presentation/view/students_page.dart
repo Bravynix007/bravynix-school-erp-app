@@ -326,6 +326,7 @@ class _StudentCard extends StatelessWidget {
         children: [
           PersonListTile(
             name: summary.fullName,
+            photoFileId: summary.photoFileId,
             subtitle: detail,
             trailing: summary.isBlocked ? StatusChip(label: l10n.studentsBlocked, tone: StatusTone.error) : null,
             onTap: locked ? null : () => unawaited(_openProfile(context, summary.id)),

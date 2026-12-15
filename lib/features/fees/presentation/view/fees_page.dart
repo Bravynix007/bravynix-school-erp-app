@@ -419,7 +419,7 @@ class _StudentCard extends StatelessWidget {
     final account = student.account;
     final detail = [
       ?student.sectionName,
-      l10n.feesRoll(student.rollNumber),
+      l10n.studentsRoll(student.rollNumber),
       if (student.admissionNo case final id?) l10n.feesAdmissionId(id),
     ].join(' · ');
     return Padding(
@@ -431,6 +431,7 @@ class _StudentCard extends StatelessWidget {
           children: [
             PersonListTile(
               name: student.fullName,
+              photoFileId: student.photoFileId,
               subtitle: detail,
               trailing: account == null ? null : FeePaymentChip(account.paymentStatus),
             ),

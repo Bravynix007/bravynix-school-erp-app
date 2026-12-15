@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/app/router/push_screens.dart';
 import 'package:bravynix_school_erp/core/l10n/app_language.dart';
 import 'package:bravynix_school_erp/core/network/api_events.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/storage/accent_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/child_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
@@ -39,15 +40,19 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => SessionBloc(getIt<AuthRepository>())..add(const SessionStarted())),
-        // Above the router, so every screen a parent opens reads the same child.
-        BlocProvider(create: (_) => ActiveChildBloc(getIt<ChildChoiceStore>())),
-        // Above the router too: the accent colour is the theme of every screen, signed in or not.
-        BlocProvider(create: (_) => AccentBloc(getIt<AccentChoiceStore>())..add(const AccentStarted())),
-      ],
-      child: const AppView(),
+    return RepositoryProvider<PhotoLinks>.value(
+      // Above every screen: each avatar and logo asks it for the address of its picture.
+      value: getIt<PhotoLinks>(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => SessionBloc(getIt<AuthRepository>())..add(const SessionStarted())),
+          // Above the router, so every screen a parent opens reads the same child.
+          BlocProvider(create: (_) => ActiveChildBloc(getIt<ChildChoiceStore>())),
+          // Above the router too: the accent colour is the theme of every screen, signed in or not.
+          BlocProvider(create: (_) => AccentBloc(getIt<AccentChoiceStore>())..add(const AccentStarted())),
+        ],
+        child: const AppView(),
+      ),
     );
   }
 }
@@ -137,6 +142,11 @@ class _AppViewState extends State<AppView> {
           // Only with a role at work: before one is chosen every route leads back to the role chooser.
           listenWhen: (previous, current) => current.activeRole != null,
           listener: (context, state) => _openPending(),
+        ),
+        BlocListener<SessionBloc, SessionState>(
+          // Which pictures a person may open depends on the role at work: signing out or changing role starts afresh.
+          listenWhen: (previous, current) => previous.activeRole != current.activeRole,
+          listener: (context, state) => context.read<PhotoLinks>().clear(),
         ),
         BlocListener<SessionBloc, SessionState>(
           listenWhen: childrenChanged,

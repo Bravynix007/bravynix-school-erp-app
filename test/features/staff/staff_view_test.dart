@@ -17,6 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
+import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/staff.dart';
 
@@ -65,6 +66,12 @@ void main() {
     expect(find.text('Blocked'), findsOneWidget);
   });
 
+  testWidgets('draws each staff member with their photo, or their initial when they have none', (tester) async {
+    await pump(tester, const _Loaded([kavyaEntry, raviEntry]));
+    expect(avatarOf('Kavya Nair', photoFileId: 'p1'), findsOneWidget);
+    expect(avatarOf('Ravi'), findsOneWidget);
+  });
+
   testWidgets('opens the profile of the one tapped', (tester) async {
     when(() => bloc.state).thenReturn(const _Loaded([kavyaEntry, raviEntry]));
     final opened = <String>[];
@@ -87,11 +94,13 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        routerConfig: router,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+      noPhotos(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
       ),
     );
     await tester.tap(find.text('Ravi'));
@@ -130,11 +139,13 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(
-          theme: AppTheme.light(),
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       );
       return opened;
@@ -192,11 +203,13 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: AppTheme.light(),
-        routerConfig: router,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+      noPhotos(
+        MaterialApp.router(
+          theme: AppTheme.light(),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
       ),
     );
     await tester.tap(find.text('Kavya Nair'));

@@ -124,16 +124,18 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MultiBlocProvider(
-          providers: [
-            BlocProvider<SessionBloc>.value(value: session),
-            BlocProvider<ActiveChildBloc>.value(value: child),
-          ],
-          child: MaterialApp.router(
-            theme: AppTheme.light(),
-            routerConfig: router,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<SessionBloc>.value(value: session),
+              BlocProvider<ActiveChildBloc>.value(value: child),
+            ],
+            child: MaterialApp.router(
+              theme: AppTheme.light(),
+              routerConfig: router,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+            ),
           ),
         ),
       );
@@ -159,16 +161,18 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MultiBlocProvider(
-          providers: [
-            BlocProvider<SessionBloc>.value(value: session),
-            BlocProvider<ActiveChildBloc>.value(value: child),
-          ],
-          child: MaterialApp.router(
-            theme: AppTheme.light(),
-            routerConfig: router,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<SessionBloc>.value(value: session),
+              BlocProvider<ActiveChildBloc>.value(value: child),
+            ],
+            child: MaterialApp.router(
+              theme: AppTheme.light(),
+              routerConfig: router,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+            ),
           ),
         ),
       );
@@ -257,16 +261,18 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MultiBlocProvider(
-          providers: [
-            BlocProvider<SessionBloc>.value(value: session),
-            BlocProvider<ActiveChildBloc>.value(value: child),
-          ],
-          child: MaterialApp.router(
-            theme: AppTheme.light(),
-            routerConfig: router,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+        noPhotos(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<SessionBloc>.value(value: session),
+              BlocProvider<ActiveChildBloc>.value(value: child),
+            ],
+            child: MaterialApp.router(
+              theme: AppTheme.light(),
+              routerConfig: router,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+            ),
           ),
         ),
       );

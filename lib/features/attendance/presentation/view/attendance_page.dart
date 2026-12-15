@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/attendance_status_selector.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
@@ -326,7 +327,6 @@ class _StudentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     return AppCard(
       key: ValueKey('attendance.student.${student.enrolmentId}'),
       child: Column(
@@ -334,7 +334,11 @@ class _StudentCard extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(l10n.attendanceStudentMark(student.fullName, student.rollNumber), style: text.titleMedium),
+            child: PersonListTile(
+              name: student.fullName,
+              photoFileId: student.photoFileId,
+              subtitle: l10n.studentsRoll(student.rollNumber),
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           if (editable)

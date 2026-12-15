@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/device/screen_protection.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
+import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
@@ -339,8 +340,8 @@ String staffProfileTabLabel(AppLocalizations l10n, StaffProfileTab tab) => switc
 /// it. Provided above the tabs, so an upload goes on while another tab is open.
 List<BlocProvider> staffPhotoProviders(StaffMember member) => [
   BlocProvider<ProfilePhotoBloc<StaffMember>>(
-    create: (_) => ProfilePhotoBloc<StaffMember>(
-      getIt<FilesRepository>(),
+    create: (context) => ProfilePhotoBloc<StaffMember>(
+      context.read<PhotoLinks>(),
       member,
       photoOf: (member) => member.photoFileId,
       save: (member, fileId) => getIt<StaffRepository>().setPhoto(member.id, fileId),

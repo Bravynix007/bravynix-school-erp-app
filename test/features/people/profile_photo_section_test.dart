@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/photo_viewer.dart';
+import 'package:bravynix_school_erp/features/files/data/cached_photo_links.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_purpose.dart';
 import 'package:bravynix_school_erp/features/files/presentation/bloc/file_upload_bloc.dart';
@@ -47,7 +48,7 @@ void main() {
   /// The section as a profile places it: [canChange] gives it the upload and the words for a change.
   Future<void> pump(WidgetTester tester, StaffMember member, {bool canChange = true, double textScale = 1}) async {
     final photos = ProfilePhotoBloc<StaffMember>(
-      files,
+      CachedPhotoLinks(files),
       member,
       photoOf: (member) => member.photoFileId,
       save: canChange ? (member, fileId) => staff.setPhoto(member.id, fileId) : null,
@@ -92,7 +93,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, withoutPhoto, canChange: false);
-    expect(find.text('KN'), findsOneWidget);
+    expect(find.text('K'), findsOneWidget);
     expect(find.byKey(const Key('profilePhoto.choose')), findsNothing);
     expect(find.byKey(const Key('profilePhoto.avatar')), findsNothing);
     verifyNever(() => files.downloadLink(any()));
@@ -155,7 +156,7 @@ void main() {
       await settlePicture(tester);
       verify(() => staff.setPhoto('f1', null)).called(1);
       expect(changed, [withoutPhoto]);
-      expect(find.text('KN'), findsOneWidget);
+      expect(find.text('K'), findsOneWidget);
       expect(find.text('Add photo'), findsOneWidget);
     });
   });
@@ -206,7 +207,7 @@ void main() {
       expect(find.text('This photo could not be used. Choose another one.'), findsOneWidget);
       // The record has no photo, so the avatar is back to the initials: the refused picture is not left shown.
       expect(avatarShown(tester).image, isNull);
-      expect(find.text('KN'), findsOneWidget);
+      expect(find.text('K'), findsOneWidget);
       expect(find.text('Add photo'), findsOneWidget);
     });
   });

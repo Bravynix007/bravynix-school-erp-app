@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/core/l10n/app_language.dart';
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_events.dart';
 import 'package:bravynix_school_erp/core/network/dio_factory.dart';
+import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/storage/accent_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/child_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
@@ -59,6 +60,7 @@ import 'package:bravynix_school_erp/features/exams/domain/marks_sheets_repositor
 import 'package:bravynix_school_erp/features/exams/domain/results_repository.dart';
 import 'package:bravynix_school_erp/features/fees/data/fees_repository_impl.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
+import 'package:bravynix_school_erp/features/files/data/cached_photo_links.dart';
 import 'package:bravynix_school_erp/features/files/data/device_file_picking.dart';
 import 'package:bravynix_school_erp/features/files/data/files_repository_impl.dart';
 import 'package:bravynix_school_erp/features/files/data/object_uploader.dart';
@@ -174,6 +176,7 @@ Future<void> configureDependencies(
         uploader: ObjectUploader(ObjectUploader.createDio(adapter: httpAdapter)),
       ),
     )
+    ..registerLazySingleton<PhotoLinks>(() => CachedPhotoLinks(getIt()))
     ..registerLazySingleton<FilePicking>(DeviceFilePicking.new)
     ..registerLazySingleton<FileOpening>(UrlFileOpening.new)
     ..registerLazySingleton<DocumentsRepository>(() => DocumentsRepositoryImpl(api: getIt()))

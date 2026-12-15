@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
+import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
@@ -132,8 +133,8 @@ class StudentProfileView extends StatelessWidget {
               ),
               // The photo of a deactivated student is not changed (STU-04 is 404).
               BlocProvider(
-                create: (_) => ProfilePhotoBloc<StudentRecord>(
-                  getIt<FilesRepository>(),
+                create: (context) => ProfilePhotoBloc<StudentRecord>(
+                  context.read<PhotoLinks>(),
                   profile.record,
                   photoOf: (record) => record.photoFileId,
                   save: profile.record.isActive

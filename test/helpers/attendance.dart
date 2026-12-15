@@ -9,6 +9,7 @@ const asha = RosterStudent(
   rollNumber: '1',
   firstName: 'Asha',
   lastName: 'Rao',
+  photoFileId: 'f1',
   mark: AttendanceMark.present,
 );
 const bea = RosterStudent(
@@ -88,6 +89,7 @@ Map<String, Object?> studentJson({
   String roll = '1',
   String firstName = 'Asha',
   String? lastName = 'Rao',
+  String? photoFileId,
   int status = 1,
 }) => {
   'studentId': student,
@@ -95,7 +97,7 @@ Map<String, Object?> studentJson({
   'rollNumber': roll,
   'firstName': firstName,
   'lastName': lastName,
-  'photoFileId': null,
+  'photoFileId': photoFileId,
   'attendanceStatus': status,
 };
 

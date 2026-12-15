@@ -1421,11 +1421,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marksCancelledNote => 'This sheet was cancelled. Its marks can no longer be changed.';
 
   @override
-  String marksStudent(String roll, String name) {
-    return '$roll. $name';
-  }
-
-  @override
   String get marksFieldLabel => 'Marks';
 
   @override
@@ -4049,11 +4044,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceMarkLeaveShort => 'LV';
 
   @override
-  String attendanceStudentMark(String name, String roll) {
-    return '$name, roll $roll';
-  }
-
-  @override
   String get attendanceSubmit => 'Confirm & Submit Attendance';
 
   @override
@@ -4751,11 +4741,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feesLoadMore => 'Load more';
-
-  @override
-  String feesRoll(String number) {
-    return 'Roll $number';
-  }
 
   @override
   String feesAdmissionId(String id) {

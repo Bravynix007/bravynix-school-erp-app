@@ -33,6 +33,7 @@ void main() {
             'studentId': '0192f4c2-5f60-7172-8d83-5e6f708192a3',
             'firstName': 'Diya',
             'lastName': 'Shetty',
+            'photoFileId': 'f1',
             'institutionName': 'Green Valley School',
             'className': '7th',
             'sectionName': 'A',
@@ -62,6 +63,7 @@ void main() {
     expect(session.contexts.first.societyName, 'Sunrise Education Trust');
     final child = session.contexts.last.children.single;
     expect(child.fullName, 'Diya Shetty');
+    expect(child.photoFileId, 'f1');
     expect(child.classSection, '7th - A');
     expect(child.feesOnly, isFalse);
     expect(session.activeContext, isNull);
@@ -97,6 +99,7 @@ void main() {
     );
     expect(unplaced.classSection, isEmpty);
     expect(unplaced.fullName, 'Diya');
+    expect(unplaced.photoFileId, isNull);
     expect(noSection.classSection, '7th');
   });
 

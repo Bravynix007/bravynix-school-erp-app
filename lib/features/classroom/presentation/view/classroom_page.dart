@@ -98,6 +98,7 @@ class _StudentCard extends StatelessWidget {
       key: ValueKey('classroom.${student.id}'),
       child: PersonListTile(
         name: student.fullName,
+        photoFileId: student.photoFileId,
         subtitle: [?entry.placeName, l10n.studentsRoll(student.placement.rollNumber)].join(' · '),
         onTap: () => context.push(AppRoutes.classroomStudent(student.id)),
       ),

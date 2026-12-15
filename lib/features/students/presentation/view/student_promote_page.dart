@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/core/widgets/app_switch_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
@@ -172,12 +173,11 @@ class _FormState extends State<_Form> {
                   const SizedBox(height: AppSpacing.sm),
                 ],
                 if (entry != null) ...[
-                  Text(entry.summary.fullName, style: text.titleMedium),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    [?entry.placeName, l10n.studentsRoll(entry.summary.placement.rollNumber)].join(' · '),
+                  PersonListTile(
                     key: const Key('promotion.now'),
-                    style: text.bodyMedium,
+                    name: entry.summary.fullName,
+                    photoFileId: entry.summary.photoFileId,
+                    subtitle: [?entry.placeName, l10n.studentsRoll(entry.summary.placement.rollNumber)].join(' · '),
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ] else ...[

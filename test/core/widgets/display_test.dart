@@ -10,12 +10,14 @@ import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
+import 'package:bravynix_school_erp/core/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/clipped_text.dart';
 import '../../helpers/contrast.dart';
+import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -73,18 +75,24 @@ void main() {
   });
 
   group('AppAvatar', () {
-    test('initials: two words give two letters, one word gives one, blank gives ?', () {
-      expect(AppAvatar.initialsOf('Asha Rao'), 'AR');
-      expect(AppAvatar.initialsOf('  vikram  kumar shah '), 'VS');
-      expect(AppAvatar.initialsOf('Meera'), 'M');
-      expect(AppAvatar.initialsOf('   '), '?');
+    test('the initial is the first letter of the name, however long; blank gives ?', () {
+      expect(AppAvatar.initialOf('Asha Rao'), 'A');
+      expect(AppAvatar.initialOf('  vikram  kumar shah '), 'V');
+      expect(AppAvatar.initialOf('Meera'), 'M');
+      expect(AppAvatar.initialOf('   '), '?');
+      expect(AppAvatar.initialOf(''), '?');
+      expect(AppAvatar.initialOf('Raghavendra Venkata Subramaniam Iyer-Krishnamurthy'), 'R');
+      // A letter with a mark, and an Indian script, are one character each, not cut in two.
+      expect(AppAvatar.initialOf('éla'), 'É');
+      expect(AppAvatar.initialOf('कविता'), 'क');
+      expect(AppAvatar.initialOf('👩‍🏫 Teacher'), '👩‍🏫');
     });
 
     testWidgets('speaks the name once, not the initials', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpApp(const Scaffold(body: AppAvatar(name: 'Asha Rao')));
       expect(find.bySemanticsLabel('Asha Rao'), findsOneWidget);
-      expect(find.bySemanticsLabel('AR'), findsNothing);
+      expect(find.bySemanticsLabel('A'), findsNothing);
       handle.dispose();
     });
 
@@ -152,6 +160,34 @@ void main() {
       await tester.tap(find.text('Asha Rao'));
       expect(taps, 1);
       expect(tester.getSize(find.byType(PersonListTile)).height, greaterThanOrEqualTo(56));
+    });
+
+    testWidgets('PersonListTile draws the photo of the file it is given, or the initial when it has none', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        const Scaffold(
+          body: Column(
+            children: [
+              PersonListTile(name: 'Asha Rao', photoFileId: 'f1'),
+              PersonListTile(name: 'Bala'),
+            ],
+          ),
+        ),
+      );
+      expect(avatarOf('Asha Rao', photoFileId: 'f1'), findsOneWidget);
+      expect(avatarOf('Bala'), findsOneWidget);
+    });
+
+    testWidgets('PersonListTile leaves the avatar out at 200% text, where the name needs the width', (tester) async {
+      await tester.pumpAppScaled(
+        const Scaffold(
+          body: PersonListTile(name: 'Asha Rao', photoFileId: 'f1'),
+        ),
+        textScale: 2,
+      );
+      expect(find.byType(UserAvatar), findsNothing);
+      expect(find.text('Asha Rao'), findsOneWidget);
     });
 
     testWidgets('MenuListTile destructive is red and has no chevron', (tester) async {

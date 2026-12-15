@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:bravynix_school_erp/core/widgets/user_avatar.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
 import 'package:bravynix_school_erp/features/children/presentation/view/child_panel.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
+import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 
 class _MockActiveChildBloc extends MockBloc<ActiveChildEvent, ActiveChildState> implements ActiveChildBloc;
@@ -17,6 +19,7 @@ void main() {
     studentId: 's1',
     firstName: 'Diya',
     lastName: 'Shetty',
+    photoFileId: 'f1',
     institutionName: 'Green Valley School',
     className: '7th',
     sectionName: 'A',
@@ -55,6 +58,12 @@ void main() {
     expect(find.text('Diya Shetty'), findsOneWidget);
     expect(find.text('7th - A, Green Valley School'), findsOneWidget);
     expect(find.text('Change child'), findsNothing);
+    expect(avatarOf('Diya Shetty', photoFileId: 'f1'), findsOneWidget);
+  });
+
+  testWidgets('a child with no photo shows their initial', (tester) async {
+    await pump(tester, const ActiveChildReady(children: [arun], selected: arun));
+    expect(avatarOf('Arun'), findsOneWidget);
   });
 
   testWidgets('several children: the switcher asks for the one picked', (tester) async {
@@ -106,6 +115,7 @@ void main() {
     await pump(tester, const ActiveChildReady(children: [long, meera], selected: long), textScale: 2);
     expect(tester.takeException(), isNull);
     expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+    expect(find.byType(UserAvatar), findsNothing);
     await tester.tap(find.byKey(const Key('child.switcher')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

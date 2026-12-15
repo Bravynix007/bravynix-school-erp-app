@@ -46,14 +46,17 @@ class SheetPaper extends Equatable {
 
 /// A student on the paper's roll, by the enrolment the marks are kept against.
 class RosterStudent extends Equatable {
-  const new({required this.enrolmentId, required this.rollNumber, required this.name});
+  const new({required this.enrolmentId, required this.rollNumber, required this.name, this.photoFileId});
 
   final String enrolmentId;
   final String rollNumber;
   final String name;
 
+  /// The photo, shown by `UserAvatar`; null when there is none.
+  final String? photoFileId;
+
   @override
-  List<Object?> get props => [enrolmentId, rollNumber, name];
+  List<Object?> get props => [enrolmentId, rollNumber, name, photoFileId];
 }
 
 /// One student's mark: Absent with no marks, or marks.

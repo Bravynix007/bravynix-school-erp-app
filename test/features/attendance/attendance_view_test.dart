@@ -18,6 +18,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/attendance.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/mocks.dart';
+import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 
 ApiFailure refusal(String code, {int status = 409}) =>
@@ -139,7 +140,7 @@ void main() {
         ),
       ).thenAnswer((_) async => submitted);
       await pump(tester);
-      expect(find.text('Asha Rao, roll 1'), findsOneWidget);
+      expect(find.text('Asha Rao'), findsOneWidget);
       expect(find.text('Present: 3 / 3'), findsOneWidget);
 
       await mark(tester, 'e2', 'Absent');
@@ -161,6 +162,12 @@ void main() {
       expect(sent.map((c) => c.enrolmentId), ['e2']);
       expect(find.text('Attendance submitted for 3 students'), findsOneWidget);
       verify(() => repository.roster('sec1', '2026-11-17')).called(greaterThan(0));
+    });
+
+    testWidgets('draws each student with their photo, or their initial when they have none', (tester) async {
+      await pump(tester);
+      expect(avatarOf('Asha Rao', photoFileId: 'f1'), findsOneWidget);
+      expect(avatarOf('Bea'), findsOneWidget);
     });
 
     testWidgets('says a refusal above the buttons, in the app words', (tester) async {

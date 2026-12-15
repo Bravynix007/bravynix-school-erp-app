@@ -189,6 +189,7 @@ class FeeStudentRow extends Equatable {
     required this.rollNumber,
     this.sectionName,
     this.admissionNo,
+    this.photoFileId,
     this.account,
   });
 
@@ -198,10 +199,22 @@ class FeeStudentRow extends Equatable {
   final String? admissionNo;
   final String rollNumber;
   final String? sectionName;
+
+  /// The photo, shown by `UserAvatar`; null when there is none.
+  final String? photoFileId;
   final FeeAccountBrief? account;
 
   String get fullName => [firstName, ?lastName].join(' ');
 
   @override
-  List<Object?> get props => [studentId, firstName, lastName, admissionNo, rollNumber, sectionName, account];
+  List<Object?> get props => [
+    studentId,
+    firstName,
+    lastName,
+    admissionNo,
+    rollNumber,
+    sectionName,
+    photoFileId,
+    account,
+  ];
 }

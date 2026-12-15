@@ -35,6 +35,7 @@ class ResultStudent extends Equatable {
     required this.name,
     required this.totalObtained,
     required this.totalMax,
+    this.photoFileId,
     this.marks = const [],
     this.percentage,
     this.gradeName,
@@ -44,6 +45,9 @@ class ResultStudent extends Equatable {
   final String studentId;
   final String rollNumber;
   final String name;
+
+  /// The photo, shown by `UserAvatar`; null when there is none.
+  final String? photoFileId;
   final double totalObtained;
   final double totalMax;
 
@@ -58,6 +62,7 @@ class ResultStudent extends Equatable {
     studentId,
     rollNumber,
     name,
+    photoFileId,
     totalObtained,
     totalMax,
     marks,

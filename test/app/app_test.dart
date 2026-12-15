@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/app/app.dart';
 import 'package:bravynix_school_erp/app/config/app_config.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/device/app_device.dart';
+import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
@@ -25,6 +26,7 @@ import '../helpers/fake_http.dart';
 import '../helpers/institutions.dart';
 import '../helpers/marks_sheets.dart';
 import '../helpers/notifications.dart';
+import '../helpers/photo_links.dart';
 import '../helpers/timetable.dart';
 
 /// The whole app wired as in production, with only the phone and the network faked.
@@ -67,6 +69,7 @@ void main() {
     required Future<FakeReply> Function(String path) reply,
     AuthTokens? tokens,
     PushMessaging? push,
+    PhotoLinks? photoLinks,
   }) async {
     // Every home has the bell, which reads the unread count.
     final adapter = FakeHttpAdapter(
@@ -86,6 +89,11 @@ void main() {
       getIt
         ..unregister<PushMessaging>()
         ..registerSingleton<PushMessaging>(push);
+    }
+    if (photoLinks != null) {
+      getIt
+        ..unregister<PhotoLinks>()
+        ..registerSingleton<PhotoLinks>(photoLinks);
     }
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
@@ -838,6 +846,27 @@ void main() {
     await tester.tap(find.byKey(const Key('home.logout')));
     await tester.pumpAndSettle();
     expect(find.text('Sign in'), findsOneWidget);
+  });
+
+  testWidgets('the addresses of pictures are forgotten on signing out, as the next person may open others', (
+    tester,
+  ) async {
+    final photos = FakePhotoLinks();
+    await start(
+      tester,
+      tokens: const AuthTokens(accessToken: 'a', refreshToken: 'r'),
+      photoLinks: photos,
+      reply: (path) async => path == 'auth/logout' || path == 'society/access-blocks'
+          ? okReply(path == 'auth/logout' ? null : [])
+          : okReply({
+              'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': 'en'},
+              'contexts': [_owner('s1')],
+            }),
+    );
+    final signedIn = photos.cleared;
+    await tester.tap(find.byKey(const Key('home.logout')));
+    await tester.pumpAndSettle();
+    expect(photos.cleared, signedIn + 1);
   });
 
   group('role chooser', () {

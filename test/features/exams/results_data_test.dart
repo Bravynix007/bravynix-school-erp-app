@@ -61,7 +61,7 @@ void main() {
         () => okReply(
           resultJson(
             students: [
-              resultStudentJson(),
+              resultStudentJson(photoFileId: 'f1'),
               resultStudentJson(
                 id: 's3',
                 roll: '10',
