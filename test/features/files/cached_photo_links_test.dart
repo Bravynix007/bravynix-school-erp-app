@@ -188,4 +188,24 @@ void main() {
     expect(await links.linkOf('p1'), first);
     verify(() => files.downloadLink('p1')).called(2);
   });
+
+  test('keeps the call of the next person in the books when the call of the last one ends', () async {
+    final stale = Completer<Uri>();
+    final current = Completer<Uri>();
+    var calls = 0;
+    when(() => files.downloadLink('p2')).thenAnswer((_) => (++calls == 1 ? stale : current).future);
+    final signedOut = links.linkOf('p2');
+    await Future<void>.delayed(Duration.zero);
+    links.clear();
+    final now = links.linkOf('p2');
+    await Future<void>.delayed(Duration.zero);
+    // The call made before sign-out ends: it must not take the new person's call off the books.
+    stale.complete(first);
+    expect(await signedOut, first);
+    final joined = links.linkOf('p2');
+    current.complete(second);
+    expect(await now, second);
+    expect(await joined, second);
+    verify(() => files.downloadLink('p2')).called(2);
+  });
 }
