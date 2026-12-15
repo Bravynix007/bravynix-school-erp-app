@@ -515,7 +515,7 @@ void main() {
       await tester.pumpAndSettle();
       verify(() => documents.attachToStaff('f1', title: 'Appointment letter', fileId: 'f9')).called(1);
       expect(find.text('Appointment letter added'), findsOneWidget);
-      expect(find.byKey(const Key('staffDocuments.open.o1')), findsOneWidget);
+      expect(find.byKey(const Key('staffDocuments.download.o1')), findsOneWidget);
       // The form starts again from nothing.
       expect(find.byKey(const Key('document.chosen')), findsNothing);
       expect(find.text('Appointment letter'), findsOneWidget);
@@ -624,7 +624,7 @@ void main() {
       await openTab(tester, 'Documents');
       expect(find.byKey(const Key('document.chosen')), findsNothing);
       expect(find.byKey(const Key('document.remove')), findsNothing);
-      expect(find.byKey(const Key('staffDocuments.open.o1')), findsOneWidget);
+      expect(find.byKey(const Key('staffDocuments.download.o1')), findsOneWidget);
       expect(tester.widget<AppButton>(find.byKey(const Key('staffDocuments.attach'))).onPressed, isNull);
     });
 
@@ -655,7 +655,7 @@ void main() {
     testWidgets('opens the file of a document with the link the server gives', (tester) async {
       await pumpAs(tester, RoleCode.societyOwner);
       await openTab(tester, 'Documents');
-      await tester.tap(find.byKey(const Key('staffDocuments.open.o2')));
+      await tester.tap(find.byKey(const Key('staffDocuments.download.o2')));
       await tester.pumpAndSettle();
       verify(() => opening.open(Uri.parse('https://store.test/get/token'))).called(1);
     });

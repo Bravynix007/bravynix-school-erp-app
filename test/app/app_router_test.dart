@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_router.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_page.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/events/presentation/view/event_form_page.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
+import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_day.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_promote_page.dart';
 import 'package:bravynix_school_erp/features/time_slots/presentation/view/time_slot_form_page.dart';
@@ -15,6 +18,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../helpers/mocks.dart';
 
 class _MockSessionBloc extends Mock implements SessionBloc;
 
@@ -63,6 +68,49 @@ void main() {
       expect(match(AppRoutes.staffForm).pattern, AppRoutes.staffForm);
       expect(match(AppRoutes.studentForm).pattern, AppRoutes.studentForm);
       expect(match(AppRoutes.studentMove).pattern, AppRoutes.studentMove);
+    });
+  });
+
+  group('the file viewer', () {
+    test('opens a stored file by its ID, with its title and type in the query', () {
+      final location = AppRoutes.storedFile('fl/2', title: 'Degree & marks', contentType: 'application/pdf');
+      final matched = match(location);
+      expect(matched.pattern, AppRoutes.storedFilePattern);
+      expect(matched.parameters['id'], 'fl/2');
+      expect(Uri.parse(location).queryParameters, {'title': 'Degree & marks', 'type': 'application/pdf'});
+      expect(Uri.parse(AppRoutes.storedFile('fl2', title: 'Letter')).queryParameters, {'title': 'Letter'});
+    });
+
+    test('opens a receipt by its ID, with its number in the query', () {
+      final location = AppRoutes.receipt('r/1', number: 'RCP/2026/0001');
+      final matched = match(location);
+      expect(matched.pattern, AppRoutes.receiptPattern);
+      expect(matched.parameters['id'], 'r/1');
+      expect(Uri.parse(location).queryParameters, {'number': 'RCP/2026/0001'});
+    });
+
+    test('reads a stored file and a receipt through a new link each time', () async {
+      final files = MockFilesRepository();
+      final fees = MockFeesRepository();
+      final fileLink = Uri.parse('https://store.test/file');
+      final receiptLink = Uri.parse('https://store.test/receipt');
+      when(() => files.downloadLink('fl2')).thenAnswer((_) async => fileLink);
+      when(() => fees.receiptLink('r1')).thenAnswer((_) async => receiptLink);
+      getIt
+        ..registerSingleton<FilesRepository>(files)
+        ..registerSingleton<FeesRepository>(fees);
+      addTearDown(getIt.reset);
+
+      final stored = storedFileOf('fl2', {'title': 'Letter', 'type': 'image/png'});
+      expect([stored.title, stored.contentType], ['Letter', 'image/png']);
+      expect(await stored.link(), fileLink);
+      expect(await stored.link(), fileLink);
+      verify(() => files.downloadLink('fl2')).called(2);
+      expect(storedFileOf('fl2', const {}).title, '');
+
+      final receipt = receiptFileOf('r1', title: 'Receipt 7');
+      expect([receipt.title, receipt.contentType], ['Receipt 7', 'application/pdf']);
+      expect(await receipt.link(), receiptLink);
     });
   });
 

@@ -95,7 +95,7 @@ void main() {
     await tester.tap(find.text('Documents'));
     await tester.pumpAndSettle();
     expect(find.text('B.Ed certificate'), findsOneWidget);
-    expect(find.byKey(const Key('staffDocuments.open.o2')), findsOneWidget);
+    expect(find.byKey(const Key('staffDocuments.download.o2')), findsOneWidget);
     expect(find.byKey(const Key('staffDocuments.remove.o2')), findsNothing);
     expect(find.byKey(const Key('staffDocuments.title')), findsNothing);
     expect(find.byKey(const Key('staffDocuments.attach')), findsNothing);
@@ -106,7 +106,7 @@ void main() {
     await pump(tester);
     await tester.tap(find.text('Documents'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('staffDocuments.open.o2')));
+    await tester.tap(find.byKey(const Key('staffDocuments.download.o2')));
     await tester.pumpAndSettle();
     verify(() => files.downloadLink('fl2')).called(1);
     verify(() => opening.open(Uri.parse('https://store.test/get/token'))).called(1);

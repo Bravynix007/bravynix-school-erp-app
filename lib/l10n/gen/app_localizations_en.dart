@@ -2602,6 +2602,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorFilePickFiles => 'Couldn\'t open your files. Try again.';
 
   @override
+  String get errorFileNotFound => 'This file is no longer there, or you can\'t open it.';
+
+  @override
+  String get errorFileNotReady => 'This file is still being prepared. Try again in a few seconds.';
+
+  @override
+  String get errorFileLinkRefused => 'The link to this file ran out. Try again.';
+
+  @override
+  String get fileView => 'View';
+
+  @override
+  String get fileDownload => 'Download';
+
+  @override
+  String get fileViewerClose => 'Close';
+
+  @override
+  String get fileViewerNotShowable => 'This file can\'t be shown here';
+
+  @override
+  String get fileViewerNotShowableHint => 'Download it to open it with another app on your phone.';
+
+  @override
+  String staffDocumentViewLabel(String title) {
+    return 'View $title';
+  }
+
+  @override
+  String staffDocumentDownloadLabel(String title) {
+    return 'Download $title';
+  }
+
+  @override
   String get staffTitle => 'Teachers / Staff';
 
   @override
@@ -3255,9 +3289,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String staffDocumentOn(String date) {
     return 'Added $date';
   }
-
-  @override
-  String get staffDocumentOpen => 'Open';
 
   @override
   String get staffDocumentRemove => 'Remove';
@@ -5022,7 +5053,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feesReceiptCancelled => 'Cancelled';
 
   @override
-  String get feesReceiptDownload => 'Download receipt';
+  String feesReceiptTitle(String number) {
+    return 'Receipt $number';
+  }
+
+  @override
+  String feesReceiptViewLabel(String number) {
+    return 'View receipt $number';
+  }
 
   @override
   String feesReceiptDownloadLabel(String number) {

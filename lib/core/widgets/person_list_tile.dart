@@ -9,6 +9,9 @@ import 'package:flutter/material.dart';
 /// and an optional widget on the right (a status chip, an amount). At large
 /// text the right-hand widget moves under the name, so the name keeps its
 /// width. The row reads as one item: name, detail, then the trailing widget.
+/// With [onTap] it ends in a chevron and opens the person: every list of
+/// students or staff uses this one row, so tapping a person works the same
+/// everywhere.
 class PersonListTile extends StatelessWidget {
   const new({required this.name, this.subtitle, this.photoFileId, this.trailing, this.onTap, super.key});
 
@@ -55,7 +58,10 @@ class PersonListTile extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Flexible(child: trailing!),
                   ],
-                  if (onTap != null && trailing == null) const Icon(Icons.chevron_right, color: AppColors.inkTertiary),
+                  if (onTap != null) ...[
+                    const SizedBox(width: AppSpacing.xxs),
+                    const Icon(Icons.chevron_right, color: AppColors.inkTertiary),
+                  ],
                 ],
               ),
             ),

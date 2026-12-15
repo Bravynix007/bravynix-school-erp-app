@@ -4669,6 +4669,66 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open your files. Try again.'**
   String get errorFilePickFiles;
 
+  /// No description provided for @errorFileNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is no longer there, or you can\'t open it.'**
+  String get errorFileNotFound;
+
+  /// No description provided for @errorFileNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is still being prepared. Try again in a few seconds.'**
+  String get errorFileNotReady;
+
+  /// No description provided for @errorFileLinkRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The link to this file ran out. Try again.'**
+  String get errorFileLinkRefused;
+
+  /// No description provided for @fileView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get fileView;
+
+  /// No description provided for @fileDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get fileDownload;
+
+  /// No description provided for @fileViewerClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get fileViewerClose;
+
+  /// No description provided for @fileViewerNotShowable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file can\'t be shown here'**
+  String get fileViewerNotShowable;
+
+  /// No description provided for @fileViewerNotShowableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Download it to open it with another app on your phone.'**
+  String get fileViewerNotShowableHint;
+
+  /// No description provided for @staffDocumentViewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'View {title}'**
+  String staffDocumentViewLabel(String title);
+
+  /// No description provided for @staffDocumentDownloadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {title}'**
+  String staffDocumentDownloadLabel(String title);
+
   /// No description provided for @staffTitle.
   ///
   /// In en, this message translates to:
@@ -5856,12 +5916,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added {date}'**
   String staffDocumentOn(String date);
-
-  /// No description provided for @staffDocumentOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get staffDocumentOpen;
 
   /// No description provided for @staffDocumentRemove.
   ///
@@ -8905,11 +8959,17 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get feesReceiptCancelled;
 
-  /// No description provided for @feesReceiptDownload.
+  /// No description provided for @feesReceiptTitle.
   ///
   /// In en, this message translates to:
-  /// **'Download receipt'**
-  String get feesReceiptDownload;
+  /// **'Receipt {number}'**
+  String feesReceiptTitle(String number);
+
+  /// No description provided for @feesReceiptViewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'View receipt {number}'**
+  String feesReceiptViewLabel(String number);
 
   /// No description provided for @feesReceiptDownloadLabel.
   ///

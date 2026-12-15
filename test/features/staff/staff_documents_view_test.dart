@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/features/documents/domain/document.dart';
@@ -13,6 +14,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/documents.dart';
 import '../../helpers/files.dart';
+import '../../helpers/opened_routes.dart';
 import '../../helpers/pump_app.dart';
 
 class _MockDocumentsBloc extends MockBloc<StaffDocumentsEvent, StaffDocumentsState> implements StaffDocumentsBloc;
@@ -72,10 +74,13 @@ void main() {
   AppButton button(WidgetTester tester, String key) => tester.widget<AppButton>(find.byKey(Key(key)));
 
   group("a staff member's own list (no picking)", () {
-    testWidgets('shows each document and Open, with nothing to take off and nothing to add', (tester) async {
+    testWidgets('shows each document with View and Download, with nothing to take off and nothing to add', (
+      tester,
+    ) async {
       await pump(tester, ready, own: true);
       expect(find.text('Appointment letter'), findsOneWidget);
-      expect(find.byKey(const Key('staffDocuments.open.o1')), findsOneWidget);
+      expect(find.byKey(const Key('staffDocuments.view.o1')), findsOneWidget);
+      expect(find.byKey(const Key('staffDocuments.download.o1')), findsOneWidget);
       expect(find.byKey(const Key('staffDocuments.remove.o1')), findsNothing);
       expect(find.byKey(const Key('staffDocuments.title')), findsNothing);
       expect(find.byKey(const Key('staffDocuments.attach')), findsNothing);
@@ -124,9 +129,9 @@ void main() {
       expect(find.text('No documents yet.'), findsOneWidget);
     });
 
-    testWidgets('opens a document, and asks first before it removes one', (tester) async {
+    testWidgets('downloads a document, and asks first before it removes one', (tester) async {
       await pump(tester, ready);
-      await tester.tap(find.byKey(const Key('staffDocuments.open.o1')));
+      await tester.tap(find.byKey(const Key('staffDocuments.download.o1')));
       verify(() => bloc.add(const StaffDocumentsOpened('o1'))).called(1);
       await tester.tap(find.byKey(const Key('staffDocuments.remove.o1')));
       await tester.pumpAndSettle();
@@ -147,11 +152,47 @@ void main() {
       verify(() => bloc.add(const StaffDocumentsRemoved('o1'))).called(1);
     });
 
+    testWidgets('views a document in the app, named by its title and the type its record gives', (tester) async {
+      when(() => bloc.state).thenReturn(ready);
+      final opened = await pumpWithRoutes(
+        tester,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<StaffDocumentsBloc>.value(value: bloc),
+            BlocProvider<FileUploadBloc>.value(value: upload),
+          ],
+          child: Scaffold(body: StaffDocumentsView(picking: FakeFilePicking())),
+        ),
+        patterns: [AppRoutes.storedFilePattern],
+      );
+      expect(button(tester, 'staffDocuments.view.o2').variant, AppButtonVariant.primary);
+      expect(button(tester, 'staffDocuments.download.o2').variant, AppButtonVariant.secondary);
+      await tester.tap(find.byKey(const Key('staffDocuments.view.o2')));
+      await tester.pumpAndSettle();
+      expect(opened, [
+        AppRoutes.storedFile(
+          degreeCertificate.file.id,
+          title: degreeCertificate.title,
+          contentType: degreeCertificate.file.contentType,
+        ),
+      ]);
+      verifyNever(() => bloc.add(const StaffDocumentsOpened('o2')));
+    });
+
+    testWidgets('names the document on View and Download for screen readers', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, ready);
+      expect(find.bySemanticsLabel('View Appointment letter'), findsOneWidget);
+      expect(find.bySemanticsLabel('Download B.Ed certificate'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('shows which document is on its way, and holds the buttons meanwhile', (tester) async {
       await pump(tester, StaffDocumentsReady(documents: [appointmentLetter, degreeCertificate], opening: 'o1'));
-      expect(button(tester, 'staffDocuments.open.o1').loading, isTrue);
-      expect(button(tester, 'staffDocuments.open.o2').loading, isFalse);
-      for (final key in ['staffDocuments.open.o1', 'staffDocuments.open.o2', 'staffDocuments.remove.o1']) {
+      expect(button(tester, 'staffDocuments.download.o1').loading, isTrue);
+      expect(button(tester, 'staffDocuments.download.o2').loading, isFalse);
+      expect(button(tester, 'staffDocuments.view.o1').onPressed, isNotNull, reason: 'viewing changes nothing');
+      for (final key in ['staffDocuments.download.o1', 'staffDocuments.download.o2', 'staffDocuments.remove.o1']) {
         expect(button(tester, key).onPressed, isNull, reason: key);
       }
       await pumpAgain(tester, StaffDocumentsReady(documents: [appointmentLetter], removing: 'o1'));

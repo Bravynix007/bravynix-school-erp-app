@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_check.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
+import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/files/presentation/view/file_error_text.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,5 +46,16 @@ void main() {
     expect(filePickFailureText(l10n, const FilePickFailure(PhotoSource.camera)), contains('camera'));
     expect(filePickFailureText(l10n, const FilePickFailure(PhotoSource.gallery)), contains('photos'));
     expect(filePickFailureText(l10n, const FilePickFailure(null)), contains('files'));
+  });
+
+  test('says why a stored file could not be shown or downloaded', () {
+    String viewText(int status, String code) =>
+        fileViewErrorText(l10n, ApiFailure(statusCode: status, code: code, message: 'x'));
+    expect(viewText(404, 'NOT_FOUND'), "This file is no longer there, or you can't open it.");
+    expect(viewText(409, 'FILE_NOT_READY'), 'This file is still being prepared. Try again in a few seconds.');
+    expect(viewText(403, FilesRepository.linkRefused), 'The link to this file ran out. Try again.');
+    expect(viewText(403, 'FORBIDDEN'), l10n.errorForbidden);
+    expect(viewText(403, 'CHILD_ACCESS_BLOCKED'), l10n.errorChildAccessBlocked);
+    expect(fileViewErrorText(l10n, const ApiFailure.network()), l10n.errorNetwork);
   });
 }

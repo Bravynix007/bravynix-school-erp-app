@@ -31,6 +31,7 @@ abstract final class AttendanceModels {
     final code = (json['attendanceStatus'] as num).toInt();
     return RosterStudent(
       enrolmentId: json['studentEnrolmentId'] as String,
+      studentId: json['studentId'] as String,
       rollNumber: json['rollNumber'] as String,
       firstName: json['firstName'] as String,
       lastName: json['lastName'] as String?,

@@ -156,4 +156,23 @@ void main() {
       expect(const SessionAuthenticated(adminSession).teacherStaffMemberId, isNull);
     });
   });
+
+  group('a student’s profile', () {
+    const teacher = AuthContext(role: RoleCode.teacherStaff, societyId: 's1', staffMemberId: 'f1');
+    const admin = AuthContext(role: RoleCode.institutionAdmin, societyId: 's1', staffMemberId: 'f2');
+
+    test('opens the classroom view for a teacher, whom STU-03 answers with that view only', () {
+      const teacherSession = AuthSession(person: person, contexts: [teacher], activeContext: teacher);
+      expect(
+        studentProfileRedirect(const SessionAuthenticated(teacherSession), 'a/b'),
+        AppRoutes.classroomStudent('a/b'),
+      );
+    });
+
+    test('stays the full profile for an Owner and an Admin, even one who also teaches', () {
+      const adminSession = AuthSession(person: person, contexts: [teacher, admin], activeContext: admin);
+      expect(studentProfileRedirect(const SessionAuthenticated(session), 's1'), isNull);
+      expect(studentProfileRedirect(const SessionAuthenticated(adminSession), 's1'), isNull);
+    });
+  });
 }

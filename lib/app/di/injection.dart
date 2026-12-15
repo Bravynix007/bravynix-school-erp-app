@@ -63,7 +63,7 @@ import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 import 'package:bravynix_school_erp/features/files/data/cached_photo_links.dart';
 import 'package:bravynix_school_erp/features/files/data/device_file_picking.dart';
 import 'package:bravynix_school_erp/features/files/data/files_repository_impl.dart';
-import 'package:bravynix_school_erp/features/files/data/object_uploader.dart';
+import 'package:bravynix_school_erp/features/files/data/object_store.dart';
 import 'package:bravynix_school_erp/features/files/data/url_file_opening.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
@@ -173,7 +173,7 @@ Future<void> configureDependencies(
     ..registerLazySingleton<FilesRepository>(
       () => FilesRepositoryImpl(
         api: getIt(),
-        uploader: ObjectUploader(ObjectUploader.createDio(adapter: httpAdapter)),
+        store: ObjectStore(ObjectStore.createDio(adapter: httpAdapter)),
       ),
     )
     ..registerLazySingleton<PhotoLinks>(() => CachedPhotoLinks(getIt()))

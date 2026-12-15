@@ -434,6 +434,7 @@ class _StudentCard extends StatelessWidget {
               photoFileId: student.photoFileId,
               subtitle: detail,
               trailing: account == null ? null : FeePaymentChip(account.paymentStatus),
+              onTap: () => unawaited(context.push(AppRoutes.student(student.studentId))),
             ),
             if (account == null)
               Text(l10n.feesStudentNoStructure, style: Theme.of(context).textTheme.bodyMedium)

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
@@ -246,6 +247,8 @@ class _MarksFormState extends State<_MarksForm> {
                     name: student.name,
                     photoFileId: student.photoFileId,
                     subtitle: l10n.studentsRoll(student.rollNumber),
+                    // A push keeps this sheet, and the marks typed in it, underneath the profile.
+                    onTap: () => unawaited(context.push(AppRoutes.student(student.studentId))),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   MarksInput(

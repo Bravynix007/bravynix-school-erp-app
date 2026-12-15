@@ -17,6 +17,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
 import '../../helpers/fees.dart';
+import '../../helpers/opened_routes.dart';
 import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/students.dart';
@@ -457,5 +458,17 @@ void main() {
         expect(clippedParagraphs(tester, unbreakable: 360 - 4 * 16), isEmpty);
       });
     }
+  });
+
+  testWidgets('opens the profile of a student whose row is tapped', (tester) async {
+    when(() => bloc.state).thenReturn(_loaded());
+    final opened = await pumpWithRoutes(tester, home: screen(), patterns: [AppRoutes.studentPattern]);
+    expect(
+      find.descendant(of: find.byKey(const ValueKey('fees.student.p2')), matching: find.byIcon(Icons.chevron_right)),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Bala'));
+    await tester.pumpAndSettle();
+    expect(opened, [AppRoutes.student('p2')]);
   });
 }

@@ -234,6 +234,19 @@ abstract final class AppRoutes {
   static const classroomStudentPattern = '/classroom/:id';
   static String classroomStudent(String id) => '$classroom/${Uri.encodeComponent(id)}';
 
+  /// A stored file shown in the app (FIL-03), such as a staff document: its file ID in the path, and the title for the
+  /// bar and the content type the record gives in the query. [storedFile] builds the location.
+  static const storedFilePattern = '/files/:id';
+  static String storedFile(String id, {required String title, String? contentType}) => Uri(
+    path: '/files/${Uri.encodeComponent(id)}',
+    queryParameters: {'title': title, 'type': ?contentType},
+  ).toString();
+
+  /// A fee receipt's PDF shown in the app (FEE-15), by the receipt's ID, with its number for the bar.
+  static const receiptPattern = '/receipts/:id';
+  static String receipt(String id, {required String number}) =>
+      Uri(path: '/receipts/${Uri.encodeComponent(id)}', queryParameters: {'number': number}).toString();
+
   /// The Society's audit log, for its Owner.
   static const audit = '/audit';
 

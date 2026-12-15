@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
@@ -338,6 +341,7 @@ class _StudentCard extends StatelessWidget {
               name: student.fullName,
               photoFileId: student.photoFileId,
               subtitle: l10n.studentsRoll(student.rollNumber),
+              onTap: () => unawaited(context.push(AppRoutes.student(student.studentId))),
             ),
           ),
           const SizedBox(height: AppSpacing.xs),

@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_check.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
+import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 
 /// Why the app refused a file before sending it.
@@ -21,6 +22,15 @@ String fileErrorText(AppLocalizations l10n, ApiFailure failure) => switch (failu
   'UPLOAD_NOT_FOUND' => l10n.errorFileNotArrived,
   'UPLOAD_REFUSED' || 'BAD_UPLOAD' || 'ALREADY_UPLOADED' => l10n.errorFileRefused,
   _ => apiErrorText(l10n, failure, notFound: l10n.errorFileSchoolNotFound),
+};
+
+/// Copy for showing or downloading a stored file (FIL-03, FEE-15): 404 for a file the caller may not read or that is
+/// gone, 409 `FILE_NOT_READY` while a receipt's PDF is made, the store's refusal of a link that ran out, and the rest as
+/// everywhere else (403, a blocked child, offline).
+String fileViewErrorText(AppLocalizations l10n, ApiFailure failure) => switch (failure.code) {
+  'FILE_NOT_READY' => l10n.errorFileNotReady,
+  FilesRepository.linkRefused => l10n.errorFileLinkRefused,
+  _ => apiErrorText(l10n, failure, notFound: l10n.errorFileNotFound),
 };
 
 /// Why the phone would not give a file.

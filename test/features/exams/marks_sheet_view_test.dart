@@ -1,3 +1,4 @@
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
@@ -11,6 +12,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/marks_sheets.dart';
 import '../../helpers/mocks.dart';
+import '../../helpers/opened_routes.dart';
 import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 
@@ -572,5 +574,25 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(clippedParagraphs(tester, unbreakable: 320 - 6 * 16), isEmpty);
     });
+  });
+
+  testWidgets('opens the profile of a student whose row is tapped, and keeps what was typed', (tester) async {
+    reads(sheetOf(SheetStatus.draft));
+    final opened = await pumpWithRoutes(
+      tester,
+      home: BlocProvider(
+        create: (_) => MarksSheetBloc(repository, 'p1')..add(const MarksSheetRequested()),
+        child: const MarksSheetView(args: args, role: RoleCode.teacherStaff),
+      ),
+      patterns: [AppRoutes.studentPattern],
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(field('n1'), '55');
+    await tester.tap(find.text('Ravi Menon'));
+    await tester.pumpAndSettle();
+    expect(opened, [AppRoutes.student('s-n2')]);
+    Navigator.of(tester.element(find.text('opened'))).pop();
+    await tester.pumpAndSettle();
+    expect(typedIn(tester, 'n1'), '55');
   });
 }

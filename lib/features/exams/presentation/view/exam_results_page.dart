@@ -386,6 +386,7 @@ class _StudentCard extends StatelessWidget {
             name: student.name,
             photoFileId: student.photoFileId,
             subtitle: l10n.studentsRoll(student.rollNumber),
+            onTap: () => unawaited(context.push(AppRoutes.student(student.studentId))),
           ),
           const SizedBox(height: AppSpacing.xxs),
           if (percentage == null)

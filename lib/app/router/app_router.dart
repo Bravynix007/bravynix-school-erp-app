@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/features/academic_years/presentation/view/academic_year_form_page.dart';
 import 'package:bravynix_school_erp/features/academic_years/presentation/view/academic_years_page.dart';
@@ -20,6 +21,7 @@ import 'package:bravynix_school_erp/features/announcements/presentation/view/sen
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_calendar_page.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_page.dart';
 import 'package:bravynix_school_erp/features/audit/presentation/view/audit_page.dart';
+import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/view/login_page.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_chooser_page.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
@@ -48,9 +50,13 @@ import 'package:bravynix_school_erp/features/exams/presentation/view/marks_to_ve
 import 'package:bravynix_school_erp/features/exams/presentation/view/paper_form_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_marks_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_results_page.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_structure_form_page.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fees_page.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/student_fees_page.dart';
+import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
+import 'package:bravynix_school_erp/features/files/domain/viewed_file.dart';
+import 'package:bravynix_school_erp/features/files/presentation/view/file_viewer_page.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/component_gallery_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_band_form_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_bands_page.dart';
@@ -90,6 +96,7 @@ import 'package:bravynix_school_erp/features/time_slots/presentation/view/time_s
 import 'package:bravynix_school_erp/features/timetable/presentation/view/entry_form_page.dart';
 import 'package:bravynix_school_erp/features/timetable/presentation/view/timetable_page.dart';
 import 'package:bravynix_school_erp/features/update_required/presentation/update_required_page.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
@@ -210,8 +217,24 @@ String? studentImportRedirect(Object? extra) => extra is String ? null : AppRout
 /// A teacher's own record needs the staff member of the role in use; without one it goes back to Profile.
 String? ownStaffRecordRedirect(SessionState session) => session.teacherStaffMemberId == null ? AppRoutes.profile : null;
 
+/// A student's profile: a teacher reads the classroom view of their own students (STU-03, D7), so every list that opens
+/// a student goes to [AppRoutes.student] and a teacher lands on [AppRoutes.classroomStudent].
+String? studentProfileRedirect(SessionState session, String id) =>
+    session.activeRole == RoleCode.teacherStaff ? AppRoutes.classroomStudent(id) : null;
+
 /// The staff form needs the Institution or the staff member the screen behind it hands over.
 String? staffFormRedirect(Object? extra) => extra is StaffFormArgs ? null : AppRoutes.staff;
+
+/// A stored file the viewer shows, read through FIL-03 each time a link is wanted.
+ViewedFile storedFileOf(String id, Map<String, String> query) => ViewedFile(
+  title: query['title'] ?? '',
+  contentType: query['type'],
+  link: () => getIt<FilesRepository>().downloadLink(id),
+);
+
+/// A fee receipt the viewer shows: always a PDF, read through FEE-15.
+ViewedFile receiptFileOf(String id, {required String title}) =>
+    ViewedFile(title: title, contentType: 'application/pdf', link: () => getIt<FeesRepository>().receiptLink(id));
 
 /// Re-runs the redirect whenever the session changes. GoRouter does not own
 /// its `refreshListenable`, so whoever creates this disposes it.
@@ -488,12 +511,27 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
       ),
       GoRoute(
         path: AppRoutes.studentPattern,
+        redirect: (_, state) => studentProfileRedirect(session.state, state.pathParameters['id']!),
         builder: (_, state) => StudentProfilePage(id: state.pathParameters['id']!),
       ),
       GoRoute(path: AppRoutes.classroom, builder: (_, _) => const ClassroomPage()),
       GoRoute(
         path: AppRoutes.classroomStudentPattern,
         builder: (_, state) => ClassroomStudentPage(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.storedFilePattern,
+        builder: (_, state) =>
+            FileViewerPage(file: storedFileOf(state.pathParameters['id']!, state.uri.queryParameters)),
+      ),
+      GoRoute(
+        path: AppRoutes.receiptPattern,
+        builder: (context, state) => FileViewerPage(
+          file: receiptFileOf(
+            state.pathParameters['id']!,
+            title: AppLocalizations.of(context).feesReceiptTitle(state.uri.queryParameters['number'] ?? ''),
+          ),
+        ),
       ),
       GoRoute(path: AppRoutes.updateRequired, builder: (_, _) => const UpdateRequiredPage()),
       if (!kReleaseMode) GoRoute(path: AppRoutes.gallery, builder: (_, _) => const ComponentGalleryPage()),
