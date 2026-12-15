@@ -15,6 +15,7 @@ void main() {
       expect(
         {for (final purpose in FilePurpose.values) purpose.name: purpose.code},
         {
+          'institutionLogo': 2,
           'studentPhoto': 3,
           'staffPhoto': 4,
           'studentDocument': 5,
@@ -39,6 +40,7 @@ void main() {
             if (purpose.isPhoto) purpose,
         ],
         [
+          FilePurpose.institutionLogo,
           FilePurpose.studentPhoto,
           FilePurpose.staffPhoto,
           FilePurpose.eventImage,

@@ -4555,6 +4555,60 @@ abstract class AppLocalizations {
   /// **'This photo could not be used. Choose another one.'**
   String get errorPhotoNotUsable;
 
+  /// No description provided for @filesAddLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add logo'**
+  String get filesAddLogo;
+
+  /// No description provided for @filesChangeLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change logo'**
+  String get filesChangeLogo;
+
+  /// No description provided for @filesRemoveLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove logo'**
+  String get filesRemoveLogo;
+
+  /// No description provided for @filesUploadingLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading logo'**
+  String get filesUploadingLogo;
+
+  /// No description provided for @logoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo of {name}'**
+  String logoOf(String name);
+
+  /// No description provided for @logoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the logo full screen'**
+  String get logoOpen;
+
+  /// No description provided for @errorLogoNotUsable.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture could not be used as the logo. Choose another one.'**
+  String get errorLogoNotUsable;
+
+  /// No description provided for @homeSchoolLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'School logo'**
+  String get homeSchoolLogo;
+
+  /// No description provided for @institutionLogoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the home screen and beside the Institution\'s name. A square picture looks best.'**
+  String get institutionLogoHint;
+
   /// No description provided for @errorFileEmpty.
   ///
   /// In en, this message translates to:

@@ -11,6 +11,9 @@ import '../../helpers/files.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/staff.dart';
 
+/// A record with a public picture, as an Institution holds its logo.
+typedef _Logo = ({String? fileId, String? url});
+
 void main() {
   late MockFilesRepository files;
   late MockStaffRepository staff;
@@ -136,4 +139,49 @@ void main() {
     expect: () => <ProfilePhotoState<StaffMember>>[],
     verify: (_) => verifyNever(() => staff.setPhoto(any(), any())),
   );
+
+  group('a public picture (a logo)', () {
+    const logoUrl = 'https://cdn.test/public/s1/i1/2/l1';
+    const newUrl = 'https://cdn.test/public/s1/i1/2/l9';
+    const withLogo = (fileId: 'l1', url: logoUrl);
+    const withNewLogo = (fileId: 'l9', url: newUrl);
+    const withoutLogo = (fileId: null, url: null);
+
+    ProfilePhotoBloc<_Logo> build(
+      _Logo record, {
+      Future<_Logo> Function(String? fileId)? save,
+    }) => ProfilePhotoBloc.public(
+      record,
+      photoOf: (record) => record.fileId,
+      urlOf: (record) => record.url,
+      save: save == null ? null : (_, fileId) => save(fileId),
+    );
+
+    test('shows the address the record carries from the start, and fetches no link', () {
+      expect(build(withLogo).state, ProfilePhotoIdle<_Logo>(withLogo, Uri.parse(logoUrl)));
+      expect(build(withoutLogo).state, const ProfilePhotoIdle<_Logo>(withoutLogo, null));
+      verifyZeroInteractions(files);
+    });
+
+    blocTest<ProfilePhotoBloc<_Logo>, ProfilePhotoState<_Logo>>(
+      'shows the new logo by the address the saved record carries',
+      build: () => build(withLogo, save: (fileId) async => withNewLogo),
+      act: (bloc) => bloc.add(const ProfilePhotoSaved('l9')),
+      expect: () => [
+        ProfilePhotoSaving<_Logo>(withLogo, Uri.parse(logoUrl)),
+        ProfilePhotoIdle<_Logo>(withNewLogo, Uri.parse(newUrl)),
+      ],
+      verify: (_) => verifyZeroInteractions(files),
+    );
+
+    blocTest<ProfilePhotoBloc<_Logo>, ProfilePhotoState<_Logo>>(
+      'keeps the logo when taking it off was refused',
+      build: () => build(withLogo, save: (fileId) async => throw invalid),
+      act: (bloc) => bloc.add(const ProfilePhotoSaved(null)),
+      expect: () => [
+        ProfilePhotoSaving<_Logo>(withLogo, Uri.parse(logoUrl)),
+        ProfilePhotoRefused<_Logo>(withLogo, Uri.parse(logoUrl), invalid),
+      ],
+    );
+  });
 }

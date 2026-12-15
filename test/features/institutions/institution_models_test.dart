@@ -12,6 +12,12 @@ void main() {
     expect(list.last, summary(id: 'i2', place: null, board: Board.other));
   });
 
+  test('reads the logo address of a row of INS-01, and none when it has no logo', () {
+    final list = InstitutionModels.summaries([summaryJson(logoUrl: logoUrl), summaryJson(id: 'i2')]);
+    expect(list.first.logoUrl, logoUrl);
+    expect(list.last.logoUrl, isNull);
+  });
+
   test('reads the Admins of INS-08 by the person they are, ignoring the fields it does not show', () {
     expect(InstitutionModels.admins([adminJson(), adminJson(institutionId: 'i2', staffMemberId: 'f2', name: 'Ravi')]), [
       adminOf(),

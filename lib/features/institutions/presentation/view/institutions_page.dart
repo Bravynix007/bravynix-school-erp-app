@@ -2,9 +2,11 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
+import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
@@ -136,13 +138,26 @@ class _InstitutionCard extends StatelessWidget {
         final changed = await context.push<bool>(AppRoutes.institution(institution.id));
         if (changed == true && context.mounted) context.read<InstitutionsBloc>().add(const InstitutionsRequested());
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(institution.name, style: text.titleMedium),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(institution.code, style: AppTextStyles.code.copyWith(color: secondary?.color)),
-          if (detail.isNotEmpty) Text(detail, style: secondary),
+          // A row leaves the logo out at the largest text sizes, as it does a person's avatar.
+          if (avatarFitsBesideText(context)) ...[
+            ExcludeSemantics(
+              child: LogoAvatar.network(name: institution.name, url: institution.logoUrl),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(institution.name, style: text.titleMedium),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(institution.code, style: AppTextStyles.code.copyWith(color: secondary?.color)),
+                if (detail.isNotEmpty) Text(detail, style: secondary),
+              ],
+            ),
+          ),
         ],
       ),
     );

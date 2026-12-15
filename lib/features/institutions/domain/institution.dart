@@ -24,7 +24,7 @@ enum Board {
 
 /// One row of the Institutions list (INS-01).
 class InstitutionSummary extends Equatable {
-  const new({required this.id, required this.code, required this.name, this.place, this.board});
+  const new({required this.id, required this.code, required this.name, this.place, this.board, this.logoUrl});
 
   final String id;
   final String code;
@@ -34,8 +34,11 @@ class InstitutionSummary extends Equatable {
   final String? place;
   final Board? board;
 
+  /// The public address of the Institution's logo; null when it has none.
+  final String? logoUrl;
+
   @override
-  List<Object?> get props => [id, code, name, place, board];
+  List<Object?> get props => [id, code, name, place, board, logoUrl];
 }
 
 /// A class category an Institution offers (INS-03): it decides which classes the Institution can create.
@@ -70,6 +73,8 @@ class Institution extends Equatable {
     this.stateId,
     this.cityId,
     this.classesOffered = const [],
+    this.logoFileId,
+    this.logoUrl,
   });
 
   final String id;
@@ -95,6 +100,10 @@ class Institution extends Equatable {
   final String? cityId;
   final List<OfferedCategory> classesOffered;
 
+  /// The file the Institution holds as its logo (INS-11), and the logo's public address; both null when it has none.
+  final String? logoFileId;
+  final String? logoUrl;
+
   @override
   List<Object?> get props => [
     id,
@@ -115,6 +124,8 @@ class Institution extends Equatable {
     stateId,
     cityId,
     classesOffered,
+    logoFileId,
+    logoUrl,
   ];
 }
 

@@ -16,6 +16,16 @@ final class InstitutionRequested extends InstitutionEvent {
   const new();
 }
 
+/// The Institution changed on this screen (its logo, INS-11) and the API answered with it as it is now.
+final class InstitutionChanged extends InstitutionEvent {
+  const new(this.institution);
+
+  final Institution institution;
+
+  @override
+  List<Object?> get props => [institution];
+}
+
 /// The Owner confirmed Deactivate.
 final class InstitutionDeactivateRequested extends InstitutionEvent {
   const new();
@@ -63,6 +73,7 @@ class InstitutionBloc extends Bloc<InstitutionEvent, InstitutionState> {
   new(this._institutions, this.id) : super(const InstitutionLoading()) {
     on<InstitutionRequested>(_onRequested);
     on<InstitutionDeactivateRequested>(_onDeactivate);
+    on<InstitutionChanged>(_onChanged);
   }
 
   final InstitutionsRepository _institutions;
@@ -74,6 +85,12 @@ class InstitutionBloc extends Bloc<InstitutionEvent, InstitutionState> {
       emit(InstitutionLoaded(await _institutions.institution(id)));
     } on ApiFailure catch (failure) {
       emit(InstitutionFailed(failure));
+    }
+  }
+
+  void _onChanged(InstitutionChanged event, Emitter<InstitutionState> emit) {
+    if (state case final InstitutionLoaded loaded) {
+      emit(InstitutionLoaded(event.institution, deactivating: loaded.deactivating));
     }
   }
 

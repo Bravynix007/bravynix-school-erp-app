@@ -2542,6 +2542,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorPhotoNotUsable => 'This photo could not be used. Choose another one.';
 
   @override
+  String get filesAddLogo => 'Add logo';
+
+  @override
+  String get filesChangeLogo => 'Change logo';
+
+  @override
+  String get filesRemoveLogo => 'Remove logo';
+
+  @override
+  String get filesUploadingLogo => 'Uploading logo';
+
+  @override
+  String logoOf(String name) {
+    return 'Logo of $name';
+  }
+
+  @override
+  String get logoOpen => 'Open the logo full screen';
+
+  @override
+  String get errorLogoNotUsable => 'This picture could not be used as the logo. Choose another one.';
+
+  @override
+  String get homeSchoolLogo => 'School logo';
+
+  @override
+  String get institutionLogoHint =>
+      'Shown on the home screen and beside the Institution\'s name. A square picture looks best.';
+
+  @override
   String get errorFileEmpty => 'This file is empty. Choose another one.';
 
   @override

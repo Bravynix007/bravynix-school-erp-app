@@ -1,13 +1,15 @@
 import 'package:bravynix_school_erp/core/format/formatters.dart';
+import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/greeting_card.dart';
+import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// "Good morning" over the person's name, with today's date and, once the home is read, their role. The hour and the
-/// date are IST, as everywhere in the app.
+/// "Good morning" over the person's name, with today's date and, once the home is read, their role and the school's logo.
+/// The hour and the date are IST, as everywhere in the app.
 class HomeHeader extends StatelessWidget {
-  const new({required this.name, required this.now, this.date, this.roleName, super.key});
+  const new({required this.name, required this.now, this.date, this.roleName, this.logoUrl, super.key});
 
   final String name;
   final DateTime now;
@@ -15,6 +17,9 @@ class HomeHeader extends StatelessWidget {
   /// The day the API names as today; before it answers, the day [now] falls on.
   final DateTime? date;
   final String? roleName;
+
+  /// The school's logo; with none, the card has no picture, as before logos.
+  final String? logoUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +37,15 @@ class HomeHeader extends StatelessWidget {
       greeting: greeting,
       name: name,
       message: roleName == null ? shown : l10n.homeDateRole(shown, roleName!),
+      // At the largest text sizes the name and the day need the whole card, as a row leaves out an avatar.
+      trailing: logoUrl == null || !avatarFitsBesideText(context)
+          ? null
+          : LogoAvatar.network(
+              key: const Key('home.logo'),
+              name: l10n.homeSchoolLogo,
+              url: logoUrl,
+              size: AvatarSize.large,
+            ),
     );
   }
 }

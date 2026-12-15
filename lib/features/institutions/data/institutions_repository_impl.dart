@@ -36,6 +36,14 @@ class InstitutionsRepositoryImpl implements InstitutionsRepository {
   );
 
   @override
+  Future<Institution> setLogo(String id, String? fileId) => _api.data(
+    '${_path(id)}/logo',
+    method: HttpMethod.put,
+    body: {'logoFileId': fileId},
+    parse: InstitutionModels.institution,
+  );
+
+  @override
   Future<void> deactivate(String id) => _api.data(_path(id), method: HttpMethod.delete, parse: (_) {});
 
   @override

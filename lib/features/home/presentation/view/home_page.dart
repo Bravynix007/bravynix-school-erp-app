@@ -268,6 +268,7 @@ class HomeLayout extends StatelessWidget {
           now: clock(),
           date: overview?.greeting?.date,
           roleName: overview?.greeting?.roleName,
+          logoUrl: overview?.greeting?.logoUrl,
         ),
         gap,
         for (final widget in lead) ...[widget, const SizedBox(height: AppSpacing.sm)],

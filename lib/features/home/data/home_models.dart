@@ -51,6 +51,7 @@ abstract final class HomeModels {
     firstName: json['firstName'] as String?,
     roleName: json['roleName'] as String,
     date: _day(json['date']),
+    logoUrl: json['logoUrl'] as String?,
   );
 
   static HomeBanner _banner(Object? raw) {
