@@ -36,7 +36,12 @@ void main() {
       final overview = HomeModels.overview(adminHomeJson());
       expect(
         overview.greeting,
-        HomeGreeting(firstName: 'Asha', roleName: 'Institution Admin', date: DateTime(2026, 12, 13)),
+        HomeGreeting(
+          firstName: 'Asha',
+          roleName: 'Institution Admin',
+          date: DateTime(2026, 12, 13),
+          logoUrl: homeLogoUrl,
+        ),
       );
       expect(overview.banners, adminHome.banners);
       expect(overview.upcomingEvents?.single.title, 'Annual Day');

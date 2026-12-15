@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/bloc/institutions_bloc.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institutions_page.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -184,5 +185,20 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+  });
+
+  testWidgets("shows each Institution's logo beside its name, or its letter, and none at the largest text", (
+    tester,
+  ) async {
+    final institutions = [
+      summary(logoUrl: logoUrl),
+      summary(id: 'i2', code: 'LVS', name: 'Lake View School'),
+    ];
+    await pump(tester, InstitutionsLoaded(institutions));
+    final logos = tester.widgetList<LogoAvatar>(find.byType(LogoAvatar)).toList();
+    expect(logos.map((logo) => (logo.image as NetworkImage?)?.url), [logoUrl, null]);
+
+    await pump(tester, InstitutionsLoaded(institutions), textScale: 2);
+    expect(find.byType(LogoAvatar), findsNothing);
   });
 }

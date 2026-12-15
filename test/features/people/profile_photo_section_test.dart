@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/photo_viewer.dart';
 import 'package:bravynix_school_erp/features/files/data/cached_photo_links.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
@@ -46,7 +47,13 @@ void main() {
   });
 
   /// The section as a profile places it: [canChange] gives it the upload and the words for a change.
-  Future<void> pump(WidgetTester tester, StaffMember member, {bool canChange = true, double textScale = 1}) async {
+  Future<void> pump(
+    WidgetTester tester,
+    StaffMember member, {
+    bool canChange = true,
+    double textScale = 1,
+    ProfilePicture picture = ProfilePicture.photo,
+  }) async {
     final photos = ProfilePhotoBloc<StaffMember>(
       CachedPhotoLinks(files),
       member,
@@ -55,6 +62,7 @@ void main() {
     )..add(const ProfilePhotoRequested());
     final section = ProfilePhotoSection<StaffMember>(
       name: 'Kavya Nair',
+      picture: picture,
       editing: canChange
           ? ProfilePhotoEditing(
               picking: picking,
@@ -262,5 +270,40 @@ void main() {
     await pump(tester, withoutPhoto, textScale: 2);
     expect(clippedParagraphs(tester), isEmpty);
     expect(tester.takeException(), isNull);
+  });
+
+  group('a logo', () {
+    testWidgets('draws the logo whole and speaks of a logo, not a photo', (tester) async {
+      await pump(tester, withoutPhoto, picture: ProfilePicture.logo);
+      expect(find.byType(LogoAvatar), findsOneWidget);
+      expect(find.text('Add logo'), findsOneWidget);
+      expect(find.bySemanticsLabel('Logo of Kavya Nair'), findsWidgets);
+
+      await withNetworkImages(() async {
+        await pump(tester, withPhoto, picture: ProfilePicture.logo);
+        await settlePicture(tester);
+        expect(find.text('Change logo'), findsOneWidget);
+        expect(find.text('Remove logo'), findsOneWidget);
+      });
+    });
+
+    testWidgets('says a refused picture could not be used as the logo', (tester) async {
+      when(
+        () => staff.setPhoto('f1', null),
+      ).thenAnswer((_) async => throw const ApiFailure(statusCode: 400, code: 'VALIDATION_FAILED', message: 'x'));
+      await withNetworkImages(() async {
+        await pump(tester, withPhoto, picture: ProfilePicture.logo);
+        await settlePicture(tester);
+        await tester.tap(find.byKey(const Key('profilePhoto.remove')));
+        await settlePicture(tester);
+        expect(find.text('This picture could not be used as the logo. Choose another one.'), findsOneWidget);
+      });
+    });
+
+    testWidgets('reads whole at a large text scale on a small phone', (tester) async {
+      await pump(tester, withoutPhoto, textScale: 2, picture: ProfilePicture.logo);
+      expect(clippedParagraphs(tester), isEmpty);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

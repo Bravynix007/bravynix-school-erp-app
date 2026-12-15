@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_calendar.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
@@ -161,6 +162,20 @@ void main() {
       expect(find.text('Good morning'), findsOneWidget);
       expect(find.text('Asha'), findsOneWidget);
       expect(find.text('Sun, 13 Dec · Institution Admin'), findsOneWidget);
+    });
+
+    testWidgets('shows the school logo the cards carry on the greeting, and none at the largest text', (tester) async {
+      await pumpHome(tester, _admin);
+      final logo = tester.widget<LogoAvatar>(find.byKey(const Key('home.logo')));
+      expect(logo.image, isA<NetworkImage>().having((image) => image.url, 'url', homeLogoUrl));
+      expect(
+        find.descendant(of: find.byKey(const Key('home.greeting')), matching: find.byType(LogoAvatar)),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpHome(tester, _admin, textScale: 2);
+      expect(find.byKey(const Key('home.logo')), findsNothing);
     });
 
     testWidgets('greets in the afternoon and in the evening', (tester) async {
@@ -410,6 +425,12 @@ void main() {
 
   group('a teacher', () {
     setUp(() => homeAnswers(teacherHome));
+
+    testWidgets('shows no logo on the greeting when the school has none, as before logos', (tester) async {
+      await pumpHome(tester, _teacher);
+      expect(find.byKey(const Key('home.greeting')), findsOneWidget);
+      expect(find.byKey(const Key('home.logo')), findsNothing);
+    });
 
     testWidgets("reads the cards of their home Institution and shows today's timetable", (tester) async {
       await pumpHome(tester, _teacher);

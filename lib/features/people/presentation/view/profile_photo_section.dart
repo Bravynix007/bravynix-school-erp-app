@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/photo_viewer.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
@@ -25,15 +26,21 @@ class ProfilePhotoEditing<T> {
   final void Function(BuildContext context, T record) onChanged;
 }
 
-/// The photo at the head of a profile (a student, a staff member): the picture, or the initials of [name] when there is
-/// none, and a tap on the picture opens it full screen to zoom. It needs the [ProfilePhotoBloc] of [T] above it. Where
-/// that bloc can change the photo, a [FileUploadBloc] is above it too and [editing] is given: the photo is added,
-/// changed and removed here, chosen from the camera or the gallery, uploaded, then set on the record.
+/// What the picture at the head of a profile is: a person's photo, drawn to fill the circle, or a school's logo, drawn
+/// whole inside it. Each has its own words.
+enum ProfilePicture { photo, logo }
+
+/// The photo at the head of a profile (a student, a staff member) or the logo of an Institution: the picture, or the
+/// initials of [name] when there is none, and a tap on the picture opens it full screen to zoom. It needs the
+/// [ProfilePhotoBloc] of [T] above it. Where that bloc can change the picture, a [FileUploadBloc] is above it too and
+/// [editing] is given: the picture is added, changed and removed here, chosen from the camera or the gallery, uploaded,
+/// then set on the record.
 class ProfilePhotoSection<T> extends StatefulWidget {
-  const new({required this.name, this.editing, super.key});
+  const new({required this.name, this.editing, this.picture = ProfilePicture.photo, super.key});
 
   final String name;
   final ProfilePhotoEditing<T>? editing;
+  final ProfilePicture picture;
 
   @override
   State<ProfilePhotoSection<T>> createState() => _ProfilePhotoSectionState<T>();
@@ -60,8 +67,8 @@ class _ProfilePhotoSectionState<T> extends State<ProfilePhotoSection<T>> {
     final l10n = AppLocalizations.of(context);
     final photos = context.watch<ProfilePhotoBloc<T>>();
     final photoState = photos.state;
-    final label = l10n.profilePhotoOf(widget.name);
-    final avatar = _Avatar(name: widget.name, image: _shown(photoState), label: label);
+    final words = _Words.of(l10n, widget.picture, widget.name);
+    final avatar = _Avatar(picture: widget.picture, name: widget.name, image: _shown(photoState), words: words);
     final editing = widget.editing;
     if (!photos.canChange || editing == null) return Center(child: avatar);
 
@@ -76,7 +83,7 @@ class _ProfilePhotoSectionState<T> extends State<ProfilePhotoSection<T>> {
     };
     final refusal = switch (photoState) {
       // A file the record cannot take (another purpose, or already another record's) reads as a photo to replace.
-      ProfilePhotoRefused(:final failure) when failure.code == 'VALIDATION_FAILED' => l10n.errorPhotoNotUsable,
+      ProfilePhotoRefused(:final failure) when failure.code == 'VALIDATION_FAILED' => words.notUsable,
       ProfilePhotoRefused(:final failure) => editing.errorText(failure),
       _ => null,
     };
@@ -105,12 +112,13 @@ class _ProfilePhotoSectionState<T> extends State<ProfilePhotoSection<T>> {
         children: [
           Center(
             child: _Avatar(
+              picture: widget.picture,
               name: widget.name,
               image: switch (upload) {
                 FileUploadSending(:final file) || FileUploadDone(:final file) => MemoryImage(file.bytes),
                 _ => _shown(photoState),
               },
-              label: label,
+              words: words,
               onAddPhoto: busy ? null : _choose,
             ),
           ),
@@ -122,20 +130,20 @@ class _ProfilePhotoSectionState<T> extends State<ProfilePhotoSection<T>> {
               TextButton(
                 key: const Key('profilePhoto.choose'),
                 onPressed: busy ? null : _choose,
-                child: Text(hasPhoto ? l10n.filesChangePhoto : l10n.filesAddPhoto),
+                child: Text(hasPhoto ? words.change : words.add),
               ),
               if (hasPhoto)
                 TextButton(
                   key: const Key('profilePhoto.remove'),
                   onPressed: busy ? null : () => context.read<ProfilePhotoBloc<T>>().add(const ProfilePhotoSaved(null)),
                   style: TextButton.styleFrom(foregroundColor: AppColors.error),
-                  child: Text(l10n.filesRemovePhoto),
+                  child: Text(words.remove),
                 ),
             ],
           ),
           if (upload case FileUploadSending(:final sent)) ...[
             const SizedBox(height: AppSpacing.xs),
-            AppProgressBar(value: sent, semanticLabel: l10n.filesUploadingPhoto),
+            AppProgressBar(value: sent, semanticLabel: words.uploading),
           ],
           if (uploadProblem != null) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -167,29 +175,82 @@ class _ProfilePhotoSectionState<T> extends State<ProfilePhotoSection<T>> {
   };
 }
 
+/// The words of a [ProfilePicture], for the record they name.
+class _Words {
+  const new({
+    required this.label,
+    required this.add,
+    required this.change,
+    required this.remove,
+    required this.uploading,
+    required this.open,
+    required this.notUsable,
+  });
+
+  factory of(AppLocalizations l10n, ProfilePicture picture, String name) => switch (picture) {
+    ProfilePicture.photo => _Words(
+      label: l10n.profilePhotoOf(name),
+      add: l10n.filesAddPhoto,
+      change: l10n.filesChangePhoto,
+      remove: l10n.filesRemovePhoto,
+      uploading: l10n.filesUploadingPhoto,
+      open: l10n.profilePhotoOpen,
+      notUsable: l10n.errorPhotoNotUsable,
+    ),
+    ProfilePicture.logo => _Words(
+      label: l10n.logoOf(name),
+      add: l10n.filesAddLogo,
+      change: l10n.filesChangeLogo,
+      remove: l10n.filesRemoveLogo,
+      uploading: l10n.filesUploadingLogo,
+      open: l10n.logoOpen,
+      notUsable: l10n.errorLogoNotUsable,
+    ),
+  };
+
+  /// What the picture shows, for screen readers: "Photo of Kavya".
+  final String label;
+  final String add;
+  final String change;
+  final String remove;
+  final String uploading;
+  final String open;
+  final String notUsable;
+}
+
 /// The round picture, at the size of a profile's head. With a picture, a tap opens it full screen; without one, a tap
 /// adds one where [onAddPhoto] is given.
 class _Avatar extends StatelessWidget {
-  const new({required this.name, required this.image, required this.label, this.onAddPhoto});
+  const new({
+    required this.picture,
+    required this.name,
+    required this.image,
+    required this.words,
+    this.onAddPhoto,
+  });
 
+  final ProfilePicture picture;
   final String name;
   final ImageProvider? image;
-  final String label;
+  final _Words words;
   final VoidCallback? onAddPhoto;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final picture = image;
-    final onTap = picture != null
-        ? () => showPhotoViewer(context, image: picture, label: label, closeLabel: l10n.photoViewerClose)
+    final shown = image;
+    final onTap = shown != null
+        ? () => showPhotoViewer(context, image: shown, label: words.label, closeLabel: l10n.photoViewerClose)
         : onAddPhoto;
-    final avatar = AppAvatar(name: name, image: picture, size: AvatarSize.profile);
+    final avatar = switch (picture) {
+      ProfilePicture.photo => AppAvatar(name: name, image: shown, size: AvatarSize.profile),
+      ProfilePicture.logo => LogoAvatar(name: name, image: shown, size: AvatarSize.profile),
+    };
     if (onTap == null) return avatar;
     return Semantics(
       button: true,
-      label: label,
-      hint: picture != null ? l10n.profilePhotoOpen : l10n.filesAddPhoto,
+      label: words.label,
+      hint: shown != null ? words.open : words.add,
       child: RingInkWell(
         key: const Key('profilePhoto.avatar'),
         onTap: onTap,

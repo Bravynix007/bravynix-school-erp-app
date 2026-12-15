@@ -28,11 +28,19 @@ const Map<String, Object?> homeBannerJson = {
   'linkUrl': 'https://example.com/admissions',
 };
 
-Map<String, Object?> _greeting(String role) => {'firstName': 'Asha', 'roleName': role, 'date': '2026-12-13'};
+Map<String, Object?> _greeting(String role, {String? logoUrl}) => {
+  'firstName': 'Asha',
+  'roleName': role,
+  'date': '2026-12-13',
+  'logoUrl': logoUrl,
+};
+
+/// The logo of the school an Owner's or an Admin's home is about; the other homes' schools have none.
+const homeLogoUrl = 'https://cdn.test/public/s1/i1/2/l1';
 
 /// HOME-01 `data` for an Owner or an Admin: the shared cards and the school's.
 Map<String, Object?> adminHomeJson() => {
-  'greeting': _greeting('Institution Admin'),
+  'greeting': _greeting('Institution Admin', logoUrl: homeLogoUrl),
   'unreadCount': 3,
   'banners': [homeBannerJson],
   'upcomingEvents': [eventJson()],
@@ -136,7 +144,12 @@ Map<String, Object?> parentHomeJson() => {
 
 /// What [adminHomeJson] reads as, for the cards a screen test shows.
 final adminHome = HomeOverview(
-  greeting: HomeGreeting(firstName: 'Asha', roleName: 'Institution Admin', date: DateTime(2026, 12, 13)),
+  greeting: HomeGreeting(
+    firstName: 'Asha',
+    roleName: 'Institution Admin',
+    date: DateTime(2026, 12, 13),
+    logoUrl: homeLogoUrl,
+  ),
   banners: const [
     HomeBanner(
       id: 'b1',

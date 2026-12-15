@@ -1,7 +1,13 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
+import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
+import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
+import 'package:bravynix_school_erp/features/institutions/domain/institution.dart';
+import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/bloc/institution_bloc.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_page.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -12,7 +18,9 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
+import '../../helpers/files.dart';
 import '../../helpers/institutions.dart';
+import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
 
 class _MockInstitutionBloc extends MockBloc<InstitutionEvent, InstitutionState> implements InstitutionBloc;
@@ -22,10 +30,19 @@ void main() {
   setUpAll(() => registerFallbackValue(const InstitutionRequested()));
   setUp(() => bloc = _MockInstitutionBloc());
 
+  /// Scrolls the button keyed [key] wholly into view, so a tap lands on it.
+  Future<void> reveal(WidgetTester tester, String key) async {
+    await tester.scrollUntilVisible(find.byKey(Key(key)), 100);
+    await tester.ensureVisible(find.byKey(Key(key)));
+    // A spinner on the button never settles.
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
   Future<void> pump(
     WidgetTester tester,
     InstitutionState state, {
     bool isOwner = true,
+    bool canSetLogo = false,
     double textScale = 1,
     Size size = const Size(320, 640),
   }) {
@@ -33,7 +50,7 @@ void main() {
     return tester.pumpAppScaled(
       BlocProvider<InstitutionBloc>.value(
         value: bloc,
-        child: InstitutionView(isOwner: isOwner),
+        child: InstitutionView(isOwner: isOwner, canSetLogo: canSetLogo),
       ),
       textScale: textScale,
       size: size,
@@ -69,7 +86,7 @@ void main() {
 
   testWidgets('offers Deactivate to an Owner only', (tester) async {
     await pump(tester, const InstitutionLoaded(institution));
-    await tester.scrollUntilVisible(find.byKey(const Key('institution.deactivate')), 100);
+    await reveal(tester, 'institution.deactivate');
     expect(find.byKey(const Key('institution.deactivate')), findsOneWidget);
     await pump(tester, const InstitutionLoaded(institution), isOwner: false);
     expect(find.byKey(const Key('institution.deactivate')), findsNothing);
@@ -77,7 +94,7 @@ void main() {
 
   testWidgets('asks before deactivating, and does nothing on Cancel', (tester) async {
     await pump(tester, const InstitutionLoaded(institution));
-    await tester.scrollUntilVisible(find.byKey(const Key('institution.deactivate')), 100);
+    await reveal(tester, 'institution.deactivate');
     await tester.tap(find.byKey(const Key('institution.deactivate')));
     await tester.pumpAndSettle();
     expect(find.text('Deactivate Sri Vidya High School?'), findsOneWidget);
@@ -89,7 +106,7 @@ void main() {
 
   testWidgets('deactivates once confirmed', (tester) async {
     await pump(tester, const InstitutionLoaded(institution));
-    await tester.scrollUntilVisible(find.byKey(const Key('institution.deactivate')), 100);
+    await reveal(tester, 'institution.deactivate');
     await tester.tap(find.byKey(const Key('institution.deactivate')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Deactivate Institution'));
@@ -99,13 +116,13 @@ void main() {
 
   testWidgets('shows progress on the button while it deactivates', (tester) async {
     await pump(tester, const InstitutionLoaded(institution, deactivating: true));
-    await tester.scrollUntilVisible(find.byKey(const Key('institution.deactivate')), 100);
+    await reveal(tester, 'institution.deactivate');
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('says why a deactivation failed, in words beside the button', (tester) async {
     await pump(tester, const InstitutionLoaded(institution, deactivateFailure: ApiFailure.network()));
-    await tester.scrollUntilVisible(find.byKey(const Key('institution.deactivate')), 100);
+    await reveal(tester, 'institution.deactivate');
     expect(find.byKey(const Key('institution.deactivateFailed')), findsOneWidget);
     expect(find.text("Can't reach the server. Check your connection and try again."), findsOneWidget);
   });
@@ -130,8 +147,10 @@ void main() {
         ),
         GoRoute(
           path: '/institution',
-          builder: (_, _) =>
-              BlocProvider<InstitutionBloc>.value(value: bloc, child: const InstitutionView(isOwner: true)),
+          builder: (_, _) => BlocProvider<InstitutionBloc>.value(
+            value: bloc,
+            child: const InstitutionView(isOwner: true, canSetLogo: false),
+          ),
         ),
       ],
     );
@@ -155,7 +174,7 @@ void main() {
     bool? closed;
     setUp(() => closed = null);
 
-    Future<void> pumpWithForm(WidgetTester tester, {required bool saved}) async {
+    Future<void> open(WidgetTester tester, {required bool saved, bool canSetLogo = false}) async {
       when(() => bloc.state).thenReturn(const InstitutionLoaded(institution));
       final router = GoRouter(
         routes: [
@@ -170,8 +189,10 @@ void main() {
           ),
           GoRoute(
             path: '/institution',
-            builder: (_, _) =>
-                BlocProvider<InstitutionBloc>.value(value: bloc, child: const InstitutionView(isOwner: true)),
+            builder: (_, _) => BlocProvider<InstitutionBloc>.value(
+              value: bloc,
+              child: InstitutionView(isOwner: true, canSetLogo: canSetLogo),
+            ),
           ),
           GoRoute(
             path: AppRoutes.institutionEditPattern,
@@ -191,14 +212,18 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.byKey(const Key('institution.edit')), 100);
+    }
+
+    Future<void> pumpWithForm(WidgetTester tester, {required bool saved}) async {
+      await open(tester, saved: saved);
+      await reveal(tester, 'institution.edit');
       await tester.tap(find.byKey(const Key('institution.edit')));
       await tester.pumpAndSettle();
     }
 
     testWidgets('offers Edit to an Owner only', (tester) async {
       await pump(tester, const InstitutionLoaded(institution));
-      await tester.scrollUntilVisible(find.byKey(const Key('institution.edit')), 100);
+      await reveal(tester, 'institution.edit');
       expect(find.byKey(const Key('institution.edit')), findsOneWidget);
       await pump(tester, const InstitutionLoaded(institution), isOwner: false);
       expect(find.byKey(const Key('institution.edit')), findsNothing);
@@ -210,6 +235,49 @@ void main() {
       await tester.tap(find.text('form i1'));
       await tester.pumpAndSettle();
       verify(() => bloc.add(const InstitutionRequested())).called(1);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(closed, isTrue);
+    });
+
+    testWidgets('shows the logo the Institution holds, and nothing to change it with, to someone who may not', (
+      tester,
+    ) async {
+      await pump(tester, const InstitutionLoaded(institution));
+      await tester.pump();
+      expect(
+        tester.widget<LogoAvatar>(find.byType(LogoAvatar)).image,
+        isA<NetworkImage>().having((image) => image.url, 'url', logoUrl),
+      );
+      expect(find.byKey(const Key('profilePhoto.choose')), findsNothing);
+      expect(find.textContaining('A square picture looks best.'), findsNothing);
+    });
+
+    testWidgets('takes the logo off, shows the Institution as answered, and tells the list when it closes', (
+      tester,
+    ) async {
+      final repository = MockInstitutionsRepository();
+      const withoutLogo = Institution(
+        id: 'i1',
+        code: 'SVHS',
+        name: 'Sri Vidya High School',
+        addressLine1: '12 Lake Road',
+      );
+      when(() => repository.setLogo('i1', null)).thenAnswer((_) async => withoutLogo);
+      getIt
+        ..registerSingleton<InstitutionsRepository>(repository)
+        ..registerSingleton<FilesRepository>(MockFilesRepository())
+        ..registerSingleton<FilePicking>(FakeFilePicking());
+      addTearDown(getIt.reset);
+
+      await open(tester, saved: false, canSetLogo: true);
+      expect(find.textContaining('A square picture looks best.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('profilePhoto.remove')));
+      await tester.pumpAndSettle();
+      verify(() => repository.setLogo('i1', null)).called(1);
+      verify(() => bloc.add(const InstitutionChanged(withoutLogo))).called(1);
+      expect(find.text('Add logo'), findsOneWidget);
+
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(closed, isTrue);
@@ -260,10 +328,15 @@ void main() {
   });
 
   testWidgets('reads whole at a large text scale on a small phone', (tester) async {
-    await pump(tester, const InstitutionLoaded(institution), textScale: 2);
+    getIt
+      ..registerSingleton<InstitutionsRepository>(MockInstitutionsRepository())
+      ..registerSingleton<FilesRepository>(MockFilesRepository())
+      ..registerSingleton<FilePicking>(FakeFilePicking());
+    addTearDown(getIt.reset);
+    await pump(tester, const InstitutionLoaded(institution), textScale: 2, canSetLogo: true);
     expect(tester.takeException(), isNull);
     expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
-    await tester.scrollUntilVisible(find.byKey(const Key('institution.deactivate')), 100);
+    await reveal(tester, 'institution.deactivate');
     expect(tester.takeException(), isNull);
   });
 }

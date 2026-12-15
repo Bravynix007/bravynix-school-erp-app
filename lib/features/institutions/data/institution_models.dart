@@ -13,6 +13,7 @@ abstract final class InstitutionModels {
       name: json['name'] as String,
       place: json['place'] as String?,
       board: Board.fromCode(json['boardCode']),
+      logoUrl: json['logoUrl'] as String?,
     );
   }
 
@@ -54,6 +55,8 @@ abstract final class InstitutionModels {
         for (final item in jsonList(json['classesOffered']))
           OfferedCategory(id: jsonObject(item)['id'] as String, name: jsonObject(item)['name'] as String),
       ],
+      logoFileId: json['logoFileId'] as String?,
+      logoUrl: json['logoUrl'] as String?,
     );
   }
 

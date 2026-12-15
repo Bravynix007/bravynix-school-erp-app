@@ -1,6 +1,8 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
+import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/switcher_card.dart';
@@ -90,9 +92,17 @@ class InstitutionSwitcher extends StatelessWidget {
     // With one Institution there is nothing to switch to: its name is shown as a heading so it is still clear which
     // Institution the screen is about.
     if (institutions.length == 1) {
-      return Semantics(
+      final heading = Semantics(
         header: true,
         child: Text(selected.name, style: Theme.of(context).textTheme.titleMedium),
+      );
+      if (selected.logoUrl == null || !avatarFitsBesideText(context)) return heading;
+      return Row(
+        children: [
+          ExcludeSemantics(child: _logoOf(selected)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: heading),
+        ],
       );
     }
     final bloc = context.read<InstitutionScopeBloc>();
@@ -103,10 +113,14 @@ class InstitutionSwitcher extends StatelessWidget {
       idOf: (institution) => institution.id,
       titleOf: (institution) => institution.name,
       subtitleOf: (institution) => institution.code,
+      leadingOf: _logoOf,
       hint: l10n.institutionSwitchHint,
       sheetTitle: l10n.institutionSwitchTitle,
       optionKeyPrefix: 'institutionScope.option',
       onSelected: (institution) => bloc.add(InstitutionScopeChosen(institution.id)),
     );
   }
+
+  static Widget _logoOf(InstitutionSummary institution) =>
+      LogoAvatar.network(name: institution.name, url: institution.logoUrl);
 }

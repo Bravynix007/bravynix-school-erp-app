@@ -58,16 +58,57 @@ final class ProfilePhotoRefused<T> extends ProfilePhotoState<T> {
 }
 
 /// The photo on the profile of one record of type [T] (API design 15.2): a student (purpose 3) or a staff member
-/// (purpose 4). It asks [PhotoLinks] for the address of the photo the record holds and, where [save] is given, sets or takes it off; the
-/// file itself is uploaded by a [FileUploadBloc] beside it. A photo the caller may not open (FIL-03 is 404) shows as
-/// none, so the profile falls back to the initials.
+/// (purpose 4), or the logo of an Institution (purpose 2). It finds the address of the picture the record holds and,
+/// where [save] is given, sets or takes it off; the file itself is uploaded by a [FileUploadBloc] beside it. A photo is
+/// private, so its address comes from [PhotoLinks]; a photo the caller may not open (FIL-03 is 404) shows as none, so the
+/// profile falls back to the initials.
 class ProfilePhotoBloc<T> extends Bloc<ProfilePhotoEvent, ProfilePhotoState<T>> {
-  new(this._links, T record, {required this.photoOf, this.save, this.read}) : super(ProfilePhotoIdle(record, null)) {
+  new(
+    PhotoLinks links,
+    T record, {
+    required String? Function(T record) photoOf,
+    Future<T> Function(T record, String? fileId)? save,
+    Future<T> Function(T record)? read,
+  }) : this._(
+         record,
+         photoOf: photoOf,
+         linkOf: (record) => switch (photoOf(record)) {
+           final fileId? => links.linkOf(fileId),
+           null => Future.value(),
+         },
+         save: save,
+         read: read,
+       );
+
+  /// A record whose picture is public, such as a logo: its address comes with the record as [urlOf], so nothing is
+  /// fetched and the picture shows from the first frame.
+  new public(
+    T record, {
+    required String? Function(T record) photoOf,
+    required String? Function(T record) urlOf,
+    Future<T> Function(T record, String? fileId)? save,
+  }) : this._(
+         record,
+         photoOf: photoOf,
+         linkOf: (record) async => _parse(urlOf(record)),
+         link: _parse(urlOf(record)),
+         save: save,
+       );
+
+  new _(
+    T record, {
+    required this.photoOf,
+    required this._linkOf,
+    Uri? link,
+    this.save,
+    this.read,
+  }) : super(ProfilePhotoIdle(record, link)) {
     on<ProfilePhotoRequested>(_onRequested);
     on<ProfilePhotoSaved>(_onSaved);
   }
 
-  final PhotoLinks _links;
+  /// The address of the picture [T] holds; null when it has none, or it cannot be opened.
+  final Future<Uri?> Function(T record) _linkOf;
 
   /// The ID of the file the record holds as its photo.
   final String? Function(T record) photoOf;
@@ -82,10 +123,7 @@ class ProfilePhotoBloc<T> extends Bloc<ProfilePhotoEvent, ProfilePhotoState<T>> 
 
   bool get canChange => save != null;
 
-  Future<Uri?> _linkOf(T record) {
-    final fileId = photoOf(record);
-    return fileId == null ? Future.value() : _links.linkOf(fileId);
-  }
+  static Uri? _parse(String? url) => url == null ? null : Uri.tryParse(url);
 
   Future<void> _onRequested(ProfilePhotoRequested event, Emitter<ProfilePhotoState<T>> emit) async {
     emit(ProfilePhotoIdle(state.record, await _linkOf(state.record)));

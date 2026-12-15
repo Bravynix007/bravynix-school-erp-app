@@ -19,6 +19,11 @@ abstract class InstitutionsRepository {
   /// with the Institution. 409 VERSION_CONFLICT when it changed meanwhile.
   Future<Institution> update(String id, int version, InstitutionDraft draft);
 
+  /// INS-11: an Owner or the Institution's Admin sets its logo to the uploaded Ready file [fileId] (purpose 2), or takes
+  /// it off with null, and gets the Institution back. 422 `VALIDATION_FAILED` for a file that is not a Ready logo of this
+  /// Institution.
+  Future<Institution> setLogo(String id, String? fileId);
+
   /// INS-05: Owner only. Deactivates the Institution; nothing is deleted.
   Future<void> deactivate(String id);
 

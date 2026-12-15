@@ -1,6 +1,7 @@
 /// What a file is for (API design 15.2). The server decides who may upload each purpose and which types it takes; this
 /// is the part the app needs to check first and to say. Purposes the app has no screen for are not listed.
 enum FilePurpose {
+  institutionLogo(2, _images),
   studentPhoto(3, _images),
   staffPhoto(4, _images),
   studentDocument(5, _documents),

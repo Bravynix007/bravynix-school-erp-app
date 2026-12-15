@@ -71,6 +71,21 @@ void main() {
     );
 
     blocTest<InstitutionBloc, InstitutionState>(
+      'shows the Institution as a change on the screen answered it, keeping a deactivation under way',
+      build: () => InstitutionBloc(repository, 'i1'),
+      seed: () => const InstitutionLoaded(institution, deactivating: true),
+      act: (bloc) => bloc.add(const InstitutionChanged(bareInstitution)),
+      expect: () => [const InstitutionLoaded(bareInstitution, deactivating: true)],
+    );
+
+    blocTest<InstitutionBloc, InstitutionState>(
+      'ignores a change before the Institution is loaded',
+      build: () => InstitutionBloc(repository, 'i1'),
+      act: (bloc) => bloc.add(const InstitutionChanged(bareInstitution)),
+      expect: () => <InstitutionState>[],
+    );
+
+    blocTest<InstitutionBloc, InstitutionState>(
       'deactivates, and says so for the screen to close',
       build: () => InstitutionBloc(repository, 'i1'),
       seed: () => const InstitutionLoaded(institution),

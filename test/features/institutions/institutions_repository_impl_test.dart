@@ -40,6 +40,18 @@ void main() {
     expect(adapter.paths, ['/v1/institutions/a%2Fb']);
   });
 
+  test('sets the logo with INS-11, and takes it off with null', () async {
+    final (:repository, :adapter) = build(() => okReply(institutionJson()));
+    expect(await repository.setLogo('a/b', 'f1'), institution);
+    await repository.setLogo('i1', null);
+    expect(adapter.paths, ['/v1/institutions/a%2Fb/logo', '/v1/institutions/i1/logo']);
+    expect(adapter.requests.map((request) => request.method), ['PUT', 'PUT']);
+    expect(adapter.requests.map((request) => request.data), [
+      {'logoFileId': 'f1'},
+      {'logoFileId': null},
+    ]);
+  });
+
   test('deactivates with INS-05', () async {
     final (:repository, :adapter) = build(() => okReply({'id': 'i1', 'status': 0}));
     await repository.deactivate('i1');

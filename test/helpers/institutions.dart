@@ -9,18 +9,28 @@ InstitutionSummary summary({
   String name = 'Sri Vidya High School',
   String? place = 'Whitefield',
   Board? board = Board.cbse,
-}) => InstitutionSummary(id: id, code: code, name: name, place: place, board: board);
+  String? logoUrl,
+}) => InstitutionSummary(id: id, code: code, name: name, place: place, board: board, logoUrl: logoUrl);
 
-Map<String, Object?> summaryJson({String id = 'i1', Object? boardCode = 1, String? place = 'Whitefield'}) => {
+/// The public address of the logo the first Institution holds.
+const logoUrl = 'https://cdn.test/public/s1/i1/2/l1';
+
+Map<String, Object?> summaryJson({
+  String id = 'i1',
+  Object? boardCode = 1,
+  String? place = 'Whitefield',
+  String? logoUrl,
+}) => {
   'id': id,
   'code': 'SVHS',
   'name': 'Sri Vidya High School',
   'place': place,
   'boardCode': boardCode,
+  'logoUrl': logoUrl,
   'createdBy': {'id': 'p1', 'displayName': 'A. Rao'},
 };
 
-/// A full Institution: every optional field set, two categories offered.
+/// A full Institution: every optional field set, two categories offered, a logo.
 const institution = Institution(
   id: 'i1',
   code: 'SVHS',
@@ -43,6 +53,8 @@ const institution = Institution(
     OfferedCategory(id: 'c1', name: 'Lower Primary'),
     OfferedCategory(id: 'c2', name: 'Higher Primary'),
   ],
+  logoFileId: 'l1',
+  logoUrl: logoUrl,
 );
 
 /// An Institution with only what is required.
@@ -75,6 +87,8 @@ Map<String, Object?> institutionJson() => {
   'location': null,
   'status': 1,
   'version': 3,
+  'logoFileId': 'l1',
+  'logoUrl': logoUrl,
 };
 
 // The shared lists the form picks from.

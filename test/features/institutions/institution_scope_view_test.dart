@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/bloc/institution_scope_bloc.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_scope.dart';
 import 'package:flutter/material.dart';
@@ -112,6 +113,40 @@ void main() {
     await pump(tester, InstitutionScopeReady(institutions: [first, long], selected: long), textScale: 2);
     expect(tester.takeException(), isNull);
     expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+  });
+
+  group('logo', () {
+    final withLogo = summary(logoUrl: logoUrl);
+
+    LogoAvatar logoShown(WidgetTester tester) => tester.widget<LogoAvatar>(find.byType(LogoAvatar));
+
+    testWidgets('shows the logo beside the name of the one Institution', (tester) async {
+      await pump(tester, InstitutionScopeReady(institutions: [withLogo], selected: withLogo));
+      expect(logoShown(tester).image, isA<NetworkImage>().having((image) => image.url, 'url', logoUrl));
+      expect(find.text('Sri Vidya High School'), findsOneWidget);
+    });
+
+    testWidgets('shows the name alone when the one Institution has no logo, as before logos', (tester) async {
+      await pump(tester, InstitutionScopeReady(institutions: [first], selected: first));
+      expect(find.byType(LogoAvatar), findsNothing);
+    });
+
+    testWidgets("shows the chosen Institution's logo on the switcher, or its letter when it has none", (tester) async {
+      await pump(tester, InstitutionScopeReady(institutions: [withLogo, second], selected: withLogo));
+      expect(logoShown(tester).image, isNotNull);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, InstitutionScopeReady(institutions: [withLogo, second], selected: second));
+      expect(logoShown(tester).image, isNull);
+      expect(find.text('L'), findsOneWidget);
+    });
+
+    testWidgets('leaves the logo out at the largest text sizes, so the name has the row', (tester) async {
+      await pump(tester, InstitutionScopeReady(institutions: [withLogo], selected: withLogo), textScale: 2);
+      expect(find.byType(LogoAvatar), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, InstitutionScopeReady(institutions: [withLogo, second], selected: withLogo), textScale: 2);
+      expect(find.byType(LogoAvatar), findsNothing);
+    });
   });
 }
 
