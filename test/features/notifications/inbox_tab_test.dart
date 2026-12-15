@@ -62,7 +62,8 @@ void main() {
     expect(NotificationTargetType.fromCode(12), NotificationTargetType.announcement);
     expect(NotificationTargetType.fromCode(13), NotificationTargetType.institutionFees);
     expect(NotificationTargetType.fromCode(8), NotificationTargetType.enquiry);
-    // An AI report (10) has no screen in this app yet.
-    expect(NotificationTargetType.fromCode(10), isNull);
+    expect(NotificationTargetType.fromCode(10), NotificationTargetType.aiReport);
+    // A target the app does not know is not openable.
+    expect(NotificationTargetType.fromCode(99), isNull);
   });
 }
