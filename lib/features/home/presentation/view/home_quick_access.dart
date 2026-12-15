@@ -106,6 +106,14 @@ class HomeQuickAccess extends StatelessWidget {
                   label: l10n.adsManageTitle,
                   onTap: () => open(AppRoutes.ads),
                 ),
+              // An Owner or an Admin reads the answers of the assistant that parents reported (PRD 7.15).
+              if (active?.role == RoleCode.societyOwner || active?.role == RoleCode.institutionAdmin)
+                QuickAccessTile(
+                  key: const Key('home.quick.aiReports'),
+                  icon: Icons.flag_outlined,
+                  label: l10n.aiReportsTitle,
+                  onTap: () => open(AppRoutes.aiReports),
+                ),
               // Only the Owner reads the Society's audit log (PRD 7.16).
               if (active?.role == RoleCode.societyOwner)
                 QuickAccessTile(

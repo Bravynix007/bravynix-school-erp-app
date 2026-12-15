@@ -10920,6 +10920,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This answer is no longer in today\'s chat.'**
   String get errorAiReportNotFound;
+
+  /// No description provided for @aiReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI reports'**
+  String get aiReportsTitle;
+
+  /// No description provided for @aiReportsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers of the AI assistant that parents reported. You see why and what BravyNix did, never the chat.'**
+  String get aiReportsIntro;
+
+  /// No description provided for @aiReportsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI reports'**
+  String get aiReportsEmptyTitle;
+
+  /// No description provided for @aiReportsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No parent has reported an answer.'**
+  String get aiReportsEmptyMessage;
+
+  /// No description provided for @aiReportsEmptyFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'No report has this status.'**
+  String get aiReportsEmptyFiltered;
+
+  /// No description provided for @aiReportsStatusAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get aiReportsStatusAll;
+
+  /// No description provided for @aiReportStatusNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get aiReportStatusNew;
+
+  /// No description provided for @aiReportStatusInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get aiReportStatusInReview;
+
+  /// No description provided for @aiReportStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get aiReportStatusResolved;
+
+  /// No description provided for @aiReportDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI report'**
+  String get aiReportDetailTitle;
+
+  /// No description provided for @aiReportReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get aiReportReasonLabel;
+
+  /// No description provided for @aiReportReportedOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported on'**
+  String get aiReportReportedOnLabel;
+
+  /// No description provided for @aiReportParentComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent\'s comment'**
+  String get aiReportParentComment;
+
+  /// No description provided for @aiReportAnswerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The reported answer'**
+  String get aiReportAnswerTitle;
+
+  /// No description provided for @aiReportWhatWasDone.
+  ///
+  /// In en, this message translates to:
+  /// **'What BravyNix did'**
+  String get aiReportWhatWasDone;
+
+  /// No description provided for @aiReportResolvedOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved on'**
+  String get aiReportResolvedOnLabel;
+
+  /// No description provided for @aiReportChatDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The reported answer and the chat were deleted when the report was resolved.'**
+  String get aiReportChatDeleted;
+
+  /// No description provided for @aiReportWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'BravyNix has not looked at this report yet.'**
+  String get aiReportWaiting;
+
+  /// No description provided for @aiReportInReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'BravyNix is looking at this report.'**
+  String get aiReportInReviewNote;
+
+  /// No description provided for @errorAiReportMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This report could not be found. It may belong to another school.'**
+  String get errorAiReportMissing;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

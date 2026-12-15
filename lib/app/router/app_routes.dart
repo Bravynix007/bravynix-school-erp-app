@@ -60,6 +60,13 @@ abstract final class AppRoutes {
   static const platformDuePattern = '/platform-dues/:id';
   static String platformDue(String id) => '$platformDues/${Uri.encodeComponent(id)}';
 
+  /// AI-05: the answers of the assistant that parents reported, for the Owner and the Admins. View only.
+  static const aiReports = '/ai-reports';
+
+  /// The `:id` pattern, for the router; [aiReport] builds the location of one report.
+  static const aiReportPattern = '/ai-reports/:id';
+  static String aiReport(String id) => '$aiReports/${Uri.encodeComponent(id)}';
+
   /// School setup (decision 3): the hub Owners and Institution Admins reach from Profile.
   static const schoolSetup = '/school-setup';
 
