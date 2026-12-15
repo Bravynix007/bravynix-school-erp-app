@@ -8,6 +8,7 @@ import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
 import 'package:bravynix_school_erp/core/voice/speech_synthesizer.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
+import 'package:bravynix_school_erp/features/ai_chat/presentation/bloc/ai_chat_bloc.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_chat_page.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
@@ -153,6 +154,7 @@ void main() {
     ('AI_DAILY_LIMIT', 'Daily query limit reached.'),
     ('AI_MONTHLY_LIMIT', 'Monthly AI limit reached for this school.'),
     ('AI_DISABLED', 'The assistant is not available for this school.'),
+    ('AI_PAUSED', 'The assistant is paused for now. Try again later.'),
   ]) {
     testWidgets('$code is said in words and cannot be tried again', (tester) async {
       when(() => repository.ask('s1', 'Hi')).thenAnswer(
@@ -278,6 +280,90 @@ void main() {
         await tester.pumpAndSettle();
       });
     }
+
+    testWidgets('a screen reader is told of the finished answer, and only of an answer that has just come', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final stream = StreamController<AiStreamEvent>();
+      when(() => repository.today('s1')).thenAnswer(
+        (_) async => aiConversation(messages: [aiMessage('m0', AiSender.assistant, 'Earlier answer')]),
+      );
+      when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => stream.stream);
+      bool announced(String label) => tester.getSemantics(find.bySemanticsLabel(label)).flagsCollection.isLiveRegion;
+      await pumpChat(tester);
+      expect(announced('Chat Buddy said: Earlier answer'), isFalse);
+
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Hi');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pump();
+      stream
+        ..add(const AiStarted('q1'))
+        ..add(const AiDelta('Hel'));
+      await tester.pump();
+      // The answer is being written: a word at a time would be too much to read out.
+      expect(announced('Chat Buddy said: Hel'), isFalse);
+
+      stream.add(aiDone(question: 'Hi', answer: 'Hello!'));
+      unawaited(stream.close());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(announced('Chat Buddy said: Hello!'), isTrue);
+      expect(announced('You said: Hi'), isFalse);
+      expect(announced('Chat Buddy said: Earlier answer'), isFalse);
+      handle.dispose();
+    });
+
+    testWidgets('starting the mic keeps what was typed until something is heard', (tester) async {
+      await pumpChat(tester);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'typed first');
+      await tester.tap(find.byKey(const Key('aiChat.mic')));
+      await tester.pump();
+      expect(find.text('typed first'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('aiChat.mic')));
+      await tester.pumpAndSettle();
+      expect(find.text('typed first'), findsOneWidget);
+    });
+
+    testWidgets('a second listening keeps what was typed after the words of the first were sent', (tester) async {
+      when(() => repository.ask('s1', 'First words')).thenAnswer((_) => Stream.value(aiDone(question: 'First words')));
+      await pumpChat(tester);
+      await tester.tap(find.byKey(const Key('aiChat.mic')));
+      await tester.pump();
+      recognizer.say('First words', isFinal: true);
+      await tester.pump();
+      await recognizer.finish();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'typed after');
+      await tester.tap(find.byKey(const Key('aiChat.mic')));
+      await tester.pump();
+      // The words of the first listening go away as the second begins: that must not clear the box.
+      expect(find.text('typed after'), findsOneWidget);
+    });
+
+    testWidgets('the mic can still be switched off after the questions have closed', (tester) async {
+      final stream = StreamController<AiStreamEvent>();
+      addTearDown(stream.close);
+      when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => stream.stream);
+      await pumpChat(tester);
+      await tester.tap(find.byKey(const Key('aiChat.mic')));
+      await tester.pump();
+      expect(recognizer.isListening, isTrue);
+      // Something else asks while the mic is on, so no question can be asked now.
+      BlocProvider.of<AiChatBloc>(tester.element(find.byKey(const Key('aiChat.input'))))
+          .add(const AiChatQuestionSent('Hi'));
+      await tester.pump();
+      final mic = tester.widget<IconButton>(
+        find.descendant(of: find.byKey(const Key('aiChat.mic')), matching: find.byType(IconButton)),
+      );
+      expect(mic.onPressed, isNotNull);
+      await tester.tap(find.byKey(const Key('aiChat.mic')));
+      await tester.pump();
+      expect(recognizer.stops, 1);
+    });
 
     testWidgets('a new answer is read aloud, and the messages of earlier today are not', (tester) async {
       when(() => repository.today('s1')).thenAnswer(
@@ -411,6 +497,82 @@ void main() {
       expect(find.text('Report'), findsNothing);
     });
 
+    testWidgets('an answer that was reported still reads Reported after the next question and its answer', (
+      tester,
+    ) async {
+      withChat();
+      stubReport();
+      when(
+        () => repository.ask('s1', 'Next'),
+      ).thenAnswer(
+        (_) => Stream.value(
+          AiDone(
+            question: aiMessage('m3', AiSender.user, 'Next'),
+            answer: aiMessage('m4', AiSender.assistant, 'Sure.'),
+            suggestions: const [],
+            remainingToday: 18,
+          ),
+        ),
+      );
+      await pumpChat(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Wrong answer'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('aiReport.send')));
+      await tester.pumpAndSettle();
+      expect(find.text('Reported'), findsOneWidget);
+      // The thanks goes away by itself; it would cover the send button.
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Next');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+      // The new answer can be reported; the one before it still says Reported.
+      expect(find.text('Reported'), findsOneWidget);
+      expect(find.text('Report'), findsOneWidget);
+    });
+
+    testWidgets('Other marks the comment as required for a screen reader, and the other reasons do not', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      withChat();
+      stubReport();
+      await pumpChat(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      String said() => tester
+          .getSemantics(
+            find.descendant(of: find.byKey(const Key('aiReport.comment')), matching: find.byType(TextField)),
+          )
+          .hint;
+      await tester.tap(find.text('Wrong answer'));
+      await tester.pump();
+      expect(said(), isNot(contains('Required')));
+      await tester.tap(find.text('Other'));
+      await tester.pump();
+      expect(said(), contains('Required'));
+      handle.dispose();
+    });
+
+    testWidgets('the comment takes 1000 characters and no more', (tester) async {
+      withChat();
+      stubReport();
+      await pumpChat(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Wrong answer'));
+      await tester.pump();
+      await tester.enterText(find.byKey(const Key('aiReport.comment')), 'a' * 1001);
+      await tester.pump();
+      final field = tester.widget<TextField>(
+        find.descendant(of: find.byKey(const Key('aiReport.comment')), matching: find.byType(TextField)),
+      );
+      expect(field.controller!.text.length, 1000);
+    });
+
     testWidgets('Other needs a comment, and says so under the box', (tester) async {
       withChat();
       stubReport();
@@ -452,6 +614,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('You have already reported this answer.'), findsOneWidget);
       expect(find.text('Reported'), findsOneWidget);
+      // A reported answer cannot be reported again: its button does nothing.
+      await tester.tap(find.text('Reported'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('aiReport.send')), findsNothing);
     });
 
     testWidgets('a failure keeps the sheet open with the reason to try again; Cancel closes it', (tester) async {

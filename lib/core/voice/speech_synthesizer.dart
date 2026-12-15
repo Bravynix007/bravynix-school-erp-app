@@ -20,7 +20,15 @@ class DeviceSpeechSynthesizer implements SpeechSynthesizer {
   final FlutterTts _tts;
   Future<void>? _ready;
 
-  Future<void> _prepare() => _ready ??= _setUp();
+  /// The set-up is done once; one that failed is tried again with the next answer.
+  Future<void> _prepare() async {
+    try {
+      await (_ready ??= _setUp());
+    } on Object {
+      _ready = null;
+      rethrow;
+    }
+  }
 
   Future<void> _setUp() async {
     await _tts.setLanguage(language);

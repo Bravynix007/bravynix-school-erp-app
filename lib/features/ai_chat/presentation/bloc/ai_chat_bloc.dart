@@ -105,6 +105,7 @@ class AiChatReady extends AiChatState {
     String streamed = '',
     ApiFailure? failure,
     String? failedQuestion,
+    Set<String>? reported,
   }) => AiChatReady(
     messages: messages ?? this.messages,
     suggestions: suggestions ?? this.suggestions,
@@ -114,7 +115,7 @@ class AiChatReady extends AiChatState {
     streamed: streamed,
     failure: failure,
     failedQuestion: failedQuestion,
-    reported: reported,
+    reported: reported ?? this.reported,
   );
 
   /// The question got no answer. The daily limit also says that none are left, whatever was read before.
@@ -179,12 +180,9 @@ class AiChatBloc extends Bloc<AiChatEvent, AiChatState> {
   void _onAnswerReported(AiChatAnswerReported event, Emitter<AiChatState> emit) {
     final current = state;
     if (current is! AiChatReady) return;
+    // The question on its way and the refusal stay as they are: `_with` forgets them unless they are passed.
     emit(
-      AiChatReady(
-        messages: current.messages,
-        suggestions: current.suggestions,
-        remainingToday: current.remainingToday,
-        dailyLimit: current.dailyLimit,
+      current._with(
         pending: current.pending,
         streamed: current.streamed,
         failure: current.failure,
