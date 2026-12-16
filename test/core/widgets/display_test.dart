@@ -331,8 +331,6 @@ void main() {
         body: AppCard(onTap: () {}, child: const Text('Card')),
       ),
     );
-    expect(tester.widget<Card>(find.byType(Card)).borderOnForeground, isFalse, reason: 'hairline stays under the ring');
-
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
     final ring = tester

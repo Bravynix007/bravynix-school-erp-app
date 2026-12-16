@@ -1,6 +1,7 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
+import 'package:bravynix_school_erp/core/theme/glass_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Material 3 theme from the "Warm Campus Harmony" tokens. The `accent` is the
@@ -67,6 +68,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      extensions: [GlassTokens.forAccent(accent)],
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.canvas,
       fontFamily: AppTextStyles.family,
@@ -130,15 +132,6 @@ abstract final class AppTheme {
         focusedBorder: fieldBorder(accent.primary, width: 2),
         errorBorder: fieldBorder(AppColors.error),
         focusedErrorBorder: fieldBorder(AppColors.error, width: 2),
-      ),
-      cardTheme: CardThemeData(
-        color: AppColors.surface,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          side: const BorderSide(color: AppColors.border),
-        ),
       ),
       dividerTheme: const DividerThemeData(color: AppColors.divider, space: 1),
       // The row is the control (AppSwitchTile); the switch only has to be readable: its off track is outlined in
