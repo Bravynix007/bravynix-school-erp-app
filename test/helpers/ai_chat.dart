@@ -11,6 +11,5 @@ AiDone aiDone({String question = 'What is photosynthesis?', String answer = 'Pla
     AiDone(
       question: aiMessage('m1', AiSender.user, question),
       answer: aiMessage('m2', AiSender.assistant, answer),
-      suggestions: const ['Explain it simply'],
       remainingToday: remaining,
     );

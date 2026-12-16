@@ -112,7 +112,6 @@ class AiChatReady extends AiChatState {
 
   AiChatReady _with({
     List<AiMessage>? messages,
-    List<String>? suggestions,
     int? remainingToday,
     String? pending,
     String streamed = '',
@@ -122,7 +121,7 @@ class AiChatReady extends AiChatState {
     bool? suggestionsOpen,
   }) => AiChatReady(
     messages: messages ?? this.messages,
-    suggestions: suggestions ?? this.suggestions,
+    suggestions: suggestions,
     remainingToday: remainingToday ?? this.remainingToday,
     dailyLimit: dailyLimit,
     pending: pending,
@@ -237,9 +236,8 @@ class AiChatBloc extends Bloc<AiChatEvent, AiChatState> {
         return latest = switch (streamEvent) {
           AiStarted() => latest,
           AiDelta(:final text) => latest._with(pending: latest.pending, streamed: streamed += text),
-          AiDone(:final question, :final answer, :final suggestions, :final remainingToday) => latest._with(
+          AiDone(:final question, :final answer, :final remainingToday) => latest._with(
             messages: [...latest.messages, question, answer],
-            suggestions: suggestions,
             remainingToday: remainingToday,
           ),
           AiStreamFailed(:final code, :final message) => latest._failed(

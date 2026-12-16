@@ -54,7 +54,6 @@ abstract final class AiChatModels {
       'done' => AiDone(
         question: message(json['question'], sender: AiSender.user),
         answer: message(json['answer'], sender: AiSender.assistant),
-        suggestions: [for (final item in jsonList(json['suggestions'])) item as String],
         remainingToday: (json['remainingToday'] as num).toInt(),
       ),
       'error' => AiStreamFailed(code: json['code'] as String, message: (json['message'] as String?) ?? ''),

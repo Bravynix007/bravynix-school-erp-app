@@ -1,9 +1,9 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 
-/// Whether the phone has a network to send a call on. It cannot promise the server answers (a Wi-Fi with no internet
-/// still counts), so a call that goes out can still fail as a network error; it only spares the wait when there is
-/// plainly nothing to send on.
+/// Whether the phone says it has a network. It is a guess either way (a Wi-Fi with no internet counts as one, and some
+/// VPNs and phones report none when there is one), so it is only asked why a call got no answer, never whether to send
+/// one.
 abstract interface class NetworkStatus {
   /// False only when the phone has no Wi-Fi, mobile data, Ethernet or VPN at all.
   Future<bool> get online;
@@ -21,7 +21,7 @@ class DeviceNetworkStatus implements NetworkStatus {
       final results = await _connectivity.checkConnectivity();
       return results.any((result) => result != ConnectivityResult.none);
     } on PlatformException {
-      // The phone could not say: the call is sent, and fails on its own if there is no network.
+      // The phone could not say: the failure keeps its own words.
       return true;
     } on MissingPluginException {
       return true;

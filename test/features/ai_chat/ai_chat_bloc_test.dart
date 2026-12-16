@@ -102,7 +102,6 @@ void main() {
             aiMessage('m2', AiSender.assistant, 'Plants make food.'),
           ],
           remaining: 19,
-          suggestions: const ['Explain it simply'],
         ),
       ],
     );

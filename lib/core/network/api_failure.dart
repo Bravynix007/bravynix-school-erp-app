@@ -44,7 +44,7 @@ class ApiFailure extends Equatable implements Exception {
   const new network({String message = "Can't reach the server. Check your connection and try again."})
     : this(statusCode: 0, code: networkError, message: message);
 
-  /// Not sent: the phone has no network at all (see `OfflineInterceptor`).
+  /// No answer, and the phone has no network at all (see `OfflineInterceptor`).
   const new offline()
     : this(statusCode: 0, code: offlineError, message: 'No internet. Turn on Wi-Fi or mobile data and try again.');
 

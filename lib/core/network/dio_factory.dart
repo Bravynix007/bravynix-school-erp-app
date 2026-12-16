@@ -11,8 +11,8 @@ import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:dio/dio.dart';
 
 /// Builds the [ApiClient] and its two Dio instances: the main one with the
-/// auth interceptor, and a bare one for refreshes and repeats. With [network], both refuse every call at once while the
-/// phone is offline.
+/// auth interceptor, and a bare one for refreshes and repeats. With [network], a call that gets no answer while the phone
+/// has no network fails as offline.
 ApiClient createApiClient({
   required AppConfig config,
   required AppDevice device,
