@@ -53,7 +53,9 @@ void main() {
     });
   }
 
-  testWidgets('choosing an accent recolours the primary button and tints the page colour, and nothing else neutral', (tester) async {
+  testWidgets('choosing an accent recolours the primary button and tints the page colour, and nothing else neutral', (
+    tester,
+  ) async {
     await _pump(tester);
     Color? buttonFill() {
       final material = find
