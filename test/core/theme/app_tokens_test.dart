@@ -72,6 +72,9 @@ void main() {
           expect(contrast(AppColors.ink, surface), greaterThanOrEqualTo(7), reason: accent.label);
           expect(contrast(AppColors.inkSecondary, surface), greaterThanOrEqualTo(7), reason: accent.label);
           expect(contrast(AppColors.inkTertiary, surface), greaterThanOrEqualTo(4.5), reason: accent.label);
+          for (final status in [AppColors.success, AppColors.warning, AppColors.error, AppColors.info]) {
+            expect(contrast(status, surface), greaterThanOrEqualTo(4.5), reason: '${accent.label} $status');
+          }
         }
       }
     });

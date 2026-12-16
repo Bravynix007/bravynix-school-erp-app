@@ -14,7 +14,7 @@ abstract final class AppColors {
   // Text
   static const ink = Color(0xFF16222C);
 
-  /// Labels and captions: 9:1 on the page colour, so 13 px text stays easy to read.
+  /// Labels and captions: over 8.5:1 on the page colour, so 13 px text stays easy to read.
   static const inkSecondary = Color(0xFF34443F);
   static const inkTertiary = Color(0xFF616B74);
   static const disabled = Color(0xFF9AA3AA);
