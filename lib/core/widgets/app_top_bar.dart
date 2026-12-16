@@ -61,8 +61,7 @@ class AppTopBar extends StatelessWidget {
         ? AppSpacing.minTouchTarget + AppSpacing.xxs
         : (leading == null ? 0.0 : _leadingWidth);
 
-    // AppBar normally sets the status bar style; this bar replaces it, so it does. Dark icons on white,
-    // else a module header's light icons would stay on after going back.
+    // AppBar normally sets the status bar style; this bar replaces it, so it does: dark icons on white.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
       child: Material(

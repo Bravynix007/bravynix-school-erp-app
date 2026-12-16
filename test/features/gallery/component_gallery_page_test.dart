@@ -120,7 +120,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the module screen opens from the gallery and its header shrinks when scrolled', (tester) async {
+  testWidgets('the module screen opens from the gallery, with its top bar, list and sticky actions', (tester) async {
     await _pump(tester);
     await tester.tap(find.text('Open the shell pieces'));
     await _settle(tester);
@@ -129,14 +129,8 @@ void main() {
     await tester.tap(find.text('Open a module screen'));
     await _settle(tester);
     expect(find.text('Attendance'), findsOneWidget);
-    expect(find.text("Mark today's attendance for your section"), findsOneWidget);
-    final header = find.descendant(of: find.byType(SliverPersistentHeader), matching: find.byType(ColoredBox)).first;
-    final expanded = tester.getSize(header).height;
-    expect(expanded, greaterThanOrEqualTo(260));
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
-    await _settle(tester);
-    expect(tester.getSize(header).height, lessThan(expanded));
-    expect(find.text('Attendance'), findsOneWidget, reason: 'the title stays pinned');
+    expect(find.text('Student 1'), findsOneWidget);
+    expect(find.text('Confirm and submit'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

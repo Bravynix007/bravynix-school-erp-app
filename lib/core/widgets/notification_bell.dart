@@ -12,7 +12,6 @@ class NotificationBell extends StatelessWidget {
     required this.onPressed,
     this.count = 0,
     this.unreadLabel,
-    this.onAccent = false,
     super.key,
   });
 
@@ -21,13 +20,9 @@ class NotificationBell extends StatelessWidget {
   final int count;
   final String? unreadLabel;
 
-  /// White icon, for use on an accent header.
-  final bool onAccent;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final white = theme.colorScheme.onPrimary;
     final spoken = count > 0 && unreadLabel != null ? '$tooltip, $unreadLabel' : tooltip;
     final badge = count > 9 ? '9+' : '$count';
     // The IconButton carries the spoken name, so it stays focusable and focused for a screen reader.
@@ -35,7 +30,7 @@ class NotificationBell extends StatelessWidget {
       onPressed: onPressed,
       icon: Semantics(
         label: spoken,
-        child: Icon(Icons.notifications_none, color: onAccent ? white : null),
+        child: const Icon(Icons.notifications_none),
       ),
       style: IconButton.styleFrom(minimumSize: const Size.square(AppSpacing.minTouchTarget)),
     );
@@ -60,7 +55,7 @@ class NotificationBell extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.error,
                       borderRadius: BorderRadius.circular(AppRadius.full),
-                      border: Border.all(color: onAccent ? white : AppColors.surface, width: 1.5),
+                      border: Border.all(color: AppColors.surface, width: 1.5),
                     ),
                     child: Text(
                       badge,

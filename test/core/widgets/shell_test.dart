@@ -5,7 +5,6 @@ import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/floating_pill_nav_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
-import 'package:bravynix_school_erp/core/widgets/module_header.dart';
 import 'package:bravynix_school_erp/core/widgets/notification_bell.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -188,111 +187,6 @@ void main() {
       final needed = title.getDryLayout(BoxConstraints(maxWidth: title.size.width)).height;
       expect(title.size.height, greaterThanOrEqualTo(needed - 0.5));
       expect(tester.getSize(find.byType(AppTopBar)).height, greaterThan(64));
-    });
-  });
-
-  group('ModuleHeader', () {
-    Widget screen({String title = 'Attendance', String? description = "Mark today's attendance for your section"}) {
-      return Scaffold(
-        body: CustomScrollView(
-          slivers: [
-            ModuleHeader(
-              title: title,
-              heroIcon: Icons.event_available_outlined,
-              heroTitle: 'Mark attendance',
-              description: description,
-              onBack: () {},
-              backTooltip: 'Back',
-              actions: [NotificationBell(tooltip: 'Notifications', onPressed: () {}, onAccent: true)],
-            ),
-            SliverList.builder(itemCount: 30, itemBuilder: (_, i) => SizedBox(height: 60, child: Text('Row $i'))),
-          ],
-        ),
-      );
-    }
-
-    Finder headerBox() =>
-        find.descendant(of: find.byType(SliverPersistentHeader), matching: find.byType(ColoredBox)).first;
-
-    testWidgets('is 260 px, accent coloured, with a back button, the title and the hero card', (tester) async {
-      await tester.pumpApp(screen());
-      expect(tester.getSize(headerBox()).height, ModuleHeader.expandedHeight);
-      expect(tester.widget<ColoredBox>(headerBox()).color, AppAccent.teal.primary);
-      expect(find.byTooltip('Back'), findsOneWidget);
-      expect(find.text('Attendance'), findsOneWidget);
-      expect(find.text('Mark attendance'), findsOneWidget);
-      expect(find.text("Mark today's attendance for your section"), findsOneWidget);
-    });
-
-    testWidgets('on scrolling it pins to the back button and the title, and the hero card fades out', (tester) async {
-      await tester.pumpApp(screen());
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
-      await tester.pump();
-      expect(tester.getSize(headerBox()).height, ModuleHeader.toolbarHeight);
-      expect(find.text('Attendance'), findsOneWidget);
-      expect(find.byTooltip('Back'), findsOneWidget);
-      final hero = find.ancestor(of: find.text('Mark attendance'), matching: find.byType(Opacity));
-      expect(tester.widget<Opacity>(hero.first).opacity, 0);
-    });
-
-    testWidgets('the title is a heading and the back button is named', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpApp(screen());
-      expect(tester.getSemantics(find.text('Attendance')), isSemantics(label: 'Attendance', isHeader: true));
-      expect(
-        tester.getSemantics(find.byTooltip('Back')),
-        isSemantics(tooltip: 'Back', isButton: true, hasTapAction: true),
-      );
-      handle.dispose();
-    });
-
-    for (final accent in AppAccent.values) {
-      testWidgets('${accent.label}: white text is readable on the header and on the hero card', (tester) async {
-        await _pumpAccent(tester, accent, screen());
-        expect(tester.widget<ColoredBox>(headerBox()).color, accent.primary);
-        expect(contrast(Colors.white, accent.primary), greaterThanOrEqualTo(4.5));
-        expect(contrast(Colors.white, accent.raised), greaterThanOrEqualTo(4.5));
-        final hero = tester.widget<DecoratedBox>(
-          find.ancestor(of: find.text('Mark attendance'), matching: find.byType(DecoratedBox)).first,
-        );
-        expect((hero.decoration as BoxDecoration).color, accent.raised);
-      });
-    }
-
-    for (final scale in [1.3, 2.0, 3.0]) {
-      testWidgets('at ${scale * 100}% text on a 320 px phone nothing is cut and the header grows', (tester) async {
-        await tester.pumpAppScaled(
-          screen(title: 'Attendance and diary'),
-          textScale: scale,
-        );
-        expect(tester.takeException(), isNull);
-        for (final text in ['Attendance and diary', 'Mark attendance', "Mark today's attendance for your section"]) {
-          final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
-          final needed = paragraph.getDryLayout(BoxConstraints(maxWidth: paragraph.size.width)).height;
-          expect(paragraph.size.height, greaterThanOrEqualTo(needed - 0.5), reason: '"$text" is not cut off');
-          expect(paragraph.didExceedMaxLines, isFalse);
-        }
-        final card = tester.getRect(
-          find.ancestor(of: find.text('Mark attendance'), matching: find.byType(DecoratedBox)).first,
-        );
-        final header = tester.getRect(headerBox());
-        expect(card.bottom, lessThan(header.bottom), reason: 'the hero card sits inside the header');
-        expect(header.height, greaterThanOrEqualTo(ModuleHeader.expandedHeight));
-      });
-    }
-
-    testWidgets('without a back handler there is no back button, and without a description the card is shorter', (
-      tester,
-    ) async {
-      await tester.pumpApp(
-        const Scaffold(
-          body: CustomScrollView(
-            slivers: [ModuleHeader(title: 'Home', heroIcon: Icons.home_outlined, heroTitle: 'Welcome')],
-          ),
-        ),
-      );
-      expect(find.byType(IconButton), findsNothing);
-      expect(find.text('Welcome'), findsOneWidget);
     });
   });
 
@@ -838,14 +732,13 @@ void main() {
           Scaffold(
             body: CustomScrollView(
               slivers: [
-                ModuleHeader(
-                  title: 'Attendance',
-                  heroIcon: Icons.event_available_outlined,
-                  heroTitle: 'Mark attendance',
-                  description: "Mark today's attendance for your section",
-                  onBack: () {},
-                  backTooltip: 'Back',
-                  actions: [NotificationBell(tooltip: 'Notifications', onPressed: () {}, onAccent: true)],
+                SliverToBoxAdapter(
+                  child: AppTopBar(
+                    title: 'Attendance',
+                    onBack: () {},
+                    backTooltip: 'Back',
+                    actions: [NotificationBell(tooltip: 'Notifications', onPressed: () {})],
+                  ),
                 ),
                 SliverToBoxAdapter(
                   child: AppTopBar(
