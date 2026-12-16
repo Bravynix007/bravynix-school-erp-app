@@ -10,7 +10,7 @@ void main() {
     final theme = AppTheme.light();
     expect(theme.colorScheme.primary, AppAccent.teal.primary);
     expect(theme.textTheme.bodyMedium?.fontFamily, AppTextStyles.family);
-    expect(theme.scaffoldBackgroundColor, AppColors.canvas);
+    expect(theme.scaffoldBackgroundColor, AppAccent.teal.canvas);
   });
 
   test('the accent changes buttons, accent text, tonal fills and the focus ring, and no neutral or status colour', () {
@@ -39,7 +39,15 @@ void main() {
         expect(neutral(theme.colorScheme), neutral(teal.colorScheme), reason: accent.label);
       }
       expect(theme.colorScheme.surface, teal.colorScheme.surface);
-      expect(theme.scaffoldBackgroundColor, teal.scaffoldBackgroundColor);
+    }
+  });
+
+  test('the page colour is the neutral canvas tinted by the accent, in the scaffold and the surface containers', () {
+    for (final accent in AppAccent.values) {
+      final theme = AppTheme.light(accent: accent);
+      expect(theme.scaffoldBackgroundColor, accent.canvas, reason: accent.label);
+      expect(theme.colorScheme.surfaceContainerLow, accent.canvas, reason: accent.label);
+      expect(theme.colorScheme.surfaceContainer, accent.canvas, reason: accent.label);
     }
   });
 

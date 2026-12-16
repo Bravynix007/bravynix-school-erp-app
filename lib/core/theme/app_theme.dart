@@ -3,7 +3,7 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
-/// Material 3 theme from the "Warm Campus Harmony" tokens. The `accent` is the
+/// Material 3 theme from the colour tokens. The `accent` is the
 /// only thing the theme switch changes: primary buttons, accent text, tonal
 /// fills, the active tab and the focus ring. The accent header belongs to the
 /// module-header widget (App PR 3); the plain app bar here is white. Neutrals
@@ -28,8 +28,8 @@ abstract final class AppTheme {
       onSurface: AppColors.ink,
       onSurfaceVariant: AppColors.inkSecondary,
       surfaceContainerLowest: AppColors.surface,
-      surfaceContainerLow: AppColors.canvas,
-      surfaceContainer: AppColors.canvas,
+      surfaceContainerLow: accent.canvas,
+      surfaceContainer: accent.canvas,
       surfaceContainerHigh: AppColors.sunken,
       outline: AppColors.border,
       outlineVariant: AppColors.divider,
@@ -68,7 +68,7 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.canvas,
+      scaffoldBackgroundColor: accent.canvas,
       fontFamily: AppTextStyles.family,
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
