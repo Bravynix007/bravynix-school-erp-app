@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/core/l10n/app_language.dart';
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_events.dart';
 import 'package:bravynix_school_erp/core/network/dio_factory.dart';
+import 'package:bravynix_school_erp/core/network/network_status.dart';
 import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/storage/accent_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/child_choice_store.dart';
@@ -111,12 +112,13 @@ import 'package:get_it/get_it.dart';
 final GetIt getIt = GetIt.instance;
 
 /// Registers app-wide services. Tests override [device], [tokens],
-/// [installMarker], [httpAdapter] or [push] to run without a phone or a network.
+/// [installMarker], [network], [httpAdapter] or [push] to run without a phone or a network.
 Future<void> configureDependencies(
   AppConfig config, {
   AppDevice? device,
   TokenStorage? tokens,
   InstallMarker? installMarker,
+  NetworkStatus? network,
   HttpClientAdapter? httpAdapter,
   PushMessaging? push,
 }) async {
@@ -141,6 +143,7 @@ Future<void> configureDependencies(
         tokens: tokenStorage,
         events: events,
         language: () => language.value,
+        network: network ?? DeviceNetworkStatus(),
         adapter: httpAdapter,
       ),
     )

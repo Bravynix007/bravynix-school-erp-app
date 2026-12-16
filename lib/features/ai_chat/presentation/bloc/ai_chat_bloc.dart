@@ -26,6 +26,11 @@ final class AiChatQuestionSent extends AiChatEvent {
   List<Object?> get props => [text];
 }
 
+/// The person began to write a question (typed or heard): the suggestions step aside for the rest of the chat.
+final class AiChatTypingStarted extends AiChatEvent {
+  const new();
+}
+
 /// An answer was reported, or had been: its Report button says so from now on.
 final class AiChatAnswerReported extends AiChatEvent {
   const new(this.messageId);
@@ -68,6 +73,7 @@ class AiChatReady extends AiChatState {
     this.failure,
     this.failedQuestion,
     this.reported = const {},
+    this.suggestionsOpen = false,
   });
 
   final List<AiMessage> messages;
@@ -88,7 +94,14 @@ class AiChatReady extends AiChatState {
   /// The answers of this chat that the person has reported while it was open.
   final Set<String> reported;
 
+  /// The suggestions are offered only to start a chat: while it has no messages and the person has neither written nor
+  /// sent anything. Once closed they stay closed, even if the box is cleared or a question gets no answer.
+  final bool suggestionsOpen;
+
   bool get answering => pending != null;
+
+  /// The suggestion chips are shown: still open, some were read, and a question may be sent.
+  bool get showsSuggestions => suggestionsOpen && suggestions.isNotEmpty && canAsk;
 
   /// The refusals that stand for the rest of the day or until someone changes a setting: every new question would get
   /// the same answer, so the chat stops taking them (a screen opened again reads the state afresh).
@@ -106,6 +119,7 @@ class AiChatReady extends AiChatState {
     ApiFailure? failure,
     String? failedQuestion,
     Set<String>? reported,
+    bool? suggestionsOpen,
   }) => AiChatReady(
     messages: messages ?? this.messages,
     suggestions: suggestions ?? this.suggestions,
@@ -116,6 +130,7 @@ class AiChatReady extends AiChatState {
     failure: failure,
     failedQuestion: failedQuestion,
     reported: reported ?? this.reported,
+    suggestionsOpen: suggestionsOpen ?? this.suggestionsOpen,
   );
 
   /// The question got no answer. The daily limit also says that none are left, whatever was read before.
@@ -136,6 +151,7 @@ class AiChatReady extends AiChatState {
     failure,
     failedQuestion,
     reported,
+    suggestionsOpen,
   ];
 }
 
@@ -146,6 +162,7 @@ class AiChatBloc extends Bloc<AiChatEvent, AiChatState> {
     on<AiChatStarted>(_onStarted);
     on<AiChatQuestionSent>(_onQuestionSent);
     on<AiChatAnswerReported>(_onAnswerReported);
+    on<AiChatTypingStarted>(_onTypingStarted);
   }
 
   final AiChatRepository _chat;
@@ -161,6 +178,7 @@ class AiChatBloc extends Bloc<AiChatEvent, AiChatState> {
           suggestions: await _suggestions(),
           remainingToday: conversation.remainingToday,
           dailyLimit: conversation.dailyLimit,
+          suggestionsOpen: conversation.messages.isEmpty,
         ),
       );
     } on ApiFailure catch (failure) {
@@ -175,6 +193,20 @@ class AiChatBloc extends Bloc<AiChatEvent, AiChatState> {
     } on ApiFailure {
       return const [];
     }
+  }
+
+  void _onTypingStarted(AiChatTypingStarted event, Emitter<AiChatState> emit) {
+    final current = state;
+    if (current is! AiChatReady || !current.suggestionsOpen) return;
+    emit(
+      current._with(
+        pending: current.pending,
+        streamed: current.streamed,
+        failure: current.failure,
+        failedQuestion: current.failedQuestion,
+        suggestionsOpen: false,
+      ),
+    );
   }
 
   void _onAnswerReported(AiChatAnswerReported event, Emitter<AiChatState> emit) {
@@ -196,7 +228,7 @@ class AiChatBloc extends Bloc<AiChatEvent, AiChatState> {
     final current = state;
     final text = event.text.trim();
     if (current is! AiChatReady || !current.canAsk || text.isEmpty) return;
-    var latest = current._with(pending: text);
+    var latest = current._with(pending: text, suggestionsOpen: false);
     emit(latest);
     var streamed = '';
     await emit.forEach<AiStreamEvent>(

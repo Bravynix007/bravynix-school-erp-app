@@ -4,18 +4,22 @@ import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_events.dart';
 import 'package:bravynix_school_erp/core/network/interceptors/auth_interceptor.dart';
 import 'package:bravynix_school_erp/core/network/interceptors/headers_interceptor.dart';
+import 'package:bravynix_school_erp/core/network/interceptors/offline_interceptor.dart';
 import 'package:bravynix_school_erp/core/network/interceptors/stream_error_interceptor.dart';
+import 'package:bravynix_school_erp/core/network/network_status.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:dio/dio.dart';
 
 /// Builds the [ApiClient] and its two Dio instances: the main one with the
-/// auth interceptor, and a bare one for refreshes and repeats.
+/// auth interceptor, and a bare one for refreshes and repeats. With [network], both refuse every call at once while the
+/// phone is offline.
 ApiClient createApiClient({
   required AppConfig config,
   required AppDevice device,
   required TokenStorage tokens,
   required ApiEvents events,
   required String Function() language,
+  NetworkStatus? network,
   HttpClientAdapter? adapter,
 }) {
   final options = BaseOptions(
@@ -27,6 +31,7 @@ ApiClient createApiClient({
     contentType: Headers.jsonContentType,
   );
   final headers = HeadersInterceptor(device: device, language: language);
+  final offline = [if (network != null) OfflineInterceptor(network)];
 
   Dio build() {
     final dio = Dio(options);
@@ -36,9 +41,10 @@ ApiClient createApiClient({
 
   // The bare one repeats a call after a token refresh, and a repeated stream call is refused as a stream too: its
   // refusal is read here, so the repeat reports the same codes as the first try.
-  final bare = build()..interceptors.addAll([headers, StreamErrorInterceptor()]);
+  final bare = build()..interceptors.addAll([...offline, headers, StreamErrorInterceptor()]);
   final main = build()
     ..interceptors.addAll([
+      ...offline,
       headers,
       // Before the auth interceptor, which reads the code of a 401 from the body.
       StreamErrorInterceptor(),

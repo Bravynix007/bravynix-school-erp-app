@@ -44,6 +44,10 @@ class ApiFailure extends Equatable implements Exception {
   const new network({String message = "Can't reach the server. Check your connection and try again."})
     : this(statusCode: 0, code: networkError, message: message);
 
+  /// Not sent: the phone has no network at all (see `OfflineInterceptor`).
+  const new offline()
+    : this(statusCode: 0, code: offlineError, message: 'No internet. Turn on Wi-Fi or mobile data and try again.');
+
   /// A form refused before it was sent: [fieldErrors] name what is to be fixed, each shown under its own field.
   const new invalid(List<FieldError> fieldErrors)
     : this(statusCode: 400, code: validationFailed, message: 'Check the fields', fieldErrors: fieldErrors);
@@ -66,6 +70,7 @@ class ApiFailure extends Equatable implements Exception {
 
   static const networkError = 'NETWORK_ERROR';
   static const timeoutError = 'TIMEOUT';
+  static const offlineError = 'NO_CONNECTION';
   static const storageError = 'DEVICE_STORAGE_ERROR';
   static const validationFailed = 'VALIDATION_FAILED';
 
@@ -79,7 +84,8 @@ class ApiFailure extends Equatable implements Exception {
   final Map<String, dynamic> details;
   final Duration? retryAfter;
 
-  bool get isNetwork => code == networkError || code == timeoutError;
+  /// The call got no answer: no network, the server out of reach, or too slow. Trying again later may work.
+  bool get isNetwork => code == networkError || code == timeoutError || code == offlineError;
 
   /// 401 other than TOKEN_EXPIRED: sign out locally (API design 8.2).
   bool get isSessionEnded => statusCode == 401 && code != 'TOKEN_EXPIRED';

@@ -106,6 +106,12 @@ class _Chat extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.screenMargin),
             child: SkeletonCards(semanticLabel: l10n.loading, heights: const [64, 96, 64]),
           ),
+          AiChatFailed(:final failure) when failure.isNetwork => StatePanel.offline(
+            key: const Key('aiChat.failed'),
+            title: aiChatErrorText(l10n, failure),
+            actionLabel: l10n.retry,
+            onAction: () => context.read<AiChatBloc>().add(const AiChatStarted()),
+          ),
           AiChatFailed(:final failure) => StatePanel.error(
             key: const Key('aiChat.failed'),
             title: aiChatErrorText(l10n, failure),
@@ -135,16 +141,54 @@ class _ConversationState extends State<_Conversation> {
   /// The messages that were there when the screen opened: they are not announced again.
   late final Set<String> _earlier = {for (final message in widget.ready.messages) message.id};
 
+  /// The snackbar of a question that could not go out: it goes when the next question is sent.
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _unsent;
+
+  @override
+  void initState() {
+    super.initState();
+    _input.addListener(_onInputChanged);
+  }
+
   @override
   void dispose() {
     _input.dispose();
     super.dispose();
   }
 
+  /// The first words written or heard close the suggestions.
+  void _onInputChanged() {
+    final state = context.read<AiChatBloc>().state;
+    if (_input.text.isNotEmpty && state is AiChatReady && state.suggestionsOpen) {
+      context.read<AiChatBloc>().add(const AiChatTypingStarted());
+    }
+  }
+
+  /// A question that could not go out for want of a network is said in a snackbar, not in the chat, and goes back in
+  /// the box to be sent again.
+  void _onUnsent(BuildContext context, AiChatReady state) {
+    if (_input.text.isEmpty) {
+      final question = state.failedQuestion!;
+      _input.value = TextEditingValue(
+        text: question,
+        selection: TextSelection.collapsed(offset: question.length),
+      );
+    }
+    final l10n = AppLocalizations.of(context);
+    _unsent = AppSnackbar.show(
+      context,
+      message: aiChatErrorText(l10n, state.failure!),
+      kind: AppSnackbarKind.error,
+      dismissLabel: l10n.dismiss,
+    );
+  }
+
   void _send(String text) {
     final bloc = context.read<AiChatBloc>();
     final state = bloc.state;
     if (state is! AiChatReady || !state.canAsk || text.trim().isEmpty) return;
+    _unsent?.close();
+    _unsent = null;
     context.read<AiVoiceBloc>().add(const AiVoiceQuestionSent());
     bloc.add(AiChatQuestionSent(text));
     _input.clear();
@@ -169,7 +213,9 @@ class _ConversationState extends State<_Conversation> {
     final ready = widget.ready;
     final failure = ready.failure;
     final question = ready.failedQuestion;
-    final retry = failure != null && question != null && aiChatCanRetry(failure);
+    // A network failure is said in a snackbar instead (see [_onUnsent]).
+    final shownFailure = failure != null && !failure.isNetwork ? failure : null;
+    final retry = shownFailure != null && question != null && aiChatCanRetry(shownFailure);
     final voice = context.watch<AiVoiceBloc>().state;
     final problem = voice.problem;
     final rows = <Widget>[
@@ -235,13 +281,26 @@ class _ConversationState extends State<_Conversation> {
         onPressed: ready.canAsk && !voice.listening ? () => _send(_input.text) : null,
       ),
     ];
-    return BlocListener<AiVoiceBloc, AiVoiceState>(
-      // What is heard goes into the message box, to be read and sent, or changed first.
-      listenWhen: (before, now) => before.heard != now.heard && now.heard.isNotEmpty,
-      listener: (context, state) => _input.value = TextEditingValue(
-        text: state.heard,
-        selection: TextSelection.collapsed(offset: state.heard.length),
-      ),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AiVoiceBloc, AiVoiceState>(
+          // What is heard goes into the message box, to be read and sent, or changed first.
+          listenWhen: (before, now) => before.heard != now.heard && now.heard.isNotEmpty,
+          listener: (context, state) => _input.value = TextEditingValue(
+            text: state.heard,
+            selection: TextSelection.collapsed(offset: state.heard.length),
+          ),
+        ),
+        BlocListener<AiChatBloc, AiChatState>(
+          listenWhen: (before, now) =>
+              before is AiChatReady &&
+              before.answering &&
+              now is AiChatReady &&
+              (now.failure?.isNetwork ?? false) &&
+              now.failedQuestion != null,
+          listener: (context, state) => _onUnsent(context, state as AiChatReady),
+        ),
+      ],
       child: Column(
         children: [
           Expanded(
@@ -253,11 +312,11 @@ class _ConversationState extends State<_Conversation> {
               children: rows.reversed.toList(),
             ),
           ),
-          if (failure != null)
+          if (shownFailure != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
               child: InlineMessage.error(
-                aiChatErrorText(l10n, failure),
+                aiChatErrorText(l10n, shownFailure),
                 key: const Key('aiChat.error'),
                 actionLabel: retry ? l10n.retry : null,
                 onAction: retry ? () => _send(question) : null,
@@ -273,7 +332,7 @@ class _ConversationState extends State<_Conversation> {
               padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
               child: InlineMessage.info(l10n.aiVoiceListening, key: const Key('aiChat.listening')),
             ),
-          if (ready.canAsk && !voice.listening && ready.suggestions.isNotEmpty)
+          if (ready.showsSuggestions && !voice.listening)
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
               child: ChoiceChipGroup<String>(

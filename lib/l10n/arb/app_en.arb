@@ -43,6 +43,8 @@
   "errorRateLimited": "Too many attempts. Try again shortly.",
   "errorAccountBlocked": "This account is blocked and can't access the app.",
   "errorNetwork": "Can't reach the server. Check your connection and try again.",
+  "errorOffline": "No internet. Turn on Wi-Fi or mobile data and try again.",
+  "dismiss": "Dismiss",
   "errorGeneric": "Something went wrong. Try again.",
   "errorDeviceStorage": "Couldn't read or save your sign-in on this phone. Try again.",
   "errorWithRequestId": "Something went wrong. Reference: {requestId}",
