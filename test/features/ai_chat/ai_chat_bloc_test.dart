@@ -29,6 +29,7 @@ void main() {
     String streamed = '',
     ApiFailure? failure,
     String? failedQuestion,
+    bool suggestionsOpen = false,
   }) => AiChatReady(
     messages: messages,
     suggestions: suggestions,
@@ -38,6 +39,7 @@ void main() {
     streamed: streamed,
     failure: failure,
     failedQuestion: failedQuestion,
+    suggestionsOpen: suggestionsOpen,
   );
 
   group('opening the chat', () {
@@ -45,7 +47,7 @@ void main() {
       "reads today's chat and the suggestions",
       build: bloc,
       act: (b) => b.add(const AiChatStarted()),
-      expect: () => [const AiChatLoading(), ready()],
+      expect: () => [const AiChatLoading(), ready(suggestionsOpen: true)],
     );
 
     blocTest<AiChatBloc, AiChatState>(
@@ -53,7 +55,7 @@ void main() {
       setUp: () => when(() => repository.suggestions('s1')).thenThrow(const ApiFailure.network()),
       build: bloc,
       act: (b) => b.add(const AiChatStarted()),
-      expect: () => [const AiChatLoading(), ready(suggestions: const [])],
+      expect: () => [const AiChatLoading(), ready(suggestions: const [], suggestionsOpen: true)],
     );
 
     blocTest<AiChatBloc, AiChatState>(
@@ -100,7 +102,6 @@ void main() {
             aiMessage('m2', AiSender.assistant, 'Plants make food.'),
           ],
           remaining: 19,
-          suggestions: const ['Explain it simply'],
         ),
       ],
     );
@@ -241,6 +242,82 @@ void main() {
         await Future<void>.delayed(Duration.zero);
       },
       verify: (_) => verifyNever(() => repository.ask(any(), any())),
+    );
+  });
+
+  group('suggestions', () {
+    Future<void> open(AiChatBloc b) async {
+      b.add(const AiChatStarted());
+      await b.stream.firstWhere((s) => s is AiChatReady);
+    }
+
+    blocTest<AiChatBloc, AiChatState>(
+      'are not offered when today already has messages',
+      setUp: () => when(() => repository.today('s1')).thenAnswer(
+        (_) async => aiConversation(messages: [aiMessage('m1', AiSender.user, 'Hello')]),
+      ),
+      build: bloc,
+      act: (b) => b.add(const AiChatStarted()),
+      skip: 1,
+      expect: () => [
+        ready(messages: [aiMessage('m1', AiSender.user, 'Hello')]),
+      ],
+      verify: (b) => expect((b.state as AiChatReady).showsSuggestions, isFalse),
+    );
+
+    blocTest<AiChatBloc, AiChatState>(
+      'close when the person starts to write, once',
+      build: bloc,
+      act: (b) async {
+        await open(b);
+        b
+          ..add(const AiChatTypingStarted())
+          ..add(const AiChatTypingStarted());
+      },
+      skip: 2,
+      expect: () => [ready()],
+      verify: (b) => expect((b.state as AiChatReady).showsSuggestions, isFalse),
+    );
+
+    blocTest<AiChatBloc, AiChatState>(
+      'close when a question is sent, and stay closed when it could not go out for want of a network',
+      build: bloc,
+      act: (b) async {
+        when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => Stream.error(const ApiFailure.offline()));
+        await open(b);
+        b.add(const AiChatQuestionSent('Hi'));
+      },
+      skip: 2,
+      expect: () => [
+        ready(pending: 'Hi'),
+        ready(failure: const ApiFailure.offline(), failedQuestion: 'Hi'),
+      ],
+      verify: (b) {
+        final state = b.state as AiChatReady;
+        expect(state.messages, isEmpty);
+        expect(state.showsSuggestions, isFalse);
+        // No network takes nothing from the day, and the question may be sent again.
+        expect(state.remainingToday, 20);
+        expect(state.canAsk, isTrue);
+      },
+    );
+
+    blocTest<AiChatBloc, AiChatState>(
+      'writing while an answer comes keeps the answer coming',
+      build: bloc,
+      act: (b) async {
+        final answer = StreamController<AiStreamEvent>();
+        addTearDown(answer.close);
+        when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => answer.stream);
+        await open(b);
+        b.add(const AiChatQuestionSent('Hi'));
+        await Future<void>.delayed(Duration.zero);
+        b.add(const AiChatTypingStarted());
+        await Future<void>.delayed(Duration.zero);
+      },
+      skip: 2,
+      // Sending closed them already: writing after that changes nothing.
+      expect: () => [ready(pending: 'Hi')],
     );
   });
 }

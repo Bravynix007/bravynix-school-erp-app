@@ -10,6 +10,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import '../helpers/fake_http.dart';
+import '../helpers/network.dart';
 
 /// QA for A2 through the whole app, with ME-01 shaped as the real API sends it:
 /// `session.activeContext` carries only `roleCode` and `societyId`.
@@ -46,6 +47,7 @@ void main() {
       device: device,
       tokens: InMemoryTokenStorage(tokens),
       installMarker: InMemoryInstallMarker(started: true),
+      network: FakeNetworkStatus(),
       httpAdapter: adapter,
     );
     await tester.pumpWidget(const App());

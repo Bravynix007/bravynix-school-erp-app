@@ -114,7 +114,7 @@ class FileViewerView extends StatelessWidget {
                     key: const Key('fileViewer.unavailable'),
                     title: fileViewErrorText(l10n, failure),
                   ),
-                  FileViewerFailed(:final failure) when _offline(failure) => StatePanel.offline(
+                  FileViewerFailed(:final failure) when failure.isNetwork => StatePanel.offline(
                     key: const Key('fileViewer.offline'),
                     title: fileViewErrorText(l10n, failure),
                     actionLabel: l10n.retry,
@@ -155,9 +155,6 @@ class FileViewerView extends StatelessWidget {
   /// A file the caller may not open, or that is gone: trying again would answer the same.
   static bool _final(ApiFailure failure) =>
       const {'FORBIDDEN', 'NOT_FOUND', 'CHILD_ACCESS_BLOCKED', 'SECTION_BLOCKED'}.contains(failure.code);
-
-  static bool _offline(ApiFailure failure) =>
-      failure.code == ApiFailure.networkError || failure.code == ApiFailure.timeoutError;
 }
 
 /// A file the app does not draw, or one that would not draw: the phone may have an app that opens it.

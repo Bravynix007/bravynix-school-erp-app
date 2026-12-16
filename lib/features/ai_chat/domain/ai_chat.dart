@@ -69,17 +69,17 @@ final class AiDelta extends AiStreamEvent {
   List<Object?> get props => [text];
 }
 
-/// The answer is whole: both messages as they are stored, new suggested questions and what is left today.
+/// The answer is whole: both messages as they are stored, and what is left today. The event's new suggested questions
+/// are not read: the chips only start a chat (PRD 7.15).
 final class AiDone extends AiStreamEvent {
-  const new({required this.question, required this.answer, required this.suggestions, required this.remainingToday});
+  const new({required this.question, required this.answer, required this.remainingToday});
 
   final AiMessage question;
   final AiMessage answer;
-  final List<String> suggestions;
   final int remainingToday;
 
   @override
-  List<Object?> get props => [question, answer, suggestions, remainingToday];
+  List<Object?> get props => [question, answer, remainingToday];
 }
 
 /// The assistant could not answer (`AI_UNAVAILABLE`); the question was not counted and nothing was stored.

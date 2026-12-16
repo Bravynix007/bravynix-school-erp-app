@@ -151,6 +151,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorNetwork => 'Can\'t reach the server. Check your connection and try again.';
 
   @override
+  String get errorOffline => 'No internet. Turn on Wi-Fi or mobile data and try again.';
+
+  @override
+  String get dismiss => 'Dismiss';
+
+  @override
   String get errorGeneric => 'Something went wrong. Try again.';
 
   @override

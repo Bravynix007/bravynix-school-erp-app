@@ -26,6 +26,8 @@ String loginErrorText(AppLocalizations l10n, ApiFailure failure) {
       return l10n.errorRateLimited;
     case 'ACCOUNT_BLOCKED':
       return l10n.errorAccountBlocked;
+    case ApiFailure.offlineError:
+      return l10n.errorOffline;
     case ApiFailure.networkError:
     case ApiFailure.timeoutError:
       return l10n.errorNetwork;

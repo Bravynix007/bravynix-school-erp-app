@@ -117,8 +117,8 @@ void main() {
     expect(find.text('Plants make food.'), findsOneWidget);
     expect(find.byKey(const Key('aiChat.streaming')), findsNothing);
     expect(find.text('19 questions left today'), findsOneWidget);
-    // The new chips follow the answer.
-    expect(find.text('Explain it simply'), findsOneWidget);
+    // The chips only start a chat.
+    expect(find.text('How is attendance?'), findsNothing);
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
   });
 
@@ -128,6 +128,154 @@ void main() {
     await tester.tap(find.text('Explain fractions'));
     await tester.pumpAndSettle();
     verify(() => repository.ask('s1', 'Explain fractions')).called(1);
+  });
+
+  group('chips', () {
+    Finder chips() => find.text('How is attendance?');
+
+    testWidgets('go once the person starts typing, and do not come back when the box is cleared', (tester) async {
+      await pumpChat(tester);
+      expect(chips(), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'W');
+      await tester.pump();
+      expect(chips(), findsNothing);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), '');
+      await tester.pump();
+      expect(chips(), findsNothing);
+      expect(find.text('Explain fractions'), findsNothing);
+    });
+
+    testWidgets('go once a chip is sent, even when it gets no answer', (tester) async {
+      when(() => repository.ask('s1', 'Explain fractions')).thenAnswer(
+        (_) => Stream.error(const ApiFailure(statusCode: 503, code: 'AI_UNAVAILABLE', message: 'busy')),
+      );
+      await pumpChat(tester);
+      await tester.tap(find.text('Explain fractions'));
+      await tester.pumpAndSettle();
+      expect(find.text('The assistant is busy, please try again.'), findsOneWidget);
+      expect(chips(), findsNothing);
+      expect(find.text('Explain fractions'), findsNothing);
+    });
+
+    testWidgets('go once what the mic heard is put in the box', (tester) async {
+      await pumpChat(tester);
+      await tester.tap(find.byKey(const Key('aiChat.mic')));
+      await tester.pumpAndSettle();
+      recognizer.say('What is');
+      await tester.pump();
+      await recognizer.finish();
+      await tester.pumpAndSettle();
+      expect(find.text('What is'), findsOneWidget);
+      expect(chips(), findsNothing);
+    });
+
+    testWidgets('are not offered when today already has messages', (tester) async {
+      when(() => repository.today('s1')).thenAnswer(
+        (_) async => aiConversation(messages: [aiMessage('m1', AiSender.user, 'Hello')]),
+      );
+      await pumpChat(tester);
+      expect(find.text('Hello'), findsOneWidget);
+      expect(chips(), findsNothing);
+    });
+  });
+
+  group('no network', () {
+    const offlineText = 'No internet. Turn on Wi-Fi or mobile data and try again.';
+
+    testWidgets('a question says so in a snackbar, with no answer in the chat, and goes back in the box', (
+      tester,
+    ) async {
+      var online = false;
+      when(() => repository.ask('s1', 'Hi')).thenAnswer(
+        (_) =>
+            online ? Stream.value(aiDone(question: 'Hi', answer: 'Hello!')) : Stream.error(const ApiFailure.offline()),
+      );
+      await pumpChat(tester);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Hi');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.descendant(of: find.byType(SnackBar), matching: find.text(offlineText)), findsOneWidget);
+      // Nothing in the chat: no answer, no Report button, no error under the messages, nothing counted.
+      expect(find.byKey(const Key('aiChat.error')), findsNothing);
+      expect(find.byKey(const Key('aiChat.streaming')), findsNothing);
+      expect(find.text('Report'), findsNothing);
+      expect(find.text('20 questions left today'), findsOneWidget);
+      // The question waits in the box, to be sent once the network is back.
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Hi');
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
+
+      // Sending it again from the keyboard takes the snackbar away.
+      online = true;
+      await tester.showKeyboard(find.byKey(const Key('aiChat.input')));
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+      expect(find.text('Hello!'), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('what was written while the answer was coming is kept, not replaced by the question', (tester) async {
+      final answer = StreamController<AiStreamEvent>();
+      when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => answer.stream);
+      await pumpChat(tester);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Hi');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pump();
+      // The words come in while the box is closed: what the mic heard as the answer was coming.
+      tester.widget<TextField>(find.byType(TextField)).controller!.text = 'Next';
+      answer.addError(const ApiFailure.offline());
+      unawaited(answer.close());
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Next');
+    });
+
+    testWidgets('the snackbar can be dismissed', (tester) async {
+      when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => Stream.error(const ApiFailure.offline()));
+      await pumpChat(tester);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Hi');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dismiss'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('a server out of reach says so in a snackbar too', (tester) async {
+      when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => Stream.error(const ApiFailure.network()));
+      await pumpChat(tester);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Hi');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.text("Can't reach the server. Check your connection and try again."),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('aiChat.error')), findsNothing);
+    });
+
+    testWidgets('opening the chat offline says so, with Try again', (tester) async {
+      when(() => repository.today('s1')).thenThrow(const ApiFailure.offline());
+      await pumpChat(tester);
+      expect(find.text(offlineText), findsOneWidget);
+      expect(find.byIcon(Icons.wifi_off_outlined), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+    });
+
+    testWidgets('large text: the snackbar is not cut', (tester) async {
+      when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => Stream.error(const ApiFailure.offline()));
+      await pumpChat(tester, textScale: 2);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Hi');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(clippedParagraphs(tester, within: find.byType(SnackBar)), isEmpty);
+    });
   });
 
   testWidgets('a question that gets no answer says why, and Try again sends it once more', (tester) async {
@@ -450,6 +598,27 @@ void main() {
       ),
     );
 
+    testWidgets('reporting after a question that could not go out does not say "No internet" again', (tester) async {
+      withChat();
+      stubReport();
+      when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => Stream.error(const ApiFailure.offline()));
+      await pumpChat(tester);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Hi');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dismiss'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Wrong answer'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('aiReport.send')));
+      await tester.pumpAndSettle();
+      expect(find.text('Reported'), findsOneWidget);
+      expect(find.text('No internet. Turn on Wi-Fi or mobile data and try again.'), findsNothing);
+    });
+
     testWidgets('every answer has a Report button, and nothing else does', (tester) async {
       withChat();
       await pumpChat(tester);
@@ -509,7 +678,6 @@ void main() {
           AiDone(
             question: aiMessage('m3', AiSender.user, 'Next'),
             answer: aiMessage('m4', AiSender.assistant, 'Sure.'),
-            suggestions: const [],
             remainingToday: 18,
           ),
         ),

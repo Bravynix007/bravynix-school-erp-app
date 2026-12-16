@@ -313,6 +313,18 @@ abstract class AppLocalizations {
   /// **'Can\'t reach the server. Check your connection and try again.'**
   String get errorNetwork;
 
+  /// No description provided for @errorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Turn on Wi-Fi or mobile data and try again.'**
+  String get errorOffline;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
   /// No description provided for @errorGeneric.
   ///
   /// In en, this message translates to:

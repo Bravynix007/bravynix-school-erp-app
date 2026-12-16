@@ -25,6 +25,7 @@ import '../helpers/exams.dart';
 import '../helpers/fake_http.dart';
 import '../helpers/institutions.dart';
 import '../helpers/marks_sheets.dart';
+import '../helpers/network.dart';
 import '../helpers/notifications.dart';
 import '../helpers/photo_links.dart';
 import '../helpers/timetable.dart';
@@ -83,6 +84,7 @@ void main() {
       device: device,
       tokens: InMemoryTokenStorage(tokens),
       installMarker: InMemoryInstallMarker(started: true),
+      network: FakeNetworkStatus(),
       httpAdapter: adapter,
     );
     if (push != null) {
@@ -160,6 +162,7 @@ void main() {
       device: device,
       tokens: InMemoryTokenStorage(tokens),
       installMarker: InMemoryInstallMarker(started: true),
+      network: FakeNetworkStatus(),
       httpAdapter: FakeHttpAdapter(
         (options) =>
             options.path == 'notifications/unread-count' ? Future.value(okReply({'count': 0})) : reply(options.path),
