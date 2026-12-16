@@ -10,7 +10,6 @@ void main() {
       final tokens = AppTheme.light(accent: accent).extension<GlassTokens>();
       expect(tokens, isNotNull, reason: accent.label);
       expect(tokens!.shadow.length, 2, reason: 'a contact shadow and a soft lift');
-      expect(tokens.flatShadow, [tokens.shadow.first]);
     }
   });
 

@@ -28,20 +28,6 @@ void main() {
       expect(decoration.borderRadius, BorderRadius.circular(AppRadius.card));
     });
 
-    testWidgets('flat keeps only the contact shadow, and a radius can be given', (tester) async {
-      await tester.pumpApp(const Scaffold(body: GlassSurface(flat: true, radius: 12, child: Text('Hello'))));
-      final tokens = GlassTokens.of(tester.element(find.byType(GlassSurface)));
-      final decoration =
-          tester
-                  .widget<DecoratedBox>(
-                    find.descendant(of: find.byType(GlassSurface), matching: find.byType(DecoratedBox)).first,
-                  )
-                  .decoration
-              as BoxDecoration;
-      expect(decoration.boxShadow, tokens.flatShadow);
-      expect(decoration.borderRadius, BorderRadius.circular(12));
-    });
-
     testWidgets('paints the rim in front of the child and keeps the child inside the corners', (tester) async {
       await tester.pumpApp(const Scaffold(body: GlassSurface(child: Text('Hello'))));
       final paint = tester.widget<CustomPaint>(
@@ -56,7 +42,6 @@ void main() {
       await tester.pumpApp(
         Scaffold(
           body: GlassSurface(
-            padding: const EdgeInsets.all(8),
             child: ListTile(title: const Text('Row'), onTap: () => taps += 1),
           ),
         ),
@@ -90,6 +75,49 @@ void main() {
       await gesture.up();
       await tester.pump();
       expect(_scaleOf(tester), 1);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('lets go as soon as a drag takes over, so a scroll that starts on a card does not keep it pressed', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        Scaffold(
+          body: ListView(
+            children: [
+              for (var i = 0; i < 30; i += 1)
+                PressScale(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {},
+                    child: SizedBox(key: Key('card$i'), height: 80, child: Text('Card $i')),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+      final gesture = await tester.startGesture(tester.getCenter(find.byKey(const Key('card1'))));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(
+        tester
+            .widget<AnimatedScale>(
+              find.ancestor(of: find.byKey(const Key('card1')), matching: find.byType(AnimatedScale)).first,
+            )
+            .scale,
+        0.97,
+      );
+      await gesture.moveBy(const Offset(0, -120));
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, -120));
+      await tester.pump();
+      final scale = tester
+          .widget<AnimatedScale>(
+            find.ancestor(of: find.byKey(const Key('card1')), matching: find.byType(AnimatedScale)).first,
+          )
+          .scale;
+      expect(scale, 1, reason: 'a drag is not a press');
+      await gesture.up();
       await tester.pumpAndSettle();
     });
 

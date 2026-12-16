@@ -17,7 +17,6 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     required this.rimEdge,
     required this.highlight,
     required this.shadow,
-    required this.flatShadow,
   });
 
   /// The tokens for [accent]: the lift shadow is a little of the accent in ink.
@@ -36,7 +35,6 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
         contact,
         BoxShadow(color: lift.withValues(alpha: 0.3), blurRadius: 28, spreadRadius: -16, offset: const Offset(0, 14)),
       ],
-      flatShadow: [contact],
     );
   }
 
@@ -62,9 +60,6 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
   /// The finished card: a contact shadow and a soft lift.
   final List<BoxShadow> shadow;
 
-  /// The contact shadow alone, for long lists.
-  final List<BoxShadow> flatShadow;
-
   @override
   GlassTokens copyWith({
     Color? fillStart,
@@ -75,7 +70,6 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     Color? rimEdge,
     Color? highlight,
     List<BoxShadow>? shadow,
-    List<BoxShadow>? flatShadow,
   }) => GlassTokens(
     fillStart: fillStart ?? this.fillStart,
     fillEnd: fillEnd ?? this.fillEnd,
@@ -85,7 +79,6 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     rimEdge: rimEdge ?? this.rimEdge,
     highlight: highlight ?? this.highlight,
     shadow: shadow ?? this.shadow,
-    flatShadow: flatShadow ?? this.flatShadow,
   );
 
   @override
@@ -100,7 +93,6 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
       rimEdge: Color.lerp(rimEdge, other.rimEdge, t)!,
       highlight: Color.lerp(highlight, other.highlight, t)!,
       shadow: BoxShadow.lerpList(shadow, other.shadow, t)!,
-      flatShadow: BoxShadow.lerpList(flatShadow, other.flatShadow, t)!,
     );
   }
 }
