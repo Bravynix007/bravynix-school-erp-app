@@ -31,7 +31,7 @@ void main() {
 
     test('accent text and icons pass AA on canvas, white, sunken and the tint', () {
       for (final accent in AppAccent.values) {
-        for (final bg in [AppColors.canvas, AppColors.surface, AppColors.sunken, accent.tint]) {
+        for (final bg in [accent.canvas, AppColors.surface, AppColors.sunken, accent.tint]) {
           expect(contrast(accent.text, bg), greaterThanOrEqualTo(4.5), reason: '${accent.label} on $bg');
         }
       }
@@ -66,16 +66,29 @@ void main() {
       expect(AppColors.leave, AppColors.info);
     });
 
-    test('body text is readable on every surface', () {
-      for (final surface in [AppColors.canvas, AppColors.surface, AppColors.sunken]) {
-        expect(contrast(AppColors.ink, surface), greaterThanOrEqualTo(7));
-        expect(contrast(AppColors.inkSecondary, surface), greaterThanOrEqualTo(4.5));
-        expect(contrast(AppColors.inkTertiary, surface), greaterThanOrEqualTo(4.5));
+    test('body text is readable on every surface, whatever the accent', () {
+      for (final accent in AppAccent.values) {
+        for (final surface in [accent.canvas, AppColors.surface, AppColors.sunken]) {
+          expect(contrast(AppColors.ink, surface), greaterThanOrEqualTo(7), reason: accent.label);
+          expect(contrast(AppColors.inkSecondary, surface), greaterThanOrEqualTo(7), reason: accent.label);
+          expect(contrast(AppColors.inkTertiary, surface), greaterThanOrEqualTo(4.5), reason: accent.label);
+          for (final status in [AppColors.success, AppColors.warning, AppColors.error, AppColors.info]) {
+            expect(contrast(status, surface), greaterThanOrEqualTo(4.5), reason: '${accent.label} $status');
+          }
+        }
+      }
+    });
+
+    test('the page colour is the neutral canvas with 5% of the accent', () {
+      expect(AppAccent.teal.canvas.toARGB32(), 0xFFE6ECE9);
+      for (final accent in AppAccent.values) {
+        expect(accent.canvas, Color.lerp(AppColors.canvas, accent.primary, 0.05), reason: accent.label);
+        expect(accent.canvas, isNot(AppColors.canvas), reason: accent.label);
       }
     });
 
     test('a text field outline is 3:1 on every surface a field sits on (WCAG 1.4.11)', () {
-      for (final surface in [AppColors.surface, AppColors.canvas, AppColors.sunken]) {
+      for (final surface in [AppColors.surface, ...AppAccent.values.map((a) => a.canvas), AppColors.sunken]) {
         expect(contrast(AppColors.fieldBorder, surface), greaterThanOrEqualTo(3));
       }
     });

@@ -1,28 +1,32 @@
 import 'package:flutter/material.dart';
 
-/// "Warm Campus Harmony" colour tokens, named by job, never by hue. Only the
-/// accent follows the theme switch ([AppAccent]); neutrals and status colours
-/// are fixed, so a present mark or an overdue fee never changes meaning.
+/// Colour tokens, named by job, never by hue. Only the accent follows the theme
+/// switch ([AppAccent]); neutrals and status colours are fixed, so a present
+/// mark or an overdue fee never changes meaning. The page colour is a neutral
+/// that each accent tints a little ([AppAccent.canvas]).
 abstract final class AppColors {
   // Surfaces
-  static const canvas = Color(0xFFF6F5F1);
+  /// The neutral page colour; screens use [AppAccent.canvas], which tints it.
+  static const canvas = Color(0xFFF1F3F1);
   static const surface = Color(0xFFFFFFFF);
-  static const sunken = Color(0xFFEFEDE7);
+  static const sunken = Color(0xFFE8ECEA);
 
   // Text
   static const ink = Color(0xFF16222C);
-  static const inkSecondary = Color(0xFF56626C);
+
+  /// Labels and captions: over 8.5:1 on the page colour, so 13 px text stays easy to read.
+  static const inkSecondary = Color(0xFF34443F);
   static const inkTertiary = Color(0xFF616B74);
   static const disabled = Color(0xFF9AA3AA);
 
   // Lines
   /// Cards, outlined buttons and chips: decoration, not a control boundary.
-  static const border = Color(0xFFE0DDD5);
+  static const border = Color(0xFFDCE2DF);
 
   /// The outline of a text field. A field's edge must be 3:1 against what it
   /// sits on (WCAG 1.4.11), which [border] is not.
   static const fieldBorder = Color(0xFF80878D);
-  static const divider = Color(0xFFECE9E2);
+  static const divider = Color(0xFFE6EBE8);
 
   /// The keyboard focus ring on buttons, chips, tiles and cards: 2 px, ink, so
   /// it shows against every surface and every accent fill (fields use the
@@ -93,6 +97,10 @@ enum AppAccent {
   /// sunken, [tint]). Six of the seven [primary] values are under 4.5:1 there,
   /// so text uses the darker [pressed] shade.
   Color get text => pressed;
+
+  /// The page colour: the neutral [AppColors.canvas] with 5% of [primary], so
+  /// every theme colour feels like one family.
+  Color get canvas => Color.lerp(AppColors.canvas, primary, 0.05)!;
 
   /// A light wash of [primary] for selected rows and tonal buttons.
   Color get tint => Color.lerp(AppColors.surface, primary, 0.12)!;

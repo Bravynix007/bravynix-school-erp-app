@@ -53,7 +53,9 @@ void main() {
     });
   }
 
-  testWidgets('choosing an accent recolours the primary button, and nothing neutral', (tester) async {
+  testWidgets('choosing an accent recolours the primary button and tints the page colour, and nothing else neutral', (
+    tester,
+  ) async {
     await _pump(tester);
     Color? buttonFill() {
       final material = find
@@ -67,7 +69,7 @@ void main() {
     await tester.pump();
     expect(buttonFill(), AppAccent.rosePink.primary);
     expect(tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor, isNull);
-    expect(Theme.of(tester.element(find.byType(Scaffold))).scaffoldBackgroundColor, AppColors.canvas);
+    expect(Theme.of(tester.element(find.byType(Scaffold))).scaffoldBackgroundColor, AppAccent.rosePink.canvas);
   });
 
   testWidgets('every accent can be chosen without errors', (tester) async {
