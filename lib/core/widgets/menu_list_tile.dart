@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/icon_blob.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:flutter/material.dart';
 
@@ -37,7 +38,7 @@ class MenuListTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: Row(
               children: [
-                Icon(icon, color: destructive ? AppColors.error : AppColors.inkSecondary),
+                IconBlob(icon: icon, size: 42, foreground: destructive ? AppColors.error : null),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(

@@ -1,6 +1,7 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
+import 'package:bravynix_school_erp/core/widgets/icon_blob.dart';
 import 'package:flutter/material.dart';
 
 /// A centred message for a screen with nothing to show: empty, error, offline,
@@ -13,7 +14,7 @@ class StatePanel extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
-    this.iconColor = AppColors.inkSecondary,
+    this.iconColor,
     this.announce = false,
     super.key,
   }) : assert((actionLabel == null) == (onAction == null), 'Give both actionLabel and onAction, or neither');
@@ -74,7 +75,9 @@ class StatePanel extends StatelessWidget {
       );
 
   final IconData icon;
-  final Color iconColor;
+
+  /// A status colour for the icon (error, warning); the accent when null.
+  final Color? iconColor;
   final String title;
   final String? message;
   final String? actionLabel;
@@ -97,7 +100,7 @@ class StatePanel extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ExcludeSemantics(child: Icon(icon, size: 48, color: iconColor)),
+              IconBlob(icon: icon, size: 72, foreground: iconColor),
               const SizedBox(height: AppSpacing.md),
               Text(title, style: text.headlineSmall, textAlign: TextAlign.center),
               if (message != null) ...[

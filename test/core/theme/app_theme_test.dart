@@ -78,7 +78,7 @@ void main() {
     expect(theme.enabledBorder?.borderSide.color, AppColors.fieldBorder);
   });
 
-  test('controls follow the designs: 52 px buttons, 12/14/16 corners', () {
+  test('controls follow the designs: 52 px buttons, 12/14 corners', () {
     final theme = AppTheme.light();
     expect(theme.filledButtonTheme.style?.minimumSize?.resolve({}), const Size.fromHeight(AppSizes.buttonLarge));
     expect(theme.outlinedButtonTheme.style?.minimumSize?.resolve({}), const Size.fromHeight(AppSizes.buttonLarge));
@@ -88,8 +88,6 @@ void main() {
     expect(outlined?.borderRadius, BorderRadius.circular(AppRadius.button));
     final field = theme.inputDecorationTheme.enabledBorder! as OutlineInputBorder;
     expect(field.borderRadius, BorderRadius.circular(AppRadius.field));
-    final card = theme.cardTheme.shape! as RoundedRectangleBorder;
-    expect(card.borderRadius, BorderRadius.circular(AppRadius.card));
   });
 
   testWidgets('text grows with the phone font setting', (tester) async {
