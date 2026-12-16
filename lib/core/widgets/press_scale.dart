@@ -27,6 +27,7 @@ class _PressScaleState extends State<PressScale> {
     final still = reduceMotion(context);
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
       onTapDown: (_) => _set(true),
       onTapUp: (_) => _set(false),
       onTapCancel: () => _set(false),

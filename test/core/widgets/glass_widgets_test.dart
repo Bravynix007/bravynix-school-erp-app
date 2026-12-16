@@ -8,6 +8,7 @@ import 'package:bravynix_school_erp/core/widgets/menu_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/press_scale.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
@@ -157,6 +158,20 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('t')));
       expect(taps, 1);
+    });
+
+    testWidgets('adds no tap action of its own for a screen reader', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(
+        const Scaffold(
+          body: Center(
+            child: PressScale(child: SizedBox(key: Key('t'), width: 80, height: 80)),
+          ),
+        ),
+      );
+      final node = tester.getSemantics(find.byKey(const Key('t')));
+      expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      handle.dispose();
     });
   });
 
