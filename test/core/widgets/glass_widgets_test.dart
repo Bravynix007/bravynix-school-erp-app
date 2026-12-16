@@ -8,7 +8,7 @@ import 'package:bravynix_school_erp/core/widgets/menu_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/press_scale.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
@@ -17,7 +17,7 @@ double _scaleOf(WidgetTester tester) => tester.widget<AnimatedScale>(find.byType
 
 void main() {
   group('GlassSurface', () {
-    testWidgets('draws the diagonal glass fill and the two shadows from the theme tokens', (tester) async {
+    testWidgets('draws the diagonal glass fill, and the two shadows outside it, from the theme tokens', (tester) async {
       await tester.pumpApp(const Scaffold(body: GlassSurface(child: Text('Hello'))));
       final tokens = GlassTokens.of(tester.element(find.byType(GlassSurface)));
       final box = tester.widget<DecoratedBox>(
@@ -25,15 +25,59 @@ void main() {
       );
       final decoration = box.decoration as BoxDecoration;
       expect((decoration.gradient! as LinearGradient).colors, [tokens.fillStart, tokens.fillEnd]);
-      expect(decoration.boxShadow, tokens.shadow);
+      expect(decoration.boxShadow, isNull);
       expect(decoration.borderRadius, BorderRadius.circular(AppRadius.card));
+    });
+
+    testWidgets('is never darker inside than the page it lies on: the shadows stay outside the glass', (tester) async {
+      const key = Key('page');
+      await tester.pumpApp(
+        const Scaffold(
+          backgroundColor: AppColors.canvas,
+          body: Center(
+            child: RepaintBoundary(
+              key: key,
+              child: ColoredBox(
+                color: AppColors.canvas,
+                child: Padding(
+                  padding: EdgeInsets.all(48),
+                  child: SizedBox(width: 200, height: 120, child: GlassSurface(child: SizedBox.expand())),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
+      final (width, height, bytes) = (await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        final data = (await image.toByteData())!;
+        return (image.width, image.height, data.buffer.asUint8List());
+      }))!;
+      var darker = 0;
+      // Every pixel well inside the card (past its rounded corners and rim).
+      for (var y = 48 + 28; y < height - 48 - 28; y++) {
+        for (var x = 48 + 28; x < width - 48 - 28; x++) {
+          final at = (y * width + x) * 4;
+          for (var channel = 0; channel < 3; channel++) {
+            final page = [0xF1, 0xF3, 0xF1][channel];
+            if (bytes[at + channel] < page - 1) darker += 1;
+          }
+        }
+      }
+      expect(darker, 0);
     });
 
     testWidgets('paints the rim in front of the child and keeps the child inside the corners', (tester) async {
       await tester.pumpApp(const Scaffold(body: GlassSurface(child: Text('Hello'))));
-      final paint = tester.widget<CustomPaint>(
-        find.descendant(of: find.byType(GlassSurface), matching: find.byType(CustomPaint)).first,
-      );
+      final paint = tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: find.byType(GlassSurface),
+              matching: find.byWidgetPredicate((widget) => widget is CustomPaint && widget.foregroundPainter != null),
+            ),
+          )
+          .first;
       expect(paint.foregroundPainter, isNotNull);
       expect(find.descendant(of: find.byType(GlassSurface), matching: find.byType(ClipRRect)), findsOneWidget);
     });

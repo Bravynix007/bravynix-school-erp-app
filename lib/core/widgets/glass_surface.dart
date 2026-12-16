@@ -21,28 +21,62 @@ class GlassSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = GlassTokens.of(context);
     final borderRadius = BorderRadius.circular(_radius);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: borderRadius,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [tokens.fillStart, tokens.fillEnd],
-        ),
-        boxShadow: tokens.shadow,
-      ),
-      child: CustomPaint(
-        foregroundPainter: _RimPainter(radius: _radius, tokens: tokens),
-        child: ClipRRect(
+    return CustomPaint(
+      painter: _ShadowPainter(radius: _radius, shadows: tokens.shadow),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
           borderRadius: borderRadius,
-          child: Material(
-            type: MaterialType.transparency,
-            child: child,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [tokens.fillStart, tokens.fillEnd],
+          ),
+        ),
+        child: CustomPaint(
+          foregroundPainter: _RimPainter(radius: _radius, tokens: tokens),
+          child: ClipRRect(
+            borderRadius: borderRadius,
+            child: Material(
+              type: MaterialType.transparency,
+              child: child,
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// The shadows of the card, drawn outside its shape only. A box shadow is also
+/// painted under the shape, and the fill is see-through, so the card would look
+/// darker than the page around it; here the page shows through the glass as it
+/// is.
+class _ShadowPainter extends CustomPainter {
+  const new({required this.radius, required this.shadows});
+
+  final double radius;
+  final List<BoxShadow> shadows;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shape = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
+    canvas
+      ..save()
+      // Everything but the card: a huge rectangle with the card cut out of it.
+      ..clipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(shape.outerRect.inflate(200))
+          ..addRRect(shape),
+      );
+    for (final shadow in shadows) {
+      canvas.drawRRect(shape.shift(shadow.offset).inflate(shadow.spreadRadius), shadow.toPaint());
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_ShadowPainter old) => old.radius != radius || old.shadows != shadows;
 }
 
 /// The 1.2 px rim (bright top-left, clear in the middle, soft bottom-right)
