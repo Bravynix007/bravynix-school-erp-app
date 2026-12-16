@@ -5,7 +5,6 @@ import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/floating_pill_nav_bar.dart';
-import 'package:bravynix_school_erp/core/widgets/module_header.dart';
 import 'package:bravynix_school_erp/core/widgets/notification_bell.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -111,36 +110,33 @@ class _LogoTile extends StatelessWidget {
   }
 }
 
-/// A module screen as the shell pieces build it: collapsing accent header, a
-/// list, the floating action button and the sticky actions.
+/// A module screen as the shell pieces build it: the top bar, a list, the
+/// floating action button and the sticky actions.
 class _ModuleDemo extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          ModuleHeader(
+      body: Column(
+        children: [
+          AppTopBar(
             title: 'Attendance',
-            heroIcon: Icons.event_available_outlined,
-            heroTitle: 'Mark attendance',
-            description: "Mark today's attendance for your section",
             onBack: () => Navigator.of(context).pop(),
             backTooltip: 'Back',
-            actions: [NotificationBell(tooltip: 'Notifications', onPressed: () {}, onAccent: true)],
+            actions: [NotificationBell(tooltip: 'Notifications', onPressed: () {})],
           ),
-          // A Builder, so the clearance is read inside the Scaffold body (see AppFab.listClearance).
-          Builder(
-            builder: (context) => SliverPadding(
-              // The button floats over the list: leave room to scroll the last row clear of it.
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.screenMargin,
-                AppSpacing.screenMargin,
-                AppSpacing.screenMargin,
-                AppFab.listClearance(context, 'Add student'),
-              ),
-              sliver: SliverList.separated(
+          Expanded(
+            // A Builder, so the clearance is read inside the Scaffold body (see AppFab.listClearance).
+            child: Builder(
+              builder: (context) => ListView.separated(
+                // The button floats over the list: leave room to scroll the last row clear of it.
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.screenMargin,
+                  AppSpacing.screenMargin,
+                  AppSpacing.screenMargin,
+                  AppFab.listClearance(context, 'Add student'),
+                ),
                 itemCount: 12,
                 separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
                 itemBuilder: (_, index) => PersonListTile(

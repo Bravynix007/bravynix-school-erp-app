@@ -10,8 +10,8 @@ import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
+import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/floating_pill_nav_bar.dart';
-import 'package:bravynix_school_erp/core/widgets/module_header.dart';
 import 'package:bravynix_school_erp/core/widgets/notification_bell.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -71,16 +71,12 @@ Future<void> _openModule(WidgetTester tester) async {
   await _settle(tester);
 }
 
-/// A form screen as the app will build one: header, fields, sticky actions.
+/// A form screen as the app will build one: top bar, fields, sticky actions.
 Widget _formScreen({required List<String> labels}) => Scaffold(
   body: CustomScrollView(
     slivers: [
-      ModuleHeader(
-        title: 'Add student',
-        heroIcon: Icons.person_add_alt,
-        heroTitle: 'New admission',
-        onBack: () {},
-        backTooltip: 'Back',
+      SliverToBoxAdapter(
+        child: AppTopBar(title: 'Add student', onBack: () {}, backTooltip: 'Back'),
       ),
       SliverPadding(
         padding: const EdgeInsets.all(16),
@@ -117,7 +113,7 @@ void main() {
 
   group('gallery flow on every accent', () {
     for (final accent in AppAccent.values) {
-      testWidgets('${accent.label}: into a module screen and back; status bar; Tab order; white ring', (tester) async {
+      testWidgets('${accent.label}: into a module screen and back; status bar; Tab order', (tester) async {
         final handle = tester.ensureSemantics();
         FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
         addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
@@ -127,15 +123,12 @@ void main() {
         await _settle(tester);
         await _openModule(tester);
 
-        // The module screen is in the chosen accent, with light status bar icons.
-        final header = tester.widget<ColoredBox>(
-          find.descendant(of: find.byType(ModuleHeader), matching: find.byType(ColoredBox)).first,
-        );
-        expect(header.color, AppTheme.light(accent: accent).colorScheme.primary);
-        expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
+        // The module screen is in the chosen accent, with dark status bar icons on its white top bar.
+        expect(Theme.of(tester.element(find.byType(AppTopBar).last)).colorScheme.primary, accent.primary);
+        expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
         expect(tester.takeException(), isNull);
 
-        // Tab order: back, bell, the FAB, Cancel, the primary. Each header button gets a white ring.
+        // Tab order: back, bell, the FAB, Cancel, the primary.
         final order = <String>[];
         for (var i = 0; i < 5; i++) {
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -157,12 +150,6 @@ void main() {
             name = tooltip ?? (texts.evaluate().isEmpty ? '?' : tester.widget<Text>(texts.first).data!);
           }
           order.add(name);
-          if (i < 2) {
-            final material = tester.widget<Material>(find.ancestor(of: focused, matching: find.byType(Material)).first);
-            final side = (material.shape! as OutlinedBorder).side;
-            expect(side.color, Colors.white, reason: 'ring on $name');
-            expect(side.width, 2);
-          }
         }
         // The bar's two buttons follow their visual order: Cancel first side by side, the primary first when stacked.
         final cancel = tester.getRect(find.text('Cancel'));
@@ -176,7 +163,7 @@ void main() {
           if (cancelFirst) ...['Cancel', 'Confirm and submit'] else ...['Confirm and submit', 'Cancel'],
         ]);
 
-        // Enter on Back leaves the module; the plain AppBar page has dark icons again.
+        // Enter on Back leaves the module.
         FocusManager.instance.primaryFocus?.unfocus();
         await tester.pump();
         for (var i = 0; i < 1; i++) {
@@ -184,7 +171,6 @@ void main() {
         }
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await _settle(tester);
-        expect(find.byType(ModuleHeader), findsNothing);
         expect(find.text('Open a module screen'), findsOneWidget);
         expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.dark);
         handle.dispose();
@@ -193,7 +179,7 @@ void main() {
   });
 
   group('screen reader order on the module screen', () {
-    testWidgets('title row before the hero, the bell with its count, then the list, the FAB and the bar', (
+    testWidgets('the back button and title, then the bell, then the list, the FAB and the bar', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -206,19 +192,10 @@ void main() {
       ];
       int at(String start) => spoken.indexWhere((s) => s.startsWith(start));
       expect(at('Back'), lessThan(at('Attendance')));
-      expect(at('Attendance'), lessThan(at('Mark attendance')));
-      expect(at('Notifications'), lessThan(at('Mark attendance')));
-      expect(at('Mark attendance'), lessThan(at('Student 1')));
+      expect(at('Attendance'), lessThan(at('Notifications')));
+      expect(at('Notifications'), lessThan(at('Student 1')));
       expect(at('Add student'), greaterThan(at('Student 1')));
       expect(at('Confirm and submit'), greaterThan(at('Add student')));
-
-      // Collapsed, the faded hero card is not read at all.
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
-      await _settle(tester);
-      final collapsed = [
-        for (final node in tester.semantics.simulatedAccessibilityTraversal()) node.getSemanticsData().label,
-      ];
-      expect(collapsed.any((s) => s.contains('Mark attendance')), isFalse);
       handle.dispose();
     });
 
@@ -275,7 +252,7 @@ void main() {
         await _settle(tester);
         await tester.tap(find.text('Open a module screen'));
         await _settle(tester);
-        final module = find.byType(CustomScrollView);
+        final module = find.byType(ListView).last;
         for (var i = 0; i < 60; i++) {
           cut.addAll(clippedParagraphs(tester, within: find.byType(Scaffold).last));
           shrunk.addAll(_shrunk(tester, scale));
@@ -355,14 +332,6 @@ void main() {
         await tester.pumpAndSettle();
         final last = tester.getRect(find.byType(TextField).last);
         expect(last.bottom, lessThanOrEqualTo(bar.top + 0.5));
-        expect(
-          last.top,
-          greaterThanOrEqualTo(
-            tester
-                .getRect(find.descendant(of: find.byType(ModuleHeader), matching: find.byType(ColoredBox)).first)
-                .bottom,
-          ),
-        );
         expect(tester.takeException(), isNull);
         expect(clippedParagraphs(tester), isEmpty);
 
@@ -378,7 +347,7 @@ void main() {
 
   group('Indic labels at large text', () {
     for (final scale in [1.0, 2.0, 3.0]) {
-      testWidgets('scale $scale: tabs, FAB, sticky actions and header in Hindi, Tamil and Kannada', (tester) async {
+      testWidgets('scale $scale: tabs, FAB, sticky actions and top bar in Hindi, Tamil and Kannada', (tester) async {
         var tab = 1;
         await tester.pumpAppScaled(
           Builder(
@@ -390,14 +359,13 @@ void main() {
                   builder: (context, setState) => Scaffold(
                     body: CustomScrollView(
                       slivers: [
-                        ModuleHeader(
-                          title: 'ವಿದ್ಯಾರ್ಥಿಗಳ ಹಾಜರಾತಿ',
-                          heroIcon: Icons.event_available_outlined,
-                          heroTitle: 'உங்கள் பிரிவின் வருகை',
-                          description: 'आज की उपस्थिति दर्ज करें',
-                          onBack: () {},
-                          backTooltip: 'वापस',
-                          actions: [NotificationBell(tooltip: 'सूचनाएँ', onPressed: () {}, count: 3, onAccent: true)],
+                        SliverToBoxAdapter(
+                          child: AppTopBar(
+                            title: 'ವಿದ್ಯಾರ್ಥಿಗಳ ಹಾಜರಾತಿ',
+                            onBack: () {},
+                            backTooltip: 'वापस',
+                            actions: [NotificationBell(tooltip: 'सूचनाएँ', onPressed: () {}, count: 3)],
+                          ),
                         ),
                         const SliverToBoxAdapter(child: SizedBox(height: 900)),
                       ],

@@ -4,7 +4,6 @@ import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_tag.dart';
-import 'package:bravynix_school_erp/core/widgets/audit_footer.dart';
 import 'package:bravynix_school_erp/core/widgets/menu_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/section_header.dart';
@@ -291,7 +290,6 @@ void main() {
             children: [
               MenuListTile(icon: Icons.person, title: 'Profile and language', subtitle: 'Name, phone', onTap: () {}),
               const StatTile(label: 'Fees due this term', value: '₹1,24,500', note: '18 students'),
-              const AuditFooter(lines: ['Added by Asha Rao on 3 Mar 2026', 'Updated by Ravi Kumar on 9 Mar 2026']),
             ],
           ),
         ),
@@ -354,11 +352,5 @@ void main() {
     expect(find.text('Present today'), findsOneWidget);
     expect(find.text('96% of 429'), findsOneWidget);
     expect(tester.widget<Text>(find.text('412')).style?.fontFeatures, contains(const FontFeature.tabularFigures()));
-  });
-
-  testWidgets('AuditFooter lists each line', (tester) async {
-    await tester.pumpApp(const Scaffold(body: AuditFooter(lines: ['Added by Asha', 'Updated by Ravi'])));
-    expect(find.text('Added by Asha'), findsOneWidget);
-    expect(find.text('Updated by Ravi'), findsOneWidget);
   });
 }

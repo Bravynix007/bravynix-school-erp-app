@@ -19,7 +19,6 @@ import 'package:bravynix_school_erp/core/widgets/app_switch_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/app_tag.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/attendance_status_selector.dart';
-import 'package:bravynix_school_erp/core/widgets/audit_footer.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_chip_group.dart';
 import 'package:bravynix_school_erp/core/widgets/date_badge_card.dart';
 import 'package:bravynix_school_erp/core/widgets/form_section_card.dart';
@@ -286,8 +285,6 @@ class _ComponentGalleryPageState extends State<ComponentGalleryPage> {
                   AppAvatar(name: 'Meera Nair', size: AvatarSize.large),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
-              const AuditFooter(lines: ['Added by Asha Rao on 3 Mar 2026', 'Updated by Ravi Kumar on 9 Mar 2026']),
               _gap,
               const SectionHeader(title: 'Messages and states'),
               const SizedBox(height: AppSpacing.xs),
