@@ -4,7 +4,7 @@ import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
-import 'package:bravynix_school_erp/core/widgets/floating_pill_nav_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
 import 'package:bravynix_school_erp/core/widgets/notification_bell.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -52,7 +52,7 @@ class _ShellGalleryPageState extends State<ShellGalleryPage> {
             child: AppTopBar(title: 'Fee receipt', onBack: () {}, backTooltip: 'Back'),
           ),
           const SizedBox(height: AppSpacing.md),
-          FloatingPillNavBar(
+          GlassPillNav(
             currentIndex: _tab,
             onSelected: (index) => setState(() => _tab = index),
             items: const [

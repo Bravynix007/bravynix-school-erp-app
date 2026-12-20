@@ -2,13 +2,14 @@ import 'package:bravynix_school_erp/core/a11y/reduce_motion.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_shadows.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
-/// One tab of [FloatingPillNavBar].
+/// One tab of [GlassPillNav].
 class PillNavItem {
   const new({required this.icon, required this.label, this.selectedIcon});
 
@@ -19,12 +20,12 @@ class PillNavItem {
   final String label;
 }
 
-/// The floating bottom navigation: a 64 px pill in the accent colour (corner
-/// radius 26) with two to five tabs. The chosen tab is a white pill with its
-/// icon and label; the others are icons, named for screen readers. It grows
+/// The floating bottom navigation: a 64 px pill of frosted glass with two to
+/// five tabs. The chosen tab is a pill in the accent with its icon and label in
+/// white; the others are icons in the secondary ink, named for screen readers. It grows
 /// taller, wrapping the label, instead of cutting it at large text. Put it in
 /// `Scaffold.bottomNavigationBar`.
-class FloatingPillNavBar extends StatelessWidget {
+class GlassPillNav extends StatelessWidget {
   const new({required this.items, required this.currentIndex, required this.onSelected, super.key});
 
   final List<PillNavItem> items;
@@ -49,41 +50,43 @@ class FloatingPillNavBar extends StatelessWidget {
           container: true,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: scheme.primary,
-              borderRadius: BorderRadius.circular(AppRadius.pillNav),
+              borderRadius: BorderRadius.circular(AppRadius.full),
               boxShadow: AppShadows.floatingNav,
             ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: AppSizes.pillNavHeight),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    // Room for the chosen tab's pill once the others have taken their 48 px.
-                    final room = constraints.maxWidth - (items.length - 1) * AppSpacing.minTouchTarget;
-                    final style = theme.textTheme.labelLarge;
-                    final needed = _Tab.pillChrome + longestWordWidth(context, items[currentIndex].label, style);
-                    final showLabel = needed <= room;
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        for (var i = 0; i < items.length; i++)
-                          // Only the chosen tab flexes; the others stay 48 px so the label has the room.
-                          _wrap(
-                            selected: i == currentIndex,
-                            child: _Tab(
-                              item: items[i],
+            child: GlassBlur(
+              borderRadius: BorderRadius.circular(AppRadius.full),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSizes.pillNavHeight),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Room for the chosen tab's pill once the others have taken their 48 px.
+                      final room = constraints.maxWidth - (items.length - 1) * AppSpacing.minTouchTarget;
+                      final style = theme.textTheme.labelLarge;
+                      final needed = _Tab.pillChrome + longestWordWidth(context, items[currentIndex].label, style);
+                      final showLabel = needed <= room;
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          for (var i = 0; i < items.length; i++)
+                            // Only the chosen tab flexes; the others stay 48 px so the label has the room.
+                            _wrap(
                               selected: i == currentIndex,
-                              showLabel: showLabel,
-                              // The web's role="tab" already announces the position; saying it twice is noise (as TabBar does).
-                              hint: kIsWeb ? null : localizations.tabLabel(tabIndex: i + 1, tabCount: items.length),
-                              duration: duration,
-                              onTap: () => onSelected(i),
+                              child: _Tab(
+                                item: items[i],
+                                selected: i == currentIndex,
+                                showLabel: showLabel,
+                                // The web's role="tab" already announces the position; saying it twice is noise (as TabBar does).
+                                hint: kIsWeb ? null : localizations.tabLabel(tabIndex: i + 1, tabCount: items.length),
+                                duration: duration,
+                                onTap: () => onSelected(i),
+                              ),
                             ),
-                          ),
-                      ],
-                    );
-                  },
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -114,7 +117,7 @@ class _Tab extends StatelessWidget {
   final bool selected;
 
   /// False when the label cannot fit beside the icon: the chosen tab is then
-  /// the white pill with the icon alone, and the label is spoken and shown as a tooltip.
+  /// the accent pill with the icon alone, and the label is spoken and shown as a tooltip.
   final bool showLabel;
   final String? hint;
   final Duration duration;
@@ -135,12 +138,12 @@ class _Tab extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 24, color: scheme.onSecondaryContainer),
+                Icon(icon, size: 24, color: scheme.onPrimary),
                 const SizedBox(width: AppSpacing.xs),
                 Flexible(
                   child: Text(
                     item.label,
-                    style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSecondaryContainer),
+                    style: theme.textTheme.labelLarge?.copyWith(color: scheme.onPrimary),
                   ),
                 ),
               ],
@@ -151,7 +154,7 @@ class _Tab extends StatelessWidget {
             child: Icon(
               icon,
               size: 24,
-              color: selected ? scheme.onSecondaryContainer : scheme.onPrimary,
+              color: selected ? scheme.onPrimary : AppColors.inkSecondary,
               semanticLabel: item.label,
             ),
           );
@@ -171,7 +174,7 @@ class _Tab extends StatelessWidget {
             ),
             child: Material(
               type: selected ? MaterialType.canvas : MaterialType.transparency,
-              color: selected ? AppColors.surface : null,
+              color: selected ? scheme.primary : null,
               borderRadius: radius,
               child: Tooltip(
                 message: item.label,
@@ -179,7 +182,7 @@ class _Tab extends StatelessWidget {
                 child: RingInkWell(
                   onTap: onTap,
                   borderRadius: radius,
-                  ringColor: selected ? AppColors.focusRing : scheme.onPrimary,
+                  ringColor: selected ? scheme.onPrimary : AppColors.focusRing,
                   child: inner,
                 ),
               ),

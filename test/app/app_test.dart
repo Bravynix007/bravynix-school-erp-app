@@ -8,8 +8,11 @@ import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/core/widgets/aurora_backdrop.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_of_notice_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
+import 'package:bravynix_school_erp/features/notifications/presentation/view/notification_bell_button.dart';
 import 'package:bravynix_school_erp/features/push/domain/push_messaging.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +31,7 @@ import '../helpers/marks_sheets.dart';
 import '../helpers/network.dart';
 import '../helpers/notifications.dart';
 import '../helpers/photo_links.dart';
+import '../helpers/shell.dart';
 import '../helpers/timetable.dart';
 
 /// The whole app wired as in production, with only the phone and the network faked.
@@ -133,6 +137,95 @@ void main() {
     expect(find.byKey(const Key('home.greeting')), findsOneWidget);
   });
 
+  group('the two tabs', () {
+    const tokens = AuthTokens(accessToken: 'a', refreshToken: 'r');
+    Future<FakeReply> owner(String path) async => path == 'society/access-blocks' || path == 'institutions'
+        ? okReply([])
+        : okReply({
+            'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': 'en'},
+            'contexts': [_owner('s1')],
+          });
+
+    testWidgets('Home and Profile sit in the glass navigation over the aurora, and Profile is a tab, not a page', (
+      tester,
+    ) async {
+      await start(tester, tokens: tokens, reply: owner);
+      expect(find.byType(AuroraBackdrop), findsOneWidget);
+      expect(find.byType(GlassPillNav), findsOneWidget);
+      expect(find.text('Home'), findsWidgets, reason: 'the chosen tab names itself');
+      expect(find.byTooltip('Profile'), findsOneWidget);
+
+      await openProfileTab(tester);
+      expect(find.byKey(const Key('profile.logOut')), findsOneWidget);
+      expect(find.byTooltip('Back'), findsNothing, reason: 'a tab has no way back');
+      expect(find.byType(GlassPillNav), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Home'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home.greeting')), findsOneWidget);
+    });
+
+    testWidgets('a screen opened from a tab covers the navigation and gives it back on return', (tester) async {
+      await start(tester, tokens: tokens, reply: owner);
+      await tester.tap(find.byType(NotificationBellButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(GlassPillNav), findsNothing);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GlassPillNav), findsOneWidget);
+    });
+
+    testWidgets("the parent's chat button floats above the navigation, and the last card can scroll clear of it", (
+      tester,
+    ) async {
+      await start(
+        tester,
+        tokens: tokens,
+        reply: (path) async => okReply({
+          'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': 'en'},
+          'contexts': [
+            {
+              'roleCode': 5,
+              'isBlocked': false,
+              'children': [
+                {
+                  'studentId': 's1',
+                  'firstName': 'Diya',
+                  'lastName': 'Shetty',
+                  'institutionName': 'Green Valley School',
+                  'className': '7th',
+                  'sectionName': 'A',
+                  'isBlocked': false,
+                },
+              ],
+            },
+          ],
+        }),
+      );
+      final fab = tester.getRect(find.byKey(const Key('home.chat')));
+      final nav = tester.getRect(find.byType(GlassPillNav));
+      expect(fab.bottom, lessThanOrEqualTo(nav.top), reason: 'the button is not behind the navigation');
+    });
+
+    testWidgets('the end of Profile scrolls clear of the navigation', (tester) async {
+      await start(tester, tokens: tokens, reply: owner);
+      await openProfileTab(tester);
+      final logOut = find.byKey(const Key('profile.logOut'));
+      await tester.scrollUntilVisible(logOut, 200, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(logOut).bottom, lessThanOrEqualTo(tester.getRect(find.byType(GlassPillNav)).top));
+    });
+
+    testWidgets('a tab keeps what it showed while the other is open', (tester) async {
+      final adapter = await start(tester, tokens: tokens, reply: owner);
+      final reads = adapter.paths.where((path) => path == '/v1/institutions').length;
+      await openProfileTab(tester);
+      await tester.tap(find.byTooltip('Home'));
+      await tester.pumpAndSettle();
+      expect(adapter.paths.where((path) => path == '/v1/institutions').length, reads, reason: 'Home was not rebuilt');
+    });
+  });
+
   testWidgets('the accent picked in Profile colours the app at once and is the one it opens in next time', (
     tester,
   ) async {
@@ -148,7 +241,7 @@ void main() {
     await start(tester, tokens: tokens, reply: reply);
     expect(primary(), AppAccent.teal.primary);
 
-    await tester.tap(find.byKey(const Key('home.profile')));
+    await openProfileTab(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('accent.royalPurple')));
     await tester.pumpAndSettle();
@@ -210,7 +303,7 @@ void main() {
     expect(find.text('Arun Shetty'), findsOneWidget);
     expect(find.text('Diya Shetty'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('home.logout')));
+    await logOutFromProfile(tester);
     await tester.pumpAndSettle();
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.byKey(const Key('child.switcher')), findsNothing);
@@ -723,7 +816,7 @@ void main() {
       await tester.tap(find.byType(BackButton).evaluate().isEmpty ? find.byTooltip('Back') : find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('home.bell')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('home.logout')));
+      await logOutFromProfile(tester);
       await tester.pumpAndSettle();
       expect(find.text('Sign in'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('login.email')), 'asha.rao@example.com');
@@ -764,7 +857,7 @@ void main() {
 
         await tester.tap(find.byType(BackButton).evaluate().isEmpty ? find.byTooltip('Back') : find.byType(BackButton));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('home.profile')));
+        await openProfileTab(tester);
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('profile.switchRole')));
         await tester.pumpAndSettle();
@@ -846,7 +939,7 @@ void main() {
               'contexts': [_owner('s1')],
             }),
     );
-    await tester.tap(find.byKey(const Key('home.logout')));
+    await logOutFromProfile(tester);
     await tester.pumpAndSettle();
     expect(find.text('Sign in'), findsOneWidget);
   });
@@ -867,7 +960,7 @@ void main() {
             }),
     );
     final signedIn = photos.cleared;
-    await tester.tap(find.byKey(const Key('home.logout')));
+    await logOutFromProfile(tester);
     await tester.pumpAndSettle();
     expect(photos.cleared, signedIn + 1);
   });
@@ -901,7 +994,7 @@ void main() {
       expect(call.data, {'roleCode': 2, 'societyId': 's2'});
       expect(find.byKey(const Key('home.greeting')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('home.profile')));
+      await openProfileTab(tester);
       await tester.pumpAndSettle();
       expect(find.text('Society Owner'), findsOneWidget);
       expect(find.text('South Trust'), findsOneWidget);
