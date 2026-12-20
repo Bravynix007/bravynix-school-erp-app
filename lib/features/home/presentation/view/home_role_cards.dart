@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_admin_cards.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_class_card.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_day_cards.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_section.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_teacher_tiles.dart';
@@ -30,8 +31,7 @@ class HomeRoleCards extends StatelessWidget {
         HomeTeacherTiles(lessons: overview.todayTimetable, diaryDue: overview.diaryDue, open: open),
       if (role == RoleCode.teacherStaff || role == RoleCode.studentParent) ...[
         if (overview.todayTimetable case final lessons?) HomeTimetableCard(lessons: lessons, clock: clock, open: open),
-        if (overview.classAttendance case final attendance?)
-          HomeClassAttendanceCard(attendance: attendance, open: open),
+        if (overview.classAttendance case final attendance?) HomeClassCard(attendance: attendance, open: open),
         if (overview.childAttendance case final attendance?)
           HomeChildAttendanceCard(attendance: attendance, open: open),
         if (overview.recentMarks case final marks?) HomeMarksCard(marks: marks, open: open),

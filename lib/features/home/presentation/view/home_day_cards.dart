@@ -1,7 +1,6 @@
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
-import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_calendar_style.dart';
@@ -36,54 +35,6 @@ class HomeTimetableCard extends StatelessWidget {
       actionLabel: l10n.homeFullWeek,
       onAction: () => open(AppRoutes.timetable),
       children: [if (lessons.isNotEmpty) HomePeriodStrip(lessons: lessons, clock: clock)],
-    );
-  }
-}
-
-/// How the section a teacher leads stands today, with Mark while it can be marked.
-class HomeClassAttendanceCard extends StatelessWidget {
-  const new({required this.attendance, required this.open, super.key});
-
-  final HomeClassAttendance attendance;
-  final HomeOpen open;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final holiday = attendance.isHoliday ? attendance.holidayTitle ?? '' : null;
-    return HomeSection(
-      key: const Key('home.attendance'),
-      title: l10n.homeAttendanceTitle,
-      empty: '',
-      children: [
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(_classSection(attendance.className, attendance.sectionName), style: text.titleSmall),
-              if (holiday != null)
-                Text(l10n.homeAttendanceHoliday(holiday), style: text.bodyMedium)
-              else ...[
-                Text(l10n.homeAttendanceClass(attendance.presentCount, attendance.rosterCount), style: text.bodyMedium),
-                const SizedBox(height: AppSpacing.xxs),
-                StatusChip(
-                  label: attendance.isSubmitted ? l10n.homeAttendanceSubmitted : l10n.homeAttendanceNotSubmitted,
-                  tone: attendance.isSubmitted ? StatusTone.success : StatusTone.warning,
-                ),
-              ],
-              if (attendance.canMark) ...[
-                const SizedBox(height: AppSpacing.sm),
-                AppButton(
-                  key: const Key('home.mark'),
-                  label: l10n.homeAttendanceMark,
-                  onPressed: () => open(AppRoutes.attendance),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

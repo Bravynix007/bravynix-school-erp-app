@@ -27,6 +27,33 @@ void main() {
       }
     });
 
+    testWidgets('says the width it takes, at any text size, so a layout can tell where it fits beside words', (
+      tester,
+    ) async {
+      late BuildContext context;
+      for (final scale in [1.0, 2.0]) {
+        await tester.pumpAppScaled(
+          Builder(
+            builder: (c) {
+              context = c;
+              return const Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: StatusChip(label: 'Not submitted'),
+                ),
+              );
+            },
+          ),
+          textScale: scale,
+          size: const Size(800, 640),
+        );
+        expect(
+          tester.getSize(find.byType(StatusChip)).width,
+          closeTo(StatusChip.widthOf(context, 'Not submitted'), 0.5),
+        );
+      }
+    });
+
     testWidgets('shows a dot of the status colour with the word, so colour is never the only cue', (tester) async {
       await tester.pumpApp(
         const Scaffold(

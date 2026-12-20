@@ -689,12 +689,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAttendanceTitle => 'Attendance';
 
   @override
-  String homeAttendanceClass(int count, int total) {
-    return '$count / $total present today';
+  String get homeMyClass => 'My class';
+
+  @override
+  String homeClassOverline(String section, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students',
+      one: '1 student',
+    );
+    return '$section · $_temp0';
   }
 
   @override
-  String get homeAttendanceNotSubmitted => 'Not submitted yet';
+  String get homeClassAttendanceToday => 'Attendance today';
+
+  @override
+  String get homePresentSoFar => 'present so far';
+
+  @override
+  String get homePresentToday => 'present today';
+
+  @override
+  String homePresentSoFarSpoken(int present, int total) {
+    return '$present of $total present so far';
+  }
+
+  @override
+  String homePresentTodaySpoken(int present, int total) {
+    return '$present of $total present today';
+  }
+
+  @override
+  String homePresentAbsent(int present, int absent) {
+    return '$present present · $absent absent';
+  }
+
+  @override
+  String get homeAttendanceNotSubmitted => 'Not submitted';
 
   @override
   String get homeAttendanceSubmitted => 'Submitted';
@@ -705,7 +738,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeAttendanceMark => 'Mark';
+  String get homeAttendanceMark => 'Mark attendance';
 
   @override
   String homeAttendanceToday(String status) {
