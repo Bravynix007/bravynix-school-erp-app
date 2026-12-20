@@ -112,6 +112,14 @@ void main() {
     }
   });
 
+  test('a HaloBorder keeps its gap padding through copyWith and scale', () {
+    const border = HaloBorder(halo: Color(0x29000000), gapPadding: 9);
+    expect(border.copyWith().gapPadding, 9);
+    expect(border.copyWith(gapPadding: 2).gapPadding, 2);
+    expect(border.scale(2).gapPadding, 18);
+    expect((border.copyWith() as HaloBorder).halo, border.halo);
+  });
+
   testWidgets('a focused text field paints the ring outside its outline, an unfocused one does not', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);

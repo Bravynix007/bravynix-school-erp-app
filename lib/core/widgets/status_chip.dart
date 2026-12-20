@@ -19,11 +19,10 @@ enum StatusTone {
 
 /// A small pill that states a status: a dot of the status colour and the word (Paid, Overdue, Present).
 class StatusChip extends StatelessWidget {
-  const new({required this.label, this.tone = StatusTone.neutral, this.showDot = true, super.key});
+  const new({required this.label, this.tone = StatusTone.neutral, super.key});
 
   final String label;
   final StatusTone tone;
-  final bool showDot;
 
   static const _dot = 6.0;
 
@@ -36,13 +35,11 @@ class StatusChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (showDot) ...[
-              DecoratedBox(
-                decoration: BoxDecoration(color: tone.foreground, shape: BoxShape.circle),
-                child: const SizedBox.square(dimension: _dot),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-            ],
+            DecoratedBox(
+              decoration: BoxDecoration(color: tone.foreground, shape: BoxShape.circle),
+              child: const SizedBox.square(dimension: _dot),
+            ),
+            const SizedBox(width: AppSpacing.xs),
             // A label is one or two words: on a narrow phone at a large text size it shrinks to fit rather than
             // breaking a word across lines.
             Flexible(

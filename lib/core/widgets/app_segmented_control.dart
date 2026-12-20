@@ -66,33 +66,35 @@ class AppSegmentedControl<T> extends StatelessWidget {
               padding: const EdgeInsets.all(_inset),
               child: Stack(
                 children: [
-                  Positioned.fill(
-                    child: AnimatedAlign(
-                      duration: duration,
-                      curve: Curves.easeOutCubic,
-                      alignment: AlignmentDirectional(
-                        options.length < 2 ? 0 : -1 + 2 * index / (options.length - 1),
-                        0,
-                      ),
-                      child: FractionallySizedBox(
-                        widthFactor: 1 / options.length,
-                        heightFactor: 1,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: shape,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.ink.withValues(alpha: 0.12),
-                                blurRadius: 6,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
+                  // No pill while the value is none of the options.
+                  if (index >= 0)
+                    Positioned.fill(
+                      child: AnimatedAlign(
+                        duration: duration,
+                        curve: Curves.easeOutCubic,
+                        alignment: AlignmentDirectional(
+                          options.length < 2 ? 0 : -1 + 2 * index / (options.length - 1),
+                          0,
+                        ),
+                        child: FractionallySizedBox(
+                          widthFactor: 1 / options.length,
+                          heightFactor: 1,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: shape,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.ink.withValues(alpha: 0.12),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                   Row(
                     children: [
                       for (final option in options)

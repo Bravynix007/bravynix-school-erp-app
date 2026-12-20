@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 /// the accent around it. Used as the theme's `focusedBorder`, so every field in
 /// the app gets it, including the plain `TextField`s of screens.
 class HaloBorder extends OutlineInputBorder {
-  const new({required this.halo, super.borderRadius, super.borderSide});
+  const new({required this.halo, super.borderRadius, super.borderSide, super.gapPadding});
 
   /// The colour of the ring outside the outline.
   final Color halo;
@@ -21,6 +21,7 @@ class HaloBorder extends OutlineInputBorder {
     halo: halo,
     borderSide: borderSide ?? this.borderSide,
     borderRadius: borderRadius ?? this.borderRadius,
+    gapPadding: gapPadding ?? this.gapPadding,
   );
 
   @override
@@ -28,6 +29,7 @@ class HaloBorder extends OutlineInputBorder {
     halo: halo,
     borderSide: borderSide.scale(t),
     borderRadius: borderRadius * t,
+    gapPadding: gapPadding * t,
   );
 
   /// Coming into focus the ring fades in with the outline. (Going out, the plain outline takes over at once.)
@@ -39,6 +41,7 @@ class HaloBorder extends OutlineInputBorder {
       halo: Color.lerp(from, halo, t)!,
       borderRadius: BorderRadius.lerp(a.borderRadius, borderRadius, t)!,
       borderSide: BorderSide.lerp(a.borderSide, borderSide, t),
+      gapPadding: gapPadding,
     );
   }
 

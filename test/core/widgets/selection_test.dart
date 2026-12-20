@@ -377,6 +377,24 @@ void main() {
       expect((await pumpWith('Day', reduce: true)).duration, Duration.zero);
     });
 
+    testWidgets('a value that is none of the options leaves the pill out, and every segment unselected', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        Scaffold(
+          body: AppSegmentedControl<String>(
+            options: const ['Day', 'Week'],
+            labelOf: (v) => v,
+            selected: 'Year',
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(pill(), findsNothing);
+      expect(find.text('Day'), findsOneWidget);
+      expect(tester.widget<Text>(find.text('Day')).style?.fontWeight, isNot(FontWeight.w700));
+    });
+
     testWidgets('the pill is a third of the track, and as tall', (tester) async {
       await pump(tester, const ['Day', 'Week', 'Month'], scale: 1);
       final fraction = tester.widget<FractionallySizedBox>(

@@ -61,19 +61,6 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(clippedParagraphs(tester), isEmpty);
     });
-
-    testWidgets('showDot: false leaves only the label', (tester) async {
-      Finder dot() => find.descendant(
-        of: find.byType(StatusChip),
-        matching: find.byWidgetPredicate(
-          (w) => w is DecoratedBox && (w.decoration as BoxDecoration).shape == BoxShape.circle,
-        ),
-      );
-      await tester.pumpApp(const Scaffold(body: StatusChip(label: 'Draft')));
-      expect(dot(), findsOneWidget);
-      await tester.pumpApp(const Scaffold(body: StatusChip(label: 'Draft', showDot: false)));
-      expect(dot(), findsNothing);
-    });
   });
 
   testWidgets('AppTag is accent text on the accent wash, and follows the accent', (tester) async {
