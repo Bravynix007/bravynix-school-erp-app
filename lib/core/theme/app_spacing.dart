@@ -28,8 +28,8 @@ abstract final class AppRadius {
   /// Option chips (Stitch prompt: 24 px). Not `full`, so a chip with a wrapped label does not become a stadium.
   static const chip = 24.0;
 
-  /// The top corners of a bottom sheet (Stitch prompt: 25 px).
-  static const sheet = 25.0;
+  /// The top corners of a bottom sheet, as a card's.
+  static const double sheet = card;
   static const pillNav = 26.0;
   static const full = 999.0;
 }

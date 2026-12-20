@@ -39,6 +39,7 @@ void main() {
     final b = GlassTokens(
       fillStart: Colors.black,
       fillEnd: Colors.black,
+      blurFill: Colors.black,
       rimBright: Colors.black,
       rimClear: Colors.black,
       rimMid: Colors.black,
@@ -57,7 +58,18 @@ void main() {
     expect(mid.rimMid, Color.lerp(a.rimMid, b.rimMid, 0.5));
     expect(mid.rimEdge, Color.lerp(a.rimEdge, b.rimEdge, 0.5));
     expect(mid.highlight, Color.lerp(a.highlight, b.highlight, 0.5));
+    expect(mid.blurFill, Color.lerp(a.blurFill, b.blurFill, 0.5));
     expect(mid.shadow.first.blurRadius, a.shadow.first.blurRadius + 5);
+  });
+
+  test('the blur fill is the one that floats over a dimmed page, and lerps and copies like the rest', () {
+    final a = GlassTokens.forAccent(AppAccent.teal);
+    final b = a.copyWith(blurFill: Colors.black);
+    expect(a.blurFill.a, closeTo(0.92, 1e-9));
+    expect(b.fillStart, a.fillStart);
+    expect(a.lerp(b, 1).blurFill, Colors.black);
+    expect(a.lerp(b, 0).blurFill, a.blurFill);
+    expect(a.copyWith().blurFill, a.blurFill);
   });
 
   testWidgets('GlassTokens.of falls back to the default accent without a theme extension', (tester) async {
