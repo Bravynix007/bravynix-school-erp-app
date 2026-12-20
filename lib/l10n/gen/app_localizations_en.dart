@@ -706,15 +706,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeClassAttendanceToday => 'Attendance today';
 
   @override
-  String get homePresentSoFar => 'present so far';
-
-  @override
   String get homePresentToday => 'present today';
-
-  @override
-  String homePresentSoFarSpoken(int present, int total) {
-    return '$present of $total present so far';
-  }
 
   @override
   String homePresentTodaySpoken(int present, int total) {
@@ -722,9 +714,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String homePresentAbsent(int present, int absent) {
-    return '$present present · $absent absent';
+  String homePresentRest(int present, int rest) {
+    return '$present present · $rest not present';
   }
+
+  @override
+  String get homeRegisterNotTaken => 'Register not taken yet';
 
   @override
   String get homeAttendanceNotSubmitted => 'Not submitted';

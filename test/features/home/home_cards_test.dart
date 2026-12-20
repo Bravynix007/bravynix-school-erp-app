@@ -1019,25 +1019,41 @@ void main() {
         ),
       );
 
-      testWidgets('shows the section, how many are present out of the roll, and Mark opens the register', (
-        tester,
-      ) async {
+      testWidgets('shows the section and the roll, and Mark opens the register', (tester) async {
         homeAnswers(withClass());
         await pumpHome(tester, _teacher);
         expect(find.text('My class'), findsOneWidget);
         expect(find.text('7TH A · 34 STUDENTS'), findsOneWidget);
         expect(find.text('Attendance today'), findsOneWidget);
-        expect(tester.widget<Text>(find.byKey(const Key('home.class.figure'))).textSpan?.toPlainText(), '31/34');
-        expect(find.text('present so far'), findsOneWidget);
-        expect(find.text('31 present · 3 absent'), findsOneWidget);
         expect(find.text('Not submitted'), findsOneWidget);
         await tester.tap(find.byKey(const Key('home.mark')));
         await tester.pumpAndSettle();
         expect(find.text('opened ${AppRoutes.attendance}'), findsOneWidget);
       });
 
-      testWidgets('cuts the bar into those present and those absent, in that order', (tester) async {
-        homeAnswers(withClass());
+      testWidgets('counts nothing before the register is in: no figure, no bar, no absent count', (tester) async {
+        // The roll gives every student 1 Present until the register is submitted, so those numbers mean nothing.
+        homeAnswers(withClass(present: 34));
+        await pumpHome(tester, _teacher);
+        expect(find.text('Register not taken yet'), findsOneWidget);
+        expect(find.byKey(const Key('home.class.figure')), findsNothing);
+        expect(find.byKey(const Key('home.class.bar')), findsNothing);
+        expect(find.textContaining('present'), findsNothing);
+        expect(find.textContaining('absent'), findsNothing);
+        expect(find.byKey(const Key('home.mark')), findsOneWidget);
+      });
+
+      testWidgets('once the register is in, shows how many are present out of the roll', (tester) async {
+        homeAnswers(withClass(submitted: true));
+        await pumpHome(tester, _teacher);
+        expect(tester.widget<Text>(find.byKey(const Key('home.class.figure'))).textSpan?.toPlainText(), '31/34');
+        expect(find.text('present today'), findsOneWidget);
+        expect(find.text('31 present · 3 not present'), findsOneWidget);
+        expect(find.text('Register not taken yet'), findsNothing);
+      });
+
+      testWidgets('cuts the bar into those present and the rest, in that order', (tester) async {
+        homeAnswers(withClass(submitted: true));
         await pumpHome(tester, _teacher);
         final bar = tester.widget<SplitBar>(find.byKey(const Key('home.class.bar')));
         expect([for (final segment in bar.segments) segment.value], [31, 3]);
@@ -1054,15 +1070,14 @@ void main() {
           expect(find.byKey(const Key('home.mark')), findsNothing);
           expect(find.text('Submitted'), findsOneWidget);
           expect(find.text('present today'), findsOneWidget);
-          expect(find.text('present so far'), findsNothing);
         },
       );
 
       testWidgets('speaks the count in one phrase', (tester) async {
         final handle = tester.ensureSemantics();
-        homeAnswers(withClass());
+        homeAnswers(withClass(submitted: true));
         await pumpHome(tester, _teacher);
-        expect(find.bySemanticsLabel('31 of 34 present so far'), findsOneWidget);
+        expect(find.bySemanticsLabel('31 of 34 present today'), findsOneWidget);
         handle.dispose();
       });
 
@@ -1075,19 +1090,33 @@ void main() {
         expect(find.text('Not submitted'), findsNothing);
       });
 
-      testWidgets('shows no absent when everyone is present, and never a negative count', (tester) async {
-        homeAnswers(withClass(present: 40, roster: 40));
+      testWidgets('counts a late, half day or leave student as not present, and never a negative count', (
+        tester,
+      ) async {
+        // The card only knows who was marked Present; the others (Late, Half day, Leave, Absent) are the rest.
+        homeAnswers(withClass(present: 38, roster: 40, submitted: true));
         await pumpHome(tester, _teacher);
-        expect(find.text('40 present · 0 absent'), findsOneWidget);
+        expect(find.text('38 present · 2 not present'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
-        homeAnswers(withClass(present: 41, roster: 40));
+        homeAnswers(withClass(present: 40, roster: 40, submitted: true));
+        await pumpHome(tester, _teacher);
+        expect(find.text('40 present · 0 not present'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        homeAnswers(withClass(present: 41, roster: 40, submitted: true));
         await pumpHome(tester, _teacher);
         expect(tester.takeException(), isNull);
-        expect(find.text('41 present · 0 absent'), findsOneWidget);
+        expect(find.text('41 present · 0 not present'), findsOneWidget);
       });
 
       testWidgets('keeps every word readable at a large text size on the smallest phone', (tester) async {
-        homeAnswers(withClass());
+        for (final submitted in [false, true]) {
+          homeAnswers(withClass(submitted: submitted));
+          await pumpHome(tester, _teacher, textScale: 2, size: const Size(320, 4000));
+          expect(tester.takeException(), isNull);
+          expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+          await tester.pumpWidget(const SizedBox());
+        }
+        homeAnswers(withClass(submitted: true));
         await pumpHome(tester, _teacher, textScale: 2, size: const Size(320, 4000));
         expect(tester.takeException(), isNull);
         expect(

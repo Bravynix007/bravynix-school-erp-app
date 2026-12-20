@@ -13,8 +13,8 @@ import 'package:bravynix_school_erp/features/home/presentation/view/home_section
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// How the section a teacher leads stands today: who is present out of the roll, whether the register is in, and a
-/// button to mark it while it can be marked.
+/// How the section a teacher leads stands today: once the register is in, who is present out of the roll; before, that it
+/// is not taken yet; and a button to mark it while it can be marked.
 class HomeClassCard extends StatelessWidget {
   const new({required this.attendance, required this.open, super.key});
 
@@ -31,14 +31,13 @@ class HomeClassCard extends StatelessWidget {
     final text = theme.textTheme;
     final present = attendance.presentCount;
     final total = attendance.rosterCount;
-    final absent = (total - present).clamp(0, total);
+    // Late, half day and leave are not counted present, so the rest is "not present", not "absent".
+    final rest = (total - present).clamp(0, total);
     final holiday = attendance.isHoliday ? attendance.holidayTitle ?? '' : null;
     final section = [attendance.className, attendance.sectionName].join(' ');
     final figure = Semantics(
       container: true,
-      label: attendance.isSubmitted
-          ? l10n.homePresentTodaySpoken(present, total)
-          : l10n.homePresentSoFarSpoken(present, total),
+      label: l10n.homePresentTodaySpoken(present, total),
       child: ExcludeSemantics(
         child: Text.rich(
           TextSpan(
@@ -84,7 +83,7 @@ class HomeClassCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          attendance.isSubmitted ? l10n.homePresentToday : l10n.homePresentSoFar,
+          l10n.homePresentToday,
           style: text.bodyMedium?.copyWith(color: AppColors.inkSecondary),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -92,12 +91,12 @@ class HomeClassCard extends StatelessWidget {
           key: const Key('home.class.bar'),
           segments: [
             SplitSegment(value: present, color: theme.colorScheme.primary),
-            SplitSegment(value: absent, color: AppColors.absent),
+            SplitSegment(value: rest, color: AppColors.absent),
           ],
-          semanticLabel: l10n.homePresentAbsent(present, absent),
+          semanticLabel: l10n.homePresentRest(present, rest),
         ),
         const SizedBox(height: AppSpacing.xxs),
-        Text(l10n.homePresentAbsent(present, absent), style: text.bodySmall),
+        Text(l10n.homePresentRest(present, rest), style: text.bodySmall),
       ],
     );
     return HomeSection(
@@ -137,6 +136,9 @@ class HomeClassCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               if (holiday != null)
                 Text(l10n.homeAttendanceHoliday(holiday), style: text.bodyMedium)
+              else if (!attendance.isSubmitted)
+                // Until the register is in, the roll counts everyone present: nothing has been counted yet.
+                Text(l10n.homeRegisterNotTaken, key: const Key('home.class.notTaken'), style: text.bodyMedium)
               else if (_stacks(context)) ...[
                 figure,
                 const SizedBox(height: AppSpacing.xs),

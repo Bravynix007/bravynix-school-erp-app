@@ -1207,23 +1207,11 @@ abstract class AppLocalizations {
   /// **'Attendance today'**
   String get homeClassAttendanceToday;
 
-  /// No description provided for @homePresentSoFar.
-  ///
-  /// In en, this message translates to:
-  /// **'present so far'**
-  String get homePresentSoFar;
-
   /// No description provided for @homePresentToday.
   ///
   /// In en, this message translates to:
   /// **'present today'**
   String get homePresentToday;
-
-  /// No description provided for @homePresentSoFarSpoken.
-  ///
-  /// In en, this message translates to:
-  /// **'{present} of {total} present so far'**
-  String homePresentSoFarSpoken(int present, int total);
 
   /// No description provided for @homePresentTodaySpoken.
   ///
@@ -1231,11 +1219,17 @@ abstract class AppLocalizations {
   /// **'{present} of {total} present today'**
   String homePresentTodaySpoken(int present, int total);
 
-  /// No description provided for @homePresentAbsent.
+  /// No description provided for @homePresentRest.
   ///
   /// In en, this message translates to:
-  /// **'{present} present · {absent} absent'**
-  String homePresentAbsent(int present, int absent);
+  /// **'{present} present · {rest} not present'**
+  String homePresentRest(int present, int rest);
+
+  /// No description provided for @homeRegisterNotTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Register not taken yet'**
+  String get homeRegisterNotTaken;
 
   /// No description provided for @homeAttendanceNotSubmitted.
   ///
