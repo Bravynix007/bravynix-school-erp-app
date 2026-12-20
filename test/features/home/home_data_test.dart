@@ -68,6 +68,7 @@ void main() {
       expect(overview.todayTimetable, teacherHome.todayTimetable);
       expect(overview.classAttendance, teacherHome.classAttendance);
       expect(overview.childAttendance, isNull);
+      expect(overview.diaryDue, 2);
       expect(overview.recentDiaryEntries, teacherHome.recentDiaryEntries);
       expect(overview.recentResults, teacherHome.recentResults);
       // A break has no subject or teacher.
@@ -78,6 +79,7 @@ void main() {
       final overview = HomeModels.overview(parentHomeJson());
       expect(overview.childAttendance, parentHome.childAttendance);
       expect(overview.classAttendance, isNull);
+      expect(overview.diaryDue, isNull);
       expect(overview.recentMarks, parentHome.recentMarks);
       expect(overview.diaryNotes, parentHome.diaryNotes);
     });

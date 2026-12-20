@@ -895,6 +895,86 @@ void main() {
       expect(find.byKey(const Key('home.tile.students')), findsNothing);
     });
 
+    group('the tiles', () {
+      testWidgets('count the periods today without the breaks, and the diary entries due', (tester) async {
+        await pumpHome(tester, _teacher);
+        expect(
+          find.descendant(of: find.byKey(const Key('home.tile.periods')), matching: find.text('1')),
+          findsOneWidget,
+        );
+        expect(find.text('Periods today'), findsOneWidget);
+        expect(
+          find.descendant(of: find.byKey(const Key('home.tile.diaryDue')), matching: find.text('2')),
+          findsOneWidget,
+        );
+        expect(find.text('Diary entries due'), findsOneWidget);
+      });
+
+      testWidgets('open the timetable and the diary', (tester) async {
+        await pumpHome(tester, _teacher);
+        await tester.tap(find.byKey(const Key('home.tile.periods')));
+        await tester.pumpAndSettle();
+        expect(find.text('opened ${AppRoutes.timetable}'), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('home.tile.diaryDue')));
+        await tester.pumpAndSettle();
+        expect(find.text('opened ${AppRoutes.diary}'), findsOneWidget);
+      });
+
+      testWidgets('say none due, and leave out a number that could not be read', (tester) async {
+        homeAnswers(
+          HomeOverview(
+            greeting: teacherHome.greeting,
+            upcomingEvents: const [],
+            todayTimetable: teacherHome.todayTimetable,
+            diaryDue: 0,
+          ),
+        );
+        await pumpHome(tester, _teacher);
+        expect(
+          find.descendant(of: find.byKey(const Key('home.tile.diaryDue')), matching: find.text('0')),
+          findsOneWidget,
+        );
+
+        await tester.pumpWidget(const SizedBox());
+        homeAnswers(HomeOverview(greeting: teacherHome.greeting, upcomingEvents: const [], diaryDue: 3));
+        await pumpHome(tester, _teacher);
+        expect(find.byKey(const Key('home.tile.periods')), findsNothing);
+        expect(find.byKey(const Key('home.tile.diaryDue')), findsOneWidget);
+      });
+
+      testWidgets('sit side by side and keep every word readable at a large text size', (tester) async {
+        await pumpHome(tester, _teacher);
+        expect(
+          tester.getRect(find.byKey(const Key('home.tile.periods'))).right,
+          lessThan(tester.getRect(find.byKey(const Key('home.tile.diaryDue'))).left),
+        );
+        await tester.pumpWidget(const SizedBox());
+        await pumpHome(tester, _teacher, textScale: 2, size: const Size(320, 4000));
+        expect(tester.takeException(), isNull);
+        expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+      });
+
+      testWidgets('are not on a parent’s or an Admin’s home', (tester) async {
+        await pumpHome(tester, _admin);
+        expect(find.byKey(const Key('home.tile.periods')), findsNothing);
+        expect(find.byKey(const Key('home.tile.diaryDue')), findsNothing);
+      });
+    });
+
+    testWidgets('names the section a class teacher leads in a second pill under the name', (tester) async {
+      await pumpHome(tester, _teacher);
+      expect(find.text('Teacher'), findsOneWidget);
+      expect(find.text('Class teacher · 7th A'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      homeAnswers(HomeOverview(greeting: teacherHome.greeting, upcomingEvents: const [], todayTimetable: const []));
+      await pumpHome(tester, _teacher);
+      expect(find.text('Teacher'), findsOneWidget);
+      expect(find.textContaining('Class teacher'), findsNothing, reason: 'a teacher who leads no section');
+    });
+
     testWidgets('Full week opens the timetable', (tester) async {
       await pumpHome(tester, _teacher);
       await tester.tap(find.text('Full week'));

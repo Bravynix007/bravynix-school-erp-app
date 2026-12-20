@@ -82,7 +82,7 @@ class _Screen extends StatelessWidget {
           greeting: indic ? 'शुभ दोपहर' : 'Good afternoon',
           name: indic ? 'ಲಕ್ಷ್ಮೀನಾರಾಯಣ ವೆಂಕಟರಮಣನ್' : 'Lakshminarayanan Venkataramanan',
           date: indic ? 'இன்று மூன்று வகுப்புகள் மீதமுள்ளன' : 'Thu, 23 Oct',
-          badge: indic ? 'பள்ளி உரிமையாளர்' : 'Society Owner',
+          badges: [if (indic) 'பள்ளி உரிமையாளர்' else 'Society Owner'],
         ),
         const SizedBox(height: 12),
         QuickAccessGrid(

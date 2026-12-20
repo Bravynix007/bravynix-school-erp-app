@@ -616,7 +616,7 @@ void main() {
             greeting: 'Good afternoon',
             name: 'Asha Rao',
             date: 'Thu, 23 Oct',
-            badge: 'Society Owner',
+            badges: ['Society Owner'],
             trailing: Icon(Icons.wb_sunny_outlined),
           ),
         ),

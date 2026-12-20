@@ -9,7 +9,15 @@ import 'package:intl/intl.dart';
 /// "Good morning" over the person's name, with today's date and, once the home is read, their role and the school's logo.
 /// The hour and the date are IST, as everywhere in the app.
 class HomeHeader extends StatelessWidget {
-  const new({required this.name, required this.now, this.date, this.roleName, this.logoUrl, super.key});
+  const new({
+    required this.name,
+    required this.now,
+    this.date,
+    this.roleName,
+    this.roleDetail,
+    this.logoUrl,
+    super.key,
+  });
 
   final String name;
   final DateTime now;
@@ -17,6 +25,9 @@ class HomeHeader extends StatelessWidget {
   /// The day the API names as today; before it answers, the day [now] falls on.
   final DateTime? date;
   final String? roleName;
+
+  /// What more there is to say of the role, in a pill of its own: the section a teacher leads.
+  final String? roleDetail;
 
   /// The school's logo; with none, the card has no picture, as before logos.
   final String? logoUrl;
@@ -37,7 +48,7 @@ class HomeHeader extends StatelessWidget {
       greeting: greeting,
       name: name,
       date: shown,
-      badge: roleName,
+      badges: [?roleName, ?roleDetail],
       // At the largest text sizes the name and the day need the whole card, as a row leaves out an avatar.
       trailing: logoUrl == null || !avatarFitsBesideText(context)
           ? null

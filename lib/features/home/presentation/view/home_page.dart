@@ -408,6 +408,12 @@ class HomeLayout extends StatelessWidget {
           now: clock(),
           date: overview?.greeting?.date,
           roleName: overview?.greeting?.roleName,
+          roleDetail: switch (overview?.classAttendance) {
+            final lead? when active?.role == RoleCode.teacherStaff => l10n.homeClassTeacher(
+              '${lead.className} ${lead.sectionName}',
+            ),
+            _ => null,
+          },
           logoUrl: overview?.greeting?.logoUrl,
         ),
         gap,
