@@ -1,3 +1,5 @@
+import 'package:bravynix_school_erp/core/format/money.dart';
+
 /// Display formats from PRD 11.2 and DESIGN.md 6: dates DD-MM-YYYY, times
 /// 24 h in India Standard Time, money in Indian grouping (₹1,24,500.00).
 abstract final class Formatters {
@@ -67,10 +69,12 @@ abstract final class Formatters {
   /// [money] in whole rupees, with the paise left out (not rounded): for a headline figure on a tile, where the Fees
   /// screens show the exact amount.
   static String rupees(String amount) {
-    final match = RegExp(r'^(-?)(\d+)(?:\.\d{1,2})?$').firstMatch(amount.trim());
-    if (match == null) return amount;
-    final integer = match[2]!.replaceFirst(RegExp(r'^0+(?=\d)'), '');
-    return '${match[1]}₹${_groupIndian(integer)}';
+    try {
+      final exact = formatRupees(amount);
+      return exact.substring(0, exact.length - '.00'.length);
+    } on FormatException {
+      return amount;
+    }
   }
 
   /// A whole number the Indian way, 1,24,500: for a count of students on a tile.

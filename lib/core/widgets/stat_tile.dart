@@ -33,7 +33,8 @@ class StatTile extends StatelessWidget {
     this.figure,
     this.filled = false,
     super.key,
-  }) : assert(badge == null || badgeLabel != null, 'The badge needs its spoken words');
+  }) : assert(badge == null || badgeLabel != null, 'The badge needs its spoken words'),
+       assert(!filled || tone == null, 'A filled tile has no status colour: its words are white');
 
   /// The accent-filled tile of a [StatBento].
   const new hero({
@@ -45,7 +46,6 @@ class StatTile extends StatelessWidget {
     String? badge,
     String? badgeLabel,
     Widget? chart,
-    StatusTone? tone,
     StatFigure? figure,
     Key? key,
   }) : this(
@@ -57,7 +57,6 @@ class StatTile extends StatelessWidget {
          badge: badge,
          badgeLabel: badgeLabel,
          chart: chart,
-         tone: tone,
          figure: figure,
          filled: true,
          key: key,

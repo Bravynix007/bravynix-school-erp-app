@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/status_chip.dart' show StatusTone;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -154,6 +155,11 @@ void main() {
 
     test('a badge needs its words', () {
       expect(() => StatTile(label: 'a', value: '1', badge: '▲ 1'), throwsAssertionError);
+    });
+
+    test('a filled tile takes no status colour, its words being white', () {
+      expect(() => StatTile(label: 'a', value: '1', tone: StatusTone.error, filled: true), throwsAssertionError);
+      expect(() => const StatTile(label: 'a', value: '1', tone: StatusTone.error), returnsNormally);
     });
 
     testWidgets('a badge that has no room beside the icon makes the bento stack, so it is never cut', (tester) async {

@@ -123,7 +123,7 @@ class HomeAdminCards extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final percent = fees.collectedPercent;
     final total = Formatters.rupees(fees.total);
-    final shown = percent?.round();
+    final shown = fees.shownPercent;
     return StatTileRow(
       tiles: [
         StatTile.hero(
@@ -139,7 +139,7 @@ class HomeAdminCards extends StatelessWidget {
               ? null
               : AppProgressBar(
                   value: (percent / 100).clamp(0, 1),
-                  semanticLabel: l10n.homeFeesProgressLabel(percent.round().toString(), total),
+                  semanticLabel: l10n.homeFeesProgressLabel(shown.toString(), total),
                   color: scheme.onPrimary,
                   trackColor: scheme.onPrimary.withValues(alpha: 0.25),
                 ),

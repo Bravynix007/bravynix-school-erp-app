@@ -34,6 +34,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/app_font.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/home.dart';
 import '../../helpers/institutions.dart';
@@ -247,6 +248,29 @@ void main() {
         expect(collected.right, lessThan(dues.left));
         expect(collected.height, dues.height);
       });
+
+      for (final (collected, pending, percent, shown) in [
+        ('996.00', '4.00', 99.6, '99%'),
+        ('4.00', '996.00', 0.4, '1%'),
+        ('1000.00', '0.00', 100.0, '100%'),
+        ('0.00', '1000.00', 0.0, '0%'),
+      ]) {
+        testWidgets('say $shown for $percent% collected with $pending pending, never all or none paid by rounding', (
+          tester,
+        ) async {
+          final handle = tester.ensureSemantics();
+          homeAnswers(
+            withFees(
+              HomeFeesSnapshot(total: '1000.00', collected: collected, pending: pending, collectedPercent: percent),
+            ),
+          );
+          await pumpHome(tester, _admin);
+          expect(find.text(shown), findsOneWidget);
+          expect(find.bySemanticsLabel(RegExp('$shown collected')), findsOneWidget);
+          expect(find.bySemanticsLabel(RegExp('Fees collected, $shown of')), findsOneWidget);
+          handle.dispose();
+        });
+      }
 
       testWidgets('have no bar and no badge while nothing is billed, and still say the amounts', (tester) async {
         homeAnswers(withFees(const HomeFeesSnapshot(total: '0.00', collected: '0.00', pending: '0.00')));
@@ -1057,6 +1081,22 @@ void main() {
       await pumpParent(tester, textScale: 2, size: const Size(320, 4000));
       expect(tester.takeException(), isNull);
       expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+    });
+  });
+
+  // Loads the app's typeface for the rest of this file, so it stays last: the other tests draw in the test font.
+  group('in the app typeface', () {
+    setUp(() => homeAnswers(adminHome));
+
+    testWidgets('fees tiles stand side by side at 360 px and at 412 px', (tester) async {
+      await loadAppFont();
+      for (final width in [360.0, 412.0]) {
+        await pumpHome(tester, _admin, size: Size(width, 4000));
+        final collected = tester.getRect(find.byKey(const Key('home.fees.collected')));
+        final dues = tester.getRect(find.byKey(const Key('home.fees.dues')));
+        expect(collected.right, lessThan(dues.left), reason: 'at $width px');
+        await tester.pumpWidget(const SizedBox());
+      }
     });
   });
 }
