@@ -334,7 +334,8 @@ class _ComponentGalleryPageState extends State<ComponentGalleryPage> {
               const GreetingCard(
                 greeting: 'Good afternoon',
                 name: 'Asha Rao',
-                message: '3 classes left today',
+                date: 'Thu, 23 Oct',
+                badge: 'Society Owner',
                 trailing: Icon(Icons.wb_sunny_outlined),
               ),
               const SizedBox(height: AppSpacing.sm),

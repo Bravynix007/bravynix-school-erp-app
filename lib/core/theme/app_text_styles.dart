@@ -22,6 +22,9 @@ abstract final class AppTextStyles {
   );
 
   static final TextStyle display = _style(32, 40, FontWeight.w700);
+
+  /// The name on the home greeting: as large as a name of sixteen letters still fits a 320 px phone.
+  static final TextStyle greeting = _style(30, 36, FontWeight.w700);
   static final TextStyle headlineLg = _style(24, 32, FontWeight.w700);
   static final TextStyle headlineMd = _style(20, 28, FontWeight.w600);
   static final TextStyle headlineSm = _style(18, 24, FontWeight.w600);

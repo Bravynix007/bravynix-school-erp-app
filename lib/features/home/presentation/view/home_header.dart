@@ -36,7 +36,8 @@ class HomeHeader extends StatelessWidget {
       key: const Key('home.greeting'),
       greeting: greeting,
       name: name,
-      message: roleName == null ? shown : l10n.homeDateRole(shown, roleName!),
+      date: shown,
+      badge: roleName,
       // At the largest text sizes the name and the day need the whole card, as a row leaves out an avatar.
       trailing: logoUrl == null || !avatarFitsBesideText(context)
           ? null

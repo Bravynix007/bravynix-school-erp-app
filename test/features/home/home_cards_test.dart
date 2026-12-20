@@ -6,6 +6,8 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
 import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_calendar.dart';
@@ -18,6 +20,7 @@ import 'package:bravynix_school_erp/features/home/domain/home_repository.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_page.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/notifications_repository.dart';
+import 'package:bravynix_school_erp/features/notifications/presentation/view/notification_bell_button.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -159,9 +162,9 @@ void main() {
     ) async {
       await pumpHome(tester, _admin);
       verify(() => home.overview(const InstitutionHome('i1'))).called(1);
-      expect(find.text('Good morning'), findsOneWidget);
+      expect(find.text('Good morning · Sun, 13 Dec'), findsOneWidget);
       expect(find.text('Asha'), findsOneWidget);
-      expect(find.text('Sun, 13 Dec · Institution Admin'), findsOneWidget);
+      expect(find.text('Institution Admin'), findsOneWidget);
     });
 
     testWidgets('shows the school logo the cards carry on the greeting, and none at the largest text', (tester) async {
@@ -182,7 +185,7 @@ void main() {
       for (final (hour, words) in [(9, 'Good afternoon'), (13, 'Good evening')]) {
         await tester.pumpWidget(const SizedBox());
         await pumpHome(tester, _admin, clock: () => DateTime.utc(2026, 12, 13, hour));
-        expect(find.text(words), findsOneWidget);
+        expect(find.text('$words · Sun, 13 Dec'), findsOneWidget);
       }
     });
 
@@ -289,6 +292,51 @@ void main() {
       verify(() => home.overview(any())).called(1);
     });
 
+    group('the top bar', () {
+      Finder frost() => find.ancestor(of: find.byType(GlassBlur), matching: find.byType(AnimatedOpacity));
+
+      testWidgets(
+        'is clear over the greeting, with the bell only, and frosts with the name once the greeting scrolls away',
+        (
+          tester,
+        ) async {
+          await pumpHome(tester, _admin, size: const Size(400, 500));
+          expect(find.byType(AppBar), findsNothing);
+          expect(find.byType(NotificationBellButton), findsOneWidget);
+          expect(find.byKey(const Key('home.collapsedName')), findsNothing);
+          expect(tester.widget<AnimatedOpacity>(frost()).opacity, 0);
+
+          await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+          await tester.pumpAndSettle();
+          expect(tester.widget<AnimatedOpacity>(frost()).opacity, 1);
+          expect(tester.widget<Text>(find.byKey(const Key('home.collapsedName'))).data, 'Asha');
+          expect(tester.getSemantics(find.byKey(const Key('home.collapsedName'))).flagsCollection.isHeader, isTrue);
+          expect(find.byType(NotificationBellButton), findsOneWidget);
+
+          await tester.drag(find.byType(ListView).first, const Offset(0, 600));
+          await tester.pumpAndSettle();
+          expect(tester.widget<AnimatedOpacity>(frost()).opacity, 0);
+          expect(find.byKey(const Key('home.collapsedName')), findsNothing);
+        },
+      );
+
+      testWidgets('frosts only after the page has scrolled more than 40 px', (tester) async {
+        await pumpHome(tester, _admin, size: const Size(400, 500));
+        final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position..jumpTo(40);
+        await tester.pumpAndSettle();
+        expect(tester.widget<AnimatedOpacity>(frost()).opacity, 0);
+        position.jumpTo(41);
+        await tester.pumpAndSettle();
+        expect(tester.widget<AnimatedOpacity>(frost()).opacity, 1);
+      });
+
+      testWidgets('clears the list under it, so the greeting starts below the bar', (tester) async {
+        await pumpHome(tester, _admin);
+        final greeting = tester.getTopLeft(find.byKey(const Key('home.greeting'))).dy;
+        expect(greeting, greaterThanOrEqualTo(AppTopBar.height));
+      });
+    });
+
     testWidgets('keeps the pull-down spinner until the new cards are in', (tester) async {
       await pumpHome(tester, _admin, size: const Size(400, 800));
       final refreshed = Completer<HomeOverview>();
@@ -380,6 +428,9 @@ void main() {
       await tester.tap(find.byKey(const Key('institutionScope.option.i2')));
       await tester.pumpAndSettle();
       verify(() => home.overview(const InstitutionHome('i2'))).called(1);
+      // The bell sits above the Institution, so a switch does not make it read the unread count again.
+      verify(() => getIt<NotificationsRepository>().unreadCount()).called(1);
+      expect(find.byType(NotificationBellButton), findsOneWidget);
     });
 
     testWidgets('an Admin whose Society has no Institution yet has Quick Access and no cards to read', (tester) async {
