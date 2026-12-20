@@ -83,7 +83,7 @@ class _DragHandle extends StatelessWidget {
       label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       onTap: () => Navigator.of(context).maybePop(),
       child: SizedBox(
-        height: AppSpacing.minTouchTarget / 2 + AppSpacing.xs,
+        height: AppSpacing.minTouchTarget,
         child: Center(
           child: DecoratedBox(
             decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(AppRadius.full)),

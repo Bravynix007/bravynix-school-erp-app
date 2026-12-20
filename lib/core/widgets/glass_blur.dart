@@ -11,13 +11,13 @@ import 'package:flutter/material.dart';
 /// Where the person asks for High contrast the glass becomes plain opaque white, as blur lowers contrast with what is
 /// behind it.
 class GlassBlur extends StatelessWidget {
-  const new({required this.child, this.borderRadius = BorderRadius.zero, this.sigma = 20, super.key});
+  const new({required this.child, this.borderRadius = BorderRadius.zero, super.key});
 
   final Widget child;
   final BorderRadius borderRadius;
 
   /// How strongly what is behind is blurred.
-  final double sigma;
+  static const _sigma = 20.0;
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +30,8 @@ class GlassBlur extends StatelessWidget {
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-        child: ColoredBox(color: GlassTokens.of(context).fillStart, child: child),
+        filter: ImageFilter.blur(sigmaX: _sigma, sigmaY: _sigma),
+        child: ColoredBox(color: GlassTokens.of(context).blurFill, child: child),
       ),
     );
   }

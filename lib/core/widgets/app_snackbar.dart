@@ -144,8 +144,8 @@ abstract final class AppSnackbar {
                       alignment: WrapAlignment.end,
                       children: [
                         if (actionLabel != null)
-                          _SnackbarButton(
-                            label: actionLabel,
+                          TextButton(
+                            child: Text(actionLabel),
                             onPressed: () {
                               final fromSnackbar = _focusIsOnSnackbar();
                               messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.action);
@@ -154,8 +154,8 @@ abstract final class AppSnackbar {
                             },
                           ),
                         if (dismissLabel != null)
-                          _SnackbarButton(
-                            label: dismissLabel,
+                          TextButton(
+                            child: Text(dismissLabel),
                             onPressed: () {
                               final fromSnackbar = _focusIsOnSnackbar();
                               messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.dismiss);
@@ -226,15 +226,4 @@ class _CloseSnackbarAction extends Action<_CloseSnackbarIntent> {
     AppSnackbar._close();
     return null;
   }
-}
-
-/// A text button on the message. The theme draws it in the accent with the ink focus ring.
-class _SnackbarButton extends StatelessWidget {
-  const new({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => TextButton(onPressed: onPressed, child: Text(label));
 }

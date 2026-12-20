@@ -29,7 +29,7 @@ abstract final class AppRadius {
   static const chip = 24.0;
 
   /// The top corners of a bottom sheet, as a card's.
-  static const sheet = 28.0;
+  static const double sheet = card;
   static const pillNav = 26.0;
   static const full = 999.0;
 }

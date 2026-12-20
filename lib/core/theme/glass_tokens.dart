@@ -11,6 +11,7 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
   const new({
     required this.fillStart,
     required this.fillEnd,
+    required this.blurFill,
     required this.rimBright,
     required this.rimClear,
     required this.rimMid,
@@ -26,6 +27,7 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     return GlassTokens(
       fillStart: AppColors.surface.withValues(alpha: 0.8),
       fillEnd: AppColors.surface.withValues(alpha: 0.5),
+      blurFill: AppColors.surface.withValues(alpha: 0.92),
       rimBright: AppColors.surface,
       rimClear: AppColors.surface.withValues(alpha: 0),
       rimMid: AppColors.surface.withValues(alpha: 0.2),
@@ -47,6 +49,10 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
   final Color fillStart;
   final Color fillEnd;
 
+  /// The fill of a surface that blurs what is behind it and floats over a dimmed page (a sheet). More solid than a
+  /// card's, so hints, captions and outlines keep their contrast on it even over a dark photo and the scrim.
+  final Color blurFill;
+
   /// The 1 px rim, light at the top-left, clear, then light again at the
   /// bottom-right corner.
   final Color rimBright;
@@ -64,6 +70,7 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
   GlassTokens copyWith({
     Color? fillStart,
     Color? fillEnd,
+    Color? blurFill,
     Color? rimBright,
     Color? rimClear,
     Color? rimMid,
@@ -73,6 +80,7 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
   }) => GlassTokens(
     fillStart: fillStart ?? this.fillStart,
     fillEnd: fillEnd ?? this.fillEnd,
+    blurFill: blurFill ?? this.blurFill,
     rimBright: rimBright ?? this.rimBright,
     rimClear: rimClear ?? this.rimClear,
     rimMid: rimMid ?? this.rimMid,
@@ -87,6 +95,7 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     return GlassTokens(
       fillStart: Color.lerp(fillStart, other.fillStart, t)!,
       fillEnd: Color.lerp(fillEnd, other.fillEnd, t)!,
+      blurFill: Color.lerp(blurFill, other.blurFill, t)!,
       rimBright: Color.lerp(rimBright, other.rimBright, t)!,
       rimClear: Color.lerp(rimClear, other.rimClear, t)!,
       rimMid: Color.lerp(rimMid, other.rimMid, t)!,

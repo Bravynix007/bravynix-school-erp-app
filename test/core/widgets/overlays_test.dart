@@ -120,6 +120,7 @@ void main() {
       expect(tester.widget<BottomSheet>(find.byType(BottomSheet)).backgroundColor, Colors.transparent);
       expect(tester.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle, isNot(true));
       expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(tester.getSize(_dragHandle).height, greaterThanOrEqualTo(48), reason: 'a tap target for a screen reader');
       tester.semantics.tap(
         find.semantics.byLabel(
           MaterialLocalizations.of(tester.element(find.byType(GlassBlur))).modalBarrierDismissLabel,
