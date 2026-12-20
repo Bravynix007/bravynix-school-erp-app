@@ -722,6 +722,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeRegisterNotTaken => 'Register not taken yet';
 
   @override
+  String homeResultPassed(int passed, int total) {
+    return '$passed/$total passed';
+  }
+
+  @override
+  String get homeClassAverageShort => 'class avg';
+
+  @override
   String get homeAttendanceNotSubmitted => 'Not submitted';
 
   @override

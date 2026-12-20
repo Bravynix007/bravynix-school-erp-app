@@ -1,3 +1,4 @@
+import 'package:bravynix_school_erp/core/a11y/large_text.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/day_bars.dart';
@@ -21,7 +22,7 @@ class HomeAttendanceCard extends StatelessWidget {
   /// Whether the words need the full width: at the largest text sizes, or when beside them each of the seven bars
   /// would be narrower than a touch target ([DayBars.minBarWidth]).
   static bool _stacks(BuildContext context, double width, int bars) {
-    if (MediaQuery.textScalerOf(context).scale(14) / 14 > 1.3) return true;
+    if (largeText(context)) return true;
     final barsWidth = (width - _gap) * _barsFlex / (_summaryFlex + _barsFlex);
     return barsWidth < bars * DayBars.minBarWidth;
   }

@@ -8,11 +8,13 @@ import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
+import 'package:bravynix_school_erp/core/widgets/app_tag.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/day_bars.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
 import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/sparkline.dart';
 import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
@@ -1145,8 +1147,100 @@ void main() {
       expect(find.text('Exercise 4.2, questions 1 to 6'), findsOneWidget);
       expect(find.text('Recent Exam Results'), findsOneWidget);
       expect(find.text('Half yearly'), findsOneWidget);
-      expect(find.text('38 of 40 students passed'), findsOneWidget);
-      expect(find.text('Class average: 72.50%'), findsOneWidget);
+      expect(find.text('7th A · 38/40 passed'), findsOneWidget);
+      expect(find.text('72.5%'), findsOneWidget);
+      expect(find.text('class avg'), findsOneWidget);
+    });
+
+    group('the diary and results cards', () {
+      final second = HomeDiaryEntry(
+        id: 'd2',
+        day: DateTime(2026, 12, 11),
+        subjectName: 'Science',
+        description: 'Revise chapter 3 for the quiz',
+        sectionName: 'B',
+        className: '8th',
+      );
+
+      testWidgets(
+        'put the entries in one card, a subject tag with who and when, and the words, a tap opens the diary',
+        (
+          tester,
+        ) async {
+          homeAnswers(HomeOverview(recentDiaryEntries: [diaryEntry, second]));
+          await pumpHome(tester, _teacher);
+          final card = find.descendant(of: find.byKey(const Key('home.diary')), matching: find.byType(RowCard));
+          expect(card, findsOneWidget);
+          expect(find.descendant(of: card, matching: find.byType(AppTag)), findsNWidgets(2));
+          expect(find.text('Mathematics'), findsOneWidget);
+          expect(find.text('7th A · 12-12-2026 · Meera Iyer'), findsOneWidget);
+          expect(find.text('8th B · 11-12-2026'), findsOneWidget);
+          expect(find.byIcon(Icons.chevron_right), findsNWidgets(2));
+          await tester.tap(find.text('Revise chapter 3 for the quiz'));
+          await tester.pumpAndSettle();
+          expect(find.text('opened ${AppRoutes.diary}'), findsOneWidget);
+        },
+      );
+
+      testWidgets('draw each result as a bar of those who passed, with the class average beside it', (tester) async {
+        homeAnswers(
+          const HomeOverview(
+            recentResults: [
+              HomeResult(
+                publicationId: 'p1',
+                examName: 'Half yearly',
+                sectionName: 'A',
+                className: '7th',
+                totalStudents: 40,
+                passedStudents: 30,
+                classAveragePercentage: '64.00',
+              ),
+              HomeResult(
+                publicationId: 'p2',
+                examName: 'Unit test',
+                sectionName: 'B',
+                className: '8th',
+                totalStudents: 0,
+                passedStudents: 0,
+              ),
+            ],
+          ),
+        );
+        await pumpHome(tester, _teacher);
+        expect(
+          find.descendant(of: find.byKey(const Key('home.results')), matching: find.byType(RowCard)),
+          findsOneWidget,
+        );
+        final bars = tester
+            .widgetList<AppProgressBar>(
+              find.descendant(of: find.byKey(const Key('home.results')), matching: find.byType(AppProgressBar)),
+            )
+            .toList();
+        expect([for (final bar in bars) bar.value], [0.75, 0.0]);
+        expect(find.text('64.0%'), findsOneWidget, reason: 'one decimal, as the board shows');
+        expect(find.text('class avg'), findsOneWidget, reason: 'no average entered, none drawn');
+        expect(find.text('8th B · 0/0 passed'), findsOneWidget);
+      });
+
+      testWidgets('speak the class average in words, once', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpHome(tester, _teacher);
+        expect(find.bySemanticsLabel('Class average: 72.5%'), findsOneWidget);
+        handle.dispose();
+      });
+
+      testWidgets('put the average under the bar at a large text size, and cut nothing on the smallest phone', (
+        tester,
+      ) async {
+        await pumpHome(tester, _teacher, textScale: 2, size: const Size(320, 4000));
+        expect(tester.takeException(), isNull);
+        final bar = tester.getRect(
+          find.descendant(of: find.byKey(const Key('home.results')), matching: find.byType(AppProgressBar)),
+        );
+        expect(tester.getRect(find.textContaining('72.5%')).top, greaterThan(bar.bottom));
+        expect(find.text('class avg'), findsNothing, reason: 'the words share one line with the figure');
+        expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+      });
     });
 
     testWidgets('says so when there is no period, no entry and no result', (tester) async {
@@ -1282,6 +1376,19 @@ void main() {
         expect(collected.right, lessThan(dues.left), reason: 'at $width px');
         await tester.pumpWidget(const SizedBox());
       }
+    });
+
+    testWidgets('a result keeps its average beside the bar at 360 px, with nothing cut', (tester) async {
+      await loadAppFont();
+      homeAnswers(teacherHome);
+      await pumpHome(tester, _teacher, size: const Size(360, 4000));
+      final result = tester.getRect(find.byKey(const Key('home.result.pub1')));
+      final bar = tester.getRect(
+        find.descendant(of: find.byKey(const Key('home.result.pub1')), matching: find.byType(AppProgressBar)),
+      );
+      expect(tester.getRect(find.text('72.5%')).left, greaterThan(bar.right), reason: 'beside, not under');
+      expect(tester.getRect(find.text('72.5%')).right, lessThanOrEqualTo(result.right));
+      expect(clippedParagraphs(tester, unbreakable: 360 - 4 * 16), isEmpty);
     });
   });
 }
