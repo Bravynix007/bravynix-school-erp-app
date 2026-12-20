@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:bravynix_school_erp/core/a11y/reduce_motion.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:flutter/material.dart';
 
 /// One bar of [DayBars].
@@ -56,6 +59,7 @@ class _DayBarsState extends State<DayBars> {
 
   static const _stub = 6.0;
   static const double _bubbleGap = AppSpacing.xxs;
+  static const double _bubblePadding = AppSpacing.xs;
 
   @override
   void didUpdateWidget(DayBars old) {
@@ -69,16 +73,13 @@ class _DayBarsState extends State<DayBars> {
     final scheme = theme.colorScheme;
     final count = widget.bars.length;
     final duration = reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 200);
+    final reading = widget.bars[_chosen].reading;
+    final readingStyle = theme.textTheme.labelMedium?.copyWith(color: AppColors.surface);
     final bubble = DecoratedBox(
       decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
-        child: Text(
-          widget.bars[_chosen].reading,
-          key: const Key('dayBars.reading'),
-          style: theme.textTheme.labelMedium?.copyWith(color: AppColors.surface),
-          textAlign: TextAlign.center,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: _bubblePadding, vertical: AppSpacing.xxs),
+        child: Text(reading, key: const Key('dayBars.reading'), style: readingStyle, textAlign: TextAlign.center),
       ),
     );
     return Column(
@@ -87,10 +88,18 @@ class _DayBarsState extends State<DayBars> {
       children: [
         // The bubble stays over its bar, and inside the chart however wide it is.
         ExcludeSemantics(
-          child: AnimatedAlign(
-            duration: duration,
-            alignment: Alignment(2 * (_chosen + 0.5) / count - 1, 0),
-            child: bubble,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final room = constraints.maxWidth;
+              final width = math.min(room, measureText(context, reading, readingStyle) + 2 * _bubblePadding);
+              // Centred over its bar, or against the edge of the chart where it would stick out.
+              final left = (room * (_chosen + 0.5) / count - width / 2).clamp(0, room - width).toDouble();
+              return AnimatedAlign(
+                duration: duration,
+                alignment: Alignment(room > width ? 2 * left / (room - width) - 1 : 0, 0),
+                child: bubble,
+              );
+            },
           ),
         ),
         const SizedBox(height: _bubbleGap),

@@ -41,6 +41,12 @@ abstract final class Formatters {
   /// The hour of the day, 0 to 23, in IST at an instant: what "Good morning" is told from.
   static int schoolHour(DateTime value) => value.toUtc().add(_ist).hour;
 
+  /// The minute of the day, 0 to 1439, in IST at an instant: where a period of the timetable stands.
+  static int schoolMinuteOfDay(DateTime value) {
+    final ist = value.toUtc().add(_ist);
+    return ist.hour * 60 + ist.minute;
+  }
+
   /// An instant → `23-10-2026 10:15` in IST.
   static String instant(DateTime value) {
     final ist = value.toUtc().add(_ist);

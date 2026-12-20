@@ -81,6 +81,38 @@ void main() {
       expect((first.decoration! as BoxDecoration).color, DayBars.chosenColor(scheme));
     });
 
+    testWidgets('takes a tap anywhere in the column of a bar, above a short bar and over a day with no register', (
+      tester,
+    ) async {
+      await tester.pumpApp(chart());
+      final columns = find.descendant(of: find.byType(DayBars), matching: find.byType(GestureDetector));
+      for (final (i, reading) in [(0, 'Mon · 50%'), (1, 'Tue · 100%'), (2, 'Wed · no register')]) {
+        final column = tester.getRect(columns.at(i));
+        // Two px under the top of the column: the bar of Monday is half as high, and of Wednesday a stub.
+        await tester.tapAt(column.topCenter + const Offset(0, 2));
+        await tester.pumpAndSettle();
+        expect(tester.widget<Text>(find.byKey(const Key('dayBars.reading'))).data, reading, reason: 'column $i');
+        // And at its edge, beside the bar.
+        await tester.tapAt(column.centerLeft + const Offset(1, 0));
+        await tester.pumpAndSettle();
+        expect(tester.widget<Text>(find.byKey(const Key('dayBars.reading'))).data, reading, reason: 'edge of $i');
+      }
+    });
+
+    testWidgets('puts the bubble over the bar chosen, not at the middle of the chart', (tester) async {
+      await tester.pumpApp(chart(width: 420));
+      final columns = find.descendant(of: find.byType(DayBars), matching: find.byType(GestureDetector));
+      for (final i in [0, 1]) {
+        await tester.tapAt(tester.getRect(columns.at(i)).center);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getRect(find.byKey(const Key('dayBars.reading'))).center.dx,
+          closeTo(tester.getRect(columns.at(i)).center.dx, 2),
+          reason: 'bar $i',
+        );
+      }
+    });
+
     testWidgets('keeps the bubble over its bar and inside the chart, whichever bar is chosen', (tester) async {
       await tester.pumpApp(chart());
       final box = tester.getRect(find.byType(DayBars));

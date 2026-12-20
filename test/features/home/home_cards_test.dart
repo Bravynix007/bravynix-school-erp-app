@@ -406,6 +406,19 @@ void main() {
         });
       }
 
+      for (final scale in [1.5, 2.0]) {
+        testWidgets('puts the bars under the words at $scale x text even where the width has room for both', (
+          tester,
+        ) async {
+          // At 412 px and the usual size they sit side by side, as the next test shows.
+          await pumpHome(tester, _admin, size: const Size(412, 4000), textScale: scale);
+          expect(
+            tester.getRect(find.byType(DayBars)).top,
+            greaterThan(tester.getRect(find.byKey(const Key('home.attendance.week'))).bottom),
+          );
+        });
+      }
+
       testWidgets('stacks the bars under the words where side by side each bar would be under 24 px', (tester) async {
         await pumpHome(tester, _admin, size: const Size(360, 4000));
         expect(
@@ -889,8 +902,11 @@ void main() {
         find.descendant(of: find.byKey(const Key('home.timetable')), matching: find.text('Mathematics')),
         findsOneWidget,
       );
-      expect(find.text('09:45 to 10:30'), findsOneWidget);
+      // At 10:00 IST the period of 09:45 to 10:30 is on now and the lunch after it is next.
+      expect(find.descendant(of: find.byKey(const Key('home.lesson.2')), matching: find.text('Now')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('home.lesson.3')), matching: find.text('Next')), findsOneWidget);
       expect(find.text('Lunch'), findsOneWidget);
+      expect(find.text('30 min'), findsOneWidget);
       // No school-side cards.
       expect(find.byKey(const Key('home.tile.students')), findsNothing);
     });
