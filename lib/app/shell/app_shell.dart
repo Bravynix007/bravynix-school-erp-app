@@ -32,9 +32,7 @@ class AppShell extends StatelessWidget {
             PillNavItem(icon: Icons.person_outline, selectedIcon: Icons.person, label: l10n.profileTitle),
           ],
           currentIndex: navigationShell.currentIndex,
-          // Tapping the tab you are on goes back to the top of it.
-          onSelected: (index) =>
-              navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
+          onSelected: navigationShell.goBranch,
         ),
       ),
     );

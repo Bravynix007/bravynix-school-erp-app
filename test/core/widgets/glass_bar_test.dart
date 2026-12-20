@@ -3,6 +3,7 @@ import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
@@ -92,6 +93,21 @@ void main() {
       await tester.tapAt(const Offset(20, 20));
       await tester.tap(find.text('Row'));
       expect((page, row), (1, 1));
+    });
+
+    testWidgets('sets the status bar icons dark over the light page, clear or frosted', (tester) async {
+      for (final frosted in [false, true]) {
+        await tester.pumpApp(
+          Scaffold(
+            body: GlassBar(frosted: frosted, child: const Text('Row')),
+          ),
+        );
+        final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find.descendant(of: find.byType(GlassBar), matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>)),
+        );
+        expect(region.value.statusBarIconBrightness, Brightness.dark);
+        expect(region.value.statusBarColor, Colors.transparent);
+      }
     });
 
     testWidgets('changes at once under Reduce motion', (tester) async {
