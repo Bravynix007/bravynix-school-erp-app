@@ -38,6 +38,12 @@ class AppTopBar extends StatelessWidget {
   final IconData backIcon;
   final List<Widget> actions;
 
+  /// Dark clock and battery over the light page, with the page showing through the status bar. A screen with its own
+  /// bar over the page (`GlassBar`) sets the same.
+  static final SystemUiOverlayStyle statusBarStyle = SystemUiOverlayStyle.dark.copyWith(
+    statusBarColor: Colors.transparent,
+  );
+
   /// The least height of the bar, below the status bar.
   static const height = 64.0;
 
@@ -63,7 +69,7 @@ class AppTopBar extends StatelessWidget {
 
     // AppBar normally sets the status bar style; this bar replaces it, so it does: dark icons on white.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: statusBarStyle,
       child: Material(
         color: AppColors.surface,
         child: SafeArea(

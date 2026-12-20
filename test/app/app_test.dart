@@ -11,6 +11,7 @@ import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/widgets/aurora_backdrop.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
+import 'package:bravynix_school_erp/core/widgets/quick_access_tile.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_of_notice_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/view/notification_bell_button.dart';
@@ -166,6 +167,28 @@ void main() {
       await tester.tap(find.byTooltip('Home'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('home.greeting')), findsOneWidget);
+    });
+
+    testWidgets('the navigation marks the tab that is open', (tester) async {
+      await start(tester, tokens: tokens, reply: owner);
+      int selected() => tester.widget<GlassPillNav>(find.byType(GlassPillNav)).currentIndex;
+      expect(selected(), 0);
+      await openProfileTab(tester);
+      expect(selected(), 1);
+      await tester.tap(find.byTooltip('Home'));
+      await tester.pumpAndSettle();
+      expect(selected(), 0);
+    });
+
+    testWidgets("the end of an Owner's home scrolls clear of the navigation", (tester) async {
+      await start(tester, tokens: tokens, reply: owner);
+      tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(100000);
+      await tester.pumpAndSettle();
+      final lowest = tester
+          .widgetList<QuickAccessTile>(find.byType(QuickAccessTile))
+          .map((tile) => tester.getRect(find.byWidget(tile)).bottom)
+          .reduce((a, b) => a > b ? a : b);
+      expect(lowest, lessThanOrEqualTo(tester.getRect(find.byType(GlassPillNav)).top));
     });
 
     testWidgets('a screen opened from a tab covers the navigation and gives it back on return', (tester) async {
