@@ -28,12 +28,16 @@ class ProfilePage extends StatelessWidget {
     final active = session.activeContext;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: Column(
         children: [
-          AppTopBar(title: l10n.profileTitle, onBack: () => context.pop(), backTooltip: l10n.back),
+          AppTopBar(title: l10n.profileTitle),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.screenMargin),
+              // Clear of the navigation that floats over the tab.
+              padding: const EdgeInsets.all(AppSpacing.screenMargin).copyWith(
+                bottom: AppSpacing.screenMargin + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 AppCard(
                   child: Column(

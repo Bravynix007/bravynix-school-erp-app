@@ -2,7 +2,7 @@
 // home indicator and no bottom bar (R1), and the chosen tab growing smoothly
 // from its first frame (R2).
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
-import 'package:bravynix_school_erp/core/widgets/floating_pill_nav_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/shell_gallery_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,7 +48,7 @@ void main() {
     await tester.pumpAppScaled(const ShellGalleryPage(), size: const Size(390, 844));
     await tester.pump(const Duration(milliseconds: 300));
     final box = find.ancestor(
-      of: find.descendant(of: find.byType(FloatingPillNavBar), matching: find.byTooltip('Attendance')),
+      of: find.descendant(of: find.byType(GlassPillNav), matching: find.byTooltip('Attendance')),
       matching: find.byType(AnimatedSize),
     );
     final start = tester.getSize(box.first).width;

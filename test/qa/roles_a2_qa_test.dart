@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/device/app_device.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -11,6 +12,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 import '../helpers/fake_http.dart';
 import '../helpers/network.dart';
+import '../helpers/shell.dart';
 
 /// QA for A2 through the whole app, with ME-01 shaped as the real API sends it:
 /// `session.activeContext` carries only `roleCode` and `societyId`.
@@ -60,7 +62,7 @@ void main() {
   testWidgets('after a restart with a role active, Profile names its Society', (tester) async {
     await start(tester, active: 's2');
     expect(find.byKey(const Key('home.greeting')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('home.profile')));
+    await openProfileTab(tester);
     await tester.pumpAndSettle();
     expect(find.text('Society Owner'), findsOneWidget);
     expect(find.text('South Trust'), findsOneWidget, reason: 'the restored active context lost the Society name');
@@ -68,7 +70,7 @@ void main() {
 
   testWidgets('Switch role, then Back: Profile again, same role, no call', (tester) async {
     final adapter = await start(tester, active: 's2');
-    await tester.tap(find.byKey(const Key('home.profile')));
+    await openProfileTab(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.switchRole')));
     await tester.pumpAndSettle();
@@ -81,7 +83,7 @@ void main() {
 
   testWidgets('choosing the role already in use from Switch role needs no call', (tester) async {
     final adapter = await start(tester, active: 's2');
-    await tester.tap(find.byKey(const Key('home.profile')));
+    await openProfileTab(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.switchRole')));
     await tester.pumpAndSettle();
@@ -103,7 +105,7 @@ void main() {
   testWidgets('without an active role, /profile is not reachable', (tester) async {
     await start(tester);
     expect(find.text('Choose a role'), findsOneWidget);
-    expect(find.byKey(const Key('home.profile')), findsNothing);
+    expect(find.byType(GlassPillNav), findsNothing);
     expect(find.byTooltip('Back'), findsNothing);
   });
 }

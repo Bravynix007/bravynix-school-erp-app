@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
+import 'package:bravynix_school_erp/app/shell/app_shell.dart';
 import 'package:bravynix_school_erp/features/academic_years/presentation/view/academic_year_form_page.dart';
 import 'package:bravynix_school_erp/features/academic_years/presentation/view/academic_years_page.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
@@ -260,9 +261,19 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashPage()),
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginPage()),
-      GoRoute(path: AppRoutes.home, builder: (_, _) => const HomePage()),
+      // Home and Profile are the two tabs; the rest of the app opens on top of them.
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: AppRoutes.home, builder: (_, _) => const HomePage())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfilePage())],
+          ),
+        ],
+      ),
       GoRoute(path: AppRoutes.chooseRole, builder: (_, _) => const RoleChooserPage()),
-      GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfilePage()),
       GoRoute(path: AppRoutes.inbox, builder: (_, _) => const InboxPage()),
       GoRoute(path: AppRoutes.notificationSettings, builder: (_, _) => const NotificationSettingsPage()),
       GoRoute(

@@ -44,23 +44,10 @@ class HomePage extends StatelessWidget {
     final state = context.watch<SessionBloc>().state;
     final active = state is SessionAuthenticated ? state.session.activeContext : null;
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(l10n.homeTitle),
-        actions: [
-          const NotificationBellButton(),
-          IconButton(
-            key: const Key('home.profile'),
-            tooltip: l10n.openProfile,
-            icon: const Icon(Icons.account_circle_outlined),
-            onPressed: () => context.push(AppRoutes.profile),
-          ),
-          IconButton(
-            key: const Key('home.logout'),
-            tooltip: l10n.logOut,
-            icon: const Icon(Icons.logout),
-            onPressed: () => context.read<SessionBloc>().add(const SessionLogoutRequested()),
-          ),
-        ],
+        actions: const [NotificationBellButton()],
       ),
       body: switch (active?.role) {
         RoleCode.societyOwner || RoleCode.institutionAdmin => BlocProvider(
@@ -78,11 +65,15 @@ class HomePage extends StatelessWidget {
       },
       // Chat Buddy is for a student's parent, about a child whose data is open (PRD 7.15).
       floatingActionButton: active?.role == RoleCode.studentParent && _chatOpen(context)
-          ? AppFab(
-              key: const Key('home.chat'),
-              icon: Icons.chat_bubble_outline,
-              label: l10n.aiChatOpen,
-              onPressed: () => context.push(AppRoutes.aiChat),
+          // Above the navigation that floats over the tab.
+          ? Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+              child: AppFab(
+                key: const Key('home.chat'),
+                icon: Icons.chat_bubble_outline,
+                label: l10n.aiChatOpen,
+                onPressed: () => context.push(AppRoutes.aiChat),
+              ),
             )
           : null,
     );
@@ -259,8 +250,9 @@ class HomeLayout extends StatelessWidget {
         AppSpacing.screenMargin,
         AppSpacing.screenMargin,
         AppSpacing.screenMargin,
-        // A child's home has the chat button over its last card.
-        isChild && !feesOnly ? AppFab.listClearance(context, l10n.aiChatOpen) : AppSpacing.screenMargin,
+        // Clear of the navigation that floats over the tab; a child's home also has the chat button over its last card.
+        MediaQuery.paddingOf(context).bottom +
+            (isChild && !feesOnly ? AppFab.listClearance(context, l10n.aiChatOpen) : AppSpacing.screenMargin),
       ),
       children: [
         HomeHeader(

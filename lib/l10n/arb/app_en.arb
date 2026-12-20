@@ -284,7 +284,6 @@
   "accentDarkCyan": "Dark Cyan",
   "switchRole": "Switch role",
   "switchRoleDetail": "Use the app as another role",
-  "openProfile": "Profile",
   "platformDuesTitle": "Platform dues",
   "platformDuesDetail": "What BravyNix has charged your Society",
   "platformDuesBannerDue": "You are due {amount}",

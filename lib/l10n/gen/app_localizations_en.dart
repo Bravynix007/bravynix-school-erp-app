@@ -854,9 +854,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get switchRoleDetail => 'Use the app as another role';
 
   @override
-  String get openProfile => 'Profile';
-
-  @override
   String get platformDuesTitle => 'Platform dues';
 
   @override

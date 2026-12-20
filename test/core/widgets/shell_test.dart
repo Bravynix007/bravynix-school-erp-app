@@ -3,7 +3,8 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
-import 'package:bravynix_school_erp/core/widgets/floating_pill_nav_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/notification_bell.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -190,7 +191,7 @@ void main() {
     });
   });
 
-  group('FloatingPillNavBar', () {
+  group('GlassPillNav', () {
     Future<void> pump(
       WidgetTester tester, {
       List<PillNavItem> items = _items,
@@ -201,27 +202,28 @@ void main() {
       tester,
       accent,
       Scaffold(
-        bottomNavigationBar: FloatingPillNavBar(items: items, currentIndex: current, onSelected: onSelected ?? (_) {}),
+        bottomNavigationBar: GlassPillNav(items: items, currentIndex: current, onSelected: onSelected ?? (_) {}),
       ),
     );
 
-    testWidgets('is a 64 px accent pill with radius 26, and the chosen tab is a white pill with its label', (
+    testWidgets('is a 64 px pill of frosted glass, and the chosen tab is an accent pill with its label', (
       tester,
     ) async {
       await pump(tester);
       final bar = tester.widget<DecoratedBox>(
-        find.ancestor(of: find.byIcon(Icons.home), matching: find.byType(DecoratedBox)).last,
+        find.ancestor(of: find.byType(GlassBlur), matching: find.byType(DecoratedBox)).first,
       );
-      final decoration = bar.decoration as BoxDecoration;
-      expect(decoration.color, AppAccent.teal.primary);
-      expect(decoration.borderRadius, BorderRadius.circular(26));
-      expect(tester.getSize(find.byType(FloatingPillNavBar)).height, greaterThanOrEqualTo(64));
+      expect((bar.decoration as BoxDecoration).borderRadius, BorderRadius.circular(AppRadius.full));
+      expect(tester.widget<GlassBlur>(find.byType(GlassBlur)).borderRadius, BorderRadius.circular(AppRadius.full));
+      expect(tester.getSize(find.byType(GlassPillNav)).height, greaterThanOrEqualTo(64));
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('Profile'), findsNothing, reason: 'only the chosen tab shows its label');
       expect(find.byIcon(Icons.home), findsOneWidget);
       expect(find.byIcon(Icons.person_outline), findsOneWidget);
       final pill = tester.widget<Material>(find.ancestor(of: find.text('Home'), matching: find.byType(Material)).first);
-      expect(pill.color, AppColors.surface);
+      expect(pill.color, AppAccent.teal.primary);
+      expect(tester.widget<Icon>(find.byIcon(Icons.person_outline)).color, AppColors.inkSecondary);
+      expect(tester.widget<Text>(find.text('Home')).style?.color, Colors.white);
     });
 
     testWidgets('tapping another tab reports its index, and the bar follows the chosen one', (tester) async {
@@ -234,7 +236,7 @@ void main() {
           bottomNavigationBar: StatefulBuilder(
             builder: (context, set) {
               setState = set;
-              return FloatingPillNavBar(
+              return GlassPillNav(
                 items: _items,
                 currentIndex: current,
                 onSelected: (i) => setState(() => current = i),
@@ -282,16 +284,16 @@ void main() {
     });
 
     for (final accent in AppAccent.values) {
-      testWidgets('${accent.label}: icons are readable on the accent and the chosen label on white', (tester) async {
+      testWidgets('${accent.label}: the chosen label is readable on the accent, the other icons on the glass', (
+        tester,
+      ) async {
         await pump(tester, accent: accent);
-        expect(contrast(Colors.white, accent.primary), greaterThanOrEqualTo(4.5), reason: 'icons on the bar');
-        expect(contrast(accent.text, AppColors.surface), greaterThanOrEqualTo(4.5), reason: 'label on the white pill');
-        final label = tester.widget<Text>(find.text('Home'));
-        expect(label.style?.color, accent.text);
+        expect(contrast(Colors.white, accent.primary), greaterThanOrEqualTo(4.5), reason: 'label on the chosen pill');
+        expect(contrast(AppColors.inkSecondary, AppColors.surface), greaterThanOrEqualTo(4.5), reason: 'icons');
       });
     }
 
-    testWidgets('keyboard focus rings the tab: white on an icon tab, ink on the chosen pill', (tester) async {
+    testWidgets('keyboard focus rings the tab: ink on an icon tab, white on the chosen pill', (tester) async {
       FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
       addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
       await pump(tester);
@@ -303,18 +305,19 @@ void main() {
           .map((d) => (d.border! as Border).top.color);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
-      expect(ringColours(), [AppColors.focusRing], reason: 'the chosen pill is first in the tab order');
+      expect(ringColours(), [Colors.white], reason: 'the chosen pill is first in the tab order');
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
-      expect(ringColours(), [Colors.white]);
+      expect(ringColours(), [AppColors.focusRing]);
       expect(contrast(Colors.white, AppAccent.teal.primary), greaterThanOrEqualTo(3));
+      expect(contrast(AppColors.focusRing, AppColors.surface), greaterThanOrEqualTo(3));
     });
 
     for (final scale in [1.0, 1.3, 2.0, 3.0]) {
       testWidgets('at ${scale * 100}% text with five tabs on 320 px nothing is cut or breaks a word', (tester) async {
         await tester.pumpAppScaled(
           const Scaffold(
-            bottomNavigationBar: FloatingPillNavBar(items: _fiveItems, currentIndex: 1, onSelected: _ignore),
+            bottomNavigationBar: GlassPillNav(items: _fiveItems, currentIndex: 1, onSelected: _ignore),
           ),
           textScale: scale,
         );
@@ -326,7 +329,7 @@ void main() {
           expect(text.size.height, greaterThanOrEqualTo(needed - 0.5), reason: 'the label is not cut off');
           expect(text.size.height, lessThan(tester.textHeight('Attendance') + 1), reason: 'one line, no broken word');
         }
-        final bar = tester.getRect(find.byType(FloatingPillNavBar));
+        final bar = tester.getRect(find.byType(GlassPillNav));
         for (final icon in [
           Icons.home_outlined,
           Icons.school_outlined,
@@ -346,7 +349,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await tester.pumpAppScaled(
         const Scaffold(
-          bottomNavigationBar: FloatingPillNavBar(items: _fiveItems, currentIndex: 1, onSelected: _ignore),
+          bottomNavigationBar: GlassPillNav(items: _fiveItems, currentIndex: 1, onSelected: _ignore),
         ),
         textScale: 3,
       );
@@ -362,7 +365,7 @@ void main() {
     testWidgets('three tabs on a 320 px phone at the default size show the chosen label', (tester) async {
       await tester.pumpAppScaled(
         const Scaffold(
-          bottomNavigationBar: FloatingPillNavBar(
+          bottomNavigationBar: GlassPillNav(
             items: [
               ..._items,
               PillNavItem(icon: Icons.settings, label: 'Settings'),
@@ -389,7 +392,7 @@ void main() {
           bottomNavigationBar: StatefulBuilder(
             builder: (context, set) {
               setState = set;
-              return FloatingPillNavBar(
+              return GlassPillNav(
                 items: _items,
                 currentIndex: current,
                 onSelected: (i) => setState(() => current = i),
@@ -412,13 +415,13 @@ void main() {
     testWidgets('has two to five tabs', (tester) async {
       await tester.pumpApp(
         Scaffold(
-          bottomNavigationBar: FloatingPillNavBar(items: _items.take(1).toList(), currentIndex: 0, onSelected: _ignore),
+          bottomNavigationBar: GlassPillNav(items: _items.take(1).toList(), currentIndex: 0, onSelected: _ignore),
         ),
       );
       expect(tester.takeException(), isAssertionError);
       await tester.pumpApp(
         Scaffold(
-          bottomNavigationBar: FloatingPillNavBar(
+          bottomNavigationBar: GlassPillNav(
             items: [..._fiveItems, _fiveItems.first],
             currentIndex: 0,
             onSelected: _ignore,
@@ -764,7 +767,7 @@ void main() {
                   secondaryLabel: 'Cancel',
                   onSecondary: () {},
                 ),
-                const FloatingPillNavBar(items: _fiveItems, currentIndex: 1, onSelected: _ignore),
+                const GlassPillNav(items: _fiveItems, currentIndex: 1, onSelected: _ignore),
               ],
             ),
           ),

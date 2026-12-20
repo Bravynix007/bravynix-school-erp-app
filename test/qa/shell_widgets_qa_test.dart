@@ -11,7 +11,7 @@ import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
-import 'package:bravynix_school_erp/core/widgets/floating_pill_nav_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
 import 'package:bravynix_school_erp/core/widgets/notification_bell.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -380,7 +380,7 @@ void main() {
                           secondaryLabel: 'ರದ್ದುಮಾಡಿ',
                           onSecondary: () {},
                         ),
-                        FloatingPillNavBar(
+                        GlassPillNav(
                           currentIndex: tab,
                           onSelected: (i) => setState(() => tab = i),
                           items: const [
@@ -404,7 +404,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(clippedParagraphs(tester, unbreakable: 320 - 2 * 16), isEmpty);
         for (var i = 0; i < 4; i++) {
-          await tester.tap(find.descendant(of: find.byType(FloatingPillNavBar), matching: find.byType(InkWell)).at(i));
+          await tester.tap(find.descendant(of: find.byType(GlassPillNav), matching: find.byType(InkWell)).at(i));
           await tester.pumpAndSettle();
           expect(tab, i);
           expect(tester.takeException(), isNull);
@@ -437,9 +437,7 @@ void main() {
       (tester) async {
         await tester.pumpAppScaled(const ShellGalleryPage(), size: const Size(360, 780));
         await _settle(tester);
-        final attendance = find
-            .descendant(of: find.byType(FloatingPillNavBar), matching: find.byType(AnimatedSize))
-            .at(1);
+        final attendance = find.descendant(of: find.byType(GlassPillNav), matching: find.byType(AnimatedSize)).at(1);
         await tester.tap(attendance);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
