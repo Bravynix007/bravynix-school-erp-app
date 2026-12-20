@@ -44,7 +44,7 @@ Map<String, Object?> adminHomeJson() => {
   'unreadCount': 3,
   'banners': [homeBannerJson],
   'upcomingEvents': [eventJson()],
-  'tiles': {'totalStudents': 412, 'teachersAndStaff': 38, 'pendingAdmissions': 9, 'upcomingEvents': 4},
+  'tiles': {'totalStudents': 412, 'teachersAndStaff': 38, 'pendingAdmissions': 9},
   'actionRequired': [homeEnquiryJson()],
   'recentAdmissions': [homeEnquiryJson(id: 'q2', studentName: 'Bala Menon', status: 5, followUpDate: null)],
 };
@@ -159,7 +159,7 @@ final adminHome = HomeOverview(
     ),
   ],
   upcomingEvents: [schoolEvent()],
-  tiles: const HomeTiles(totalStudents: 412, teachersAndStaff: 38, pendingAdmissions: 9, upcomingEvents: 4),
+  tiles: const HomeTiles(totalStudents: 412, teachersAndStaff: 38, pendingAdmissions: 9),
   actionRequired: const [
     HomeEnquiry(
       id: 'q1',

@@ -21,6 +21,7 @@ class SwitcherCard<T> extends StatelessWidget {
     this.subtitleOf,
     this.leadingOf,
     this.detail,
+    this.chip = false,
     super.key,
   });
 
@@ -39,6 +40,10 @@ class SwitcherCard<T> extends StatelessWidget {
   /// Under the name on the card: what to know about the selected option at a glance.
   final String? detail;
 
+  /// A pill instead of a card, for a bar: the picture, the name on one line and, with more than one option, a chevron.
+  /// It has no [detail] and no [hint]; the sheet is the same.
+  final bool chip;
+
   /// Says the card can be tapped ("Change Institution").
   final String hint;
   final String sheetTitle;
@@ -53,6 +58,7 @@ class SwitcherCard<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final canSwitch = options.length > 1;
+    if (chip) return _chip(context, canSwitch: canSwitch);
     final leading = avatarFitsBesideText(context) ? leadingOf?.call(selected) : null;
     final texts = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,6 +79,38 @@ class SwitcherCard<T> extends StatelessWidget {
                 Expanded(child: texts),
               ],
             ),
+    );
+  }
+
+  Widget _chip(BuildContext context, {required bool canSwitch}) {
+    final theme = Theme.of(context);
+    final leading = avatarFitsBesideText(context) ? leadingOf?.call(selected) : null;
+    return AppCard(
+      onTap: canSwitch ? () => _choose(context) : null,
+      padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs, end: AppSpacing.sm),
+      child: Semantics(
+        header: !canSwitch,
+        hint: canSwitch ? hint : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (leading != null) ...[ExcludeSemantics(child: leading), const SizedBox(width: AppSpacing.xs)],
+              Flexible(
+                // A long name wraps rather than being cut, as in the sheet.
+                child: Text(titleOf(selected), style: theme.textTheme.titleMedium),
+              ),
+              if (canSwitch) ...[
+                const SizedBox(width: AppSpacing.xxs),
+                ExcludeSemantics(
+                  child: Icon(Icons.expand_more, size: 20, color: theme.colorScheme.onPrimaryContainer),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 

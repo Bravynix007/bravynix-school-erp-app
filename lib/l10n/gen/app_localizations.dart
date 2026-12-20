@@ -895,12 +895,6 @@ abstract class AppLocalizations {
   /// **'Pending Admissions'**
   String get homeTilePending;
 
-  /// No description provided for @homeTileEvents.
-  ///
-  /// In en, this message translates to:
-  /// **'Upcoming Events'**
-  String get homeTileEvents;
-
   /// No description provided for @homeActionRequired.
   ///
   /// In en, this message translates to:

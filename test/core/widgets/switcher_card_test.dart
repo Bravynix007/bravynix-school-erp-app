@@ -1,7 +1,9 @@
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/switcher_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/clipped_text.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -12,12 +14,15 @@ void main() {
     String selected = 'b',
     ValueChanged<String>? onSelected,
     Widget Function(String option)? leadingOf,
+    bool chip = false,
+    String Function(String option)? titleOf,
   }) => Scaffold(
     body: SwitcherCard<String>(
       options: shown,
       selected: selected,
       idOf: (option) => option,
-      titleOf: (option) => 'Option $option',
+      titleOf: titleOf ?? (option) => 'Option $option',
+      chip: chip,
       leadingOf: leadingOf,
       hint: 'Change',
       sheetTitle: 'Pick one',
@@ -85,6 +90,63 @@ void main() {
       await tester.pumpAppScaled(card(leadingOf: picture), textScale: 2);
       expect(find.byKey(const ValueKey('picture.b')), findsNothing);
       expect(find.text('Option b'), findsOneWidget);
+    });
+  });
+
+  group('as a chip', () {
+    testWidgets('names the selected option on one pill, with a chevron when there is something to switch to', (
+      tester,
+    ) async {
+      await tester.pumpApp(card(chip: true));
+      expect(find.text('Option b'), findsOneWidget);
+      expect(find.byIcon(Icons.expand_more), findsOneWidget);
+      expect(find.text('Change'), findsNothing, reason: 'a pill has no hint line');
+      expect(tester.getSize(find.byType(AppCard)).height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('opens the same sheet, and reports the one picked', (tester) async {
+      final picked = <String>[];
+      await tester.pumpApp(card(chip: true, onSelected: picked.add));
+      await tester.tap(find.text('Option b'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pick one'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('switch.option.c')));
+      await tester.pumpAndSettle();
+      expect(picked, ['c']);
+    });
+
+    testWidgets('speaks as a button with its hint when it switches, and as a heading when it does not', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(card(chip: true));
+      final node = tester.getSemantics(find.bySemanticsLabel('Option b'));
+      expect(node.flagsCollection.isButton, isTrue);
+      expect(node.hint, 'Change');
+
+      await tester.pumpApp(card(chip: true, shown: const ['b']));
+      expect(find.byIcon(Icons.expand_more), findsNothing);
+      expect(tester.getSemantics(find.bySemanticsLabel('Option b')).flagsCollection.isHeader, isTrue);
+      expect(tester.getSemantics(find.bySemanticsLabel('Option b')).flagsCollection.isButton, isFalse);
+      handle.dispose();
+    });
+
+    testWidgets('wraps a long name rather than cutting it, at large text on a narrow phone', (tester) async {
+      await tester.pumpAppScaled(
+        card(chip: true, titleOf: (_) => 'Sri Vidya High School of Science'),
+        textScale: 2,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Sri Vidya High School of Science'), findsOneWidget);
+      expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+    });
+
+    testWidgets('shows the picture before the name, and drops it at the largest text size', (tester) async {
+      Widget picture(String option) => Icon(Icons.school, key: ValueKey('picture.$option'));
+      await tester.pumpApp(card(chip: true, leadingOf: picture));
+      expect(find.byKey(const ValueKey('picture.b')), findsOneWidget);
+      await tester.pumpAppScaled(card(chip: true, leadingOf: picture), textScale: 2);
+      expect(find.byKey(const ValueKey('picture.b')), findsNothing);
     });
   });
 }

@@ -1,30 +1,59 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/icon_blob.dart';
+import 'package:bravynix_school_erp/core/widgets/press_scale.dart';
+import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:flutter/material.dart';
 
-/// A KPI tile: a label, one big figure and an optional note under it
+/// A KPI tile: an icon, a label, one big figure and an optional note under it
 /// ("+3 this week"). Figures are tabular, so a column of tiles lines up, and a
 /// figure never wraps (₹1,24,500 split over two lines can be misread); put
-/// tiles side by side in a [StatTileRow], which stacks them when they do not
-/// fit.
+/// tiles side by side in a [StatTileRow], or one [StatTile.hero] beside two
+/// others in a [StatBento]; both stack them when they do not fit.
+///
+/// A glass card by default. The hero is the one tile of a page that is filled
+/// with the accent, white on it, with a larger figure.
 class StatTile extends StatelessWidget {
-  const new({required this.label, required this.value, this.note, this.icon, this.onTap, super.key});
+  const new({
+    required this.label,
+    required this.value,
+    this.note,
+    this.icon,
+    this.onTap,
+    this.filled = false,
+    super.key,
+  });
+
+  /// The accent-filled tile of a [StatBento].
+  const new hero({
+    required String label,
+    required String value,
+    String? note,
+    IconData? icon,
+    VoidCallback? onTap,
+    Key? key,
+  }) : this(label: label, value: value, note: note, icon: icon, onTap: onTap, filled: true, key: key);
 
   final String label;
   final String value;
   final String? note;
   final IconData? icon;
   final VoidCallback? onTap;
+  final bool filled;
 
   static const _figures = [FontFeature.tabularFigures()];
+  static const double _heroPadding = AppSpacing.md;
+
+  TextStyle? _figure(TextTheme text) =>
+      (filled ? text.displayMedium : text.headlineLarge)?.copyWith(fontFeatures: _figures);
 
   /// The width this tile needs so that no figure or word is broken.
   double minWidth(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final valueWidth = measureText(context, value, text.headlineMedium?.copyWith(fontFeatures: _figures));
-    final labelWidth = longestWordWidth(context, label, text.bodySmall) + (icon == null ? 0 : 18 + AppSpacing.xs);
+    final valueWidth = measureText(context, value, _figure(text));
+    final labelWidth = longestWordWidth(context, label, text.bodySmall);
     final noteWidth = note == null ? 0.0 : longestWordWidth(context, note!, text.bodySmall);
     final widest = [valueWidth, labelWidth, noteWidth].reduce((a, b) => a > b ? a : b);
     // Card padding on both sides and its 1 px border.
@@ -35,35 +64,99 @@ class StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    return AppCard(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18, color: scheme.onPrimaryContainer),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-              Expanded(child: Text(label, style: text.bodySmall)),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              value,
-              maxLines: 1,
-              softWrap: false,
-              style: text.headlineMedium?.copyWith(fontFeatures: _figures),
-            ),
-          ),
-          if (note != null) Text(note!, style: text.bodySmall?.copyWith(color: AppColors.inkTertiary)),
+    final onFill = filled ? scheme.onPrimary : null;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        if (icon != null) ...[
+          _TileIcon(icon: icon!, hero: filled),
+          const SizedBox(height: AppSpacing.sm),
         ],
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(value, maxLines: 1, softWrap: false, style: _figure(text)?.copyWith(color: onFill)),
+            ),
+            Text(label, style: text.bodySmall?.copyWith(color: onFill)),
+            if (note != null) Text(note!, style: text.bodySmall?.copyWith(color: onFill ?? AppColors.inkTertiary)),
+          ],
+        ),
+      ],
+    );
+    if (!filled) return AppCard(onTap: onTap, child: content);
+    return _HeroSurface(
+      onTap: onTap,
+      child: Padding(padding: const EdgeInsets.all(_heroPadding), child: content),
+    );
+  }
+}
+
+class _TileIcon extends StatelessWidget {
+  const new({required this.icon, required this.hero});
+
+  final IconData icon;
+  final bool hero;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!hero) return IconBlob(icon: icon, size: 40);
+    final scheme = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: scheme.onPrimary.withValues(alpha: 0.2), shape: BoxShape.circle),
+        child: SizedBox.square(
+          dimension: 40,
+          child: Icon(icon, size: 22, color: scheme.onPrimary),
+        ),
       ),
     );
+  }
+}
+
+/// The accent fill of the hero tile: a little deeper at the top left than at the bottom right, with the accent's own
+/// lift under it.
+class _HeroSurface extends StatelessWidget {
+  const new({required this.child, required this.onTap});
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(AppRadius.card);
+    final surface = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color.lerp(scheme.primary, AppColors.ink, 0.2)!, scheme.primary],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: scheme.primary.withValues(alpha: 0.35),
+            blurRadius: 28,
+            spreadRadius: -12,
+            offset: const Offset(0, 14),
+          ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: onTap == null
+            ? child
+            : Semantics(
+                button: true,
+                child: RingInkWell(onTap: onTap, borderRadius: radius, ringColor: scheme.onPrimary, child: child),
+              ),
+      ),
+    );
+    return onTap == null ? surface : PressScale(child: surface);
   }
 }
 
@@ -99,6 +192,57 @@ class StatTileRow extends StatelessWidget {
               SizedBox(width: double.infinity, child: tile),
             ],
           ],
+        );
+      },
+    );
+  }
+}
+
+/// One hero tile beside two others stacked, a bento: the hero is as tall as the two together. When a tile has no room
+/// for its figure and words (large text, a narrow phone) they stack one under another, the hero first.
+class StatBento extends StatelessWidget {
+  const new({required this.hero, required this.top, required this.bottom, super.key});
+
+  final StatTile hero;
+  final StatTile top;
+  final StatTile bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = AppSpacing.sm;
+        final cell = (constraints.maxWidth - gap) / 2;
+        final fits = [hero, top, bottom].every((tile) => tile.minWidth(context) <= cell);
+        if (!fits) {
+          return Column(
+            children: [
+              SizedBox(width: double.infinity, child: hero),
+              const SizedBox(height: gap),
+              SizedBox(width: double.infinity, child: top),
+              const SizedBox(height: gap),
+              SizedBox(width: double.infinity, child: bottom),
+            ],
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: hero),
+              const SizedBox(width: gap),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: top),
+                    const SizedBox(height: gap),
+                    Expanded(child: bottom),
+                  ],
+                ),
+              ),
+            ],
+          ),
         );
       },
     );

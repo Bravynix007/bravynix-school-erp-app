@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
 import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
@@ -189,17 +190,16 @@ void main() {
       }
     });
 
-    testWidgets('shows the four tiles, and each opens its screen', (tester) async {
+    testWidgets('shows the three tiles, the students one as the hero, and each opens its screen', (tester) async {
       await pumpHome(tester, _admin);
       expect(find.text('412'), findsOneWidget);
       expect(find.text('38'), findsOneWidget);
       expect(find.text('9'), findsOneWidget);
-      expect(find.text('4'), findsOneWidget);
+      expect(find.byKey(const Key('home.tile.events')), findsNothing);
       for (final (key, path) in [
         ('home.tile.students', AppRoutes.students),
         ('home.tile.staff', AppRoutes.staff),
         ('home.tile.pending', AppRoutes.admissions),
-        ('home.tile.events', AppRoutes.events),
       ]) {
         await tester.tap(find.byKey(Key(key)));
         await tester.pumpAndSettle();
@@ -300,7 +300,8 @@ void main() {
         (
           tester,
         ) async {
-          await pumpHome(tester, _admin, size: const Size(400, 500));
+          homeAnswers(teacherHome);
+          await pumpHome(tester, _teacher, size: const Size(400, 500));
           expect(find.byType(AppBar), findsNothing);
           expect(find.byType(NotificationBellButton), findsOneWidget);
           expect(find.byKey(const Key('home.collapsedName')), findsNothing);
@@ -319,6 +320,20 @@ void main() {
           expect(find.byKey(const Key('home.collapsedName')), findsNothing);
         },
       );
+
+      testWidgets('carries the Institution switcher for an Owner, in place of the name, clear and frosted', (
+        tester,
+      ) async {
+        await pumpHome(tester, _admin, size: const Size(400, 500));
+        final chip = find.descendant(of: find.byType(GlassBar), matching: find.text('Sri Vidya High School'));
+        expect(find.byIcon(Icons.expand_more), findsNothing, reason: 'one Institution: nothing to switch to');
+        expect(chip, findsOneWidget);
+        await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+        await tester.pumpAndSettle();
+        expect(tester.widget<AnimatedOpacity>(frost()).opacity, 1);
+        expect(chip, findsOneWidget);
+        expect(find.byKey(const Key('home.collapsedName')), findsNothing);
+      });
 
       testWidgets('frosts only after the page has scrolled more than 40 px', (tester) async {
         await pumpHome(tester, _admin, size: const Size(400, 500));
@@ -423,6 +438,11 @@ void main() {
         (_) async => [summary(), summary(id: 'i2', code: 'LVS', name: 'Lake View School')],
       );
       await pumpHome(tester, _admin);
+      expect(
+        find.descendant(of: find.byType(GlassBar), matching: find.byKey(const Key('institutionScope.switcher'))),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.expand_more), findsOneWidget);
       await tester.tap(find.byKey(const Key('institutionScope.switcher')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('institutionScope.option.i2')));

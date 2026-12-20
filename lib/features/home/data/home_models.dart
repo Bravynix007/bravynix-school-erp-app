@@ -68,7 +68,6 @@ abstract final class HomeModels {
     totalStudents: (json['totalStudents'] as num).toInt(),
     teachersAndStaff: (json['teachersAndStaff'] as num).toInt(),
     pendingAdmissions: (json['pendingAdmissions'] as num).toInt(),
-    upcomingEvents: (json['upcomingEvents'] as num).toInt(),
   );
 
   static HomeEnquiry _enquiry(Object? raw) {

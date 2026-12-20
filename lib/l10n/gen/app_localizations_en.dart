@@ -464,9 +464,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTilePending => 'Pending Admissions';
 
   @override
-  String get homeTileEvents => 'Upcoming Events';
-
-  @override
   String get homeActionRequired => 'Action Required';
 
   @override
