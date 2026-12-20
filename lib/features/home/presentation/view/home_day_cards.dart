@@ -129,7 +129,8 @@ class HomeDiaryCard extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: AppSpacing.xxs),
-                          Text(entry.description, style: text.bodyLarge),
+                          // An entry can run to 2,000 characters; the diary has the whole of it.
+                          Text(entry.description, style: text.bodyLarge, maxLines: 3, overflow: TextOverflow.ellipsis),
                         ],
                       ),
                     ),

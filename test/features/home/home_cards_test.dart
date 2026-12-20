@@ -971,7 +971,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         await pumpHome(tester, _teacher, textScale: 2, size: const Size(320, 4000));
         expect(tester.takeException(), isNull);
-        expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+        expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16, ellipsisOk: true), isEmpty);
       });
 
       testWidgets('are not on a parent’s or an Admin’s home', (tester) async {
@@ -1182,6 +1182,32 @@ void main() {
         },
       );
 
+      testWidgets('cut a long entry short at three lines, with the whole of it said to a screen reader', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        final long = List.filled(60, 'Revise the whole chapter and finish every exercise').join(' ');
+        homeAnswers(
+          HomeOverview(
+            recentDiaryEntries: [
+              HomeDiaryEntry(
+                id: 'd9',
+                day: DateTime(2026, 12, 12),
+                subjectName: 'Science',
+                description: long,
+              ),
+            ],
+          ),
+        );
+        await pumpHome(tester, _teacher);
+        final words = tester.widget<Text>(find.text(long));
+        expect(words.maxLines, 3);
+        expect(words.overflow, TextOverflow.ellipsis);
+        expect(tester.getSize(find.byKey(const Key('home.diary.d9'))).height, lessThan(200));
+        expect(find.bySemanticsLabel(RegExp('Revise the whole chapter')), findsOneWidget);
+        handle.dispose();
+      });
+
       testWidgets('draw each result as a bar of those who passed, with the class average beside it', (tester) async {
         homeAnswers(
           const HomeOverview(
@@ -1239,7 +1265,7 @@ void main() {
         );
         expect(tester.getRect(find.textContaining('72.5%')).top, greaterThan(bar.bottom));
         expect(find.text('class avg'), findsNothing, reason: 'the words share one line with the figure');
-        expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+        expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16, ellipsisOk: true), isEmpty);
       });
     });
 
@@ -1266,7 +1292,7 @@ void main() {
     testWidgets('keeps every word readable at a large text scale', (tester) async {
       await pumpHome(tester, _teacher, textScale: 2, size: const Size(320, 4000));
       expect(tester.takeException(), isNull);
-      expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+      expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16, ellipsisOk: true), isEmpty);
     });
   });
 
@@ -1359,7 +1385,7 @@ void main() {
     testWidgets('keeps every word readable at a large text scale', (tester) async {
       await pumpParent(tester, textScale: 2, size: const Size(320, 4000));
       expect(tester.takeException(), isNull);
-      expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+      expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16, ellipsisOk: true), isEmpty);
     });
   });
 

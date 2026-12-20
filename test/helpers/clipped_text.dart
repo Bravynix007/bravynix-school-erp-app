@@ -5,15 +5,22 @@ import 'package:flutter_test/flutter_test.dart';
 /// Text drawn shorter than its lines need (cut), on one line but wider than its
 /// box, cut by maxLines, or with a word broken across lines. A word wider than
 /// [unbreakable] cannot fit any box on the phone and is left out of the
-/// mid-word check.
-List<String> clippedParagraphs(WidgetTester tester, {Finder? within, double unbreakable = double.infinity}) {
+/// mid-word check. With [ellipsisOk], text that ends in an ellipsis by design (a long entry cut to three lines) is
+/// not counted as cut by maxLines.
+List<String> clippedParagraphs(
+  WidgetTester tester, {
+  Finder? within,
+  double unbreakable = double.infinity,
+  bool ellipsisOk = false,
+}) {
   final clipped = <String>[];
   final texts = within == null ? find.byType(RichText) : find.descendant(of: within, matching: find.byType(RichText));
   for (final element in texts.evaluate()) {
     final paragraph = element.renderObject! as RenderParagraph;
     if (!paragraph.hasSize) continue;
     final text = paragraph.text.toPlainText();
-    if (paragraph.didExceedMaxLines) clipped.add('"$text" exceeds maxLines');
+    final cutOnPurpose = ellipsisOk && paragraph.overflow == TextOverflow.ellipsis;
+    if (paragraph.didExceedMaxLines && !cutOnPurpose) clipped.add('"$text" exceeds maxLines');
     final needed = paragraph.getDryLayout(BoxConstraints(maxWidth: paragraph.size.width)).height;
     if (needed > paragraph.size.height + 0.5) {
       clipped.add(
