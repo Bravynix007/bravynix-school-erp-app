@@ -2,13 +2,13 @@ import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/theme/glass_tokens.dart';
+import 'package:bravynix_school_erp/core/theme/halo_border.dart';
 import 'package:flutter/material.dart';
 
 /// Material 3 theme from the colour tokens. The `accent` is the
 /// only thing the theme switch changes: primary buttons, accent text, tonal
-/// fills, the active tab and the focus ring. The accent header belongs to the
-/// module-header widget (App PR 3); the plain app bar here is white. Neutrals
-/// and status colours stay fixed.
+/// fills, the active tab and the focus ring. The plain app bar here is white.
+/// Neutrals and status colours stay fixed.
 abstract final class AppTheme {
   static ThemeData light({AppAccent accent = AppAccent.defaultAccent}) {
     final scheme = ColorScheme(
@@ -60,7 +60,10 @@ abstract final class AppTheme {
     WidgetStateProperty<BorderSide?> ringOr(BorderSide? rest) =>
         WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.focused) ? focusSide : rest);
 
-    final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button));
+    const buttonShape = StadiumBorder();
+    // The soft coloured lift under a filled button; none while it is disabled.
+    WidgetStateProperty<double> lift() =>
+        WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.disabled) ? 0 : 4);
     OutlineInputBorder fieldBorder(Color color, {double width = 1}) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.field),
       borderSide: BorderSide(color: color, width: width),
@@ -86,9 +89,11 @@ abstract final class AppTheme {
           minimumSize: const Size.fromHeight(AppSizes.buttonLarge),
           shape: buttonShape,
           textStyle: textTheme.labelLarge,
-          disabledBackgroundColor: AppColors.sunken,
-          disabledForegroundColor: AppColors.disabled,
-        ).copyWith(side: ringOr(null)),
+          shadowColor: accent.primary.withValues(alpha: 0.4),
+          surfaceTintColor: Colors.transparent,
+          disabledBackgroundColor: Color.lerp(accent.primary, AppColors.surface, 0.6),
+          disabledForegroundColor: Colors.white,
+        ).copyWith(side: ringOr(null), elevation: lift()),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
@@ -117,11 +122,6 @@ abstract final class AppTheme {
               : const BorderSide(color: AppColors.border),
         ),
       ),
-      segmentedButtonTheme: SegmentedButtonThemeData(
-        style: ButtonStyle(
-          side: ringOr(const BorderSide(color: AppColors.border)),
-        ),
-      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
@@ -129,7 +129,11 @@ abstract final class AppTheme {
         border: fieldBorder(AppColors.fieldBorder),
         enabledBorder: fieldBorder(AppColors.fieldBorder),
         disabledBorder: fieldBorder(AppColors.divider),
-        focusedBorder: fieldBorder(accent.primary, width: 2),
+        focusedBorder: HaloBorder(
+          halo: accent.primary.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(AppRadius.field),
+          borderSide: BorderSide(color: accent.primary, width: 2),
+        ),
         errorBorder: fieldBorder(AppColors.error),
         focusedErrorBorder: fieldBorder(AppColors.error, width: 2),
       ),

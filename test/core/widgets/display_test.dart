@@ -27,14 +27,23 @@ void main() {
       }
     });
 
-    testWidgets('shows an icon with the label, so colour is never the only cue', (tester) async {
+    testWidgets('shows a dot of the status colour with the word, so colour is never the only cue', (tester) async {
       await tester.pumpApp(
         const Scaffold(
           body: StatusChip(label: 'Overdue', tone: StatusTone.error),
         ),
       );
       expect(find.text('Overdue'), findsOneWidget);
-      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      final dot = tester.widget<DecoratedBox>(
+        find.descendant(
+          of: find.byType(StatusChip),
+          matching: find.byWidgetPredicate(
+            (w) => w is DecoratedBox && (w.decoration as BoxDecoration).shape == BoxShape.circle,
+          ),
+        ),
+      );
+      expect((dot.decoration as BoxDecoration).color, StatusTone.error.foreground);
+      expect(find.byType(Icon), findsNothing);
     });
 
     testWidgets('shrinks a label that does not fit instead of breaking a word', (tester) async {
@@ -53,9 +62,17 @@ void main() {
       expect(clippedParagraphs(tester), isEmpty);
     });
 
-    testWidgets('showIcon: false leaves only the label', (tester) async {
-      await tester.pumpApp(const Scaffold(body: StatusChip(label: 'Draft', showIcon: false)));
-      expect(find.byType(Icon), findsNothing);
+    testWidgets('showDot: false leaves only the label', (tester) async {
+      Finder dot() => find.descendant(
+        of: find.byType(StatusChip),
+        matching: find.byWidgetPredicate(
+          (w) => w is DecoratedBox && (w.decoration as BoxDecoration).shape == BoxShape.circle,
+        ),
+      );
+      await tester.pumpApp(const Scaffold(body: StatusChip(label: 'Draft')));
+      expect(dot(), findsOneWidget);
+      await tester.pumpApp(const Scaffold(body: StatusChip(label: 'Draft', showDot: false)));
+      expect(dot(), findsNothing);
     });
   });
 

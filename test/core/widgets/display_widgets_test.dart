@@ -264,19 +264,27 @@ void main() {
     });
 
     for (final accent in AppAccent.values) {
-      testWidgets('${accent.label}: the fill is 3:1 against the track', (tester) async {
+      testWidgets('${accent.label}: the whole fill, from its deeper start to its end, is 3:1 against the track', (
+        tester,
+      ) async {
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.light(accent: accent),
             home: const Scaffold(body: AppProgressBar(value: 0.5, semanticLabel: 'x')),
           ),
         );
-        final fill = tester
-            .widget<ColoredBox>(
-              find.descendant(of: find.byType(FractionallySizedBox), matching: find.byType(ColoredBox)),
-            )
-            .color;
-        expect(contrast(fill, AppColors.sunken), greaterThanOrEqualTo(3));
+        final fill =
+            tester
+                    .widget<DecoratedBox>(
+                      find.descendant(of: find.byType(FractionallySizedBox), matching: find.byType(DecoratedBox)),
+                    )
+                    .decoration
+                as BoxDecoration;
+        final colors = (fill.gradient! as LinearGradient).colors;
+        expect(colors.last, accent.primary);
+        for (final colour in colors) {
+          expect(contrast(colour, AppColors.sunken), greaterThanOrEqualTo(3), reason: '$colour');
+        }
       });
     }
   });

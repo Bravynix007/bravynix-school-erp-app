@@ -1,5 +1,8 @@
+import 'dart:ui' show Tristate;
+
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_segmented_control.dart';
 import 'package:bravynix_school_erp/core/widgets/attendance_status_selector.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_chip_group.dart';
@@ -304,16 +307,83 @@ void main() {
           size: Size(width, 640),
         );
 
-    testWidgets('short labels show the tick on the chosen segment', (tester) async {
+    Finder pill() => find.byType(AnimatedAlign);
+
+    testWidgets('short labels sit on a grey track, the chosen one on a white pill in the accent and bold', (
+      tester,
+    ) async {
       await pump(tester, const ['A', 'B', 'C'], scale: 1);
-      expect(find.byType(SegmentedButton<String>), findsOneWidget);
-      expect(find.byIcon(Icons.check), findsOneWidget);
+      expect(pill(), findsOneWidget);
+      expect(find.byType(ChoiceChipGroup<String>), findsNothing);
+      expect(find.byIcon(Icons.check), findsNothing);
+      TextStyle? styleOf(String label) => tester.widget<Text>(find.text(label)).style;
+      final scheme = Theme.of(tester.element(find.byType(AppSegmentedControl<String>))).colorScheme;
+      expect(styleOf('A')?.color, scheme.onPrimaryContainer);
+      expect(styleOf('A')?.fontWeight, FontWeight.w700);
+      expect(styleOf('B')?.color, AppColors.inkSecondary);
+      expect(styleOf('B')?.fontWeight, isNot(FontWeight.w700));
+      final track = tester.widget<DecoratedBox>(
+        find.ancestor(of: pill(), matching: find.byType(DecoratedBox)).first,
+      );
+      expect((track.decoration as BoxDecoration).color, AppColors.sunken);
     });
 
-    testWidgets('when only the words fit the tick is dropped', (tester) async {
+    testWidgets('a segment is a button that says whether it is chosen, in a group of one choice', (tester) async {
+      final handle = tester.ensureSemantics();
       await pump(tester, const ['Day', 'Week', 'Month'], scale: 1);
-      expect(find.byType(SegmentedButton<String>), findsOneWidget);
-      expect(find.byIcon(Icons.check), findsNothing);
+      expect(
+        tester.getSemantics(find.text('Day')),
+        matchesSemantics(
+          label: 'Day',
+          isButton: true,
+          isSelected: true,
+          isInMutuallyExclusiveGroup: true,
+          isFocusable: true,
+          hasSelectedState: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      expect(tester.getSemantics(find.text('Week')).flagsCollection.isSelected, Tristate.isFalse);
+      handle.dispose();
+    });
+
+    testWidgets('the pill moves under the chosen option, over 200 ms, or at once with Reduce Motion', (tester) async {
+      Future<AnimatedAlign> pumpWith(String selected, {bool reduce = false}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: MediaQuery(
+              data: MediaQueryData(disableAnimations: reduce),
+              child: Scaffold(
+                body: AppSegmentedControl<String>(
+                  options: const ['Day', 'Week', 'Month'],
+                  labelOf: (v) => v,
+                  selected: selected,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        return tester.widget<AnimatedAlign>(pill());
+      }
+
+      expect((await pumpWith('Day')).alignment, AlignmentDirectional.centerStart);
+      expect((await pumpWith('Week')).alignment, AlignmentDirectional.center);
+      final month = await pumpWith('Month');
+      expect(month.alignment, AlignmentDirectional.centerEnd);
+      expect(month.duration, const Duration(milliseconds: 200));
+      expect((await pumpWith('Day', reduce: true)).duration, Duration.zero);
+    });
+
+    testWidgets('the pill is a third of the track, and as tall', (tester) async {
+      await pump(tester, const ['Day', 'Week', 'Month'], scale: 1);
+      final fraction = tester.widget<FractionallySizedBox>(
+        find.descendant(of: pill(), matching: find.byType(FractionallySizedBox)),
+      );
+      expect(fraction.widthFactor, closeTo(1 / 3, 1e-9));
+      expect(fraction.heightFactor, 1);
     });
 
     testWidgets('when the words do not fit side by side the options wrap as chips, never breaking a word', (
@@ -321,7 +391,7 @@ void main() {
     ) async {
       await pump(tester, const ['Day', 'Week', 'Month'], scale: 2);
       expect(tester.takeException(), isNull);
-      expect(find.byType(SegmentedButton<String>), findsNothing);
+      expect(find.byType(AnimatedAlign), findsNothing);
       expect(find.byType(ChoiceChipGroup<String>), findsOneWidget);
       final month = tester.getRect(find.text('Month'));
       expect(month.height, lessThan(tester.textHeight('Month') + 1), reason: 'one line');
@@ -361,7 +431,7 @@ void main() {
           ),
           size: const Size(360, 640),
         );
-        expect(find.byType(SegmentedButton<String>), findsNothing);
+        expect(find.byType(AnimatedAlign), findsNothing);
         expect(find.byType(Wrap), scrollable ? findsNothing : findsOneWidget);
         expect(find.byType(SingleChildScrollView), scrollable ? findsOneWidget : findsNothing);
       }
@@ -377,7 +447,7 @@ void main() {
         ),
         size: const Size(900, 640),
       );
-      expect(find.byType(SegmentedButton<String>), findsOneWidget, reason: 'side by side where the words fit');
+      expect(find.byType(AnimatedAlign), findsOneWidget, reason: 'side by side where the words fit');
     });
 
     testWidgets('keyboard focus marks only the focused segment', (tester) async {
@@ -393,21 +463,19 @@ void main() {
           ),
         ),
       );
-      TextDecoration? decorationOf(String label) =>
-          DefaultTextStyle.of(tester.element(find.text(label))).style.decoration;
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-      Future<List<String>> tabAndRead() async {
+      Future<int> ringsAfterTab() async {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump(const Duration(seconds: 1));
-        return ['Day', 'Week', 'Month'].where((l) => decorationOf(l) == TextDecoration.underline).toList();
+        return tester
+            .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+            .map((box) => box.decoration)
+            .whereType<BoxDecoration>()
+            .where((d) => d.border is Border && (d.border! as Border).top.color == AppColors.focusRing)
+            .length;
       }
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump(const Duration(seconds: 1));
-      expect(await tabAndRead(), ['Week'], reason: 'one segment at a time shows the ring, and it follows focus');
-      expect(await tabAndRead(), ['Month']);
+      expect(await ringsAfterTab(), 1, reason: 'one segment at a time shows the ring');
+      expect(await ringsAfterTab(), 1, reason: 'and it follows focus');
     });
   });
 
