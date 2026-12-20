@@ -438,11 +438,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGreetingEvening => 'Good evening';
 
   @override
-  String homeDateRole(String date, String role) {
-    return '$date · $role';
-  }
-
-  @override
   String get homeChildNotFound => 'This child could not be found. Their access may have changed.';
 
   @override

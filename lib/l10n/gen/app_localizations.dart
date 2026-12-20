@@ -847,12 +847,6 @@ abstract class AppLocalizations {
   /// **'Good evening'**
   String get homeGreetingEvening;
 
-  /// No description provided for @homeDateRole.
-  ///
-  /// In en, this message translates to:
-  /// **'{date} · {role}'**
-  String homeDateRole(String date, String role);
-
   /// No description provided for @homeChildNotFound.
   ///
   /// In en, this message translates to:

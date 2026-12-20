@@ -3,6 +3,8 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
+import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
@@ -45,24 +47,23 @@ class HomePage extends StatelessWidget {
     final active = state is SessionAuthenticated ? state.session.activeContext : null;
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(l10n.homeTitle),
-        actions: const [NotificationBellButton()],
+      body: _HomeFrame(
+        name: state is SessionAuthenticated ? state.session.person.greetingName : '',
+        child: switch (active?.role) {
+          RoleCode.societyOwner || RoleCode.institutionAdmin => BlocProvider(
+            create: (_) =>
+                InstitutionScopeBloc(getIt<InstitutionsRepository>(), getIt<InstitutionChoiceStore>())
+                  ..add(const InstitutionScopeStarted()),
+            child: _InstitutionHome(clock: clock),
+          ),
+          RoleCode.teacherStaff => HomeBody(
+            clock: clock,
+            scope: active?.homeInstitutionId == null ? null : InstitutionHome(active!.homeInstitutionId!),
+          ),
+          RoleCode.studentParent => _ChildHome(clock: clock),
+          _ => HomeBody(clock: clock),
+        },
       ),
-      body: switch (active?.role) {
-        RoleCode.societyOwner || RoleCode.institutionAdmin => BlocProvider(
-          create: (_) =>
-              InstitutionScopeBloc(getIt<InstitutionsRepository>(), getIt<InstitutionChoiceStore>())
-                ..add(const InstitutionScopeStarted()),
-          child: _InstitutionHome(clock: clock),
-        ),
-        RoleCode.teacherStaff => HomeBody(
-          clock: clock,
-          scope: active?.homeInstitutionId == null ? null : InstitutionHome(active!.homeInstitutionId!),
-        ),
-        RoleCode.studentParent => _ChildHome(clock: clock),
-        _ => HomeBody(clock: clock),
-      },
       // Chat Buddy is for a student's parent, about a child whose data is open (PRD 7.15).
       floatingActionButton: active?.role == RoleCode.studentParent && _chatOpen(context)
           // Above the navigation that floats over the tab.
@@ -76,6 +77,72 @@ class HomePage extends StatelessWidget {
               ),
             )
           : null,
+    );
+  }
+}
+
+/// The home's page: what scrolls, and the bar that floats over the top of it. The bar is clear while the greeting shows,
+/// with only the bell on the page; once the greeting has scrolled away it turns to frosted glass and carries the name.
+/// It lives here, not in the layout of one Institution or child, so switching them does not read the unread count again.
+class _HomeFrame extends StatefulWidget {
+  const new({required this.name, required this.child});
+
+  final String name;
+  final Widget child;
+
+  @override
+  State<_HomeFrame> createState() => _HomeFrameState();
+}
+
+class _HomeFrameState extends State<_HomeFrame> {
+  /// How far the page has scrolled when the greeting's name is about to go under the bar.
+  static const _collapseAt = 40.0;
+
+  bool _collapsed = false;
+
+  bool _scrolled(ScrollNotification notification) {
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) return false;
+    final collapsed = notification.metrics.pixels > _collapseAt;
+    if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: NotificationListener<ScrollNotification>(onNotification: _scrolled, child: widget.child),
+        ),
+        PositionedDirectional(
+          top: 0,
+          start: 0,
+          end: 0,
+          child: GlassBar(
+            frosted: _collapsed,
+            child: Row(
+              children: [
+                Expanded(
+                  child: _collapsed
+                      ? Semantics(
+                          container: true,
+                          header: true,
+                          child: Text(
+                            widget.name,
+                            key: const Key('home.collapsedName'),
+                            style: Theme.of(context).textTheme.titleMedium,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                const NotificationBellButton(),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -248,7 +315,8 @@ class HomeLayout extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
         AppSpacing.screenMargin,
-        AppSpacing.screenMargin,
+        // Below the bar that floats over the top of the page.
+        MediaQuery.paddingOf(context).top + AppTopBar.height,
         AppSpacing.screenMargin,
         // Clear of the navigation that floats over the tab; a child's home also has the chat button over its last card.
         MediaQuery.paddingOf(context).bottom +
@@ -302,7 +370,14 @@ class HomeLayout extends StatelessWidget {
       ],
     );
     final refresh = onRefresh;
-    return refresh == null ? list : RefreshIndicator(onRefresh: refresh, child: list);
+    return refresh == null
+        ? list
+        : RefreshIndicator(
+            // The spinner comes out under the bar that floats over the top of the page.
+            edgeOffset: MediaQuery.paddingOf(context).top + AppTopBar.height,
+            onRefresh: refresh,
+            child: list,
+          );
   }
 }
 

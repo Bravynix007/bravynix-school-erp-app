@@ -140,8 +140,6 @@
   "homeGreetingMorning": "Good morning",
   "homeGreetingAfternoon": "Good afternoon",
   "homeGreetingEvening": "Good evening",
-  "homeDateRole": "{date} · {role}",
-  "@homeDateRole": { "placeholders": { "date": { "type": "String" }, "role": { "type": "String" } } },
   "homeChildNotFound": "This child could not be found. Their access may have changed.",
   "homeSomeMissing": "Some of this page could not be loaded.",
   "homeRefreshFailed": "Could not refresh. Showing what was loaded before.",

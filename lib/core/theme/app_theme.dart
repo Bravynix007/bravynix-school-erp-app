@@ -40,6 +40,7 @@ abstract final class AppTheme {
     // first and the caption colour is set after it.
     final base = TextTheme(
       displayMedium: AppTextStyles.display,
+      displaySmall: AppTextStyles.greeting,
       headlineLarge: AppTextStyles.headlineLg,
       headlineMedium: AppTextStyles.headlineMd,
       headlineSmall: AppTextStyles.headlineSm,

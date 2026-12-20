@@ -608,29 +608,49 @@ void main() {
   });
 
   group('GreetingCard', () {
-    testWidgets('shows the greeting, the name as a heading and the message', (tester) async {
+    testWidgets('puts the day after the greeting, the name as a heading, and the role in a pill', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpApp(
         const Scaffold(
           body: GreetingCard(
             greeting: 'Good afternoon',
             name: 'Asha Rao',
-            message: '3 classes left today',
+            date: 'Thu, 23 Oct',
+            badge: 'Society Owner',
             trailing: Icon(Icons.wb_sunny_outlined),
           ),
         ),
       );
-      expect(find.text('Good afternoon'), findsOneWidget);
-      expect(find.text('3 classes left today'), findsOneWidget);
+      expect(find.text('Good afternoon · Thu, 23 Oct'), findsOneWidget);
+      expect(find.text('Society Owner'), findsOneWidget);
       expect(find.byIcon(Icons.wb_sunny_outlined), findsOneWidget);
       expect(tester.getSemantics(find.text('Asha Rao')), isSemantics(label: 'Asha Rao', isHeader: true));
+      expect(
+        tester.getTopLeft(find.text('Asha Rao')).dy,
+        greaterThan(tester.getTopLeft(find.text('Good afternoon · Thu, 23 Oct')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Society Owner')).dy,
+        greaterThan(tester.getBottomLeft(find.text('Asha Rao')).dy),
+      );
       handle.dispose();
     });
 
+    testWidgets('without a day or a role it is the greeting over the name', (tester) async {
+      await tester.pumpApp(
+        const Scaffold(
+          body: GreetingCard(greeting: 'Good morning', name: 'Asha'),
+        ),
+      );
+      expect(find.text('Good morning'), findsOneWidget);
+      expect(find.byType(DecoratedBox), findsNothing, reason: 'no card and no pill');
+    });
+
     for (final accent in AppAccent.values) {
-      testWidgets('${accent.label}: text is 4.5:1 on the wash', (tester) async {
+      testWidgets('${accent.label}: the role is 4.5:1 on the pill, and the day 4.5:1 on the page', (tester) async {
         final scheme = AppTheme.light(accent: accent).colorScheme;
-        expect(contrast(scheme.onPrimaryContainer, scheme.primaryContainer), greaterThanOrEqualTo(4.5));
+        expect(contrast(scheme.onPrimaryContainer, AppColors.surface), greaterThanOrEqualTo(4.5));
+        expect(contrast(AppColors.inkSecondary, accent.canvas), greaterThanOrEqualTo(4.5));
       });
     }
   });
@@ -1047,7 +1067,7 @@ void main() {
               const GreetingCard(
                 greeting: 'Good afternoon',
                 name: 'Asha Subramaniam',
-                message: 'You have 3 classes left today',
+                date: 'Thu, 23 Oct',
               ),
               const SizedBox(height: 12),
               QuickAccessGrid(
