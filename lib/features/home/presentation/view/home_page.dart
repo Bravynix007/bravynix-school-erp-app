@@ -115,6 +115,25 @@ class _HomeFrameState extends State<_HomeFrame> {
 
   bool _collapsed = false;
 
+  final GlobalKey _barKey = GlobalKey();
+
+  /// The bar's height as drawn, from the top of the screen: more than the least when text is large, which the list
+  /// under it must clear. Null until the first frame has been laid out.
+  double? _barHeight;
+
+  void _measureBar() {
+    final height = _barKey.currentContext?.size?.height;
+    if (height != null && height != _barHeight) setState(() => _barHeight = height);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _measureBar();
+    });
+  }
+
   bool _scrolled(ScrollNotification notification) {
     if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) return false;
     final collapsed = notification.metrics.pixels > _collapseAt;
@@ -127,41 +146,69 @@ class _HomeFrameState extends State<_HomeFrame> {
     return Stack(
       children: [
         Positioned.fill(
-          child: NotificationListener<ScrollNotification>(onNotification: _scrolled, child: widget.child),
+          child: _BarInset(
+            height: _barHeight ?? MediaQuery.paddingOf(context).top + AppTopBar.height,
+            child: NotificationListener<ScrollNotification>(onNotification: _scrolled, child: widget.child),
+          ),
         ),
         PositionedDirectional(
           top: 0,
           start: 0,
           end: 0,
-          child: GlassBar(
-            frosted: _collapsed,
-            child: Row(
-              children: [
-                Expanded(
-                  child: widget.bar != null
-                      ? Align(alignment: AlignmentDirectional.centerStart, child: widget.bar)
-                      : _collapsed
-                      ? Semantics(
-                          container: true,
-                          header: true,
-                          child: Text(
-                            widget.name,
-                            key: const Key('home.collapsedName'),
-                            style: Theme.of(context).textTheme.titleMedium,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        )
-                      : const SizedBox.shrink(),
+          child: NotificationListener<SizeChangedLayoutNotification>(
+            onNotification: (_) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _measureBar();
+              });
+              return true;
+            },
+            child: SizeChangedLayoutNotifier(
+              key: _barKey,
+              child: GlassBar(
+                frosted: _collapsed,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: widget.bar != null
+                          ? Align(alignment: AlignmentDirectional.centerStart, child: widget.bar)
+                          : _collapsed
+                          ? Semantics(
+                              container: true,
+                              header: true,
+                              child: Text(
+                                widget.name,
+                                key: const Key('home.collapsedName'),
+                                style: Theme.of(context).textTheme.titleMedium,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    const NotificationBellButton(),
+                  ],
                 ),
-                const NotificationBellButton(),
-              ],
+              ),
             ),
           ),
         ),
       ],
     );
   }
+}
+
+/// How far down the bar over the page reaches, so the list under it starts below it.
+class _BarInset extends InheritedWidget {
+  const new({required this.height, required super.child});
+
+  final double height;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_BarInset>()?.height ??
+      MediaQuery.paddingOf(context).top + AppTopBar.height;
+
+  @override
+  bool updateShouldNotify(_BarInset old) => old.height != height;
 }
 
 /// The Institution switcher in the home's bar: a pill with the school's logo and name, once the Institutions are read.
@@ -349,7 +396,7 @@ class HomeLayout extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(
         AppSpacing.screenMargin,
         // Below the bar that floats over the top of the page.
-        MediaQuery.paddingOf(context).top + AppTopBar.height,
+        _BarInset.of(context),
         AppSpacing.screenMargin,
         // Clear of the navigation that floats over the tab; a child's home also has the chat button over its last card.
         MediaQuery.paddingOf(context).bottom +
@@ -407,7 +454,7 @@ class HomeLayout extends StatelessWidget {
         ? list
         : RefreshIndicator(
             // The spinner comes out under the bar that floats over the top of the page.
-            edgeOffset: MediaQuery.paddingOf(context).top + AppTopBar.height,
+            edgeOffset: _BarInset.of(context),
             onRefresh: refresh,
             child: list,
           );

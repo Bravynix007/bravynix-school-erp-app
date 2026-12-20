@@ -345,6 +345,31 @@ void main() {
         expect(tester.widget<AnimatedOpacity>(frost()).opacity, 1);
       });
 
+      testWidgets('keeps a long school name on one line, so the greeting starts below the bar at any text size', (
+        tester,
+      ) async {
+        when(getIt<InstitutionsRepository>().institutions).thenAnswer(
+          (_) async => [
+            summary(name: 'Green Valley International Residential School'),
+            summary(id: 'i2', code: 'LVS', name: 'Lake View School'),
+          ],
+        );
+        for (final scale in [1.0, 2.0, 3.0, 4.0]) {
+          await tester.pumpWidget(const SizedBox());
+          await pumpHome(tester, _admin, textScale: scale, size: const Size(320, 4000));
+          expect(tester.takeException(), isNull);
+          final bar = tester.getRect(find.byType(GlassBar));
+          final greeting = tester.getRect(find.byKey(const Key('home.greeting')));
+          if (scale == 4) expect(bar.height, greaterThan(AppTopBar.height), reason: 'a bar that grew is measured');
+          expect(greeting.top, greaterThanOrEqualTo(bar.bottom), reason: 'at ${scale}x');
+          expect(
+            tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).edgeOffset,
+            bar.bottom,
+            reason: 'the spinner too, at ${scale}x',
+          );
+        }
+      });
+
       testWidgets('clears the list under it, so the greeting starts below the bar', (tester) async {
         await pumpHome(tester, _admin);
         final greeting = tester.getTopLeft(find.byKey(const Key('home.greeting'))).dy;
@@ -490,7 +515,12 @@ void main() {
     testWidgets('keeps every word readable at a large text scale', (tester) async {
       await pumpHome(tester, _admin, textScale: 2, size: const Size(320, 4000));
       expect(tester.takeException(), isNull);
-      expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+      // The school's name in the bar is kept to one line on purpose, so the bar keeps its height (the sheet has it whole).
+      final clipped = clippedParagraphs(
+        tester,
+        unbreakable: 320 - 4 * 16,
+      ).where((c) => !c.contains('Sri Vidya High School'));
+      expect(clipped, isEmpty);
     });
   });
 

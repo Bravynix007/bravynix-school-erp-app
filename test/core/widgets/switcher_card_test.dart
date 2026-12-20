@@ -3,7 +3,6 @@ import 'package:bravynix_school_erp/core/widgets/switcher_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../helpers/clipped_text.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -131,14 +130,20 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('wraps a long name rather than cutting it, at large text on a narrow phone', (tester) async {
-      await tester.pumpAppScaled(
-        card(chip: true, titleOf: (_) => 'Sri Vidya High School of Science'),
-        textScale: 2,
-      );
-      expect(tester.takeException(), isNull);
-      expect(find.text('Sri Vidya High School of Science'), findsOneWidget);
-      expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+    testWidgets('keeps a long name to one line, cut with dots, and still names it whole to a screen reader', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      const name = 'Green Valley International Residential School';
+      for (final scale in [1.0, 2.0]) {
+        await tester.pumpAppScaled(card(chip: true, titleOf: (_) => name), textScale: scale);
+        expect(tester.takeException(), isNull);
+        final text = tester.widget<Text>(find.text(name));
+        expect((text.maxLines, text.overflow), (1, TextOverflow.ellipsis));
+        expect(find.bySemanticsLabel(name), findsOneWidget);
+        expect(tester.getSize(find.byType(AppCard)).height, lessThan(100), reason: 'one line at ${scale}x');
+      }
+      handle.dispose();
     });
 
     testWidgets('shows the picture before the name, and drops it at the largest text size', (tester) async {
