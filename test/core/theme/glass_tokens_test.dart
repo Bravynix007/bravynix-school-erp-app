@@ -34,6 +34,32 @@ void main() {
     expect(a.lerp(null, 0.5), a);
   });
 
+  test('lerp at the middle moves every field halfway', () {
+    final a = GlassTokens.forAccent(AppAccent.teal);
+    final b = GlassTokens(
+      fillStart: Colors.black,
+      fillEnd: Colors.black,
+      rimBright: Colors.black,
+      rimClear: Colors.black,
+      rimMid: Colors.black,
+      rimEdge: Colors.black,
+      highlight: Colors.black,
+      shadow: [
+        BoxShadow(blurRadius: a.shadow.first.blurRadius + 10),
+        ...a.shadow.skip(1),
+      ],
+    );
+    final mid = a.lerp(b, 0.5);
+    expect(mid.fillStart, Color.lerp(a.fillStart, b.fillStart, 0.5));
+    expect(mid.fillEnd, Color.lerp(a.fillEnd, b.fillEnd, 0.5));
+    expect(mid.rimBright, Color.lerp(a.rimBright, b.rimBright, 0.5));
+    expect(mid.rimClear, Color.lerp(a.rimClear, b.rimClear, 0.5));
+    expect(mid.rimMid, Color.lerp(a.rimMid, b.rimMid, 0.5));
+    expect(mid.rimEdge, Color.lerp(a.rimEdge, b.rimEdge, 0.5));
+    expect(mid.highlight, Color.lerp(a.highlight, b.highlight, 0.5));
+    expect(mid.shadow.first.blurRadius, a.shadow.first.blurRadius + 5);
+  });
+
   testWidgets('GlassTokens.of falls back to the default accent without a theme extension', (tester) async {
     late GlassTokens found;
     await tester.pumpWidget(

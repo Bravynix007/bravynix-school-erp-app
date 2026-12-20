@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 
 /// The welcome at the top of a home screen: "Good afternoon" over the person's
 /// name, and a line about their day. An accent wash with accent text (4.5:1 or
-/// better), not the solid accent, so the module header stays the one loud
-/// thing on the screen. The words come from the caller.
+/// better), not the solid accent, so no block of the screen shouts in the
+/// accent colour. The words come from the caller.
 class GreetingCard extends StatelessWidget {
   const new({required this.greeting, required this.name, this.message, this.trailing, super.key});
 
