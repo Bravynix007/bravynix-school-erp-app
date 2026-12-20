@@ -30,7 +30,6 @@ abstract final class AppRadius {
 
   /// The top corners of a bottom sheet, as a card's.
   static const double sheet = card;
-  static const pillNav = 26.0;
   static const full = 999.0;
 }
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bravynix_school_erp/app/app.dart';
 import 'package:bravynix_school_erp/app/config/app_config.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/device/app_device.dart';
 import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
@@ -16,7 +17,9 @@ import 'package:bravynix_school_erp/features/notifications/presentation/view/not
 import 'package:bravynix_school_erp/features/push/domain/push_messaging.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -214,6 +217,37 @@ void main() {
       await tester.scrollUntilVisible(logOut, 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
       expect(tester.getRect(logOut).bottom, lessThanOrEqualTo(tester.getRect(find.byType(GlassPillNav)).top));
+    });
+
+    testWidgets('back on Profile goes to Home, and back on Home leaves the app', (tester) async {
+      var closed = 0;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'SystemNavigator.pop') closed += 1;
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await start(tester, tokens: tokens, reply: owner);
+      await openProfileTab(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home.greeting')), findsOneWidget);
+      expect(find.byKey(const Key('profile.logOut')), findsNothing);
+      expect(closed, 0);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(closed, 1);
+    });
+
+    testWidgets('a redirect to Profile for an Owner without a staff record shows the Profile tab', (tester) async {
+      await start(tester, tokens: tokens, reply: owner);
+      final context = tester.element(find.byType(GlassPillNav));
+      unawaited(GoRouter.of(context).push(AppRoutes.ownStaffRecord));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('profile.logOut')), findsOneWidget);
+      expect(find.byType(GlassPillNav), findsOneWidget);
     });
 
     testWidgets('a tab keeps what it showed while the other is open', (tester) async {

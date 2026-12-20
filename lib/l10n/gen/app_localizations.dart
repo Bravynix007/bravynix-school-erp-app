@@ -1579,12 +1579,6 @@ abstract class AppLocalizations {
   /// **'Use the app as another role'**
   String get switchRoleDetail;
 
-  /// No description provided for @openProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile'**
-  String get openProfile;
-
   /// No description provided for @platformDuesTitle.
   ///
   /// In en, this message translates to:

@@ -15,19 +15,27 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      // The tabs run under the navigation, so content scrolls past it and shows through the glass.
-      extendBody: true,
-      backgroundColor: Colors.transparent,
-      body: AuroraBackdrop(child: navigationShell),
-      bottomNavigationBar: GlassPillNav(
-        items: [
-          PillNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home, label: l10n.homeTitle),
-          PillNavItem(icon: Icons.person_outline, selectedIcon: Icons.person, label: l10n.profileTitle),
-        ],
-        currentIndex: navigationShell.currentIndex,
-        // Tapping the tab you are on goes back to the top of it.
-        onSelected: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
+    // Back on Profile goes to Home; only on Home does it leave the app.
+    return PopScope(
+      canPop: navigationShell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) navigationShell.goBranch(0);
+      },
+      child: Scaffold(
+        // The tabs run under the navigation, so content scrolls past it and shows through the glass.
+        extendBody: true,
+        backgroundColor: Colors.transparent,
+        body: AuroraBackdrop(child: navigationShell),
+        bottomNavigationBar: GlassPillNav(
+          items: [
+            PillNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home, label: l10n.homeTitle),
+            PillNavItem(icon: Icons.person_outline, selectedIcon: Icons.person, label: l10n.profileTitle),
+          ],
+          currentIndex: navigationShell.currentIndex,
+          // Tapping the tab you are on goes back to the top of it.
+          onSelected: (index) =>
+              navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
+        ),
       ),
     );
   }
