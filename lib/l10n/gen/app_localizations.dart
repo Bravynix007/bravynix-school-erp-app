@@ -895,6 +895,54 @@ abstract class AppLocalizations {
   /// **'Pending Admissions'**
   String get homeTilePending;
 
+  /// No description provided for @homeBadgeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'▲ {count}'**
+  String homeBadgeUp(String count);
+
+  /// No description provided for @homeBadgeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'▼ {count}'**
+  String homeBadgeDown(String count);
+
+  /// No description provided for @homeStudentsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more student than a week ago} other{{count} more students than a week ago}}'**
+  String homeStudentsMore(int count);
+
+  /// No description provided for @homeStudentsFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 fewer student than a week ago} other{{count} fewer students than a week ago}}'**
+  String homeStudentsFewer(int count);
+
+  /// No description provided for @homeStudentsTrendNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 8 weeks {from} → {to}'**
+  String homeStudentsTrendNote(String from, String to);
+
+  /// No description provided for @homeStudentsTrendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Students over the last 8 weeks, {from} to {to}'**
+  String homeStudentsTrendLabel(String from, String to);
+
+  /// No description provided for @homeAdmissionsSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'{newCount} new · {visited} visited · {due} due'**
+  String homeAdmissionsSplit(int newCount, int visited, int due);
+
+  /// No description provided for @homeAdmissionsSplitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{newCount} new enquiries, {visited} visited, {due} follow-ups due'**
+  String homeAdmissionsSplitLabel(int newCount, int visited, int due);
+
   /// No description provided for @homeActionRequired.
   ///
   /// In en, this message translates to:

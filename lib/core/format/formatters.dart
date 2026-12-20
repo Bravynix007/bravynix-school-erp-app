@@ -64,6 +64,9 @@ abstract final class Formatters {
     return '$sign₹${_groupIndian(integer)}.$fraction';
   }
 
+  /// A whole number the Indian way, 1,24,500: for a count of students on a tile.
+  static String count(int value) => '${value < 0 ? '-' : ''}${_groupIndian(value.abs().toString())}';
+
   /// 1,24,500: the last three digits, then pairs.
   static String _groupIndian(String digits) {
     if (digits.length <= 3) return digits;

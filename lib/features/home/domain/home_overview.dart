@@ -75,6 +75,38 @@ class HomeTiles extends Equatable {
   List<Object?> get props => [totalStudents, teachersAndStaff, pendingAdmissions];
 }
 
+/// The students an Institution had on each of the last eight weeks' days, the earliest first and today last (the
+/// last equals [HomeTiles.totalStudents]).
+class HomeStudentTrend extends Equatable {
+  const new(this.students);
+
+  /// At least two points; the data layer refuses fewer.
+  final List<int> students;
+
+  int get first => students.first;
+  int get last => students.last;
+
+  /// This week's change: today against the point a week before.
+  int get change => students.last - students[students.length - 2];
+
+  @override
+  List<Object?> get props => [students];
+}
+
+/// Where the open enquiries stand: new, visited, and the follow-ups that are due.
+class HomeAdmissionsSplit extends Equatable {
+  const new({required this.newEnquiries, required this.visited, required this.followUpsDue});
+
+  final int newEnquiries;
+  final int visited;
+  final int followUpsDue;
+
+  int get total => newEnquiries + visited + followUpsDue;
+
+  @override
+  List<Object?> get props => [newEnquiries, visited, followUpsDue];
+}
+
 /// An enquiry as a card of the home screen: who, for which class, where it stands and when to follow up.
 class HomeEnquiry extends Equatable {
   const new({
@@ -290,6 +322,8 @@ class HomeOverview extends Equatable {
     this.tiles,
     this.actionRequired,
     this.recentAdmissions,
+    this.studentTrend,
+    this.admissionsSplit,
     this.todayTimetable,
     this.classAttendance,
     this.childAttendance,
@@ -308,6 +342,8 @@ class HomeOverview extends Equatable {
   final HomeTiles? tiles;
   final List<HomeEnquiry>? actionRequired;
   final List<HomeEnquiry>? recentAdmissions;
+  final HomeStudentTrend? studentTrend;
+  final HomeAdmissionsSplit? admissionsSplit;
 
   /// Teacher and parent.
   final List<HomeLesson>? todayTimetable;
@@ -337,6 +373,8 @@ class HomeOverview extends Equatable {
     tiles,
     actionRequired,
     recentAdmissions,
+    studentTrend,
+    admissionsSplit,
     todayTimetable,
     classAttendance,
     childAttendance,

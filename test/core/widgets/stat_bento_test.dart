@@ -105,6 +105,85 @@ void main() {
     });
   });
 
+  group('StatTile badge, note and chart', () {
+    testWidgets('puts the badge beside the icon, the note under the label and the chart last', (tester) async {
+      await tester.pumpApp(
+        const Scaffold(
+          body: StatTile.hero(
+            key: Key('hero'),
+            label: 'Total students',
+            value: '1,240',
+            icon: Icons.school_outlined,
+            badge: '▲ 18',
+            badgeLabel: '18 more than a week ago',
+            note: 'Last 8 weeks 1,150 → 1,240',
+            chart: SizedBox(key: Key('chart'), width: double.infinity, height: 48),
+          ),
+        ),
+      );
+      final icon = tester.getRect(find.byIcon(Icons.school_outlined));
+      final badge = tester.getRect(find.text('▲ 18'));
+      expect(badge.left, greaterThan(icon.right));
+      expect(badge.center.dy, closeTo(icon.center.dy, 1));
+      expect(
+        tester.getTopLeft(find.text('Total students')).dy,
+        lessThan(tester.getTopLeft(find.text('Last 8 weeks 1,150 → 1,240')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Last 8 weeks 1,150 → 1,240')).dy,
+        lessThan(tester.getTopLeft(find.byKey(const Key('chart'))).dy),
+      );
+      expect(
+        tester.getSize(find.byKey(const Key('chart'))).width,
+        greaterThan(100),
+        reason: 'the chart takes the width',
+      );
+    });
+
+    testWidgets('says the badge in words, not the arrow', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(
+        const Scaffold(
+          body: StatTile(label: 'Students', value: '1', badge: '▲ 18', badgeLabel: '18 more than a week ago'),
+        ),
+      );
+      expect(find.bySemanticsLabel(RegExp('18 more than a week ago')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('▲')), findsNothing);
+      handle.dispose();
+    });
+
+    test('a badge needs its words', () {
+      expect(() => StatTile(label: 'a', value: '1', badge: '▲ 1'), throwsAssertionError);
+    });
+
+    testWidgets('a badge that has no room beside the icon makes the bento stack, so it is never cut', (tester) async {
+      Widget bentoWith(String badge) => Scaffold(
+        body: StatBento(
+          hero: StatTile.hero(
+            key: const Key('hero'),
+            label: 'Students',
+            value: '9',
+            icon: Icons.school_outlined,
+            badge: badge,
+            badgeLabel: 'change',
+          ),
+          top: const StatTile(key: Key('top'), label: 'Staff', value: '1'),
+          bottom: const StatTile(key: Key('bottom'), label: 'Pending', value: '2'),
+        ),
+      );
+      await tester.pumpAppScaled(bentoWith('▲ 1'), size: const Size(400, 640));
+      expect(
+        tester.getRect(find.byKey(const Key('hero'))).right,
+        lessThan(tester.getRect(find.byKey(const Key('top'))).left),
+      );
+      await tester.pumpAppScaled(bentoWith('▲ 1,23,45,678'), size: const Size(400, 640));
+      expect(
+        tester.getRect(find.byKey(const Key('hero'))).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byKey(const Key('top'))).top),
+      );
+    });
+  });
+
   group('StatBento', () {
     testWidgets('puts the hero beside the other two, as tall as both together', (tester) async {
       await tester.pumpApp(bento());
