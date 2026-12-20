@@ -37,7 +37,6 @@ class GlassPillNav extends StatelessWidget {
     assert(items.length >= 2 && items.length <= 5, 'A pill nav bar has two to five tabs');
     assert(currentIndex >= 0 && currentIndex < items.length, 'currentIndex is outside the tabs');
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final localizations = MaterialLocalizations.of(context);
     final duration = reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 200);
 
