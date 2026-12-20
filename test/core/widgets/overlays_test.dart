@@ -1,7 +1,9 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_bottom_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_dialog.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:flutter/material.dart';
@@ -106,6 +108,26 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Details'), findsOneWidget);
+    });
+
+    testWidgets('the sheet is frosted glass with rounded top corners, and its handle closes it for a screen reader', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await openSheet(tester);
+      final glass = tester.widget<GlassBlur>(find.byType(GlassBlur));
+      expect(glass.borderRadius, const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)));
+      expect(tester.widget<BottomSheet>(find.byType(BottomSheet)).backgroundColor, Colors.transparent);
+      expect(tester.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle, isNot(true));
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      tester.semantics.tap(
+        find.semantics.byLabel(
+          MaterialLocalizations.of(tester.element(find.byType(GlassBlur))).modalBarrierDismissLabel,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Details'), findsNothing);
+      handle.dispose();
     });
 
     testWidgets('a dismissible sheet has a drag handle and closes on back', (tester) async {

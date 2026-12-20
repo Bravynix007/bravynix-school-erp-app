@@ -9,8 +9,9 @@ import 'package:flutter/services.dart';
 enum AppSnackbarKind { info, success, error }
 
 /// A short message at the foot of the screen after an action: "Attendance
-/// saved", "Could not save. Try again". The icon and the words carry the kind,
-/// never the colour alone.
+/// saved", "Could not save. Try again". A white card with a coloured edge on
+/// its leading side (green, red, or the accent); the icon and the words carry
+/// the kind, never the colour alone.
 ///
 /// A message with an action (Undo, Retry) and every error stays until the
 /// person dismisses it or the next one replaces it, so a keyboard or switch
@@ -28,6 +29,9 @@ abstract final class AppSnackbar {
   /// It is null when nothing was focused (a touch user), so a tap never moves
   /// focus or opens the keyboard.
   static FocusNode? _returnTo;
+
+  /// The coloured edge on the leading side.
+  static const _edgeWidth = 4.0;
   static ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _current;
 
   /// Forgets the message and the focus to return to. For tests, which share these statics.
@@ -94,6 +98,11 @@ abstract final class AppSnackbar {
       AppSnackbarKind.success => Icons.check_circle_outline,
       AppSnackbarKind.error => Icons.error_outline,
     };
+    final edge = switch (kind) {
+      AppSnackbarKind.info => Theme.of(context).colorScheme.onPrimaryContainer,
+      AppSnackbarKind.success => AppColors.success,
+      AppSnackbarKind.error => AppColors.error,
+    };
     // A message that replaces another keeps the control the first one remembered.
     if (!_focusIsOnSnackbar()) {
       final focus = FocusManager.instance.primaryFocus;
@@ -102,51 +111,63 @@ abstract final class AppSnackbar {
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     final controller = messenger.showSnackBar(
       SnackBar(
-        content: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ExcludeSemantics(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                    child: Icon(icon, size: 20, color: AppColors.surface),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(child: Text(message)),
-              ],
+        padding: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        content: DecoratedBox(
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              start: BorderSide(color: edge, width: _edgeWidth),
             ),
-            if (actionLabel != null || dismissLabel != null)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Wrap(
-                  alignment: WrapAlignment.end,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (actionLabel != null)
-                      _SnackbarButton(
-                        label: actionLabel,
-                        onPressed: () {
-                          final fromSnackbar = _focusIsOnSnackbar();
-                          messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.action);
-                          onAction!();
-                          if (fromSnackbar) _restoreFocus();
-                        },
+                    ExcludeSemantics(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                        child: Icon(icon, size: 20, color: edge),
                       ),
-                    if (dismissLabel != null)
-                      _SnackbarButton(
-                        label: dismissLabel,
-                        onPressed: () {
-                          final fromSnackbar = _focusIsOnSnackbar();
-                          messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.dismiss);
-                          if (fromSnackbar) _restoreFocus();
-                        },
-                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(child: Text(message)),
                   ],
                 ),
-              ),
-          ],
+                if (actionLabel != null || dismissLabel != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      children: [
+                        if (actionLabel != null)
+                          _SnackbarButton(
+                            label: actionLabel,
+                            onPressed: () {
+                              final fromSnackbar = _focusIsOnSnackbar();
+                              messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.action);
+                              onAction!();
+                              if (fromSnackbar) _restoreFocus();
+                            },
+                          ),
+                        if (dismissLabel != null)
+                          _SnackbarButton(
+                            label: dismissLabel,
+                            onPressed: () {
+                              final fromSnackbar = _focusIsOnSnackbar();
+                              messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.dismiss);
+                              if (fromSnackbar) _restoreFocus();
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
         persist: persistent,
       ),
@@ -207,8 +228,7 @@ class _CloseSnackbarAction extends Action<_CloseSnackbarIntent> {
   }
 }
 
-/// A text button on the dark snackbar: white text, and a white 2 px ring for
-/// keyboard and switch focus (the ink ring would vanish on the ink background).
+/// A text button on the message. The theme draws it in the accent with the ink focus ring.
 class _SnackbarButton extends StatelessWidget {
   const new({required this.label, required this.onPressed});
 
@@ -216,20 +236,5 @@ class _SnackbarButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: onPressed,
-      style:
-          TextButton.styleFrom(
-            foregroundColor: AppColors.surface,
-            minimumSize: const Size.square(48),
-          ).copyWith(
-            side: WidgetStateProperty.resolveWith(
-              (states) =>
-                  states.contains(WidgetState.focused) ? const BorderSide(color: AppColors.surface, width: 2) : null,
-            ),
-          ),
-      child: Text(label),
-    );
-  }
+  Widget build(BuildContext context) => TextButton(onPressed: onPressed, child: Text(label));
 }

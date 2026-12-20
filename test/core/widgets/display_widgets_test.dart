@@ -746,18 +746,42 @@ void main() {
       await tester.tap(find.text('Try'));
     });
 
-    testWidgets('the text and the buttons are 4.5:1 on the ink background', (tester) async {
+    testWidgets('the message is a white card with the text and the buttons 4.5:1 on it', (tester) async {
       await open(tester, action: 'Undo', onAction: () {}, dismiss: 'Dismiss');
       final style = DefaultTextStyle.of(tester.element(find.text('Attendance saved'))).style;
-      expect(contrast(style.color!, AppColors.ink), greaterThanOrEqualTo(4.5));
+      expect(style.color, AppColors.ink);
+      expect(contrast(style.color!, AppColors.surface), greaterThanOrEqualTo(4.5));
       final material = tester.widget<Material>(
         find.descendant(of: find.byType(SnackBar), matching: find.byType(Material)).first,
       );
-      expect(material.color, AppColors.ink);
-      expect(contrast(AppColors.surface, AppColors.ink), greaterThanOrEqualTo(4.5));
+      expect(material.color, AppColors.surface);
+      final accent = AppTheme.light().textButtonTheme.style!.foregroundColor!.resolve({})!;
+      expect(contrast(accent, AppColors.surface), greaterThanOrEqualTo(4.5));
       for (final label in ['Undo', 'Dismiss']) {
         expect(tester.getSize(find.widgetWithText(TextButton, label)).height, greaterThanOrEqualTo(48));
       }
+    });
+
+    testWidgets('each kind has its own icon and a coloured edge on the leading side, 3:1 on the card', (tester) async {
+      final seen = <Color>{};
+      for (final (kind, icon, edge) in [
+        (AppSnackbarKind.success, Icons.check_circle_outline, AppColors.success),
+        (AppSnackbarKind.error, Icons.error_outline, AppColors.error),
+        (AppSnackbarKind.info, Icons.info_outline, null),
+      ]) {
+        await open(tester, kind: kind, dismiss: 'Dismiss');
+        final shown = tester.widget<Icon>(find.byIcon(icon));
+        final box = tester.widget<DecoratedBox>(
+          find.descendant(of: find.byType(SnackBar), matching: find.byType(DecoratedBox)).first,
+        );
+        final border = (box.decoration as BoxDecoration).border! as BorderDirectional;
+        expect(border.start.width, 4);
+        expect(border.start.color, shown.color, reason: 'the icon and the edge are one colour');
+        if (edge != null) expect(shown.color, edge);
+        expect(contrast(shown.color!, AppColors.surface), greaterThanOrEqualTo(3), reason: kind.name);
+        seen.add(shown.color!);
+      }
+      expect(seen, hasLength(3));
     });
 
     testWidgets('the buttons sit under the message, which keeps the full width', (tester) async {
@@ -769,18 +793,17 @@ void main() {
       expect(tester.getSize(find.text('Attendance saved')).width, greaterThan(200));
     });
 
-    testWidgets('a button shows a white ring for keyboard focus', (tester) async {
+    testWidgets('a button shows the ink ring for keyboard focus', (tester) async {
       await open(tester, action: 'Undo', onAction: () {}, dismiss: 'Dismiss');
       FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       final focused = FocusManager.instance.primaryFocus!;
       expect(focused.context, isNotNull);
-      final button = tester.widget<TextButton>(find.widgetWithText(TextButton, 'Undo'));
-      final side = button.style!.side!.resolve({WidgetState.focused});
+      final side = AppTheme.light().textButtonTheme.style!.side!.resolve({WidgetState.focused});
       expect(side?.width, 2);
-      expect(side?.color, AppColors.surface);
-      expect(button.style!.side!.resolve({}), isNull);
+      expect(side?.color, AppColors.focusRing);
+      expect(contrast(AppColors.focusRing, AppColors.surface), greaterThanOrEqualTo(3));
     });
 
     Future<void> pumpFocusPage(WidgetTester tester) async {
