@@ -188,6 +188,32 @@ void main() {
         lessThanOrEqualTo(tester.getRect(find.byKey(const Key('top'))).top),
       );
     });
+
+    testWidgets('counts the icon with the badge: a badge that fits alone but not beside the icon stacks', (
+      tester,
+    ) async {
+      await tester.pumpAppScaled(
+        const Scaffold(
+          body: StatBento(
+            hero: StatTile.hero(
+              key: Key('hero'),
+              label: 'Students',
+              value: '9',
+              icon: Icons.school_outlined,
+              badge: '▲ 1,23,456',
+              badgeLabel: 'change',
+            ),
+            top: StatTile(key: Key('top'), label: 'Staff', value: '1'),
+            bottom: StatTile(key: Key('bottom'), label: 'Pending', value: '2'),
+          ),
+        ),
+        size: const Size(400, 640),
+      );
+      expect(
+        tester.getRect(find.byKey(const Key('hero'))).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byKey(const Key('top'))).top),
+      );
+    });
   });
 
   group('StatBento', () {

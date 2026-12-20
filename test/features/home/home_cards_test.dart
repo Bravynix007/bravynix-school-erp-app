@@ -458,19 +458,19 @@ void main() {
       testWidgets('cut the open enquiries into new, visited and the rest, and say the follow-ups due in words only', (
         tester,
       ) async {
-        // 12 are open; 5 are new and 4 visited; 3 are due, and those three are among the new ones.
+        // 12 are open; 5 are new and 4 visited, so 3 are the rest; 2 are due, and those are among the new ones.
         homeAnswers(
           const HomeOverview(
             tiles: HomeTiles(totalStudents: 412, teachersAndStaff: 38, pendingAdmissions: 12),
             upcomingEvents: [],
-            admissionsSplit: HomeAdmissionsSplit(newEnquiries: 5, visited: 4, followUpsDue: 3),
+            admissionsSplit: HomeAdmissionsSplit(newEnquiries: 5, visited: 4, followUpsDue: 2),
           ),
         );
         await pumpHome(tester, _admin);
         final bar = tester.widget<SplitBar>(find.byType(SplitBar));
         expect([for (final segment in bar.segments) segment.value], [5, 4, 3]);
         expect(bar.segments.map((segment) => segment.color).toSet(), hasLength(3));
-        expect(find.text('5 new · 4 visited · 3 due'), findsOneWidget);
+        expect(find.text('5 new · 4 visited · 2 due'), findsOneWidget);
       });
 
       testWidgets('never draw a share below nothing when the counts were read a moment apart', (tester) async {
@@ -487,9 +487,11 @@ void main() {
       });
 
       testWidgets('say a fall with a down arrow, and nothing for a week that did not change', (tester) async {
+        final handle = tester.ensureSemantics();
         homeAnswers(withCharts(trend: const HomeStudentTrend([420, 415, 412])));
         await pumpHome(tester, _admin);
         expect(find.text('▼ 3'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('3 fewer students than a week ago')), findsOneWidget);
 
         await tester.pumpWidget(const SizedBox());
         homeAnswers(withCharts(trend: const HomeStudentTrend([412, 412])));
@@ -497,6 +499,7 @@ void main() {
         expect(find.textContaining('▲'), findsNothing);
         expect(find.textContaining('▼'), findsNothing);
         expect(find.byType(Sparkline), findsOneWidget);
+        handle.dispose();
       });
 
       testWidgets('are left out when they could not be read, and the tiles still show', (tester) async {
@@ -640,6 +643,11 @@ void main() {
         final chip = find.descendant(of: find.byType(GlassBar), matching: find.text('Sri Vidya High School'));
         expect(find.byIcon(Icons.expand_more), findsNothing, reason: 'one Institution: nothing to switch to');
         expect(chip, findsOneWidget);
+        expect(
+          find.descendant(of: find.byType(GlassBar), matching: find.byKey(const Key('institutionScope.switcher'))),
+          findsOneWidget,
+          reason: 'the pill, not the plain heading a one-Institution screen shows in its page',
+        );
         await tester.drag(find.byType(ListView).first, const Offset(0, -300));
         await tester.pumpAndSettle();
         expect(tester.widget<AnimatedOpacity>(frost()).opacity, 1);
