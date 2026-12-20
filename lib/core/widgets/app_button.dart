@@ -79,6 +79,8 @@ class AppButton extends StatelessWidget {
           padding: padding,
           backgroundColor: AppColors.error,
           foregroundColor: Colors.white,
+          // The lift is the theme's; its glow is red here, as the button is.
+          shadowColor: AppColors.error.withValues(alpha: 0.4),
           disabledBackgroundColor: AppColors.sunken,
           disabledForegroundColor: AppColors.disabled,
         ),
@@ -86,7 +88,15 @@ class AppButton extends StatelessWidget {
       ),
       AppButtonVariant.tonal => FilledButton.tonal(
         onPressed: callback,
-        style: FilledButton.styleFrom(minimumSize: minimumSize, textStyle: textStyle, padding: padding),
+        // Flat: only the primary button lifts, and the washed-accent disabled look is the primary's too.
+        style: FilledButton.styleFrom(
+          minimumSize: minimumSize,
+          textStyle: textStyle,
+          padding: padding,
+          elevation: 0,
+          disabledBackgroundColor: AppColors.sunken,
+          disabledForegroundColor: AppColors.disabled,
+        ),
         child: child,
       ),
       AppButtonVariant.secondary => OutlinedButton(

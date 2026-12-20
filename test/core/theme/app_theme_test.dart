@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/theme/halo_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -78,16 +79,83 @@ void main() {
     expect(theme.enabledBorder?.borderSide.color, AppColors.fieldBorder);
   });
 
-  test('controls follow the designs: 52 px buttons, 12/14 corners', () {
+  test('controls follow the designs: 52 px pill buttons and 18 px fields', () {
     final theme = AppTheme.light();
     expect(theme.filledButtonTheme.style?.minimumSize?.resolve({}), const Size.fromHeight(AppSizes.buttonLarge));
     expect(theme.outlinedButtonTheme.style?.minimumSize?.resolve({}), const Size.fromHeight(AppSizes.buttonLarge));
-    final shape = theme.filledButtonTheme.style?.shape?.resolve({}) as RoundedRectangleBorder?;
-    expect(shape?.borderRadius, BorderRadius.circular(AppRadius.button));
-    final outlined = theme.outlinedButtonTheme.style?.shape?.resolve({}) as RoundedRectangleBorder?;
-    expect(outlined?.borderRadius, BorderRadius.circular(AppRadius.button));
+    expect(theme.filledButtonTheme.style?.shape?.resolve({}), const StadiumBorder());
+    expect(theme.outlinedButtonTheme.style?.shape?.resolve({}), const StadiumBorder());
     final field = theme.inputDecorationTheme.enabledBorder! as OutlineInputBorder;
     expect(field.borderRadius, BorderRadius.circular(AppRadius.field));
+    expect(AppRadius.field, 18);
+  });
+
+  test('a filled button lifts on a soft shadow of the accent, and lies flat while it is disabled', () {
+    for (final accent in AppAccent.values) {
+      final style = AppTheme.light(accent: accent).filledButtonTheme.style!;
+      expect(style.elevation?.resolve({}), 4, reason: accent.label);
+      expect(style.elevation?.resolve({WidgetState.disabled}), 0, reason: accent.label);
+      expect(style.shadowColor?.resolve({}), accent.primary.withValues(alpha: 0.4), reason: accent.label);
+      expect(style.surfaceTintColor?.resolve({}), Colors.transparent, reason: accent.label);
+      // Disabled is the accent washed out, not grey: the same button, asleep.
+      final wash = style.backgroundColor?.resolve({WidgetState.disabled});
+      expect(wash, Color.lerp(accent.primary, AppColors.surface, 0.6), reason: accent.label);
+    }
+  });
+
+  test('a focused field has the accent outline and a ring of the accent around it', () {
+    for (final accent in AppAccent.values) {
+      final focused = AppTheme.light(accent: accent).inputDecorationTheme.focusedBorder! as HaloBorder;
+      expect(focused.borderSide, BorderSide(color: accent.primary, width: 2), reason: accent.label);
+      expect(focused.halo, accent.primary.withValues(alpha: 0.16), reason: accent.label);
+      expect(focused.borderRadius, BorderRadius.circular(AppRadius.field), reason: accent.label);
+    }
+  });
+
+  test('a HaloBorder keeps its gap padding through copyWith and scale', () {
+    const border = HaloBorder(halo: Color(0x29000000), gapPadding: 9);
+    expect(border.copyWith().gapPadding, 9);
+    expect(border.copyWith(gapPadding: 2).gapPadding, 2);
+    expect(border.scale(2).gapPadding, 18);
+    expect((border.copyWith() as HaloBorder).halo, border.halo);
+  });
+
+  testWidgets('a focused text field paints the ring outside its outline, an unfocused one does not', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(24),
+            child: TextField(focusNode: focus),
+          ),
+        ),
+      ),
+    );
+    // Whether any of the field's painters draws the ring: the border has one of its own.
+    bool ringDrawn() =>
+        find.descendant(of: find.byType(InputDecorator), matching: find.byType(CustomPaint)).evaluate().any((element) {
+          try {
+            expect(
+              element.renderObject,
+              paints
+                ..rrect()
+                ..rrect(
+                  strokeWidth: HaloBorder.ringWidth,
+                  color: AppAccent.defaultAccent.primary.withValues(alpha: 0.16),
+                ),
+            );
+            return true;
+          } on TestFailure {
+            return false;
+          }
+        });
+    expect(ringDrawn(), isFalse);
+    focus.requestFocus();
+    await tester.pumpAndSettle();
+    expect(ringDrawn(), isTrue);
   });
 
   testWidgets('text grows with the phone font setting', (tester) async {

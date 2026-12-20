@@ -19,7 +19,7 @@ abstract final class AppSpacing {
 abstract final class AppRadius {
   static const sm = 8.0;
   static const button = 12.0;
-  static const field = 14.0;
+  static const field = 18.0;
 
   /// Cards, tiles and list panels.
   static const card = 28.0;

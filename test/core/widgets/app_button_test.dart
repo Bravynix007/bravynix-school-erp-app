@@ -97,6 +97,40 @@ void main() {
       expect(tester.getSize(find.byType(FilledButton)).width, lessThan(200));
     });
 
+    testWidgets(
+      'only the primary button lifts on the accent: danger on red, tonal not at all, each with its own disabled look',
+      (
+        tester,
+      ) async {
+        Future<Material> pumpOne(AppButtonVariant variant, {required bool enabled}) async {
+          await tester.pumpApp(
+            Center(
+              child: AppButton(label: 'Go', variant: variant, onPressed: enabled ? () {} : null),
+            ),
+          );
+          return tester.widget<Material>(
+            find.descendant(of: find.widgetWithText(FilledButton, 'Go'), matching: find.byType(Material)).first,
+          );
+        }
+
+        const accent = AppAccent.teal;
+        final primary = await pumpOne(AppButtonVariant.primary, enabled: true);
+        expect((primary.elevation, primary.shadowColor), (4.0, accent.primary.withValues(alpha: 0.4)));
+        final primaryOff = await pumpOne(AppButtonVariant.primary, enabled: false);
+        expect((primaryOff.elevation, primaryOff.color), (0.0, Color.lerp(accent.primary, AppColors.surface, 0.6)));
+
+        final danger = await pumpOne(AppButtonVariant.danger, enabled: true);
+        expect((danger.elevation, danger.shadowColor), (4.0, AppColors.error.withValues(alpha: 0.4)));
+        final dangerOff = await pumpOne(AppButtonVariant.danger, enabled: false);
+        expect((dangerOff.elevation, dangerOff.color), (0.0, AppColors.sunken));
+
+        final tonal = await pumpOne(AppButtonVariant.tonal, enabled: true);
+        expect((tonal.elevation, tonal.color), (0.0, accent.tint));
+        final tonalOff = await pumpOne(AppButtonVariant.tonal, enabled: false);
+        expect((tonalOff.elevation, tonalOff.color), (0.0, AppColors.sunken));
+      },
+    );
+
     testWidgets('each variant draws the button the designs show', (tester) async {
       await tester.pumpApp(
         Column(

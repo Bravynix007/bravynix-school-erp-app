@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 /// How far along something is, as a bar: fee collected, syllabus covered. The
-/// fill is the accent on a sunken track. Screen readers say [semanticLabel]
+/// fill is the accent, with a slight gradient, on a sunken track. Screen readers say [semanticLabel]
 /// ("Fee collected") and then the percentage, so the figure is never carried by
 /// the fill alone; put the amounts in the label if they matter ("Fee collected,
 /// 50,000 of 80,000 rupees"). The fill moves to a new value over 200 ms unless
@@ -50,8 +50,11 @@ class AppProgressBar extends StatelessWidget {
                   FractionallySizedBox(
                     widthFactor: shown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: ColoredBox(
-                      color: fill,
+                    child: DecoratedBox(
+                      // Slightly deeper at the start, so the end is the plain accent and the whole fill keeps its contrast.
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: [Color.lerp(fill, AppColors.ink, 0.2)!, fill]),
+                      ),
                       child: SizedBox(height: height),
                     ),
                   ),
