@@ -43,7 +43,7 @@ import 'package:flutter/rendering.dart';
 /// Every shared widget on one page, with a switch for the seven accents. It is
 /// a developer and designer tool, reachable at `/gallery` in debug and profile
 /// builds only, so its sample text is plain English and not in the ARB files.
-/// The shell pieces (top bar, tab bar, FAB, sticky actions, module header) have
+/// The shell pieces (top bar, tab bar, FAB, sticky actions) have
 /// their own page, opened from the first button, to keep this one short.
 class ComponentGalleryPage extends StatefulWidget {
   const new({super.key});

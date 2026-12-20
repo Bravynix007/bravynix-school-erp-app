@@ -68,6 +68,30 @@ void main() {
       expect(darker, 0);
     });
 
+    testWidgets('paints both shadows under the card, cut out of its shape', (tester) async {
+      await tester.pumpApp(
+        const Scaffold(
+          body: Center(child: GlassSurface(child: SizedBox(width: 200, height: 120))),
+        ),
+      );
+      final tokens = GlassTokens.of(tester.element(find.byType(GlassSurface)));
+      final shadowLayer = find
+          .descendant(
+            of: find.byType(GlassSurface),
+            matching: find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter != null),
+          )
+          .first;
+      // The test renderer draws no blur (debugDisableShadows), so what is checked is what is asked of the canvas: a
+      // clip that leaves the card out, then one rounded rectangle per shadow, in the shadow's own colour.
+      expect(
+        tester.renderObject(shadowLayer),
+        paints
+          ..clipPath()
+          ..rrect(color: tokens.shadow.first.color)
+          ..rrect(color: tokens.shadow.last.color),
+      );
+    });
+
     testWidgets('paints the rim in front of the child and keeps the child inside the corners', (tester) async {
       await tester.pumpApp(const Scaffold(body: GlassSurface(child: Text('Hello'))));
       final paint = tester
@@ -260,6 +284,12 @@ void main() {
       expect(tester.widget<Icon>(find.byIcon(Icons.error_outline)).size, closeTo(72 * 0.55, 0.01));
       final shape = tester.widget<DecoratedBox>(find.byType(DecoratedBox)).decoration as ShapeDecoration;
       expect(shape.color, AppColors.error.withValues(alpha: 0.12));
+    });
+
+    testWidgets('an error panel tints its icon with the error colour', (tester) async {
+      await tester.pumpApp(const Scaffold(body: StatePanel.error(title: 'Could not load')));
+      expect(tester.widget<IconBlob>(find.byType(IconBlob)).foreground, AppColors.error);
+      expect(tester.widget<Icon>(find.byIcon(Icons.error_outline)).color, AppColors.error);
     });
 
     testWidgets('state panels and menu rows use it', (tester) async {

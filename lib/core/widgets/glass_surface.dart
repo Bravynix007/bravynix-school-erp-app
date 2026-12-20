@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/glass_tokens.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// The one glass surface: a soft white diagonal fill, a rim of light on the
@@ -76,7 +77,7 @@ class _ShadowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ShadowPainter old) => old.radius != radius || old.shadows != shadows;
+  bool shouldRepaint(_ShadowPainter old) => old.radius != radius || !listEquals(old.shadows, shadows);
 }
 
 /// The 1.2 px rim (bright top-left, clear in the middle, soft bottom-right)
