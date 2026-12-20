@@ -52,7 +52,18 @@ Map<String, Object?> adminHomeJson() => {
       {'date': '2026-11-${(i * 7 + 1).toString().padLeft(2, '0')}', 'students': students},
   ],
   'admissionsSplit': {'newEnquiries': 5, 'visited': 4, 'followUpsDue': 3},
+  'weekAttendance': {
+    'days': [
+      for (final (i, percentage) in homeWeekPercentages.indexed)
+        {'date': '2026-12-${(7 + i).toString().padLeft(2, '0')}', 'percentage': percentage},
+    ],
+    'weekPercentage': 93.17,
+    'previousWeekPercentage': 91,
+  },
 };
+
+/// The seven days ending Sunday 13 Dec 2026, which had no register.
+const List<num?> homeWeekPercentages = [93, 95.5, 96, 91, 94, 90, null];
 
 /// Eight weeks of students, the earliest first; the last is the tile's count.
 const homeTrend = [380, 384, 390, 395, 398, 401, 404, 412];
@@ -170,6 +181,14 @@ final adminHome = HomeOverview(
   tiles: const HomeTiles(totalStudents: 412, teachersAndStaff: 38, pendingAdmissions: 9),
   studentTrend: const HomeStudentTrend(homeTrend),
   admissionsSplit: const HomeAdmissionsSplit(newEnquiries: 5, visited: 4, followUpsDue: 3),
+  weekAttendance: HomeWeekAttendance(
+    days: [
+      for (final (i, percentage) in homeWeekPercentages.indexed)
+        HomeAttendanceDay(date: DateTime(2026, 12, 7 + i), percentage: percentage?.toDouble()),
+    ],
+    weekPercentage: 93.17,
+    previousWeekPercentage: 91,
+  ),
   actionRequired: const [
     HomeEnquiry(
       id: 'q1',

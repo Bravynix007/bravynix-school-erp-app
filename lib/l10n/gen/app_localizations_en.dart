@@ -516,6 +516,50 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeWeekAttendanceTitle => 'Attendance this week';
+
+  @override
+  String homeAttendancePercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get homeAttendanceNone => 'No register was taken this week.';
+
+  @override
+  String homeAttendanceUp(String points) {
+    return '▲ $points% vs last week';
+  }
+
+  @override
+  String homeAttendanceDown(String points) {
+    return '▼ $points% vs last week';
+  }
+
+  @override
+  String get homeAttendanceSame => 'Same as last week';
+
+  @override
+  String homeAttendanceDayReading(String day, String percent) {
+    return '$day · $percent%';
+  }
+
+  @override
+  String homeAttendanceDayNone(String day) {
+    return '$day · no register';
+  }
+
+  @override
+  String homeAttendanceDaySpoken(String day, String percent) {
+    return '$day, $percent% present';
+  }
+
+  @override
+  String homeAttendanceDayNoneSpoken(String day) {
+    return '$day, no register';
+  }
+
+  @override
   String get homeActionRequired => 'Action Required';
 
   @override
