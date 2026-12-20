@@ -18,12 +18,12 @@ String _classSection(String? className, String? sectionName) => [?className, ?se
 
 /// Today's periods, for a teacher and a parent (PRD 6.1), as cards that scroll sideways, with a link to the full week.
 class HomeTimetableCard extends StatelessWidget {
-  const new({required this.lessons, required this.now, required this.open, super.key});
+  const new({required this.lessons, required this.clock, required this.open, super.key});
 
   final List<HomeLesson> lessons;
 
-  /// The instant the home is drawn at, which tells the period that is on now.
-  final DateTime now;
+  /// The instant now, which tells the period that is on now.
+  final DateTime Function() clock;
   final HomeOpen open;
 
   @override
@@ -35,7 +35,7 @@ class HomeTimetableCard extends StatelessWidget {
       empty: l10n.homeTimetableNone,
       actionLabel: l10n.homeFullWeek,
       onAction: () => open(AppRoutes.timetable),
-      children: [if (lessons.isNotEmpty) HomePeriodStrip(lessons: lessons, now: now)],
+      children: [if (lessons.isNotEmpty) HomePeriodStrip(lessons: lessons, clock: clock)],
     );
   }
 }

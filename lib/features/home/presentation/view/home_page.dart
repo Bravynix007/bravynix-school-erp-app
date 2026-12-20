@@ -451,7 +451,7 @@ class HomeLayout extends StatelessWidget {
         },
         if (banners != null && banners.isNotEmpty) ...[HomeBanners(banners: banners), gap],
         if (overview != null && active != null)
-          HomeRoleCards(role: active.role, overview: overview, now: clock(), open: open),
+          HomeRoleCards(role: active.role, overview: overview, clock: clock, open: open),
         if (events != null) ...[HomeEventsCard(events: events, open: open), gap],
         HomeQuickAccess(active: active, feesOnly: feesOnly, open: open),
       ],

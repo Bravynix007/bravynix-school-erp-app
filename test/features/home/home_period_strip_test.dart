@@ -80,7 +80,7 @@ void main() {
       Scaffold(
         body: Padding(
           padding: const EdgeInsets.all(16),
-          child: HomePeriodStrip(lessons: lessons ?? day, now: now),
+          child: HomePeriodStrip(lessons: lessons ?? day, clock: () => now),
         ),
       ),
       textScale: textScale,
@@ -138,6 +138,67 @@ void main() {
       expect(find.bySemanticsLabel('Next, Break, 08:45 to 09:00'), findsOneWidget);
       expect(find.bySemanticsLabel('English, Ramesh Kulkarni, 7th A, 10:00 to 10:45'), findsOneWidget);
       handle.dispose();
+    });
+
+    group('as time passes', () {
+      late DateTime current;
+
+      Future<void> pumpTicking(WidgetTester tester) => tester.pumpAppScaled(
+        Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: HomePeriodStrip(lessons: day, clock: () => current),
+          ),
+        ),
+        size: const Size(400, 640),
+      );
+
+      Finder card(int periodNo) => find.byKey(ValueKey('home.lesson.$periodNo'));
+
+      testWidgets('moves Now on to the next period, and the bar on, when the minute turns', (tester) async {
+        current = ist(8, 30);
+        await pumpTicking(tester);
+        expect(tester.widget<AppProgressBar>(find.byType(AppProgressBar)).value, closeTo(30 / 45, 0.0001));
+        current = ist(8, 31);
+        await tester.pump(const Duration(seconds: 60));
+        expect(tester.widget<AppProgressBar>(find.byType(AppProgressBar)).value, closeTo(31 / 45, 0.0001));
+
+        current = ist(8, 45);
+        await tester.pump(const Duration(seconds: 60));
+        expect(find.descendant(of: card(2), matching: find.byType(AccentSurface)), findsOneWidget);
+        expect(find.descendant(of: card(1), matching: find.byType(AccentSurface)), findsNothing);
+        expect(find.descendant(of: card(3), matching: find.text('Next')), findsOneWidget);
+      });
+
+      testWidgets('reads the clock at the next minute boundary, not a minute after it is drawn', (tester) async {
+        current = DateTime.utc(2026, 12, 14, 2, 40, 40); // 08:10:40 IST
+        await pumpTicking(tester);
+        current = DateTime.utc(2026, 12, 14, 3, 30, 5); // 09:00:05 IST: the third period begins
+        await tester.pump(const Duration(seconds: 19));
+        expect(find.descendant(of: card(1), matching: find.byType(AccentSurface)), findsOneWidget);
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.descendant(of: card(3), matching: find.byType(AccentSurface)), findsOneWidget);
+      });
+
+      testWidgets('reads the clock again when the app comes back, whatever the timer missed', (tester) async {
+        current = ist(8, 30);
+        await pumpTicking(tester);
+        current = ist(11, 0);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pump();
+        expect(find.byType(AccentSurface), findsNothing);
+        expect(find.text('Next'), findsNothing);
+        expect(find.text('Now'), findsNothing);
+      });
+
+      testWidgets('stops reading the clock when the strip is gone', (tester) async {
+        current = ist(8, 30);
+        await pumpTicking(tester);
+        await tester.pumpWidget(const SizedBox());
+        // A timer left running would fail the test as pending, and a late tick would touch a dead widget.
+        await tester.pump(const Duration(minutes: 5));
+        expect(tester.takeException(), isNull);
+      });
     });
 
     testWidgets('opens scrolled to the period on now, so it is on the screen late in the day', (tester) async {

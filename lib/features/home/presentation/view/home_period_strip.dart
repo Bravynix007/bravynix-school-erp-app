@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
@@ -39,31 +41,61 @@ List<PeriodStanding> standingsAt(List<HomeLesson> lessons, int minute) {
 }
 
 /// Today's periods as cards that scroll sideways, in order. The period that is on now is filled with the accent and
-/// shows how far it has gone, the one after it says "Next", and the strip opens at whichever of the two there is.
+/// shows how far it has gone, the one after it says "Next", and the strip opens at whichever of the two there is. It
+/// reads the clock again at every minute and when the app comes back to the screen, so what it says is on now stays so.
 class HomePeriodStrip extends StatefulWidget {
-  const new({required this.lessons, required this.now, super.key});
+  const new({required this.lessons, required this.clock, super.key});
 
   final List<HomeLesson> lessons;
 
-  /// The instant the home was drawn at; the minute of the school's day (IST) tells where each period stands.
-  final DateTime now;
+  /// The instant now; the minute of the school's day (IST) tells where each period stands.
+  final DateTime Function() clock;
 
   @override
   State<HomePeriodStrip> createState() => _HomePeriodStripState();
 }
 
-class _HomePeriodStripState extends State<HomePeriodStrip> {
+class _HomePeriodStripState extends State<HomePeriodStrip> with WidgetsBindingObserver {
   ScrollController? _controller;
+  late DateTime _now = widget.clock();
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleTick();
+  }
+
+  /// Reads the clock again at the next minute boundary.
+  void _scheduleTick() {
+    _tick?.cancel();
+    _tick = Timer(Duration(seconds: 60 - widget.clock().toUtc().second), _readClock);
+  }
+
+  void _readClock() {
+    if (!mounted) return;
+    setState(() => _now = widget.clock());
+    _scheduleTick();
+  }
+
+  // A timer can miss the minutes the app slept through.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _readClock();
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _tick?.cancel();
     _controller?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final minute = Formatters.schoolMinuteOfDay(widget.now);
+    final minute = Formatters.schoolMinuteOfDay(_now);
     final standings = standingsAt(widget.lessons, minute);
     final cards = [
       for (final (i, lesson) in widget.lessons.indexed)
