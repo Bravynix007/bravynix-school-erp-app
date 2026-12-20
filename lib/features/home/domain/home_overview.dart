@@ -420,9 +420,10 @@ class HomeOverview extends Equatable {
   /// Parent: the child.
   final HomeChildAttendance? childAttendance;
 
-  /// Teacher.
   /// A teacher: how many of today's lessons have no diary entry yet.
   final int? diaryDue;
+
+  /// Teacher.
   final List<HomeDiaryEntry>? recentDiaryEntries;
   final List<HomeResult>? recentResults;
 
