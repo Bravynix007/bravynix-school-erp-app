@@ -771,12 +771,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAttendanceThisMonth => 'This month';
 
   @override
-  String homeLastSchoolDays(int count) {
+  String homeLastDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Last $count school days',
-      one: 'Last school day',
+      other: 'Last $count days marked',
+      one: 'Last day marked',
     );
     return '$_temp0';
   }
@@ -786,8 +786,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Last $count school days: $parts',
-      one: 'Last school day: $parts',
+      other: 'Last $count days marked: $parts',
+      one: 'Last day marked: $parts',
     );
     return '$_temp0';
   }

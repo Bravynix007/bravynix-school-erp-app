@@ -1309,16 +1309,16 @@ abstract class AppLocalizations {
   /// **'This month'**
   String get homeAttendanceThisMonth;
 
-  /// No description provided for @homeLastSchoolDays.
+  /// No description provided for @homeLastDays.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Last school day} other{Last {count} school days}}'**
-  String homeLastSchoolDays(int count);
+  /// **'{count, plural, =1{Last day marked} other{Last {count} days marked}}'**
+  String homeLastDays(int count);
 
   /// No description provided for @homeStripSpoken.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Last school day: {parts}} other{Last {count} school days: {parts}}}'**
+  /// **'{count, plural, =1{Last day marked: {parts}} other{Last {count} days marked: {parts}}}'**
   String homeStripSpoken(int count, String parts);
 
   /// No description provided for @homeStripPart.

@@ -1321,30 +1321,54 @@ void main() {
       expect(tester.widget<Text>(find.byKey(const Key('home.child.percent'))).textSpan?.toPlainText(), '92.5%');
       expect(find.bySemanticsLabel('92.5% attended this month'), findsOneWidget);
       expect(find.text('This month'), findsOneWidget);
-      expect(find.text('Last 3 school days'), findsOneWidget);
-      Color? dot(String day) =>
-          (tester.widget<DecoratedBox>(find.byKey(ValueKey('home.child.day.$day'))).decoration as BoxDecoration).color;
-      expect(dot('2026-12-11'), AppColors.present);
-      expect(dot('2026-12-12'), AppColors.absent);
-      expect(dot('2026-12-13'), AppColors.holiday);
+      expect(find.text('Last 3 days marked'), findsOneWidget);
+      BoxDecoration dot(String day) =>
+          tester
+                  .widget<DecoratedBox>(
+                    find.descendant(
+                      of: find.byKey(ValueKey('home.child.day.$day')),
+                      matching: find.byType(DecoratedBox),
+                    ),
+                  )
+                  .decoration
+              as BoxDecoration;
+      expect(dot('2026-12-11').color, AppColors.present);
+      expect(dot('2026-12-13').color, AppColors.holiday);
+      // An absence is a ring, not a filled dot, so red and green differ by more than colour.
+      expect(dot('2026-12-12').color, isNull);
+      expect(dot('2026-12-12').border?.top.color, AppColors.absent);
       final first = tester.getRect(find.byKey(const Key('home.child.day.2026-12-11')));
       expect(first.left, lessThan(tester.getRect(find.byKey(const Key('home.child.day.2026-12-12'))).left));
       expect(first.width, 14, reason: 'a few days are not drawn larger to fill the row');
-      expect(find.bySemanticsLabel('Last 3 school days: 1 Present, 1 Absent, 1 Holiday'), findsOneWidget);
+      expect(find.bySemanticsLabel('Last 3 days marked: 1 Present, 1 Absent, 1 Holiday'), findsOneWidget);
       handle.dispose();
     });
 
-    testWidgets('names in the legend the statuses the strip has, and no others', (tester) async {
+    testWidgets('names in the legend, with how many days, the statuses the strip has and no others', (tester) async {
+      homeAnswers(
+        const HomeOverview(
+          childAttendance: HomeChildAttendance(
+            todayStatus: DayStatus.present,
+            recentDays: [
+              HomeChildDay(day: '2026-12-08', status: DayStatus.present),
+              HomeChildDay(day: '2026-12-09', status: DayStatus.present),
+              HomeChildDay(day: '2026-12-10', status: DayStatus.absent),
+              HomeChildDay(day: '2026-12-11', status: DayStatus.holiday),
+              HomeChildDay(day: '2026-12-12', status: DayStatus.holiday),
+            ],
+          ),
+        ),
+      );
       await pumpParent(tester);
       final card = find.byKey(const Key('home.attendance'));
-      for (final word in ['Present', 'Absent', 'Holiday']) {
+      for (final words in ['2 Present', '1 Absent', '2 Holiday']) {
         expect(
-          find.descendant(of: card, matching: find.text(word)),
+          find.descendant(of: card, matching: find.text(words)),
           findsOneWidget,
-          reason: word,
+          reason: words,
         );
       }
-      expect(find.descendant(of: card, matching: find.text('Late')), findsNothing);
+      expect(find.descendant(of: card, matching: find.textContaining('Late')), findsNothing);
     });
 
     testWidgets('keeps all fourteen dots on one row on the smallest phone', (tester) async {
@@ -1369,7 +1393,7 @@ void main() {
       expect({for (final dot in dots) dot.top}.length, 1, reason: 'one row');
       expect(dots.every((dot) => dot.width >= 8), isTrue);
       expect(find.text('Late today'), findsOneWidget);
-      expect(find.text('Last 14 school days'), findsOneWidget);
+      expect(find.text('Last 14 days marked'), findsOneWidget);
     });
 
     testWidgets("the attendance card opens the child's calendar", (tester) async {
@@ -1390,7 +1414,7 @@ void main() {
       expect(find.text('Christmas'), findsOneWidget);
       expect(find.text('No day is marked this month yet.'), findsOneWidget);
       expect(find.byKey(const Key('home.child.dots')), findsNothing);
-      expect(find.textContaining('school days'), findsNothing);
+      expect(find.textContaining('days marked'), findsNothing);
       await tester.pumpWidget(const SizedBox());
       homeAnswers(const HomeOverview(childAttendance: HomeChildAttendance(todayStatus: DayStatus.notMarked)));
       await pumpParent(tester);
@@ -1398,11 +1422,13 @@ void main() {
     });
 
     testWidgets("shows the child's timetable, marks and diary notes", (tester) async {
+      final handle = tester.ensureSemantics();
       await pumpParent(tester);
       expect(find.text('Mathematics'), findsWidgets);
       expect(find.text('Recent marks'), findsOneWidget);
       expect(find.text('412/500'), findsOneWidget);
       expect(find.text('82.4% · Grade A'), findsOneWidget);
+      expect(find.bySemanticsLabel('412 / 500 · 82.4%, Grade A'), findsOneWidget, reason: 'the grade is spoken too');
       expect(find.text('Failed'), findsNothing, reason: 'a pass is the usual, and says nothing');
       final bar = tester.widget<AppProgressBar>(
         find.descendant(of: find.byKey(const Key('home.marks')), matching: find.byType(AppProgressBar)),
@@ -1411,6 +1437,7 @@ void main() {
       expect(find.text('Diary & homework'), findsOneWidget);
       expect(find.text('By Meera Iyer'), findsOneWidget);
       expect(find.textContaining('12-12-2026'), findsNothing, reason: 'the day is today, and known');
+      handle.dispose();
     });
 
     testWidgets("See all on the marks opens the child's results", (tester) async {

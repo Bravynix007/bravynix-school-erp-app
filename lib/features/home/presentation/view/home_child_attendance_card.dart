@@ -101,7 +101,7 @@ class HomeChildAttendanceCard extends StatelessWidget {
                   Text(l10n.homeAttendanceThisMonth, style: text.bodyMedium?.copyWith(color: AppColors.inkSecondary)),
                   if (days.isNotEmpty)
                     Text(
-                      l10n.homeLastSchoolDays(days.length),
+                      l10n.homeLastDays(days.length),
                       style: text.bodyMedium?.copyWith(color: AppColors.inkSecondary),
                     ),
                 ],
@@ -113,7 +113,10 @@ class HomeChildAttendanceCard extends StatelessWidget {
                 Wrap(
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.xxs,
-                  children: [for (final status in shown) _LegendItem(status: status)],
+                  children: [
+                    for (final status in shown)
+                      _LegendItem(status: status, count: days.where((day) => day.status == status).length),
+                  ],
                 ),
               ],
             ],
@@ -162,13 +165,7 @@ class _Dots extends StatelessWidget {
               runSpacing: gap,
               children: [
                 for (final day in days)
-                  SizedBox.square(
-                    dimension: size,
-                    child: DecoratedBox(
-                      key: ValueKey('home.child.day.${day.day}'),
-                      decoration: BoxDecoration(color: day.status.fill, shape: BoxShape.circle),
-                    ),
-                  ),
+                  _StatusDot(key: ValueKey('home.child.day.${day.day}'), status: day.status, size: size),
               ],
             );
           },
@@ -178,10 +175,13 @@ class _Dots extends StatelessWidget {
   }
 }
 
+/// The legend of one status: its dot, its name and how many days of the strip it was. The count is on the screen, so
+/// the strip is not told by colour alone.
 class _LegendItem extends StatelessWidget {
-  const new({required this.status});
+  const new({required this.status, required this.count});
 
   final DayStatus status;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -190,13 +190,36 @@ class _LegendItem extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(color: status.fill, shape: BoxShape.circle),
-            child: const SizedBox.square(dimension: 8),
-          ),
+          _StatusDot(status: status, size: 8),
           const SizedBox(width: AppSpacing.xs),
-          Text(status.label(l10n), style: Theme.of(context).textTheme.bodySmall),
+          Flexible(
+            child: Text(l10n.homeStripPart(count, status.label(l10n)), style: Theme.of(context).textTheme.bodySmall),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// A day's dot: filled in the status colour, and a ring for an absence, so that red and green are told apart by more
+/// than their colour.
+class _StatusDot extends StatelessWidget {
+  const new({required this.status, required this.size, super.key});
+
+  final DayStatus status;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final ring = status == DayStatus.absent;
+    return SizedBox.square(
+      dimension: size,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: ring ? null : status.fill,
+          border: ring ? Border.all(color: status.fill!, width: size / 4) : null,
+          shape: BoxShape.circle,
+        ),
       ),
     );
   }

@@ -344,7 +344,10 @@ class _Score extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: l10n.homeMarksLine(_figure(result.totalObtained), _figure(result.totalMax), _figure(result.percentage)),
+      label: [
+        l10n.homeMarksLine(_figure(result.totalObtained), _figure(result.totalMax), _figure(result.percentage)),
+        if (result.gradeName != null) l10n.resultsGrade(result.gradeName!),
+      ].join(', '),
       child: ExcludeSemantics(
         child: inline
             ? Wrap(spacing: AppSpacing.xs, crossAxisAlignment: WrapCrossAlignment.center, children: [marks, detail])
