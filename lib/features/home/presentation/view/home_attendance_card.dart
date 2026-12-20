@@ -14,8 +14,17 @@ class HomeAttendanceCard extends StatelessWidget {
 
   final HomeWeekAttendance attendance;
 
-  /// Whether the words need the full width, as they do at the largest text sizes.
-  static bool _stacks(BuildContext context) => MediaQuery.textScalerOf(context).scale(14) / 14 > 1.3;
+  static const double _gap = AppSpacing.sm;
+  static const int _summaryFlex = 5;
+  static const int _barsFlex = 6;
+
+  /// Whether the words need the full width: at the largest text sizes, or when beside them each of the seven bars
+  /// would be narrower than a touch target ([DayBars.minBarWidth]).
+  static bool _stacks(BuildContext context, double width, int bars) {
+    if (MediaQuery.textScalerOf(context).scale(14) / 14 > 1.3) return true;
+    final barsWidth = (width - _gap) * _barsFlex / (_summaryFlex + _barsFlex);
+    return barsWidth < bars * DayBars.minBarWidth;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,32 +64,39 @@ class HomeAttendanceCard extends StatelessWidget {
     );
     return AppCard(
       key: const Key('home.attendance'),
-      child: _stacks(context)
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                summary,
-                const SizedBox(height: AppSpacing.md),
-                bars,
-              ],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(flex: 5, child: summary),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(flex: 6, child: bars),
-              ],
-            ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => _stacks(context, constraints.maxWidth, attendance.days.length)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  summary,
+                  const SizedBox(height: AppSpacing.md),
+                  bars,
+                ],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(flex: _summaryFlex, child: summary),
+                  const SizedBox(width: _gap),
+                  Expanded(flex: _barsFlex, child: bars),
+                ],
+              ),
+      ),
     );
   }
 
   Widget _change(AppLocalizations l10n, double points) {
     final rounded = points.abs().round();
     if (rounded == 0) return StatusChip(label: l10n.homeAttendanceSame);
-    return points > 0
-        ? StatusChip(label: l10n.homeAttendanceUp(rounded.toString()), tone: StatusTone.success)
-        : StatusChip(label: l10n.homeAttendanceDown(rounded.toString()), tone: StatusTone.error);
+    // The triangle reads badly aloud, and the figure is points of the share, not a share of it.
+    return Semantics(
+      label: points > 0 ? l10n.homeAttendanceUpSpoken(rounded) : l10n.homeAttendanceDownSpoken(rounded),
+      excludeSemantics: true,
+      child: points > 0
+          ? StatusChip(label: l10n.homeAttendanceUp(rounded.toString()), tone: StatusTone.success)
+          : StatusChip(label: l10n.homeAttendanceDown(rounded.toString()), tone: StatusTone.error),
+    );
   }
 
   DayBar _bar(AppLocalizations l10n, String shortName, String fullName, HomeAttendanceDay day) {

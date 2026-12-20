@@ -295,6 +295,42 @@ void main() {
         );
       });
 
+      for (final width in [320.0, 360.0, 412.0]) {
+        testWidgets('gives every bar a touch target of at least 24 px at $width px wide', (tester) async {
+          await pumpHome(tester, _admin, size: Size(width, 4000));
+          final targets = find.descendant(of: find.byType(DayBars), matching: find.byType(GestureDetector));
+          expect(targets, findsNWidgets(7));
+          for (final target in targets.evaluate()) {
+            final rect = tester.getRect(find.byWidget(target.widget));
+            expect(rect.width, greaterThanOrEqualTo(DayBars.minBarWidth));
+            expect(rect.height, greaterThanOrEqualTo(DayBars.minBarWidth));
+          }
+        });
+      }
+
+      testWidgets('stacks the bars under the words where side by side each bar would be under 24 px', (tester) async {
+        await pumpHome(tester, _admin, size: const Size(360, 4000));
+        expect(
+          tester.getRect(find.byType(DayBars)).top,
+          greaterThan(tester.getRect(find.byKey(const Key('home.attendance.week'))).bottom),
+        );
+      });
+
+      testWidgets('speaks the change in points, not the arrow and a percent', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpHome(tester, _admin);
+        expect(find.bySemanticsLabel(RegExp('Up 2 points from last week')), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('▲')), findsNothing);
+
+        await tester.pumpWidget(const SizedBox());
+        homeAnswers(
+          withWeek(HomeWeekAttendance(days: days(const [90, 90]), weekPercentage: 91.4, previousWeekPercentage: 92)),
+        );
+        await pumpHome(tester, _admin);
+        expect(find.bySemanticsLabel(RegExp('Down 1 point from last week')), findsOneWidget);
+        handle.dispose();
+      });
+
       testWidgets('puts them side by side at the usual size', (tester) async {
         await pumpHome(tester, _admin);
         expect(

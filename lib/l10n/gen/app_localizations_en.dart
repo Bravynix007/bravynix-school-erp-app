@@ -537,6 +537,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String homeAttendanceUpSpoken(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'Up $points points from last week',
+      one: 'Up 1 point from last week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeAttendanceDownSpoken(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'Down $points points from last week',
+      one: 'Down 1 point from last week',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get homeAttendanceSame => 'Same as last week';
 
   @override

@@ -31,6 +31,10 @@ class DayBars extends StatefulWidget {
   /// The height of the tallest bar.
   final double height;
 
+  /// The least width a bar's column may have: the smallest touch target the guidelines allow (WCAG 2.5.8), as the
+  /// columns touch each other and so leave no spacing to make up for less.
+  static const double minBarWidth = 24;
+
   /// The bars not chosen: the accent over the card, far enough from it to be seen (3:1) on every accent.
   static Color restColor(ColorScheme scheme) => Color.lerp(AppColors.surface, scheme.primary, 0.8)!;
 
