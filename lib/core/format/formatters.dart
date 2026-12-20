@@ -64,6 +64,15 @@ abstract final class Formatters {
     return '$sign₹${_groupIndian(integer)}.$fraction';
   }
 
+  /// [money] in whole rupees, with the paise left out (not rounded): for a headline figure on a tile, where the Fees
+  /// screens show the exact amount.
+  static String rupees(String amount) {
+    final match = RegExp(r'^(-?)(\d+)(?:\.\d{1,2})?$').firstMatch(amount.trim());
+    if (match == null) return amount;
+    final integer = match[2]!.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    return '${match[1]}₹${_groupIndian(integer)}';
+  }
+
   /// A whole number the Indian way, 1,24,500: for a count of students on a tile.
   static String count(int value) => '${value < 0 ? '-' : ''}${_groupIndian(value.abs().toString())}';
 

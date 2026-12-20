@@ -20,6 +20,7 @@ abstract final class HomeModels {
       studentTrend: json['studentTrend'] == null ? null : _trend(json['studentTrend']),
       admissionsSplit: _card(json['admissionsSplit'], _split),
       weekAttendance: _card(json['weekAttendance'], _weekAttendance),
+      feesSnapshot: _card(json['feesSnapshot'], _fees),
       todayTimetable: _cards(json['todayTimetable'], _lesson),
       // A teacher's card names its section; a parent's has the child's day.
       classAttendance: _card(
@@ -78,6 +79,13 @@ abstract final class HomeModels {
     if (students.length < 2) throw const FormatException('A trend has at least two points');
     return HomeStudentTrend(students);
   }
+
+  static HomeFeesSnapshot _fees(Map<String, dynamic> json) => HomeFeesSnapshot(
+    total: json['total'] as String,
+    collected: json['collected'] as String,
+    pending: json['pending'] as String,
+    collectedPercent: (json['collectedPercent'] as num?)?.toDouble(),
+  );
 
   static HomeWeekAttendance _weekAttendance(Map<String, dynamic> json) => HomeWeekAttendance(
     days: [

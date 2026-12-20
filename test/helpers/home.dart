@@ -60,6 +60,7 @@ Map<String, Object?> adminHomeJson() => {
     'weekPercentage': 93.17,
     'previousWeekPercentage': 91,
   },
+  'feesSnapshot': {'total': '1830000.00', 'collected': '1245000.00', 'pending': '320500.50', 'collectedPercent': 68},
 };
 
 /// The seven days ending Sunday 13 Dec 2026, which had no register.
@@ -188,6 +189,12 @@ final adminHome = HomeOverview(
     ],
     weekPercentage: 93.17,
     previousWeekPercentage: 91,
+  ),
+  feesSnapshot: const HomeFeesSnapshot(
+    total: '1830000.00',
+    collected: '1245000.00',
+    pending: '320500.50',
+    collectedPercent: 68,
   ),
   actionRequired: const [
     HomeEnquiry(

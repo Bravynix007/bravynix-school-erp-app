@@ -141,6 +141,22 @@ class HomeWeekAttendance extends Equatable {
   List<Object?> get props => [days, weekPercentage, previousWeekPercentage];
 }
 
+/// The fees of the Institution's current academic year over every open account. Money arrives as exact decimal strings
+/// and stays strings (API design 7.3).
+class HomeFeesSnapshot extends Equatable {
+  const new({required this.total, required this.collected, required this.pending, this.collectedPercent});
+
+  final String total;
+  final String collected;
+  final String pending;
+
+  /// 0 to 100, one decimal; null while nothing is billed.
+  final double? collectedPercent;
+
+  @override
+  List<Object?> get props => [total, collected, pending, collectedPercent];
+}
+
 /// An enquiry as a card of the home screen: who, for which class, where it stands and when to follow up.
 class HomeEnquiry extends Equatable {
   const new({
@@ -359,6 +375,7 @@ class HomeOverview extends Equatable {
     this.studentTrend,
     this.admissionsSplit,
     this.weekAttendance,
+    this.feesSnapshot,
     this.todayTimetable,
     this.classAttendance,
     this.childAttendance,
@@ -380,6 +397,7 @@ class HomeOverview extends Equatable {
   final HomeStudentTrend? studentTrend;
   final HomeAdmissionsSplit? admissionsSplit;
   final HomeWeekAttendance? weekAttendance;
+  final HomeFeesSnapshot? feesSnapshot;
 
   /// Teacher and parent.
   final List<HomeLesson>? todayTimetable;
@@ -412,6 +430,7 @@ class HomeOverview extends Equatable {
     studentTrend,
     admissionsSplit,
     weekAttendance,
+    feesSnapshot,
     todayTimetable,
     classAttendance,
     childAttendance,

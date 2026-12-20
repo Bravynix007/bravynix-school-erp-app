@@ -1015,6 +1015,42 @@ abstract class AppLocalizations {
   /// **'{day}, no register'**
   String homeAttendanceDayNoneSpoken(String day);
 
+  /// No description provided for @homeFeesCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees collected'**
+  String get homeFeesCollected;
+
+  /// No description provided for @homeFeesDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Dues pending'**
+  String get homeFeesDues;
+
+  /// No description provided for @homeFeesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String homeFeesOf(String total);
+
+  /// No description provided for @homeFeesPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String homeFeesPercent(String percent);
+
+  /// No description provided for @homeFeesPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% collected'**
+  String homeFeesPercentLabel(String percent);
+
+  /// No description provided for @homeFeesProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees collected, {percent}% of {total}'**
+  String homeFeesProgressLabel(String percent, String total);
+
   /// No description provided for @homeActionRequired.
   ///
   /// In en, this message translates to:

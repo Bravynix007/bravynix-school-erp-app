@@ -582,6 +582,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeFeesCollected => 'Fees collected';
+
+  @override
+  String get homeFeesDues => 'Dues pending';
+
+  @override
+  String homeFeesOf(String total) {
+    return 'of $total';
+  }
+
+  @override
+  String homeFeesPercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String homeFeesPercentLabel(String percent) {
+    return '$percent% collected';
+  }
+
+  @override
+  String homeFeesProgressLabel(String percent, String total) {
+    return 'Fees collected, $percent% of $total';
+  }
+
+  @override
   String get homeActionRequired => 'Action Required';
 
   @override

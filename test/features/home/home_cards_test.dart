@@ -5,7 +5,9 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
+import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/day_bars.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_bar.dart';
@@ -210,6 +212,78 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
       }
+    });
+
+    group('the fees tiles', () {
+      HomeOverview withFees(HomeFeesSnapshot? fees) =>
+          HomeOverview(tiles: adminHome.tiles, upcomingEvents: const [], feesSnapshot: fees);
+
+      testWidgets('show what was collected, how far along that is, and what is still owed', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpHome(tester, _admin);
+        expect(find.text('₹12,45,000'), findsOneWidget);
+        expect(find.text('Fees collected'), findsOneWidget);
+        expect(find.text('of ₹18,30,000'), findsOneWidget);
+        expect(find.text('68%'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('68% collected')), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('Fees collected, 68% of ₹18,30,000')), findsOneWidget);
+        expect(find.text('₹3,20,500'), findsOneWidget, reason: 'the paise are left out, not rounded');
+        expect(find.text('Dues pending'), findsOneWidget);
+        handle.dispose();
+      });
+
+      testWidgets('draw the dues in red, in words as well, and the collected tile in the accent', (tester) async {
+        await pumpHome(tester, _admin);
+        expect(tester.widget<Text>(find.text('₹3,20,500')).style!.color, AppColors.error);
+        expect(tester.widget<Text>(find.text('₹12,45,000')).style!.color, Colors.white);
+        final bar = tester.widget<AppProgressBar>(find.byType(AppProgressBar));
+        expect(bar.value, closeTo(0.68, 0.0001));
+      });
+
+      testWidgets('stand side by side at the usual size, as tall as each other', (tester) async {
+        await pumpHome(tester, _admin);
+        final collected = tester.getRect(find.byKey(const Key('home.fees.collected')));
+        final dues = tester.getRect(find.byKey(const Key('home.fees.dues')));
+        expect(collected.right, lessThan(dues.left));
+        expect(collected.height, dues.height);
+      });
+
+      testWidgets('have no bar and no badge while nothing is billed, and still say the amounts', (tester) async {
+        homeAnswers(withFees(const HomeFeesSnapshot(total: '0.00', collected: '0.00', pending: '0.00')));
+        await pumpHome(tester, _admin);
+        expect(find.byType(AppProgressBar), findsNothing);
+        expect(find.textContaining('%'), findsNothing);
+        expect(find.text('₹0'), findsNWidgets(2));
+      });
+
+      testWidgets('are left out when the Institution has no current year', (tester) async {
+        homeAnswers(withFees(null));
+        await pumpHome(tester, _admin);
+        expect(find.byKey(const Key('home.fees.collected')), findsNothing);
+        expect(find.byKey(const Key('home.fees.dues')), findsNothing);
+      });
+
+      testWidgets('stack at a large text size with every word readable', (tester) async {
+        await pumpHome(tester, _admin, textScale: 2, size: const Size(320, 4000));
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getRect(find.byKey(const Key('home.fees.dues'))).top,
+          greaterThanOrEqualTo(tester.getRect(find.byKey(const Key('home.fees.collected'))).bottom),
+        );
+        expect(
+          clippedParagraphs(tester, unbreakable: 320 - 4 * 16).where((c) => !c.contains('Sri Vidya High School')),
+          isEmpty,
+        );
+      });
+
+      testWidgets('keep their amounts whole at the smallest phone width', (tester) async {
+        await pumpHome(tester, _admin, size: const Size(320, 4000));
+        expect(tester.takeException(), isNull);
+        final text = tester.widget<Text>(find.text('₹12,45,000'));
+        expect(text.maxLines, 1);
+        final box = tester.getRect(find.text('₹12,45,000'));
+        expect(box.width, lessThanOrEqualTo(tester.getRect(find.byKey(const Key('home.fees.collected'))).width - 32));
+      });
     });
 
     group('the attendance card', () {
