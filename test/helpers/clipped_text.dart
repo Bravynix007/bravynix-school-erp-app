@@ -31,6 +31,18 @@ List<String> clippedParagraphs(
     if (noWrap && paragraph.getMaxIntrinsicWidth(double.infinity) > paragraph.size.width + 0.5) {
       clipped.add('"$text" is wider than its box');
     }
+    final span = paragraph.text;
+    if (span is TextSpan && (span.children?.isNotEmpty ?? false)) {
+      // Words in several styles: a word's width cannot be told from one style, so the longest unbreakable run is read
+      // from the laid-out paragraph itself.
+      final widest = paragraph.getMinIntrinsicWidth(double.infinity);
+      if (widest > paragraph.size.width + 0.5 && widest <= unbreakable) {
+        clipped.add(
+          '"$text" is broken mid-word (${widest.toStringAsFixed(1)} in ${paragraph.size.width.toStringAsFixed(1)})',
+        );
+      }
+      continue;
+    }
     for (final word in text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty)) {
       final painter = TextPainter(
         text: TextSpan(text: word, style: paragraph.text.style),

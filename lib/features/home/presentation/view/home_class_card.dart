@@ -9,6 +9,7 @@ import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
+import 'package:bravynix_school_erp/core/widgets/title_chip_row.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_section.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -106,31 +107,7 @@ class HomeClassCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  // The chip goes beside the title where there is room for both, else under it.
-                  final beside =
-                      chip == null ||
-                      constraints.maxWidth - StatusChip.widthOf(context, chipLabel!) - AppSpacing.xs >=
-                          titleWords(context);
-                  return beside
-                      ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: title),
-                            if (chip != null) ...[const SizedBox(width: AppSpacing.xs), chip],
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            title,
-                            const SizedBox(height: AppSpacing.xs),
-                            chip,
-                          ],
-                        );
-                },
-              ),
+              TitleChipRow(title: title, titleMinWidth: titleWords(context), chip: chip),
               const SizedBox(height: AppSpacing.sm),
               if (holiday != null)
                 Text(l10n.homeAttendanceHoliday(holiday), style: text.bodyMedium)

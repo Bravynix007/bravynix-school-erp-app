@@ -1126,7 +1126,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTimetableToday.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s Timetable'**
+  /// **'Today\'s timetable'**
   String get homeTimetableToday;
 
   /// No description provided for @homeTimetableNone.
@@ -1267,11 +1267,29 @@ abstract class AppLocalizations {
   /// **'Mark attendance'**
   String get homeAttendanceMark;
 
-  /// No description provided for @homeAttendanceToday.
+  /// No description provided for @homeChildToday.
   ///
   /// In en, this message translates to:
-  /// **'Today: {status}'**
-  String homeAttendanceToday(String status);
+  /// **'{name} today'**
+  String homeChildToday(String name);
+
+  /// No description provided for @homeTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get homeTodayTitle;
+
+  /// No description provided for @homeStatusToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} today'**
+  String homeStatusToday(String status);
+
+  /// No description provided for @homeNotMarkedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked yet'**
+  String get homeNotMarkedYet;
 
   /// No description provided for @homeAttendanceMonth.
   ///
@@ -1279,17 +1297,53 @@ abstract class AppLocalizations {
   /// **'{percentage}% attended this month'**
   String homeAttendanceMonth(String percentage);
 
+  /// No description provided for @homeAttendanceMonthNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No day is marked this month yet.'**
+  String get homeAttendanceMonthNone;
+
+  /// No description provided for @homeAttendanceThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get homeAttendanceThisMonth;
+
+  /// No description provided for @homeLastSchoolDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Last school day} other{Last {count} school days}}'**
+  String homeLastSchoolDays(int count);
+
+  /// No description provided for @homeStripSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Last school day: {parts}} other{Last {count} school days: {parts}}}'**
+  String homeStripSpoken(int count, String parts);
+
+  /// No description provided for @homeStripPart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {status}'**
+  String homeStripPart(int count, String status);
+
   /// No description provided for @homeDiaryEntries.
   ///
   /// In en, this message translates to:
-  /// **'Diary Entries'**
+  /// **'Diary entries'**
   String get homeDiaryEntries;
 
   /// No description provided for @homeDiaryNotes.
   ///
   /// In en, this message translates to:
-  /// **'Diary & Homework Notes'**
+  /// **'Diary & homework'**
   String get homeDiaryNotes;
+
+  /// No description provided for @homeDiaryBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {teacher}'**
+  String homeDiaryBy(String teacher);
 
   /// No description provided for @homeDiaryNone.
   ///
@@ -1300,7 +1354,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeRecentResults.
   ///
   /// In en, this message translates to:
-  /// **'Recent Exam Results'**
+  /// **'Recent exam results'**
   String get homeRecentResults;
 
   /// No description provided for @homeRecentResultsNone.
@@ -1312,7 +1366,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeRecentMarks.
   ///
   /// In en, this message translates to:
-  /// **'Recent Marks'**
+  /// **'Recent marks'**
   String get homeRecentMarks;
 
   /// No description provided for @homeRecentMarksNone.

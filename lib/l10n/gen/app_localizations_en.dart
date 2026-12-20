@@ -648,7 +648,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSeeAll => 'See all';
 
   @override
-  String get homeTimetableToday => 'Today\'s Timetable';
+  String get homeTimetableToday => 'Today\'s timetable';
 
   @override
   String get homeTimetableNone => 'No periods today.';
@@ -744,9 +744,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAttendanceMark => 'Mark attendance';
 
   @override
-  String homeAttendanceToday(String status) {
-    return 'Today: $status';
+  String homeChildToday(String name) {
+    return '$name today';
   }
+
+  @override
+  String get homeTodayTitle => 'Today';
+
+  @override
+  String homeStatusToday(String status) {
+    return '$status today';
+  }
+
+  @override
+  String get homeNotMarkedYet => 'Not marked yet';
 
   @override
   String homeAttendanceMonth(String percentage) {
@@ -754,22 +765,60 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeDiaryEntries => 'Diary Entries';
+  String get homeAttendanceMonthNone => 'No day is marked this month yet.';
 
   @override
-  String get homeDiaryNotes => 'Diary & Homework Notes';
+  String get homeAttendanceThisMonth => 'This month';
+
+  @override
+  String homeLastSchoolDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last $count school days',
+      one: 'Last school day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStripSpoken(int count, String parts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last $count school days: $parts',
+      one: 'Last school day: $parts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStripPart(int count, String status) {
+    return '$count $status';
+  }
+
+  @override
+  String get homeDiaryEntries => 'Diary entries';
+
+  @override
+  String get homeDiaryNotes => 'Diary & homework';
+
+  @override
+  String homeDiaryBy(String teacher) {
+    return 'By $teacher';
+  }
 
   @override
   String get homeDiaryNone => 'Nothing written yet.';
 
   @override
-  String get homeRecentResults => 'Recent Exam Results';
+  String get homeRecentResults => 'Recent exam results';
 
   @override
   String get homeRecentResultsNone => 'No results are published yet.';
 
   @override
-  String get homeRecentMarks => 'Recent Marks';
+  String get homeRecentMarks => 'Recent marks';
 
   @override
   String get homeRecentMarksNone => 'No marks are published yet.';
