@@ -1,0 +1,135 @@
+import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/clipped_text.dart';
+import '../../helpers/contrast.dart';
+import '../../helpers/pump_app.dart';
+
+/// Whether some part of [tile] speaks as a button.
+bool isButton(WidgetTester tester, Finder tile) => tester
+    .widgetList<Semantics>(find.descendant(of: tile, matching: find.byType(Semantics)))
+    .any((semantics) => semantics.properties.button ?? false);
+
+void main() {
+  Widget bento({VoidCallback? onHero, VoidCallback? onTop}) => Scaffold(
+    body: Padding(
+      padding: const EdgeInsets.all(16),
+      child: StatBento(
+        hero: StatTile.hero(
+          key: const Key('hero'),
+          label: 'Total students',
+          value: '1,240',
+          icon: Icons.school_outlined,
+          onTap: onHero,
+        ),
+        top: StatTile(
+          key: const Key('top'),
+          label: 'Teachers & staff',
+          value: '86',
+          icon: Icons.badge_outlined,
+          onTap: onTop,
+        ),
+        bottom: const StatTile(key: Key('bottom'), label: 'Pending Admissions', value: '12', icon: Icons.how_to_reg),
+      ),
+    ),
+  );
+
+  group('StatTile', () {
+    testWidgets('is a glass card with its icon on a blob, and a hero is filled with the accent instead', (
+      tester,
+    ) async {
+      await tester.pumpApp(bento());
+      expect(find.descendant(of: find.byKey(const Key('top')), matching: find.byType(AppCard)), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('hero')), matching: find.byType(AppCard)), findsNothing);
+      final fill = tester
+          .widgetList<DecoratedBox>(
+            find.descendant(of: find.byKey(const Key('hero')), matching: find.byType(DecoratedBox)),
+          )
+          .map((box) => box.decoration)
+          .whereType<BoxDecoration>()
+          .firstWhere((decoration) => decoration.gradient != null);
+      expect((fill.gradient! as LinearGradient).colors.last, AppTheme.light().colorScheme.primary);
+    });
+
+    testWidgets('the hero shows its figure larger than the others, in white', (tester) async {
+      await tester.pumpApp(bento());
+      final hero = tester.widget<Text>(find.text('1,240'));
+      final other = tester.widget<Text>(find.text('86'));
+      expect(hero.style!.fontSize, greaterThan(other.style!.fontSize!));
+      expect(hero.style!.color, Colors.white);
+      expect(hero.style!.fontFeatures, contains(const FontFeature.tabularFigures()));
+    });
+
+    for (final accent in AppAccent.values) {
+      testWidgets('${accent.label}: white on the whole hero fill reads at 4.5:1', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(accent: accent),
+            home: bento(),
+          ),
+        );
+        final fill = tester
+            .widgetList<DecoratedBox>(
+              find.descendant(of: find.byKey(const Key('hero')), matching: find.byType(DecoratedBox)),
+            )
+            .map((box) => box.decoration)
+            .whereType<BoxDecoration>()
+            .firstWhere((decoration) => decoration.gradient != null);
+        for (final colour in (fill.gradient! as LinearGradient).colors) {
+          expect(contrast(accent.onPrimary, colour), greaterThanOrEqualTo(4.5));
+        }
+      });
+    }
+
+    testWidgets('the hero and the others each report their tap, and speak as buttons', (tester) async {
+      final handle = tester.ensureSemantics();
+      var hero = 0;
+      var top = 0;
+      await tester.pumpApp(bento(onHero: () => hero++, onTop: () => top++));
+      await tester.tap(find.byKey(const Key('hero')));
+      await tester.tap(find.byKey(const Key('top')));
+      expect((hero, top), (1, 1));
+      expect(isButton(tester, find.byKey(const Key('hero'))), isTrue);
+      expect(isButton(tester, find.byKey(const Key('top'))), isTrue);
+      expect(isButton(tester, find.byKey(const Key('bottom'))), isFalse);
+      handle.dispose();
+    });
+
+    testWidgets('a hero with no tap is no button', (tester) async {
+      await tester.pumpApp(bento());
+      expect(isButton(tester, find.byKey(const Key('hero'))), isFalse);
+    });
+  });
+
+  group('StatBento', () {
+    testWidgets('puts the hero beside the other two, as tall as both together', (tester) async {
+      await tester.pumpApp(bento());
+      final hero = tester.getRect(find.byKey(const Key('hero')));
+      final top = tester.getRect(find.byKey(const Key('top')));
+      final bottom = tester.getRect(find.byKey(const Key('bottom')));
+      expect(hero.right, lessThan(top.left));
+      expect(top.left, bottom.left);
+      expect(bottom.top, greaterThan(top.bottom));
+      expect(top.width, bottom.width);
+      expect(top.right, 800 - 16, reason: 'the others fill their column');
+      expect(hero.top, top.top);
+      expect(hero.bottom, bottom.bottom);
+    });
+
+    testWidgets('stacks the hero and then the others when they have no room, with nothing cut', (tester) async {
+      await tester.pumpAppScaled(SingleChildScrollView(child: SizedBox(height: 900, child: bento())), textScale: 2);
+      expect(tester.takeException(), isNull);
+      final hero = tester.getRect(find.byKey(const Key('hero')));
+      final top = tester.getRect(find.byKey(const Key('top')));
+      final bottom = tester.getRect(find.byKey(const Key('bottom')));
+      expect(hero.bottom, lessThanOrEqualTo(top.top));
+      expect(top.bottom, lessThanOrEqualTo(bottom.top));
+      expect(top.width, hero.width);
+      expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+    });
+  });
+}

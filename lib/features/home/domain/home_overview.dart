@@ -59,22 +59,20 @@ class HomeBanner extends Equatable {
   List<Object?> get props => [id, title, imageUrl, linkUrl];
 }
 
-/// The four tiles of an Owner or an Admin.
+/// The three tiles of an Owner or an Admin.
 class HomeTiles extends Equatable {
   const new({
     required this.totalStudents,
     required this.teachersAndStaff,
     required this.pendingAdmissions,
-    required this.upcomingEvents,
   });
 
   final int totalStudents;
   final int teachersAndStaff;
   final int pendingAdmissions;
-  final int upcomingEvents;
 
   @override
-  List<Object?> get props => [totalStudents, teachersAndStaff, pendingAdmissions, upcomingEvents];
+  List<Object?> get props => [totalStudents, teachersAndStaff, pendingAdmissions];
 }
 
 /// An enquiry as a card of the home screen: who, for which class, where it stands and when to follow up.

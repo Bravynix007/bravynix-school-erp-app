@@ -10,7 +10,7 @@ import 'package:bravynix_school_erp/features/home/presentation/view/home_section
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// The cards of an Owner and an Admin (PRD 6.1): the four tiles, the follow-ups that are due and the latest enquiries.
+/// The cards of an Owner and an Admin (PRD 6.1): the three tiles, the follow-ups that are due and the latest enquiries.
 /// A card that is null is not drawn: the role has none, or it could not be read, which the home says once.
 class HomeAdminCards extends StatelessWidget {
   const new({required this.overview, required this.open, super.key});
@@ -28,42 +28,28 @@ class HomeAdminCards extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (tiles != null) ...[
-          StatTileRow(
-            tiles: [
-              StatTile(
-                key: const Key('home.tile.students'),
-                label: l10n.homeTileStudents,
-                value: '${tiles.totalStudents}',
-                icon: Icons.school_outlined,
-                onTap: () => open(AppRoutes.students),
-              ),
-              StatTile(
-                key: const Key('home.tile.staff'),
-                label: l10n.homeTileStaff,
-                value: '${tiles.teachersAndStaff}',
-                icon: Icons.badge_outlined,
-                onTap: () => open(AppRoutes.staff),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          StatTileRow(
-            tiles: [
-              StatTile(
-                key: const Key('home.tile.pending'),
-                label: l10n.homeTilePending,
-                value: '${tiles.pendingAdmissions}',
-                icon: Icons.how_to_reg_outlined,
-                onTap: () => open(AppRoutes.admissions),
-              ),
-              StatTile(
-                key: const Key('home.tile.events'),
-                label: l10n.homeTileEvents,
-                value: '${tiles.upcomingEvents}',
-                icon: Icons.event_outlined,
-                onTap: () => open(AppRoutes.events),
-              ),
-            ],
+          StatBento(
+            hero: StatTile.hero(
+              key: const Key('home.tile.students'),
+              label: l10n.homeTileStudents,
+              value: '${tiles.totalStudents}',
+              icon: Icons.school_outlined,
+              onTap: () => open(AppRoutes.students),
+            ),
+            top: StatTile(
+              key: const Key('home.tile.staff'),
+              label: l10n.homeTileStaff,
+              value: '${tiles.teachersAndStaff}',
+              icon: Icons.badge_outlined,
+              onTap: () => open(AppRoutes.staff),
+            ),
+            bottom: StatTile(
+              key: const Key('home.tile.pending'),
+              label: l10n.homeTilePending,
+              value: '${tiles.pendingAdmissions}',
+              icon: Icons.how_to_reg_outlined,
+              onTap: () => open(AppRoutes.admissions),
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
         ],

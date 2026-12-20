@@ -245,6 +245,12 @@ class _ComponentGalleryPageState extends State<ComponentGalleryPage> {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
+              const StatBento(
+                hero: StatTile.hero(label: 'Total students', value: '1,240', icon: Icons.school_outlined),
+                top: StatTile(label: 'Teachers & staff', value: '86', icon: Icons.badge_outlined),
+                bottom: StatTile(label: 'Pending Admissions', value: '12', icon: Icons.how_to_reg_outlined),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               AppCard(
                 child: Column(
                   children: [

@@ -81,17 +81,20 @@ class InstitutionScopeView extends StatelessWidget {
 /// Names the Institution a screen is about and, with more than one, lets the person switch. Needs an
 /// [InstitutionScopeBloc] above it.
 class InstitutionSwitcher extends StatelessWidget {
-  const new({required this.institutions, required this.selected, super.key});
+  const new({required this.institutions, required this.selected, this.chip = false, super.key});
 
   final List<InstitutionSummary> institutions;
   final InstitutionSummary selected;
+
+  /// A pill for a bar (the home's), not a card, and one Institution is a pill too.
+  final bool chip;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     // With one Institution there is nothing to switch to: its name is shown as a heading so it is still clear which
     // Institution the screen is about.
-    if (institutions.length == 1) {
+    if (institutions.length == 1 && !chip) {
       final heading = Semantics(
         header: true,
         child: Text(selected.name, style: Theme.of(context).textTheme.titleMedium),
@@ -113,7 +116,11 @@ class InstitutionSwitcher extends StatelessWidget {
       idOf: (institution) => institution.id,
       titleOf: (institution) => institution.name,
       subtitleOf: (institution) => institution.code,
-      leadingOf: _logoOf,
+      leadingOf: chip
+          ? (institution) =>
+                LogoAvatar.network(name: institution.name, url: institution.logoUrl, size: AvatarSize.small)
+          : _logoOf,
+      chip: chip,
       hint: l10n.institutionSwitchHint,
       sheetTitle: l10n.institutionSwitchTitle,
       optionKeyPrefix: 'institutionScope.option',

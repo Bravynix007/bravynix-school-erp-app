@@ -45,25 +45,37 @@ class HomePage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final state = context.watch<SessionBloc>().state;
     final active = state is SessionAuthenticated ? state.session.activeContext : null;
+    final name = state is SessionAuthenticated ? state.session.person.greetingName : '';
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: _HomeFrame(
-        name: state is SessionAuthenticated ? state.session.person.greetingName : '',
-        child: switch (active?.role) {
-          RoleCode.societyOwner || RoleCode.institutionAdmin => BlocProvider(
-            create: (_) =>
-                InstitutionScopeBloc(getIt<InstitutionsRepository>(), getIt<InstitutionChoiceStore>())
-                  ..add(const InstitutionScopeStarted()),
+      body: switch (active?.role) {
+        // The Institution chosen is read above the frame, as the bar carries its switcher.
+        RoleCode.societyOwner || RoleCode.institutionAdmin => BlocProvider(
+          create: (_) =>
+              InstitutionScopeBloc(getIt<InstitutionsRepository>(), getIt<InstitutionChoiceStore>())
+                ..add(const InstitutionScopeStarted()),
+          child: _HomeFrame(
+            name: name,
+            bar: const _InstitutionChip(),
             child: _InstitutionHome(clock: clock),
           ),
-          RoleCode.teacherStaff => HomeBody(
+        ),
+        RoleCode.teacherStaff => _HomeFrame(
+          name: name,
+          child: HomeBody(
             clock: clock,
             scope: active?.homeInstitutionId == null ? null : InstitutionHome(active!.homeInstitutionId!),
           ),
-          RoleCode.studentParent => _ChildHome(clock: clock),
-          _ => HomeBody(clock: clock),
-        },
-      ),
+        ),
+        RoleCode.studentParent => _HomeFrame(
+          name: name,
+          child: _ChildHome(clock: clock),
+        ),
+        _ => _HomeFrame(
+          name: name,
+          child: HomeBody(clock: clock),
+        ),
+      },
       // Chat Buddy is for a student's parent, about a child whose data is open (PRD 7.15).
       floatingActionButton: active?.role == RoleCode.studentParent && _chatOpen(context)
           // Above the navigation that floats over the tab.
@@ -85,10 +97,13 @@ class HomePage extends StatelessWidget {
 /// with only the bell on the page; once the greeting has scrolled away it turns to frosted glass and carries the name.
 /// It lives here, not in the layout of one Institution or child, so switching them does not read the unread count again.
 class _HomeFrame extends StatefulWidget {
-  const new({required this.name, required this.child});
+  const new({required this.name, required this.child, this.bar});
 
   final String name;
   final Widget child;
+
+  /// What stands in the bar's place of the name, always, as an Owner's Institution switcher does.
+  final Widget? bar;
 
   @override
   State<_HomeFrame> createState() => _HomeFrameState();
@@ -123,7 +138,9 @@ class _HomeFrameState extends State<_HomeFrame> {
             child: Row(
               children: [
                 Expanded(
-                  child: _collapsed
+                  child: widget.bar != null
+                      ? Align(alignment: AlignmentDirectional.centerStart, child: widget.bar)
+                      : _collapsed
                       ? Semantics(
                           container: true,
                           header: true,
@@ -147,13 +164,30 @@ class _HomeFrameState extends State<_HomeFrame> {
   }
 }
 
+/// The Institution switcher in the home's bar: a pill with the school's logo and name, once the Institutions are read.
+class _InstitutionChip extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => BlocBuilder<InstitutionScopeBloc, InstitutionScopeState>(
+    builder: (context, state) => switch (state) {
+      InstitutionScopeReady(:final institutions, :final selected) => InstitutionSwitcher(
+        institutions: institutions,
+        selected: selected,
+        chip: true,
+      ),
+      _ => const SizedBox.shrink(),
+    },
+  );
+}
+
 /// The child chosen may be talked about: their data is not blocked and they have not left owing fees only.
 bool _chatOpen(BuildContext context) => switch (context.watch<ActiveChildBloc>().state) {
   ActiveChildReady(:final selected) => !selected.isBlocked && !selected.feesOnly,
   _ => false,
 };
 
-/// An Owner's or an Admin's home: the Institution switcher over the cards of the one chosen. Quick Access is there
+/// An Owner's or an Admin's home: the cards of the Institution chosen (the switcher is in the bar). Quick Access is there
 /// even when the Institutions could not be read, or the Society has none yet and the Owner is about to add the first.
 class _InstitutionHome extends StatelessWidget {
   const new({required this.clock});
@@ -165,12 +199,11 @@ class _InstitutionHome extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<InstitutionScopeBloc, InstitutionScopeState>(
       builder: (context, state) => switch (state) {
-        InstitutionScopeReady(:final institutions, :final selected) => HomeBody(
+        InstitutionScopeReady(:final selected) => HomeBody(
           // A new key per Institution reads its cards from the start.
           key: ValueKey('home.${selected.id}'),
           clock: clock,
           scope: InstitutionHome(selected.id),
-          lead: [InstitutionSwitcher(institutions: institutions, selected: selected)],
         ),
         InstitutionScopeFailed(:final failure) => HomeBody(
           clock: clock,
