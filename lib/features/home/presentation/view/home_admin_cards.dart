@@ -51,7 +51,7 @@ class HomeAdminCards extends StatelessWidget {
               note: split == null
                   ? null
                   : l10n.homeAdmissionsSplit(split.newEnquiries, split.visited, split.followUpsDue),
-              chart: split == null ? null : _splitBar(context, split),
+              chart: split == null ? null : _splitBar(context, split, tiles.pendingAdmissions),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -110,13 +110,15 @@ class HomeAdminCards extends StatelessWidget {
     );
   }
 
-  Widget _splitBar(BuildContext context, HomeAdmissionsSplit split) {
+  /// The open enquiries as new, visited and the rest; the follow-ups that are due are part of those, so they are said in
+  /// words beside the bar and are no share of it.
+  Widget _splitBar(BuildContext context, HomeAdmissionsSplit split, int pending) {
     final l10n = AppLocalizations.of(context);
     return SplitBar(
       segments: [
         SplitSegment(value: split.newEnquiries, color: AppColors.info),
         SplitSegment(value: split.visited, color: AppColors.warning),
-        SplitSegment(value: split.followUpsDue, color: Theme.of(context).colorScheme.primary),
+        SplitSegment(value: pending - split.newEnquiries - split.visited, color: AppColors.inkTertiary),
       ],
       semanticLabel: l10n.homeAdmissionsSplitLabel(split.newEnquiries, split.visited, split.followUpsDue),
     );

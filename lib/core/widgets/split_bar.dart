@@ -11,7 +11,7 @@ class SplitSegment {
   final Color color;
 }
 
-/// A bar cut into shares of a whole: new, visited and due enquiries. The words come beside it ("5 new · 4 visited"),
+/// A bar cut into shares of a whole: new, visited and the other enquiries. The words come beside it ("5 new · 4 visited"),
 /// so the colours are never the only cue; [semanticLabel] is those words. With nothing to share the bar is the empty
 /// track.
 class SplitBar extends StatelessWidget {

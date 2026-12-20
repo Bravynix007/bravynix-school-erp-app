@@ -93,15 +93,14 @@ class HomeStudentTrend extends Equatable {
   List<Object?> get props => [students];
 }
 
-/// Where the open enquiries stand: new, visited, and the follow-ups that are due.
+/// Where the open enquiries stand. The counts overlap: a follow-up that is due is also new or visited, and an enquiry
+/// that was neither is in no count, so they are never added up; [HomeTiles.pendingAdmissions] is the whole.
 class HomeAdmissionsSplit extends Equatable {
   const new({required this.newEnquiries, required this.visited, required this.followUpsDue});
 
   final int newEnquiries;
   final int visited;
   final int followUpsDue;
-
-  int get total => newEnquiries + visited + followUpsDue;
 
   @override
   List<Object?> get props => [newEnquiries, visited, followUpsDue];

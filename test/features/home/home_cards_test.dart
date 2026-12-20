@@ -228,6 +228,37 @@ void main() {
         handle.dispose();
       });
 
+      testWidgets('cut the open enquiries into new, visited and the rest, and say the follow-ups due in words only', (
+        tester,
+      ) async {
+        // 12 are open; 5 are new and 4 visited; 3 are due, and those three are among the new ones.
+        homeAnswers(
+          const HomeOverview(
+            tiles: HomeTiles(totalStudents: 412, teachersAndStaff: 38, pendingAdmissions: 12),
+            upcomingEvents: [],
+            admissionsSplit: HomeAdmissionsSplit(newEnquiries: 5, visited: 4, followUpsDue: 3),
+          ),
+        );
+        await pumpHome(tester, _admin);
+        final bar = tester.widget<SplitBar>(find.byType(SplitBar));
+        expect([for (final segment in bar.segments) segment.value], [5, 4, 3]);
+        expect(bar.segments.map((segment) => segment.color).toSet(), hasLength(3));
+        expect(find.text('5 new · 4 visited · 3 due'), findsOneWidget);
+      });
+
+      testWidgets('never draw a share below nothing when the counts were read a moment apart', (tester) async {
+        homeAnswers(
+          const HomeOverview(
+            tiles: HomeTiles(totalStudents: 412, teachersAndStaff: 38, pendingAdmissions: 6),
+            upcomingEvents: [],
+            admissionsSplit: HomeAdmissionsSplit(newEnquiries: 5, visited: 4, followUpsDue: 3),
+          ),
+        );
+        await pumpHome(tester, _admin);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(SplitBar), findsOneWidget);
+      });
+
       testWidgets('say a fall with a down arrow, and nothing for a week that did not change', (tester) async {
         homeAnswers(withCharts(trend: const HomeStudentTrend([420, 415, 412])));
         await pumpHome(tester, _admin);
@@ -255,7 +286,11 @@ void main() {
         await pumpHome(tester, _admin, textScale: 2, size: const Size(320, 4000));
         expect(tester.takeException(), isNull);
         expect(find.byType(Sparkline), findsOneWidget);
-        expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+        // Not the school's name in the bar, which is one line on purpose.
+        expect(
+          clippedParagraphs(tester, unbreakable: 320 - 4 * 16).where((c) => !c.contains('Sri Vidya High School')),
+          isEmpty,
+        );
       });
     });
 
