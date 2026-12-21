@@ -19,11 +19,11 @@ String formatRupees(String decimal, {bool withSymbol = true}) {
   final paise = (match.group(3) ?? '').padRight(2, '0');
   final isZero = RegExp(r'^0+$').hasMatch(whole) && paise == '00';
   final sign = negative && !isZero ? '-' : '';
-  return '$sign${withSymbol ? '₹' : ''}${_groupIndian(whole)}.$paise';
+  return '$sign${withSymbol ? '₹' : ''}${groupIndian(whole)}.$paise';
 }
 
-/// 1234567 -> 12,34,567: the last three digits, then pairs.
-String _groupIndian(String digits) {
+/// 1234567 -> 12,34,567: the last three digits, then pairs. Digits only.
+String groupIndian(String digits) {
   if (digits.length <= 3) return digits;
   final head = digits.substring(0, digits.length - 3);
   final tail = digits.substring(digits.length - 3);
