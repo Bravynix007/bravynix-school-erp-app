@@ -5,6 +5,7 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/attendance_status_selector.dart';
 import 'package:bravynix_school_erp/core/widgets/day_picker.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_repository.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_roster.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/bloc/attendance_bloc.dart';
@@ -360,6 +361,21 @@ void main() {
 
   group('a register already taken', () {
     setUp(() => when(() => repository.roster('sec1', '2026-11-17')).thenAnswer((_) async => takenRoll));
+
+    testWidgets('a register the person may not change names the mark of each student in a chip of its tone', (
+      tester,
+    ) async {
+      await pump(tester, mayMark: false);
+      StatusTone toneOf(String label) => tester
+          .widget<StatusChip>(
+            find.descendant(
+              of: find.byKey(const ValueKey('attendance.student.e2')),
+              matching: find.widgetWithText(StatusChip, label),
+            ),
+          )
+          .tone;
+      expect(toneOf('Absent'), StatusTone.error);
+    });
 
     testWidgets('says who took it, and opens it for correction, with Save only once something changed', (tester) async {
       when(() => repository.correct(any(), any(), any())).thenAnswer((_) async {});

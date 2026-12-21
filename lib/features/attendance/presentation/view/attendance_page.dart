@@ -281,9 +281,10 @@ class _Screen extends StatelessWidget {
               title: l10n.attendanceNoStudentsTitle,
               message: l10n.attendanceNoStudentsMessage,
             )
-          else if (roster.canMark || roster.taken != null)
+          else if (roster.canMark || roster.taken != null) ...[
             AttendanceSummary(board: board, labels: labels),
-          if (roster.canMark || roster.taken != null) const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.xs),
+          ],
         ];
     }
   }

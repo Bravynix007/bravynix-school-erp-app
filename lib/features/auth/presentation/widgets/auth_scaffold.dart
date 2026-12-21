@@ -1,6 +1,7 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/aurora_backdrop.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_back_button.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -48,7 +49,7 @@ class AuthScaffold extends StatelessWidget {
                         alignment: AlignmentDirectional.centerStart,
                         child: onBack == null
                             ? const AuthLogoTile()
-                            : _BackChip(onBack: backEnabled ? onBack : null, tooltip: backTooltip!),
+                            : GlassBackButton(onPressed: backEnabled ? onBack : null, tooltip: backTooltip!),
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       child,
@@ -88,26 +89,6 @@ class AuthLogoTile extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _BackChip extends StatelessWidget {
-  const new({required this.onBack, required this.tooltip});
-
-  final VoidCallback? onBack;
-  final String tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const ShapeDecoration(shape: CircleBorder(), color: AppColors.surface),
-      child: IconButton(
-        onPressed: onBack,
-        tooltip: tooltip,
-        icon: const Icon(Icons.arrow_back),
-        style: IconButton.styleFrom(minimumSize: const Size.square(AppSizes.buttonLarge)),
       ),
     );
   }
