@@ -56,6 +56,21 @@ void main() {
       expect(barHeights(tester), [36, 66, 6]);
     });
 
+    testWidgets(
+      'each bar takes 40 ms longer than the one before: the third is still rising when the first two are in',
+      (
+        tester,
+      ) async {
+        await tester.pumpApp(chart());
+        await tester.pump(const Duration(milliseconds: 300));
+        final heights = barHeights(tester);
+        expect(heights[0], 36);
+        expect(heights[1], 66);
+        expect(heights[2], lessThan(6), reason: 'it starts 80 ms in and takes until 340 ms');
+        await tester.pumpAndSettle();
+      },
+    );
+
     testWidgets('rises from the old height to the new one when a day changes, and not from nothing', (tester) async {
       await tester.pumpApp(chart());
       await tester.pumpAndSettle();
