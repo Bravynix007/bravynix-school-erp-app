@@ -1,11 +1,10 @@
-import 'package:bravynix_school_erp/core/theme/app_colors.dart';
-import 'package:bravynix_school_erp/core/theme/app_shadows.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/button_pair.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_surface.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart' show InlineMessage;
 import 'package:flutter/material.dart';
 
-/// The bar pinned to the bottom of a form or a confirm screen: one full-width
+/// The bar at the bottom of a form or a confirm screen, a glass card floating above the page: one full-width
 /// primary button, or a secondary ("Cancel") beside the primary. When the two
 /// labels do not fit side by side at the current text size they stack, primary
 /// on top. Use it as `Scaffold.bottomNavigationBar`. A Scaffold only moves its
@@ -48,32 +47,33 @@ class StickyBottomActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Material(
-        color: AppColors.surface,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            // The fill hides the shadow under the bar, so only the part above it shows.
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.divider)),
-            boxShadow: AppShadows.stickyBar,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenMargin,
+            AppSpacing.xs,
+            AppSpacing.screenMargin,
+            AppSpacing.sm,
           ),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (notice != null) ...[
-                    // A long message at a large text size scrolls inside its share of the screen, so the buttons stay.
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * _noticeShare),
-                      child: SingleChildScrollView(child: notice),
-                    ),
-                    const SizedBox(height: _gap),
-                  ],
-                  ButtonPair(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (notice != null) ...[
+                // A long message at a large text size scrolls inside its share of the screen, so the buttons stay.
+                // It floats above the card, not inside it, so it keeps the whole width of the page.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * _noticeShare),
+                  child: SingleChildScrollView(child: notice),
+                ),
+                const SizedBox(height: _gap),
+              ],
+              // A glass card floating above the page, as Board H draws the submit bar.
+              GlassSurface(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: ButtonPair(
                     primaryLabel: primaryLabel,
                     onPrimary: onPrimary,
                     primaryIcon: primaryIcon,
@@ -81,9 +81,9 @@ class StickyBottomActions extends StatelessWidget {
                     secondaryLabel: secondaryLabel,
                     onSecondary: onSecondary,
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),

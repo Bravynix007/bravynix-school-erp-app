@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
@@ -12,6 +13,7 @@ import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_surface.dart';
 import 'package:bravynix_school_erp/core/widgets/notification_bell.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -319,14 +321,22 @@ void main() {
           ..padding = const FakeViewPadding(top: 47);
         await tester.pumpAndSettle();
         final bar = tester.getRect(
-          find.descendant(of: find.byType(StickyBottomActions), matching: find.byType(Material)).first,
+          find.descendant(of: find.byType(StickyBottomActions), matching: find.byType(GlassSurface)),
         );
-        expect(bar.bottom, closeTo(size.height - keyboard, 0.5), reason: 'bar should sit on the keyboard');
+        expect(
+          bar.bottom,
+          closeTo(size.height - keyboard - AppSpacing.sm, 0.5),
+          reason: 'bar should sit on the keyboard, a small gap above it',
+        );
         // The scrolling body ends at the bar, so revealing the focused field targets the space above the bar.
         // (Whether the caret is then scrolled into view is Flutter's own EditableText behaviour; this test
         // harness does not replay it even for a plain Scaffold, so that part is checked on a device.)
         final viewport = tester.getRect(find.byType(Viewport).first);
-        expect(viewport.bottom, closeTo(bar.top, 0.5));
+        expect(
+          viewport.bottom,
+          closeTo(bar.top - AppSpacing.xs, 0.5),
+          reason: 'the body ends where the bar block starts',
+        );
         // The last field can be scrolled fully above the bar (and below the pinned header).
         await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
         await tester.pumpAndSettle();

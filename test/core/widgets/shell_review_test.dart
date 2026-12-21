@@ -1,5 +1,7 @@
 import 'package:bravynix_school_erp/core/a11y/reduce_motion.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_surface.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:flutter/material.dart';
@@ -8,9 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
 
-/// The painted bar (its white Material), without the padding that lifts it above the keyboard.
+/// The painted bar (its glass card), without the padding that lifts it above the keyboard.
 Rect _barRect(WidgetTester tester) =>
-    tester.getRect(find.descendant(of: find.byType(StickyBottomActions), matching: find.byType(Material)).first);
+    tester.getRect(find.descendant(of: find.byType(StickyBottomActions), matching: find.byType(GlassSurface)));
 
 SystemUiOverlayStyle _overlayOf(WidgetTester tester, Finder within) => tester
     .widget<AnnotatedRegion<SystemUiOverlayStyle>>(
@@ -47,15 +49,16 @@ void main() {
 
     testWidgets('with no keyboard it sits at the bottom of the screen as before', (tester) async {
       await tester.pumpAppScaled(screen());
-      expect(_barRect(tester).bottom, 640);
+      expect(_barRect(tester).bottom, 640 - AppSpacing.sm, reason: 'the card floats a small gap above the edge');
     });
 
     testWidgets('does not add the home indicator gap on top of the keyboard', (tester) async {
       tester.view
         ..viewInsets = const FakeViewPadding(bottom: 300)
-        ..padding = const FakeViewPadding(bottom: 34);
-      await tester.pumpAppScaled(screen(), bottomPadding: 34);
-      expect(_barRect(tester).bottom, 640 - 300);
+        ..viewPadding = const FakeViewPadding(bottom: 34)
+        ..padding = FakeViewPadding.zero; // what the engine reports: the keyboard covers the home indicator
+      await tester.pumpAppScaled(screen());
+      expect(_barRect(tester).bottom, 640 - 300 - AppSpacing.sm);
     });
   });
 
