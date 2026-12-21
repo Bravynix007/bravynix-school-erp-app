@@ -62,4 +62,21 @@ void main() {
     expect(decimalOfPaise(-250), '-2.50');
     expect(decimalOfPaise(paiseOf('30000.10')!), '30000.10');
   });
+
+  group('shownPercentOf', () {
+    int? shown(String collected, String pending, double? percent) =>
+        shownPercentOf(collected: collected, pending: pending, percent: percent);
+
+    test('rounds to a whole percent', () {
+      expect(shown('68.00', '32.00', 68.4), 68);
+      expect(shown('68.00', '32.00', 68.5), 69);
+    });
+    test('is never 100 while something is pending', () => expect(shown('99.80', '0.20', 99.8), 99));
+    test('is never 0 once something is collected', () => expect(shown('0.10', '99.90', 0.1), 1));
+    test('is 0 when nothing is collected and 100 when nothing is pending', () {
+      expect(shown('0.00', '100.00', 0), 0);
+      expect(shown('100.00', '0.00', 100), 100);
+    });
+    test('is null while nothing is billed', () => expect(shown('0.00', '0.00', null), isNull));
+  });
 }

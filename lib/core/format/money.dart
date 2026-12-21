@@ -49,3 +49,14 @@ String decimalOfPaise(int paise) {
   final absolute = paise.abs();
   return '$sign${absolute ~/ 100}.${(absolute % 100).toString().padLeft(2, '0')}';
 }
+
+/// How much of the fees is collected as a whole percent to say aloud and show, from the exact [collected] and [pending]
+/// amounts: 99.6 is not "100%" while something is pending, nor 0.4 "0%" once something is collected, as a head would
+/// read those as all paid or none paid. Null while [percent] (0 to 100) is null, which is while nothing is billed.
+int? shownPercentOf({required String collected, required String pending, required double? percent}) {
+  final whole = percent?.round();
+  if (whole == null) return null;
+  final collectedPaise = paiseOf(collected) ?? 0;
+  final pendingPaise = paiseOf(pending) ?? 0;
+  return collectedPaise > 0 && pendingPaise > 0 ? whole.clamp(1, 99) : whole;
+}

@@ -2,6 +2,8 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/bloc/fees_bloc.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_structure_form_page.dart';
@@ -97,12 +99,98 @@ void main() {
       expect(find.descendant(of: card, matching: find.text('Transport')), findsOneWidget);
       expect(find.descendant(of: card, matching: find.textContaining('₹2,000.00')), findsOneWidget);
       expect(find.descendant(of: card, matching: find.text('₹38,000.00')), findsOneWidget);
+    });
+
+    testWidgets('what is collected, with how far along it is, beside what is pending', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, _loaded());
+      await tester.pumpAndSettle();
       final tiles = find.byKey(const Key('fees.tiles'));
-      expect(find.descendant(of: tiles, matching: find.text('Total Students')), findsOneWidget);
-      expect(find.descendant(of: tiles, matching: find.text('2')), findsOneWidget);
-      expect(find.descendant(of: tiles, matching: find.text('₹76,000.00')), findsOneWidget);
-      expect(find.descendant(of: tiles, matching: find.text('₹20,000.00')), findsOneWidget);
-      expect(find.descendant(of: tiles, matching: find.text('₹56,000.00')), findsOneWidget);
+      expect(find.descendant(of: tiles, matching: find.text('Collected')), findsOneWidget);
+      expect(find.descendant(of: tiles, matching: find.text('₹20,000')), findsOneWidget);
+      expect(find.descendant(of: tiles, matching: find.text('26%')), findsOneWidget);
+      expect(find.descendant(of: tiles, matching: find.text('of ₹76,000')), findsOneWidget);
+      expect(find.descendant(of: tiles, matching: find.text('Pending')), findsOneWidget);
+      expect(find.descendant(of: tiles, matching: find.text('₹56,000')), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byType(AppProgressBar)),
+        isSemantics(label: 'Fees collected, 26% of ₹76,000', value: '26%'),
+      );
+      semantics.dispose();
+    });
+
+    for (final (paid, pending, shown) in const [
+      ('99800.00', '200.00', '99%'),
+      ('100.00', '99900.00', '1%'),
+      ('100000.00', '0.00', '100%'),
+      ('0.00', '100000.00', '0%'),
+    ]) {
+      testWidgets('says $shown of 100000.00 when $paid is paid and $pending pending, never 100% or 0% falsely', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          _loaded(
+            summary: FeeSummary(
+              studentCount: 2,
+              totalFeesAmount: '100000.00',
+              paidAmount: paid,
+              pendingAmount: pending,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.descendant(of: find.byKey(const Key('fees.tiles')), matching: find.text(shown)), findsOneWidget);
+      });
+    }
+
+    testWidgets('the tiles have no bar or percent while nothing is billed', (tester) async {
+      await pump(
+        tester,
+        _loaded(
+          summary: const FeeSummary(
+            studentCount: 0,
+            totalFeesAmount: '0.00',
+            paidAmount: '0.00',
+            pendingAmount: '0.00',
+          ),
+          students: const [],
+        ),
+      );
+      expect(find.byType(AppProgressBar), findsNothing);
+      expect(find.textContaining('%'), findsNothing);
+    });
+
+    testWidgets('the totals first, then the breakdown they are over, then the students', (tester) async {
+      await pump(tester, _loaded());
+      double top(String key) => tester.getTopLeft(find.byKey(Key(key))).dy;
+      expect(top('fees.tiles'), lessThan(top('fees.breakdown')));
+      expect(top('fees.breakdown'), lessThan(top('fees.students')));
+    });
+
+    testWidgets('the students as rows of one glass card, under how many there are', (tester) async {
+      await pump(tester, _loaded());
+      expect(find.byKey(const Key('fees.count')), findsOneWidget);
+      expect(find.text('2 students'), findsOneWidget);
+      final card = find.byKey(const Key('fees.students'));
+      expect(find.byType(RowCard), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.byKey(const ValueKey('fees.student.p1'))), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.byKey(const ValueKey('fees.student.p2'))), findsOneWidget);
+    });
+
+    testWidgets('says 1 student for one', (tester) async {
+      await pump(
+        tester,
+        _loaded(
+          summary: const FeeSummary(
+            studentCount: 1,
+            totalFeesAmount: '100.00',
+            paidAmount: '0.00',
+            pendingAmount: '100.00',
+          ),
+        ),
+      );
+      expect(find.text('1 student'), findsOneWidget);
     });
 
     testWidgets('the due date of each instalment on the breakdown card, in order', (tester) async {
@@ -130,8 +218,8 @@ void main() {
       expect(find.descendant(of: asha, matching: find.text('Asha Rao')), findsOneWidget);
       expect(find.descendant(of: asha, matching: find.text('Section A · Roll 7 · Admission ID A-101')), findsOneWidget);
       expect(find.descendant(of: asha, matching: find.text('Partially paid')), findsOneWidget);
-      expect(find.descendant(of: asha, matching: find.text('Paid ₹20,000.00')), findsOneWidget);
       expect(find.descendant(of: asha, matching: find.text('Pending ₹18,000.00')), findsOneWidget);
+      expect(find.descendant(of: asha, matching: find.textContaining('Paid ₹')), findsNothing);
       expect(
         find.descendant(
           of: asha,
@@ -151,7 +239,9 @@ void main() {
       expect(find.descendant(of: bala, matching: avatarOf('Bala')), findsOneWidget);
     });
 
-    testWidgets('the three payment statuses', (tester) async {
+    testWidgets('the three payment statuses, with what is still to pay, or what was paid once it is all paid', (
+      tester,
+    ) async {
       FeeStudentRow row(String id, FeePaymentStatus status) => FeeStudentRow(
         studentId: id,
         firstName: id,
@@ -160,8 +250,8 @@ void main() {
         account: FeeAccountBrief(
           id: 'a$id',
           totalPayableAmount: '100.00',
-          paidAmount: '0.00',
-          balanceAmount: '100.00',
+          paidAmount: status == FeePaymentStatus.fullyPaid ? '100.00' : '0.00',
+          balanceAmount: status == FeePaymentStatus.fullyPaid ? '0.00' : '100.00',
           paymentStatus: status,
         ),
       );
@@ -178,6 +268,9 @@ void main() {
       expect(find.text('Not paid'), findsOneWidget);
       expect(find.text('Partially paid'), findsOneWidget);
       expect(find.text('Fully paid'), findsOneWidget);
+      expect(find.text('Pending ₹100.00'), findsNWidgets(2));
+      expect(find.text('Paid ₹100.00'), findsOneWidget);
+      expect(find.text('Pending ₹0.00'), findsNothing);
     });
   });
 
@@ -186,14 +279,14 @@ void main() {
       await pump(tester, const FeesChooseClass());
       expect(find.byKey(const Key('fees.chooseClass')), findsOneWidget);
       expect(find.text('Choose a class'), findsOneWidget);
-      expect(find.text('Add Fees'), findsOneWidget);
-      expect(tester.widget<ButtonStyleButton>(button('fees.add')).onPressed, isNotNull);
+      expect(find.descendant(of: find.byKey(const Key('fees.add')), matching: find.text('Add Fees')), findsOneWidget);
+      expect(find.byKey(const Key('fees.add')), findsOneWidget);
     });
 
     testWidgets('show a skeleton while it loads, and wait to add', (tester) async {
       await pump(tester, const FeesLoading());
       expect(find.byKey(const Key('fees.loading')), findsOneWidget);
-      expect(tester.widget<ButtonStyleButton>(button('fees.add')).onPressed, isNull);
+      expect(find.byKey(const Key('fees.add')), findsNothing);
     });
 
     testWidgets('say a class has no structure, with the tiles still showing', (tester) async {
