@@ -11,6 +11,7 @@ import 'package:bravynix_school_erp/features/fees/presentation/view/student_fees
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/people/domain/place_names.dart';
+import 'package:bravynix_school_erp/features/students/data/student_models.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_profile.dart';
 import 'package:bravynix_school_erp/features/students/domain/students_repository.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/student_profile_bloc.dart';
@@ -23,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/app_font.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/files.dart';
 import '../../helpers/mocks.dart';
@@ -88,7 +90,7 @@ void main() {
     );
     for (final text in [
       'Asha Rao',
-      'A-2026-014',
+      'ID A-2026-014',
       '01-06-2026',
       'Class 1 · Section A · Roll 14',
       'Female',
@@ -116,6 +118,23 @@ void main() {
     expect(find.text('Emergency contact'), findsOneWidget);
     expect(find.text('Blocked'), findsNothing);
     expect(find.text('Deactivated'), findsNothing);
+  });
+
+  testWidgets('heads the card with the name, the ID and the class, then the facts', (tester) async {
+    await pump(tester, const StudentProfileLoaded(_ashaProfile));
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Asha Rao'), lessThan(top('ID A-2026-014')));
+    expect(top('ID A-2026-014'), lessThan(top('Class 1 · Section A · Roll 14')));
+    expect(top('Class 1 · Section A · Roll 14'), lessThan(top('Admission date')));
+    // The ID is in the head, not a row of the facts.
+    expect(find.text('Admission ID'), findsNothing);
+    expect(find.text('Class and section'), findsNothing);
+    for (final text in ['Asha Rao', 'Class 1 · Section A · Roll 14']) {
+      expect(tester.widget<Text>(find.text(text)).textAlign, TextAlign.center, reason: text);
+    }
+    expect(tester.widget<Text>(find.text('ID A-2026-014')).textAlign, TextAlign.center);
+    // Never shrunk below the size the person chose.
+    expect(find.ancestor(of: find.text('ID A-2026-014'), matching: find.byType(FittedBox)), findsNothing);
   });
 
   testWidgets('offers to add a photo to an active student', (tester) async {
@@ -200,7 +219,8 @@ void main() {
   testWidgets('reads whole at a large text scale on a small phone', (tester) async {
     await pump(tester, const StudentProfileLoaded(_ashaProfile), textScale: 2, size: const Size(320, 640));
     expect(tester.takeException(), isNull);
-    expect(clippedParagraphs(tester), isEmpty);
+    // The ID (a token wider than the card in the test font) wraps at a character, as no box could hold it whole.
+    expect(clippedParagraphs(tester, unbreakable: 256), isEmpty);
   });
 
   group('Parent access through the card', () {
@@ -349,5 +369,29 @@ void main() {
       );
       expect(find.byKey(const Key('studentProfile.notify')), findsNothing);
     });
+  });
+
+  // Last in the file: loadAppFont keeps the real font for every test after it.
+  testWidgets('a 50-character ID wraps, centred, at 300% text on a 320 px phone, at the size chosen', (tester) async {
+    await loadAppFont();
+    final id = 'ADM-2026-27-${'0' * 36}';
+    expect(id, hasLength(48));
+    await pump(
+      tester,
+      StudentProfileLoaded(
+        StudentProfile(
+          StudentModels.record({...studentJson(), 'admissionNo': id}),
+        ),
+      ),
+      textScale: 3,
+      size: const Size(320, 3000),
+    );
+    expect(tester.takeException(), isNull);
+    final line = find.text('ID $id');
+    expect(find.ancestor(of: line, matching: find.byType(FittedBox)), findsNothing);
+    expect(tester.getSize(line).width, lessThanOrEqualTo(320 - 32 - 32), reason: 'wrapped inside the card');
+    // At 3x a 13 px line is 39 px: more than one line of it is taller than a shrunk one.
+    expect(tester.getSize(line).height, greaterThan(2 * 39));
+    expect(clippedParagraphs(tester, unbreakable: 100), isEmpty);
   });
 }
