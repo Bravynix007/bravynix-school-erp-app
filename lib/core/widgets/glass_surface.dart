@@ -113,3 +113,77 @@ class _RimPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RimPainter old) => old.radius != radius || old.tokens != tokens;
 }
+
+/// One layer of the glass look as a [Decoration], so a sliver can wear it: the shadows outside the shape, or the rim.
+/// It reuses the painters of [GlassSurface], so the look is still written once.
+class _GlassLayer extends Decoration {
+  const new shadow({required this.radius, required this.shadows}) : tokens = null;
+  const new rim({required this.radius, required GlassTokens this.tokens}) : shadows = const [];
+
+  final double radius;
+  final List<BoxShadow> shadows;
+  final GlassTokens? tokens;
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _GlassLayerPainter(
+    switch (tokens) {
+      final tokens? => _RimPainter(radius: radius, tokens: tokens),
+      null => _ShadowPainter(radius: radius, shadows: shadows),
+    },
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is _GlassLayer && other.radius == radius && other.tokens == tokens && listEquals(other.shadows, shadows);
+
+  @override
+  int get hashCode => Object.hash(radius, tokens, Object.hashAll(shadows));
+}
+
+class _GlassLayerPainter extends BoxPainter {
+  new(this._painter);
+
+  final CustomPainter _painter;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    canvas
+      ..save()
+      ..translate(offset.dx, offset.dy);
+    _painter.paint(canvas, configuration.size!);
+    canvas.restore();
+  }
+}
+
+/// The glass of [GlassSurface] behind a sliver, for a long list that is built as it scrolls and still reads as one card:
+/// the shadows, the diagonal fill and the rim are painted over the whole length of [sliver], with the corners of a
+/// card at its two ends. The rows of [sliver] sit on a transparent [Material] each, so their ink shows above the glass.
+class SliverGlassCard extends StatelessWidget {
+  const new({required this.sliver, this.radius = AppRadius.card, super.key});
+
+  final Widget sliver;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = GlassTokens.of(context);
+    return DecoratedSliver(
+      decoration: _GlassLayer.shadow(radius: radius, shadows: tokens.shadow),
+      sliver: DecoratedSliver(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [tokens.fillStart, tokens.fillEnd],
+          ),
+        ),
+        sliver: DecoratedSliver(
+          decoration: _GlassLayer.rim(radius: radius, tokens: tokens),
+          position: DecorationPosition.foreground,
+          sliver: sliver,
+        ),
+      ),
+    );
+  }
+}

@@ -172,19 +172,19 @@ class _Screen extends StatelessWidget {
                         AppSpacing.screenMargin,
                         AppSpacing.screenMargin,
                       ),
-                      // The whole roll is one glass card, a row for each student, as Board H draws it.
-                      sliver: SliverToBoxAdapter(
-                        child: RowCard(
-                          rows: [
-                            for (final student in loaded.roster.students)
-                              _StudentRow(
-                                student: student,
-                                mark: loaded.markOf(student),
-                                labels: labels,
-                                editable: editable && !loaded.saving,
-                              ),
-                          ],
-                        ),
+                      // The whole roll is one glass card, a row for each student, as Board H draws it. The rows are built as
+                      // they scroll into view, so only the students on screen ask for their photo.
+                      sliver: SliverRowCard(
+                        itemCount: loaded.roster.students.length,
+                        rowBuilder: (context, index) {
+                          final student = loaded.roster.students[index];
+                          return _StudentRow(
+                            student: student,
+                            mark: loaded.markOf(student),
+                            labels: labels,
+                            editable: editable && !loaded.saving,
+                          );
+                        },
                       ),
                     ),
                 ],

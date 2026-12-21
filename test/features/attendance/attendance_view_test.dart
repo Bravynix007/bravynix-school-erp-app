@@ -172,15 +172,46 @@ void main() {
 
     testWidgets('puts the whole roll in one glass card, a row for each student', (tester) async {
       await pump(tester);
-      expect(find.byType(RowCard), findsOneWidget);
+      expect(find.byType(SliverRowCard), findsOneWidget);
       for (final id in ['e1', 'e2', 'e3']) {
         expect(
-          find.descendant(of: find.byType(RowCard), matching: find.byKey(ValueKey('attendance.student.$id'))),
+          find.descendant(of: find.byType(SliverRowCard), matching: find.byKey(ValueKey('attendance.student.$id'))),
           findsOneWidget,
           reason: id,
         );
       }
-      expect(find.descendant(of: find.byType(RowCard), matching: find.byType(AppCard)), findsNothing);
+      expect(find.descendant(of: find.byType(SliverRowCard), matching: find.byType(AppCard)), findsNothing);
+    });
+
+    testWidgets('builds the rows of a long roll as they scroll in, so only those on screen ask for a photo', (
+      tester,
+    ) async {
+      final students = [
+        for (var i = 0; i < 45; i++)
+          RosterStudent(
+            enrolmentId: 'e$i',
+            studentId: 's$i',
+            rollNumber: '${i + 1}',
+            firstName: 'Student $i',
+            photoFileId: 'f$i',
+            mark: AttendanceMark.present,
+          ),
+      ];
+      when(() => repository.roster('sec1', '2026-11-17')).thenAnswer(
+        (_) async => AttendanceRoster(
+          sectionId: 'sec1',
+          day: '2026-11-17',
+          isHoliday: false,
+          canMark: true,
+          students: students,
+        ),
+      );
+      final photos = FakePhotoLinks({for (var i = 0; i < 45; i++) 'f$i': Uri.parse('https://photos.test/f$i')});
+      await tester.pumpAppScaled(screen(), size: const Size(360, 780), photoLinks: photos);
+      await tester.pumpAndSettle();
+      expect(photos.asked, isNotEmpty);
+      expect(photos.asked.length, lessThan(15), reason: 'the rows on screen only, not all 45');
+      expect(photos.asked, isNot(contains('f44')));
     });
 
     testWidgets('draws each student with their photo, or their initial when they have none', (tester) async {

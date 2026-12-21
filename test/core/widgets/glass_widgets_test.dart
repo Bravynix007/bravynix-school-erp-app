@@ -142,6 +142,58 @@ void main() {
     });
   });
 
+  group('SliverGlassCard', () {
+    Future<void> pumpCard(WidgetTester tester, {int rows = 10}) => tester.pumpApp(
+      Scaffold(
+        body: CustomScrollView(
+          slivers: [
+            SliverGlassCard(
+              sliver: SliverList.builder(
+                itemCount: rows,
+                itemBuilder: (_, i) => SizedBox(height: 100, child: Text('Row $i')),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('wears the diagonal glass fill and the corners of a card, from the theme tokens', (tester) async {
+      await pumpCard(tester);
+      final tokens = GlassTokens.of(tester.element(find.byType(SliverGlassCard)));
+      final fills = [
+        for (final sliver in tester.widgetList<DecoratedSliver>(find.byType(DecoratedSliver)))
+          if (sliver.decoration is BoxDecoration) sliver.decoration as BoxDecoration,
+      ];
+      expect(fills, hasLength(1));
+      expect((fills.single.gradient! as LinearGradient).colors, [tokens.fillStart, tokens.fillEnd]);
+      expect(fills.single.borderRadius, BorderRadius.circular(AppRadius.card));
+    });
+
+    testWidgets('paints both shadows outside its shape, and the rim in front of the rows', (tester) async {
+      await pumpCard(tester);
+      final tokens = GlassTokens.of(tester.element(find.byType(SliverGlassCard)));
+      final slivers = tester.widgetList<DecoratedSliver>(find.byType(DecoratedSliver)).toList();
+      // Outermost first: the shadows, the fill, then the rim, which is painted in front.
+      expect(slivers.first.position, DecorationPosition.background);
+      expect(slivers.last.position, DecorationPosition.foreground);
+      expect(
+        tester.renderObject(find.byType(DecoratedSliver).first),
+        paints
+          ..clipPath()
+          ..rrect(color: tokens.shadow.first.color)
+          ..rrect(color: tokens.shadow.last.color),
+      );
+    });
+
+    testWidgets('builds only the rows that are near the screen', (tester) async {
+      await pumpCard(tester, rows: 200);
+      expect(find.text('Row 0'), findsOneWidget);
+      expect(find.text('Row 199'), findsNothing);
+      expect(find.byType(Text).evaluate().length, lessThan(20));
+    });
+  });
+
   group('PressScale', () {
     Future<void> pumpPressable(WidgetTester tester, {bool reduce = false}) => tester.pumpApp(
       MediaQuery(
