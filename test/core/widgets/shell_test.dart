@@ -737,6 +737,15 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('puts the icon of the primary button on it', (tester) async {
+      await tester.pumpApp(
+        Scaffold(
+          bottomNavigationBar: StickyBottomActions(primaryLabel: 'Save', onPrimary: () {}, primaryIcon: Icons.check),
+        ),
+      );
+      expect(find.descendant(of: find.byType(FilledButton), matching: find.byIcon(Icons.check)), findsOneWidget);
+    });
+
     testWidgets('Cancel and primary sit side by side when they fit, Cancel on the left', (tester) async {
       var cancels = 0;
       var saves = 0;

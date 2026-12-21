@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
+import '../../helpers/dialog_buttons.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/screen_protection.dart';
@@ -322,9 +323,7 @@ void main() {
       expect(find.text('Clear the birth certificate number of Asha Rao?'), findsOneWidget);
       verifyNever(() => students.setBirthCertificate(any(), any()));
       expect(
-        tester
-            .widget<AppButton>(find.descendant(of: find.byType(Dialog), matching: find.byType(AppButton)).last)
-            .variant,
+        tester.widget<AppButton>(dialogConfirm()).variant,
         AppButtonVariant.danger,
       );
       await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Clear number')));

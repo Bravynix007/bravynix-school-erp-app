@@ -15,6 +15,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/academic_years.dart';
 import '../../helpers/clipped_text.dart';
+import '../../helpers/dialog_buttons.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/subjects.dart';
 import '../../helpers/teaching_assignments.dart';
@@ -125,7 +126,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('End Mathematics in Class 1 · Section A?'), findsOneWidget);
       expect(find.text('They stop teaching it. The record stays as history.'), findsOneWidget);
-      final confirm = find.descendant(of: find.byType(Dialog), matching: find.byType(AppButton)).last;
+      final confirm = dialogConfirm();
       expect(tester.widget<AppButton>(confirm).variant, AppButtonVariant.danger);
       verifyNever(() => bloc.add(any()));
       await tester.tap(find.text('End assignment'));

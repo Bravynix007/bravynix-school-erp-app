@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
+import '../../helpers/dialog_buttons.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/staff.dart';
@@ -86,7 +87,7 @@ void main() {
       await pump(tester, AccessBlockIdle(active));
       await tester.tap(find.byKey(const Key('staffSettings.toggle')));
       await tester.pumpAndSettle();
-      final confirm = find.descendant(of: find.byType(Dialog), matching: find.byType(AppButton)).last;
+      final confirm = dialogConfirm();
       expect(tester.widget<AppButton>(confirm).variant, AppButtonVariant.danger);
     });
 
@@ -124,7 +125,7 @@ void main() {
       await tester.tap(find.byKey(const Key('staffSettings.toggle')));
       await tester.pumpAndSettle();
       expect(find.text('Unblock Kavya Nair?'), findsOneWidget);
-      final confirm = find.descendant(of: find.byType(Dialog), matching: find.byType(AppButton)).last;
+      final confirm = dialogConfirm();
       expect(tester.widget<AppButton>(confirm).variant, AppButtonVariant.primary);
       verifyNever(() => bloc.add(any()));
       await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Unblock access')));
