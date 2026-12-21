@@ -58,6 +58,36 @@ void main() {
       expect(tester.renderObject(box), paints..circle(x: size.width - 5, y: 5, radius: 4), reason: 'and settles');
     });
 
+    testWidgets('draws the line itself in: a part of it on the way, all of it at the end', (tester) async {
+      Rect? stroke;
+      bool pick(Symbol method, List<dynamic> arguments) {
+        if (method != #drawPath) return false;
+        final paint = arguments[1] as Paint;
+        if (paint.style != PaintingStyle.stroke) return false;
+        stroke = (arguments[0] as Path).getBounds();
+        return true;
+      }
+
+      Future<double> lineWidth() async {
+        final box = find.descendant(of: find.byType(Sparkline), matching: find.byType(CustomPaint)).last;
+        expect(tester.renderObject(box), paints..something(pick));
+        return stroke!.width;
+      }
+
+      await tester.pumpApp(line(const [10, 20, 30, 40]));
+      expect(await lineWidth(), 0, reason: 'nothing of the line at the first frame');
+      await tester.pump(const Duration(milliseconds: 450));
+      final onTheWay = await lineWidth();
+      await tester.pumpAndSettle();
+      final whole = await lineWidth();
+      expect(onTheWay, allOf(greaterThan(0), lessThan(whole)));
+      expect(
+        whole,
+        moreOrLessEquals(190, epsilon: 0.01),
+        reason: 'from the first point to the last, inside the 5 px inset',
+      );
+    });
+
     testWidgets('is drawn again, from the start, when its values change', (tester) async {
       await tester.pumpApp(line(const [10, 20, 30, 40]));
       await tester.pumpAndSettle();
