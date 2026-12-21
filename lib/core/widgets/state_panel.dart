@@ -1,3 +1,4 @@
+import 'package:bravynix_school_erp/core/a11y/large_text.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
@@ -91,7 +92,7 @@ class StatePanel extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Center(
       child: SingleChildScrollView(
-        padding: MediaQuery.textScalerOf(context).scale(14) / 14 > 1.3
+        padding: largeText(context)
             ? const EdgeInsets.symmetric(vertical: AppSpacing.xs)
             : const EdgeInsets.all(AppSpacing.xl),
         child: Semantics(

@@ -1,7 +1,13 @@
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
+import 'package:bravynix_school_erp/core/a11y/large_text.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
+import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
+import 'package:bravynix_school_erp/core/widgets/app_tag.dart';
+import 'package:bravynix_school_erp/core/widgets/icon_blob.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_calendar_style.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
@@ -13,7 +19,7 @@ import 'package:flutter/material.dart';
 /// A figure from the API as short text: `45` for 45.0, `45.5` for 45.5.
 String _figure(num value) => value == value.roundToDouble() ? value.toInt().toString() : value.toStringAsFixed(1);
 
-String _classSection(String? className, String? sectionName) => [?className, ?sectionName].join(' - ');
+String _classSection(String? className, String? sectionName) => [?className, ?sectionName].join(' ');
 
 /// Today's periods, for a teacher and a parent (PRD 6.1), as cards that scroll sideways, with a link to the full week.
 class HomeTimetableCard extends StatelessWidget {
@@ -72,7 +78,8 @@ class HomeChildAttendanceCard extends StatelessWidget {
   }
 }
 
-/// The diary entries on the home: what a teacher wrote last, or what the child's section was told today.
+/// The diary entries on the home: what a teacher wrote last, or what the child's section was told today. One card, a
+/// row each: the subject, who and when, the words.
 class HomeDiaryCard extends StatelessWidget {
   const new({required this.title, required this.entries, required this.open, super.key});
 
@@ -84,6 +91,7 @@ class HomeDiaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final stacked = largeText(context);
     return HomeSection(
       key: const Key('home.diary'),
       title: title,
@@ -91,34 +99,57 @@ class HomeDiaryCard extends StatelessWidget {
       actionLabel: l10n.homeSeeAll,
       onAction: () => open(AppRoutes.diary),
       children: [
-        for (final entry in entries)
-          AppCard(
-            key: ValueKey('home.diary.${entry.id}'),
+        if (entries.isNotEmpty)
+          RowCard(
             onTap: () => open(AppRoutes.diary),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(entry.subjectName, style: text.titleSmall),
-                Text(
-                  [
-                    Formatters.schoolDate(Formatters.isoDay(entry.day)),
-                    if (_classSection(entry.className, entry.sectionName).isNotEmpty)
-                      _classSection(entry.className, entry.sectionName),
-                    ?entry.teacherName,
-                  ].join(' · '),
-                  style: text.bodySmall,
+            rows: [
+              for (final entry in entries)
+                Row(
+                  key: ValueKey('home.diary.${entry.id}'),
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xxs,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              AppTag(entry.subjectName),
+                              Text(
+                                [
+                                  if (_classSection(entry.className, entry.sectionName).isNotEmpty)
+                                    _classSection(entry.className, entry.sectionName),
+                                  Formatters.schoolDate(Formatters.isoDay(entry.day)),
+                                  ?entry.teacherName,
+                                ].join(' · '),
+                                style: text.bodySmall,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          // An entry can run to 2,000 characters; the diary has the whole of it.
+                          Text(entry.description, style: text.bodyLarge, maxLines: 3, overflow: TextOverflow.ellipsis),
+                        ],
+                      ),
+                    ),
+                    // At large text the words get the whole width; the row is a button all the same.
+                    if (!stacked) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      const Icon(Icons.chevron_right, color: AppColors.inkTertiary),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(entry.description, style: text.bodyMedium),
-              ],
-            ),
+            ],
           ),
       ],
     );
   }
 }
 
-/// The results last published for a teacher's sections.
+/// The results last published for a teacher's sections. One card, a row each: the exam, the section and how many
+/// passed, a bar of those who did, and the class average.
 class HomeResultsCard extends StatelessWidget {
   const new({required this.results, super.key});
 
@@ -128,27 +159,105 @@ class HomeResultsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    // At large text the average goes under the bar, with the figure and its words on one line, not in a column beside.
+    final stacked = largeText(context);
     return HomeSection(
       key: const Key('home.results'),
       title: l10n.homeRecentResults,
       empty: l10n.homeRecentResultsNone,
       children: [
-        for (final result in results)
-          AppCard(
-            key: ValueKey('home.result.${result.publicationId}'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(result.examName, style: text.titleSmall),
-                if (_classSection(result.className, result.sectionName).isNotEmpty)
-                  Text(_classSection(result.className, result.sectionName), style: text.bodySmall),
-                Text(l10n.resultsSummary(result.passedStudents, result.totalStudents), style: text.bodyMedium),
-                if (result.classAveragePercentage != null)
-                  Text(l10n.resultsAverage(result.classAveragePercentage!), style: text.bodySmall),
-              ],
-            ),
+        if (results.isNotEmpty)
+          RowCard(
+            rows: [
+              for (final result in results)
+                Row(
+                  key: ValueKey('home.result.${result.publicationId}'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const IconBlob(icon: Icons.fact_check_outlined),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(result.examName, style: text.titleSmall),
+                          Text(
+                            [
+                              if (_classSection(result.className, result.sectionName).isNotEmpty)
+                                _classSection(result.className, result.sectionName),
+                              l10n.homeResultPassed(result.passedStudents, result.totalStudents),
+                            ].join(' · '),
+                            style: text.bodySmall,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          // The words above carry the figure; the bar only draws it.
+                          ExcludeSemantics(
+                            child: AppProgressBar(
+                              value: result.totalStudents == 0
+                                  ? 0
+                                  : (result.passedStudents / result.totalStudents).clamp(0, 1).toDouble(),
+                              semanticLabel: l10n.resultsSummary(result.passedStudents, result.totalStudents),
+                            ),
+                          ),
+                          if (stacked && _averageOf(result) != null) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            _ClassAverage(percentage: _averageOf(result)!, inline: true),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (!stacked && _averageOf(result) != null) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      _ClassAverage(percentage: _averageOf(result)!),
+                    ],
+                  ],
+                ),
+            ],
           ),
       ],
+    );
+  }
+}
+
+/// The class average of a result as text with one decimal ("72.5"), or null when no mark was entered.
+String? _averageOf(HomeResult result) => double.tryParse(result.classAveragePercentage ?? '')?.toStringAsFixed(1);
+
+class _ClassAverage extends StatelessWidget {
+  const new({required this.percentage, this.inline = false});
+
+  final String percentage;
+
+  /// The figure and its words on one line, for a narrow row; else the figure over the words, to the right.
+  final bool inline;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final figure = (inline ? text.titleSmall : text.titleLarge)?.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Semantics(
+      container: true,
+      label: l10n.resultsAverage(percentage),
+      child: ExcludeSemantics(
+        child: inline
+            ? Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: '$percentage%', style: figure),
+                    TextSpan(text: ' ${l10n.homeClassAverageShort}', style: text.bodySmall),
+                  ],
+                ),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('$percentage%', style: figure),
+                  Text(l10n.homeClassAverageShort, style: text.bodySmall),
+                ],
+              ),
+      ),
     );
   }
 }

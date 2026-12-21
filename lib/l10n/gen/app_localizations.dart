@@ -1231,6 +1231,18 @@ abstract class AppLocalizations {
   /// **'Register not taken yet'**
   String get homeRegisterNotTaken;
 
+  /// No description provided for @homeResultPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'{passed}/{total} passed'**
+  String homeResultPassed(int passed, int total);
+
+  /// No description provided for @homeClassAverageShort.
+  ///
+  /// In en, this message translates to:
+  /// **'class avg'**
+  String get homeClassAverageShort;
+
   /// No description provided for @homeAttendanceNotSubmitted.
   ///
   /// In en, this message translates to:

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
+import 'package:bravynix_school_erp/core/a11y/large_text.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
@@ -20,9 +21,6 @@ class HomeClassCard extends StatelessWidget {
 
   final HomeClassAttendance attendance;
   final HomeOpen open;
-
-  /// Whether the figure and the bar need a row each, as they do at the largest text sizes.
-  static bool _stacks(BuildContext context) => MediaQuery.textScalerOf(context).scale(14) / 14 > 1.3;
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +137,7 @@ class HomeClassCard extends StatelessWidget {
               else if (!attendance.isSubmitted)
                 // Until the register is in, the roll counts everyone present: nothing has been counted yet.
                 Text(l10n.homeRegisterNotTaken, key: const Key('home.class.notTaken'), style: text.bodyMedium)
-              else if (_stacks(context)) ...[
+              else if (largeText(context)) ...[
                 figure,
                 const SizedBox(height: AppSpacing.xs),
                 words,
