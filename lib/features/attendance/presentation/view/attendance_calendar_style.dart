@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/core/widgets/attendance_status_selector.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_calendar.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -43,12 +44,15 @@ extension DayStatusStyle on DayStatus {
   /// The colour of the number on [fill].
   Color get onFill => this == DayStatus.holiday ? AppColors.onHoliday : Colors.white;
 
-  /// The chip that names the status.
+  /// The chip that names the status. A day marked with one of the five marks takes that mark's tone, so a day
+  /// and the roll never disagree; a holiday is a warning, a day with nothing to say neutral.
   StatusTone get tone => switch (this) {
-    DayStatus.present => StatusTone.success,
-    DayStatus.absent => StatusTone.error,
-    DayStatus.late || DayStatus.halfDay || DayStatus.holiday => StatusTone.warning,
-    DayStatus.leave => StatusTone.info,
+    DayStatus.present => AttendanceMark.present.tone,
+    DayStatus.absent => AttendanceMark.absent.tone,
+    DayStatus.late => AttendanceMark.late.tone,
+    DayStatus.halfDay => AttendanceMark.halfDay.tone,
+    DayStatus.leave => AttendanceMark.leave.tone,
+    DayStatus.holiday => StatusTone.warning,
     DayStatus.notMarked || DayStatus.notEnrolled => StatusTone.neutral,
   };
 }
