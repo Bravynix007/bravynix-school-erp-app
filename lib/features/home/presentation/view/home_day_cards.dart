@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_calendar_style.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_period_strip.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_section.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -15,11 +16,14 @@ String _figure(num value) => value == value.roundToDouble() ? value.toInt().toSt
 
 String _classSection(String? className, String? sectionName) => [?className, ?sectionName].join(' - ');
 
-/// Today's periods, for a teacher and a parent (PRD 6.1), with a link to the full week.
+/// Today's periods, for a teacher and a parent (PRD 6.1), as cards that scroll sideways, with a link to the full week.
 class HomeTimetableCard extends StatelessWidget {
-  const new({required this.lessons, required this.open, super.key});
+  const new({required this.lessons, required this.clock, required this.open, super.key});
 
   final List<HomeLesson> lessons;
+
+  /// The instant now, which tells the period that is on now.
+  final DateTime Function() clock;
   final HomeOpen open;
 
   @override
@@ -31,38 +35,7 @@ class HomeTimetableCard extends StatelessWidget {
       empty: l10n.homeTimetableNone,
       actionLabel: l10n.homeFullWeek,
       onAction: () => open(AppRoutes.timetable),
-      children: [for (final lesson in lessons) _LessonCard(lesson: lesson)],
-    );
-  }
-}
-
-class _LessonCard extends StatelessWidget {
-  const new({required this.lesson});
-
-  final HomeLesson lesson;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final title = lesson.isBreak
-        ? lesson.label ?? l10n.homeBreak
-        : lesson.subjectName ?? lesson.label ?? l10n.homePeriod(lesson.periodNo);
-    final who = [
-      ?lesson.teacherName,
-      if (_classSection(lesson.className, lesson.sectionName).isNotEmpty)
-        _classSection(lesson.className, lesson.sectionName),
-    ];
-    return AppCard(
-      key: ValueKey('home.lesson.${lesson.periodNo}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: text.titleSmall),
-          Text(l10n.homeLessonTimes(lesson.startTime, lesson.endTime), style: text.bodySmall),
-          if (who.isNotEmpty) Text(who.join(' · '), style: text.bodySmall),
-        ],
-      ),
+      children: [if (lessons.isNotEmpty) HomePeriodStrip(lessons: lessons, clock: clock)],
     );
   }
 }

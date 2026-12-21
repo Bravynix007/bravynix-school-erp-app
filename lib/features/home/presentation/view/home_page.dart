@@ -450,7 +450,8 @@ class HomeLayout extends StatelessWidget {
           _ => const SizedBox.shrink(),
         },
         if (banners != null && banners.isNotEmpty) ...[HomeBanners(banners: banners), gap],
-        if (overview != null && active != null) HomeRoleCards(role: active.role, overview: overview, open: open),
+        if (overview != null && active != null)
+          HomeRoleCards(role: active.role, overview: overview, clock: clock, open: open),
         if (events != null) ...[HomeEventsCard(events: events, open: open), gap],
         HomeQuickAccess(active: active, feesOnly: feesOnly, open: open),
       ],

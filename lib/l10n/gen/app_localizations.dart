@@ -1153,6 +1153,30 @@ abstract class AppLocalizations {
   /// **'Break'**
   String get homeBreak;
 
+  /// No description provided for @homeLessonNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get homeLessonNow;
+
+  /// No description provided for @homeLessonNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get homeLessonNext;
+
+  /// No description provided for @homeBreakMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String homeBreakMinutes(int minutes);
+
+  /// No description provided for @homeLessonProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the period gone'**
+  String homeLessonProgress(int percent);
+
   /// No description provided for @homeLessonTimes.
   ///
   /// In en, this message translates to:

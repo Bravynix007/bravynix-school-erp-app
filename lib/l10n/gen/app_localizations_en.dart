@@ -665,6 +665,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeBreak => 'Break';
 
   @override
+  String get homeLessonNow => 'Now';
+
+  @override
+  String get homeLessonNext => 'Next';
+
+  @override
+  String homeBreakMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String homeLessonProgress(int percent) {
+    return '$percent% of the period gone';
+  }
+
+  @override
   String homeLessonTimes(String start, String end) {
     return '$start to $end';
   }

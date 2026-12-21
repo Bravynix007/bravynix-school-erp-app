@@ -10,10 +10,12 @@ import 'package:flutter/material.dart';
 
 /// The cards of one role between the ads and the events (PRD 6.1). A card the call left null is not drawn.
 class HomeRoleCards extends StatelessWidget {
-  const new({required this.role, required this.overview, required this.open, super.key});
+  const new({required this.role, required this.overview, required this.clock, required this.open, super.key});
 
   final RoleCode role;
   final HomeOverview overview;
+
+  final DateTime Function() clock;
   final HomeOpen open;
 
   @override
@@ -27,7 +29,7 @@ class HomeRoleCards extends StatelessWidget {
       if (role == RoleCode.teacherStaff && (overview.todayTimetable != null || overview.diaryDue != null))
         HomeTeacherTiles(lessons: overview.todayTimetable, diaryDue: overview.diaryDue, open: open),
       if (role == RoleCode.teacherStaff || role == RoleCode.studentParent) ...[
-        if (overview.todayTimetable case final lessons?) HomeTimetableCard(lessons: lessons, open: open),
+        if (overview.todayTimetable case final lessons?) HomeTimetableCard(lessons: lessons, clock: clock, open: open),
         if (overview.classAttendance case final attendance?)
           HomeClassAttendanceCard(attendance: attendance, open: open),
         if (overview.childAttendance case final attendance?)

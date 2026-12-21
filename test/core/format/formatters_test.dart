@@ -41,6 +41,19 @@ void main() {
     });
   });
 
+  group('Formatters.schoolMinuteOfDay', () {
+    test('is the minute of the day in IST, whatever the zone of the instant', () {
+      expect(Formatters.schoolMinuteOfDay(DateTime.utc(2026, 12, 13, 4, 30)), 10 * 60);
+      expect(Formatters.schoolMinuteOfDay(DateTime.utc(2026, 12, 13, 2, 45)), 8 * 60 + 15);
+      expect(
+        Formatters.schoolMinuteOfDay(DateTime.utc(2026, 12, 13, 18, 29)),
+        23 * 60 + 59,
+        reason: 'just before midnight',
+      );
+      expect(Formatters.schoolMinuteOfDay(DateTime.utc(2026, 12, 13, 18, 30)), 0, reason: 'midnight in IST');
+    });
+  });
+
   group('Formatters.rupees', () {
     const cases = {
       '1245000.00': '₹12,45,000',
