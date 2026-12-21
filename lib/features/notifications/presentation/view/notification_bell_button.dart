@@ -26,11 +26,11 @@ class NotificationBellView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<UnreadCountBloc, int>(
+    return BlocBuilder<UnreadCountBloc, int?>(
       builder: (context, count) => NotificationBell(
         key: const Key('home.bell'),
         tooltip: l10n.bellTooltip,
-        unreadLabel: l10n.bellUnread(count),
+        unreadLabel: l10n.bellUnread(count ?? 0),
         count: count,
         onPressed: () async {
           final bloc = context.read<UnreadCountBloc>();

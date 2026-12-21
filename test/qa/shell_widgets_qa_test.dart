@@ -433,16 +433,17 @@ void main() {
     });
 
     testWidgets(
-      'without Reduce Motion the same switch animates over 200 ms (the tab must not be rebuilt from scratch)',
+      'without Reduce Motion the same switch animates as a spring (the tab must not be rebuilt from scratch)',
       (tester) async {
         await tester.pumpAppScaled(const ShellGalleryPage(), size: const Size(360, 780));
         await _settle(tester);
         final attendance = find.descendant(of: find.byType(GlassPillNav), matching: find.byType(AnimatedSize)).at(1);
         await tester.tap(attendance);
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 50));
+        // Early on: a spring that runs past its width is held to the room the bar has, so it is on its way only at first.
+        await tester.pump(const Duration(milliseconds: 10));
         final mid = tester.getSize(attendance).width;
-        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 500));
         expect(tester.getSize(attendance).width, greaterThan(mid));
       },
     );
