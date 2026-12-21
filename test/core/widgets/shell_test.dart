@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/core/widgets/aurora_backdrop.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_back_button.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_surface.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/notification_bell.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -732,7 +733,10 @@ void main() {
       expect(find.byType(OutlinedButton), findsNothing);
       final button = tester.getRect(find.byType(FilledButton));
       expect(button.height, 52);
-      expect(button.width, tester.getSize(find.byType(StickyBottomActions)).width - 2 * AppSpacing.md);
+      expect(
+        button.width,
+        tester.getSize(find.byType(StickyBottomActions)).width - 2 * (AppSpacing.screenMargin + AppSpacing.md),
+      );
       await tester.tap(find.text('Add teacher'));
       expect(taps, 1);
     });
@@ -744,6 +748,28 @@ void main() {
         ),
       );
       expect(find.descendant(of: find.byType(FilledButton), matching: find.byIcon(Icons.check)), findsOneWidget);
+    });
+
+    testWidgets('the bar is a glass card inset from the page edges, and the notice above it keeps the page width', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        Scaffold(
+          bottomNavigationBar: StickyBottomActions(
+            primaryLabel: 'Save',
+            onPrimary: () {},
+            notice: const InlineMessage.error('Enter a name'),
+          ),
+        ),
+      );
+      final page = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      final card = tester.getRect(find.byType(GlassSurface));
+      expect(card.left, AppSpacing.screenMargin);
+      expect(card.right, page - AppSpacing.screenMargin);
+      final notice = tester.getRect(find.byType(InlineMessage));
+      expect(notice.left, AppSpacing.screenMargin);
+      expect(notice.right, page - AppSpacing.screenMargin);
+      expect(notice.bottom, lessThanOrEqualTo(card.top), reason: 'the notice floats above the card');
     });
 
     testWidgets('Cancel and primary sit side by side when they fit, Cancel on the left', (tester) async {
