@@ -2,24 +2,28 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Android · Dev",
-      "type": "dart",
+      "name": "dev (Android)",
       "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
       "program": "lib/main.dart",
-      "toolArgs": [
-        "--flavor",
-        "dev",
-        "--dart-define-from-file=config/dev.json"
-      ]
+      "args": ["--flavor", "dev", "--dart-define-from-file=config/dev.json"]
     },
     {
-      "name": "iOS · Dev",
-      "type": "dart",
+      "name": "staging (Android)",
       "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
       "program": "lib/main.dart",
-      "toolArgs": [
-        "--dart-define-from-file=config/dev.json"
-      ]
+      "args": ["--flavor", "staging", "--dart-define-from-file=config/staging.json"]
+    },
+    {
+      "name": "prod (Android)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "program": "lib/main.dart",
+      "args": ["--flavor", "prod", "--dart-define-from-file=config/prod.json"]
     }
   ]
 }
