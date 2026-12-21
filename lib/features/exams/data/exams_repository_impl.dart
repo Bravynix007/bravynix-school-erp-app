@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/exams/data/exam_models.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exam.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exams_repository.dart';
@@ -8,18 +9,16 @@ class ExamsRepositoryImpl implements ExamsRepository {
 
   final ApiClient _api;
 
-  static String _path(String id) => 'exams/${Uri.encodeComponent(id)}';
-
   @override
   Future<List<Exam>> exams(String institutionId, {String? academicYearId}) => _api.data(
-    'exams',
+    APIEndpoint.exams,
     query: {'institutionId': institutionId, 'academicYearId': ?academicYearId},
     parse: ExamModels.exams,
   );
 
   @override
   Future<List<Exam>> examsOfChild(String studentId) =>
-      _api.data('exams', query: {'studentId': studentId}, parse: ExamModels.exams);
+      _api.data(APIEndpoint.exams, query: {'studentId': studentId}, parse: ExamModels.exams);
 
   @override
   Future<Exam> create(
@@ -30,7 +29,7 @@ class ExamsRepositoryImpl implements ExamsRepository {
     required String endDate,
     String? academicYearId,
   }) => _api.data(
-    'exams',
+    APIEndpoint.exams,
     method: HttpMethod.post,
     body: ExamModels.createBody(
       institutionId,
@@ -51,16 +50,16 @@ class ExamsRepositoryImpl implements ExamsRepository {
     required String startDate,
     required String endDate,
   }) => _api.data(
-    _path(exam.id),
+    APIEndpoint.exam(exam.id),
     method: HttpMethod.patch,
     body: ExamModels.updateBody(exam, name: name, type: type, startDate: startDate, endDate: endDate),
     parse: ExamModels.exam,
   );
 
   @override
-  Future<void> deactivate(String id) => _api.data(_path(id), method: HttpMethod.delete, parse: (_) {});
+  Future<void> deactivate(String id) => _api.data(APIEndpoint.exam(id), method: HttpMethod.delete, parse: (_) {});
 
   @override
   Future<Exam> publishDatesheet(String id) =>
-      _api.data('${_path(id)}/datesheet/publish', method: HttpMethod.post, parse: ExamModels.exam);
+      _api.data(APIEndpoint.examDatesheetPublish(id), method: HttpMethod.post, parse: ExamModels.exam);
 }

@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/sections/data/section_models.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section.dart';
 import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
@@ -8,16 +9,14 @@ class SectionsRepositoryImpl implements SectionsRepository {
 
   final ApiClient _api;
 
-  static String _path(String id) => 'sections/${Uri.encodeComponent(id)}';
-
   @override
   Future<List<Section>> sections(String classId) =>
-      _api.data('classes/${Uri.encodeComponent(classId)}/sections', parse: SectionModels.sections);
+      _api.data(APIEndpoint.classSections(classId), parse: SectionModels.sections);
 
   @override
   Future<Section> create(String classId, {required String predefinedSectionId, String? displayName, int? capacity}) =>
       _api.data(
-        'sections',
+        APIEndpoint.sections,
         method: HttpMethod.post,
         body: SectionModels.createBody(
           classId,
@@ -30,12 +29,12 @@ class SectionsRepositoryImpl implements SectionsRepository {
 
   @override
   Future<Section> update(Section section, {required String displayName, int? capacity}) => _api.data(
-    _path(section.id),
+    APIEndpoint.section(section.id),
     method: HttpMethod.patch,
     body: SectionModels.updateBody(section, displayName: displayName, capacity: capacity),
     parse: SectionModels.section,
   );
 
   @override
-  Future<void> deactivate(String id) => _api.data(_path(id), method: HttpMethod.delete, parse: (_) {});
+  Future<void> deactivate(String id) => _api.data(APIEndpoint.section(id), method: HttpMethod.delete, parse: (_) {});
 }

@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/institutions/data/institution_models.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institution.dart';
@@ -11,17 +12,17 @@ class InstitutionsRepositoryImpl implements InstitutionsRepository {
 
   final ApiClient _api;
 
-  static String _path(String id) => 'institutions/${Uri.encodeComponent(id)}';
+  @override
+  Future<List<InstitutionSummary>> institutions() =>
+      _api.data(APIEndpoint.institutions, parse: InstitutionModels.summaries);
 
   @override
-  Future<List<InstitutionSummary>> institutions() => _api.data('institutions', parse: InstitutionModels.summaries);
-
-  @override
-  Future<Institution> institution(String id) => _api.data(_path(id), parse: InstitutionModels.institution);
+  Future<Institution> institution(String id) =>
+      _api.data(APIEndpoint.institution(id), parse: InstitutionModels.institution);
 
   @override
   Future<Institution> create(InstitutionDraft draft) => _api.data(
-    'institutions',
+    APIEndpoint.institutions,
     method: HttpMethod.post,
     body: InstitutionModels.createBody(draft),
     parse: InstitutionModels.institution,
@@ -29,7 +30,7 @@ class InstitutionsRepositoryImpl implements InstitutionsRepository {
 
   @override
   Future<Institution> update(String id, int version, InstitutionDraft draft) => _api.data(
-    _path(id),
+    APIEndpoint.institution(id),
     method: HttpMethod.patch,
     body: InstitutionModels.updateBody(draft, version),
     parse: InstitutionModels.institution,
@@ -37,19 +38,20 @@ class InstitutionsRepositoryImpl implements InstitutionsRepository {
 
   @override
   Future<Institution> setLogo(String id, String? fileId) => _api.data(
-    '${_path(id)}/logo',
+    APIEndpoint.institutionLogo(id),
     method: HttpMethod.put,
     body: {'logoFileId': fileId},
     parse: InstitutionModels.institution,
   );
 
   @override
-  Future<void> deactivate(String id) => _api.data(_path(id), method: HttpMethod.delete, parse: (_) {});
+  Future<void> deactivate(String id) =>
+      _api.data(APIEndpoint.institution(id), method: HttpMethod.delete, parse: (_) {});
 
   @override
   Future<ItemsPage<InstitutionAdmin>> admins(String institutionId, {int page = 1}) async {
     final answer = await _api.request(
-      '${_path(institutionId)}/admins',
+      APIEndpoint.institutionAdmins(institutionId),
       query: {'page': page},
       parse: InstitutionModels.admins,
     );
@@ -59,7 +61,7 @@ class InstitutionsRepositoryImpl implements InstitutionsRepository {
 
   @override
   Future<InstitutionAdmin> grantAdmin(String institutionId, String staffMemberId) => _api.data(
-    '${_path(institutionId)}/admins',
+    APIEndpoint.institutionAdmins(institutionId),
     method: HttpMethod.post,
     body: {'staffMemberId': staffMemberId},
     parse: InstitutionModels.admin,
@@ -67,7 +69,7 @@ class InstitutionsRepositoryImpl implements InstitutionsRepository {
 
   @override
   Future<void> revokeAdmin(String institutionId, String staffMemberId) => _api.data(
-    '${_path(institutionId)}/admins/${Uri.encodeComponent(staffMemberId)}',
+    APIEndpoint.institutionAdmin(institutionId, staffMemberId),
     method: HttpMethod.delete,
     parse: (_) {},
   );

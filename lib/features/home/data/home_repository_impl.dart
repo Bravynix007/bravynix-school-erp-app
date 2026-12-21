@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/features/home/data/home_models.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
@@ -13,7 +14,7 @@ class HomeRepositoryImpl implements HomeRepository {
   @override
   Future<HomeOverview> overview(HomeScope scope) async {
     final answer = await _api.request(
-      'home',
+      APIEndpoint.home,
       query: switch (scope) {
         InstitutionHome(:final institutionId) => {'institutionId': institutionId},
         ChildHome(:final studentId) => {'studentId': studentId},

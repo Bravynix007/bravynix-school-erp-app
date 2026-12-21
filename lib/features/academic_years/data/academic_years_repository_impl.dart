@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/academic_years/data/academic_year_models.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_year.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
@@ -8,11 +9,9 @@ class AcademicYearsRepositoryImpl implements AcademicYearsRepository {
 
   final ApiClient _api;
 
-  static String _path(String id) => 'academic-years/${Uri.encodeComponent(id)}';
-
   @override
   Future<List<AcademicYear>> years(String institutionId) =>
-      _api.data('academic-years', query: {'institutionId': institutionId}, parse: AcademicYearModels.years);
+      _api.data(APIEndpoint.academicYears, query: {'institutionId': institutionId}, parse: AcademicYearModels.years);
 
   @override
   Future<AcademicYear> create(
@@ -21,7 +20,7 @@ class AcademicYearsRepositoryImpl implements AcademicYearsRepository {
     required String startDate,
     required String endDate,
   }) => _api.data(
-    'academic-years',
+    APIEndpoint.academicYears,
     method: HttpMethod.post,
     body: AcademicYearModels.createBody(institutionId, name: name, startDate: startDate, endDate: endDate),
     parse: AcademicYearModels.year,
@@ -34,7 +33,7 @@ class AcademicYearsRepositoryImpl implements AcademicYearsRepository {
     required String startDate,
     required String endDate,
   }) => _api.data(
-    _path(year.id),
+    APIEndpoint.academicYear(year.id),
     method: HttpMethod.patch,
     body: AcademicYearModels.updateBody(year, name: name, startDate: startDate, endDate: endDate),
     parse: AcademicYearModels.year,
@@ -42,12 +41,13 @@ class AcademicYearsRepositoryImpl implements AcademicYearsRepository {
 
   @override
   Future<AcademicYear> makeCurrent(AcademicYear year) => _api.data(
-    '${_path(year.id)}/make-current',
+    APIEndpoint.academicYearMakeCurrent(year.id),
     method: HttpMethod.post,
     body: {'version': year.version},
     parse: AcademicYearModels.year,
   );
 
   @override
-  Future<void> deactivate(String id) => _api.data(_path(id), method: HttpMethod.delete, parse: (_) {});
+  Future<void> deactivate(String id) =>
+      _api.data(APIEndpoint.academicYear(id), method: HttpMethod.delete, parse: (_) {});
 }

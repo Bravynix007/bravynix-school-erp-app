@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/masters/data/master_models.dart';
 import 'package:bravynix_school_erp/features/masters/domain/master_entry.dart';
 import 'package:bravynix_school_erp/features/masters/domain/masters_repository.dart';
@@ -23,7 +24,7 @@ class MastersRepositoryImpl implements MastersRepository {
 
     final parameter = type.parentParameter;
     final answer = await _api.conditional(
-      'masters/${type.path}',
+      APIEndpoint.mastersResource(type.path),
       parse: MasterModels.entries,
       etag: held?.etag,
       query: {?parameter: parentId},

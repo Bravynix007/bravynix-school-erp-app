@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/device/app_device.dart';
 import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/push/domain/push_device_repository.dart';
 
 class PushDeviceRepositoryImpl implements PushDeviceRepository {
@@ -13,7 +14,7 @@ class PushDeviceRepositoryImpl implements PushDeviceRepository {
 
   @override
   Future<void> register(String token) => _api.data<void>(
-    'me/push-device',
+    APIEndpoint.mePushDevice,
     method: HttpMethod.put,
     body: {
       'fcmToken': token,

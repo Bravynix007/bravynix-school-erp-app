@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/core/device/app_device.dart';
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_events.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/features/auth/data/models/auth_models.dart';
@@ -33,7 +34,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<OtpRequested> requestOtp(String email) => _api.data(
-    'auth/otp',
+    APIEndpoint.authOtp,
     method: HttpMethod.post,
     anonymous: true,
     body: {'email': email.trim().toLowerCase(), 'clientType': _mobile},
@@ -45,7 +46,7 @@ class AuthRepositoryImpl implements AuthRepository {
     // Both parse inside the client, so a malformed answer is an ApiFailure and
     // no tokens are stored for a session the app could not read.
     final (tokens, session) = await _api.data(
-      'auth/otp/verify',
+      APIEndpoint.authOtpVerify,
       method: HttpMethod.post,
       anonymous: true,
       body: {'email': email.trim().toLowerCase(), 'code': code, 'clientType': _mobile, 'device': _device.toJson()},
@@ -58,7 +59,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> switchContext(AuthContext context) async {
     final accessToken = await _api.data(
-      'auth/context',
+      APIEndpoint.authContext,
       method: HttpMethod.post,
       body: {'roleCode': context.role.code, 'societyId': ?context.societyId},
       parse: (data) => data is Map<String, dynamic> && data['accessToken'] is String
@@ -86,7 +87,7 @@ class AuthRepositoryImpl implements AuthRepository {
     if (tokens == null) return null;
     try {
       // ME-01 carries the same person and contexts as the login answer.
-      return await _api.data('me', parse: AuthModels.session);
+      return await _api.data(APIEndpoint.me, parse: AuthModels.session);
     } on ApiFailure catch (failure) {
       // A dead session was already cleared by the auth interceptor. Anything
       // else (offline, 503) keeps the tokens so the splash can retry.
@@ -118,7 +119,11 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> logout({bool everywhere = false}) async {
     try {
-      await _api.data<void>(everywhere ? 'auth/logout-all' : 'auth/logout', method: HttpMethod.post, parse: (_) {});
+      await _api.data<void>(
+        everywhere ? APIEndpoint.authLogoutAll : APIEndpoint.authLogout,
+        method: HttpMethod.post,
+        parse: (_) {},
+      );
     } on ApiFailure {
       // The server session may already be gone; signing out locally is what matters.
     }

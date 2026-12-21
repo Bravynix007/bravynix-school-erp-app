@@ -3,6 +3,7 @@ import 'dart:developer' show log;
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
 import 'package:bravynix_school_erp/core/network/api_events.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:dio/dio.dart';
 
@@ -45,7 +46,7 @@ class DioTokenRefresher implements TokenRefresher {
   Future<RefreshResult> refresh(String refreshToken) async {
     final Response<Object?> response;
     try {
-      response = await _dio.post<Object?>('auth/refresh', data: {'refreshToken': refreshToken});
+      response = await _dio.post<Object?>(APIEndpoint.authRefresh, data: {'refreshToken': refreshToken});
     } on DioException catch (error) {
       final answer = error.response;
       if (answer?.statusCode == 401) return RefreshRefused(ApiEnvelope.failureFrom(401, answer?.data));

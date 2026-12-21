@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/grade_bands/data/grade_band_models.dart';
 import 'package:bravynix_school_erp/features/grade_bands/domain/grade_band.dart';
 import 'package:bravynix_school_erp/features/grade_bands/domain/grade_bands_repository.dart';
@@ -8,11 +9,9 @@ class GradeBandsRepositoryImpl implements GradeBandsRepository {
 
   final ApiClient _api;
 
-  static String _path(String id) => 'grade-bands/${Uri.encodeComponent(id)}';
-
   @override
   Future<List<GradeBand>> bands(String institutionId) =>
-      _api.data('grade-bands', query: {'institutionId': institutionId}, parse: GradeBandModels.bands);
+      _api.data(APIEndpoint.gradeBands, query: {'institutionId': institutionId}, parse: GradeBandModels.bands);
 
   @override
   Future<GradeBand> create(
@@ -23,7 +22,7 @@ class GradeBandsRepositoryImpl implements GradeBandsRepository {
     double? gradePoint,
     String? description,
   }) => _api.data(
-    'grade-bands',
+    APIEndpoint.gradeBands,
     method: HttpMethod.post,
     body: GradeBandModels.createBody(
       institutionId,
@@ -45,7 +44,7 @@ class GradeBandsRepositoryImpl implements GradeBandsRepository {
     double? gradePoint,
     String? description,
   }) => _api.data(
-    _path(band.id),
+    APIEndpoint.gradeBand(band.id),
     method: HttpMethod.patch,
     body: GradeBandModels.updateBody(
       band,
@@ -59,5 +58,5 @@ class GradeBandsRepositoryImpl implements GradeBandsRepository {
   );
 
   @override
-  Future<void> deactivate(String id) => _api.data(_path(id), method: HttpMethod.delete, parse: (_) {});
+  Future<void> deactivate(String id) => _api.data(APIEndpoint.gradeBand(id), method: HttpMethod.delete, parse: (_) {});
 }

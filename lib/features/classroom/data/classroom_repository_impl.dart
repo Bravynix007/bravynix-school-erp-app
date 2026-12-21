@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/classroom/data/classroom_models.dart';
 import 'package:bravynix_school_erp/features/classroom/domain/classroom.dart';
@@ -12,7 +13,7 @@ class ClassroomRepositoryImpl implements ClassroomRepository {
   @override
   Future<ItemsPage<ClassroomStudent>> students(String institutionId, {int page = 1, String query = ''}) async {
     final answer = await _api.request(
-      'students',
+      APIEndpoint.students,
       query: {'institutionId': institutionId, 'page': page, 'q': query.isEmpty ? null : query},
       parse: ClassroomModels.students,
     );
@@ -22,6 +23,5 @@ class ClassroomRepositoryImpl implements ClassroomRepository {
   }
 
   @override
-  Future<ClassroomStudent> student(String id) =>
-      _api.data('students/${Uri.encodeComponent(id)}', parse: ClassroomModels.student);
+  Future<ClassroomStudent> student(String id) => _api.data(APIEndpoint.student(id), parse: ClassroomModels.student);
 }
