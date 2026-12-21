@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
+import '../../helpers/dialog_buttons.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/screen_protection.dart';
@@ -87,7 +88,7 @@ void main() {
       await pump(tester);
       await open(tester, 'clear');
       expect(find.text('Clear the Aadhaar number of Kavya Nair?'), findsOneWidget);
-      final confirm = find.descendant(of: find.byType(Dialog), matching: find.byType(AppButton)).last;
+      final confirm = dialogConfirm();
       expect(tester.widget<AppButton>(confirm).variant, AppButtonVariant.danger);
       verifyNever(() => staff.setAadhaar(any(), any()));
       await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Clear number')));

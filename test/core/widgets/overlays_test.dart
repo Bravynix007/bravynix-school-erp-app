@@ -226,6 +226,75 @@ void main() {
     });
   });
 
+  group('showConfirmDialog, as Board H draws it', () {
+    Future<void> show(WidgetTester tester, {double textScale = 1, Size size = const Size(360, 780)}) async {
+      await tester.pumpAppScaled(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showConfirmDialog(
+                context: context,
+                title: 'Block Aarav Kumar?',
+                message: 'They and their parent will not see any data until you unblock them.',
+                confirmLabel: 'Block',
+                cancelLabel: 'Cancel',
+                destructive: true,
+                icon: Icons.block,
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+        textScale: textScale,
+        size: size,
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('centres the title and the message', (tester) async {
+      await show(tester);
+      expect(tester.widget<Text>(find.text('Block Aarav Kumar?')).textAlign, TextAlign.center);
+      expect(tester.widget<Text>(find.textContaining('They and their parent')).textAlign, TextAlign.center);
+    });
+
+    testWidgets('puts Cancel, outlined, beside a red confirm of the same width', (tester) async {
+      await show(tester);
+      final cancel = find.widgetWithText(OutlinedButton, 'Cancel');
+      final block = find.widgetWithText(FilledButton, 'Block');
+      expect(cancel, findsOneWidget);
+      expect(block, findsOneWidget);
+      final (c, b) = (tester.getRect(cancel), tester.getRect(block));
+      expect(c.top, b.top, reason: 'side by side');
+      expect(c.left, lessThan(b.left), reason: 'Cancel first');
+      expect(c.width, b.width);
+    });
+
+    testWidgets('stacks them, the confirm on top, when the words do not fit side by side', (tester) async {
+      await show(tester, textScale: 2, size: const Size(320, 700));
+      expect(tester.takeException(), isNull);
+      final c = tester.getRect(find.widgetWithText(OutlinedButton, 'Cancel'));
+      final b = tester.getRect(find.widgetWithText(FilledButton, 'Block'));
+      expect(b.bottom, lessThanOrEqualTo(c.top), reason: 'confirm above Cancel');
+      expect(b.width, c.width);
+    });
+
+    testWidgets('keeps inside a narrow screen', (tester) async {
+      await show(tester, size: const Size(320, 640));
+      final dialog = tester.getRect(
+        find.descendant(of: find.byType(AlertDialog), matching: find.byType(Material)).first,
+      );
+      expect(dialog.left, greaterThanOrEqualTo(0));
+      expect(dialog.right, lessThanOrEqualTo(320));
+    });
+
+    testWidgets('is no wider than a phone dialog on a wide screen', (tester) async {
+      await show(tester, size: const Size(800, 600));
+      final card = find.descendant(of: find.byType(AlertDialog), matching: find.byType(Material)).first;
+      expect(tester.getSize(card).width, lessThanOrEqualTo(360 + 48));
+    });
+  });
+
   group('StatePanel', () {
     testWidgets('shows title, message and an action that works', (tester) async {
       var taps = 0;

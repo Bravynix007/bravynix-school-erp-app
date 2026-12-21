@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
+import '../../helpers/dialog_buttons.dart';
 import '../../helpers/documents.dart';
 import '../../helpers/files.dart';
 import '../../helpers/opened_routes.dart';
@@ -137,9 +138,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Remove Appointment letter?'), findsOneWidget);
       expect(
-        tester
-            .widget<AppButton>(find.descendant(of: find.byType(AlertDialog), matching: find.byType(AppButton)).last)
-            .variant,
+        tester.widget<AppButton>(dialogConfirm()).variant,
         AppButtonVariant.danger,
       );
       verifyNever(() => bloc.add(const StaffDocumentsRemoved('o1')));

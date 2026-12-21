@@ -1,9 +1,8 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_shadows.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
-import 'package:bravynix_school_erp/core/widgets/app_button.dart';
+import 'package:bravynix_school_erp/core/widgets/button_pair.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart' show InlineMessage;
-import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:flutter/material.dart';
 
 /// The bar pinned to the bottom of a form or a confirm screen: one full-width
@@ -40,7 +39,6 @@ class StickyBottomActions extends StatelessWidget {
   /// A message shown above the buttons, usually an [InlineMessage].
   final Widget? notice;
 
-  /// The gap between the two buttons.
   static const double _gap = AppSpacing.sm;
 
   /// The most of the screen's height the notice takes.
@@ -48,8 +46,6 @@ class StickyBottomActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelLarge;
-
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Material(
@@ -77,47 +73,13 @@ class StickyBottomActions extends StatelessWidget {
                     ),
                     const SizedBox(height: _gap),
                   ],
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      // Padding on each side of a button label, and room for an icon.
-                      const chrome = 2 * AppSpacing.md;
-                      const iconRoom = 28.0;
-                      final iconWidth = primaryIcon == null ? 0.0 : iconRoom;
-                      AppButton primary(double room) => AppButton(
-                        label: primaryLabel,
-                        icon: primaryIcon,
-                        loading: primaryLoading,
-                        onPressed: onPrimary,
-                        labelRoom: room - chrome - iconWidth,
-                      );
-                      AppButton secondary(double room) => AppButton(
-                        label: secondaryLabel!,
-                        variant: AppButtonVariant.secondary,
-                        onPressed: onSecondary,
-                        labelRoom: room - chrome,
-                      );
-                      if (secondaryLabel == null) return primary(constraints.maxWidth);
-                      final primaryNeed = measureText(context, primaryLabel, style) + chrome + iconWidth;
-                      final secondaryNeed = measureText(context, secondaryLabel!, style) + chrome;
-                      final half = (constraints.maxWidth - _gap) / 2;
-                      final sideBySide = primaryNeed <= half && secondaryNeed <= half;
-                      return sideBySide
-                          ? Row(
-                              children: [
-                                Expanded(child: secondary(half)),
-                                const SizedBox(width: _gap),
-                                Expanded(child: primary(half)),
-                              ],
-                            )
-                          : Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                primary(constraints.maxWidth),
-                                const SizedBox(height: _gap),
-                                secondary(constraints.maxWidth),
-                              ],
-                            );
-                    },
+                  ButtonPair(
+                    primaryLabel: primaryLabel,
+                    onPrimary: onPrimary,
+                    primaryIcon: primaryIcon,
+                    primaryLoading: primaryLoading,
+                    secondaryLabel: secondaryLabel,
+                    onSecondary: onSecondary,
                   ),
                 ],
               ),

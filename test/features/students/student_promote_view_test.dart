@@ -19,6 +19,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/academic_years.dart';
 import '../../helpers/clipped_text.dart';
+import '../../helpers/dialog_buttons.dart';
 import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
 
@@ -207,7 +208,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Complete the final class?'), findsOneWidget);
       verifyNever(() => bloc.add(any(that: isA<PromotionSubmitted>())));
-      final confirm = find.descendant(of: find.byType(Dialog), matching: find.byType(AppButton)).last;
+      final confirm = dialogConfirm();
       expect(tester.widget<AppButton>(confirm).variant, AppButtonVariant.danger);
       await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Promote')));
       await tester.pumpAndSettle();
@@ -259,7 +260,7 @@ void main() {
       expect(find.text('Promote to Class 2 · Section A?'), findsOneWidget);
       expect(find.textContaining('all or none'), findsOneWidget);
       verifyNever(() => bloc.add(any(that: isA<PromotionSubmitted>())));
-      final confirm = find.descendant(of: find.byType(Dialog), matching: find.byType(AppButton)).last;
+      final confirm = dialogConfirm();
       expect(tester.widget<AppButton>(confirm).variant, AppButtonVariant.primary);
       await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Promote')));
       await tester.pumpAndSettle();

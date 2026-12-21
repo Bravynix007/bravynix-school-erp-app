@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
+import '../../helpers/dialog_buttons.dart';
 import '../../helpers/institutions.dart';
 import '../../helpers/pump_app.dart';
 
@@ -115,7 +116,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Take away Admin access of Kavya Nair to Lake View School?'), findsOneWidget);
       expect(find.textContaining('signed out as Admin of this Society at once'), findsOneWidget);
-      final confirm = find.descendant(of: find.byType(Dialog), matching: find.byType(AppButton)).last;
+      final confirm = dialogConfirm();
       expect(tester.widget<AppButton>(confirm).variant, AppButtonVariant.danger);
       await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Take away Admin access')));
       await tester.pumpAndSettle();
