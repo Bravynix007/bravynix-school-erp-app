@@ -41,6 +41,22 @@ void main() {
     });
   });
 
+  group('Formatters.rupees', () {
+    const cases = {
+      '1245000.00': '₹12,45,000',
+      '320500.99': '₹3,20,500',
+      '0.00': '₹0',
+      '999': '₹999',
+      '12345678.9': '₹1,23,45,678',
+      '-94725.00': '-₹94,725',
+      '007.10': '₹7',
+    };
+    cases.forEach((input, expected) {
+      test('$input → $expected', () => expect(Formatters.rupees(input), expected));
+    });
+    test('leaves what is not an amount as it came', () => expect(Formatters.rupees('n/a'), 'n/a'));
+  });
+
   group('Formatters.money', () {
     const cases = {
       '124500.00': '₹1,24,500.00',

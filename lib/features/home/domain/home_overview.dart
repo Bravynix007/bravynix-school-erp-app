@@ -1,3 +1,4 @@
+import 'package:bravynix_school_erp/core/format/money.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_calendar.dart';
 import 'package:bravynix_school_erp/features/events/domain/event.dart';
@@ -139,6 +140,32 @@ class HomeWeekAttendance extends Equatable {
 
   @override
   List<Object?> get props => [days, weekPercentage, previousWeekPercentage];
+}
+
+/// The fees of the Institution's current academic year over every open account. Money arrives as exact decimal strings
+/// and stays strings (API design 7.3).
+class HomeFeesSnapshot extends Equatable {
+  const new({required this.total, required this.collected, required this.pending, this.collectedPercent});
+
+  final String total;
+  final String collected;
+  final String pending;
+
+  /// 0 to 100, one decimal; null while nothing is billed.
+  final double? collectedPercent;
+
+  /// [collectedPercent] as a whole number to say aloud and show: 99.6 is not "100%" while something is pending, nor 0.4
+  /// "0%" once something is collected, as a head would read those as all paid or none paid.
+  int? get shownPercent {
+    final percent = collectedPercent?.round();
+    if (percent == null) return null;
+    final collectedPaise = paiseOf(collected) ?? 0;
+    final pendingPaise = paiseOf(pending) ?? 0;
+    return collectedPaise > 0 && pendingPaise > 0 ? percent.clamp(1, 99) : percent;
+  }
+
+  @override
+  List<Object?> get props => [total, collected, pending, collectedPercent];
 }
 
 /// An enquiry as a card of the home screen: who, for which class, where it stands and when to follow up.
@@ -359,6 +386,7 @@ class HomeOverview extends Equatable {
     this.studentTrend,
     this.admissionsSplit,
     this.weekAttendance,
+    this.feesSnapshot,
     this.todayTimetable,
     this.classAttendance,
     this.childAttendance,
@@ -380,6 +408,7 @@ class HomeOverview extends Equatable {
   final HomeStudentTrend? studentTrend;
   final HomeAdmissionsSplit? admissionsSplit;
   final HomeWeekAttendance? weekAttendance;
+  final HomeFeesSnapshot? feesSnapshot;
 
   /// Teacher and parent.
   final List<HomeLesson>? todayTimetable;
@@ -412,6 +441,7 @@ class HomeOverview extends Equatable {
     studentTrend,
     admissionsSplit,
     weekAttendance,
+    feesSnapshot,
     todayTimetable,
     classAttendance,
     childAttendance,

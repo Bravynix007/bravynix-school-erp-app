@@ -52,6 +52,7 @@ void main() {
       expect(overview.studentTrend, const HomeStudentTrend(homeTrend));
       expect(overview.studentTrend?.change, 8);
       expect(overview.admissionsSplit, const HomeAdmissionsSplit(newEnquiries: 5, visited: 4, followUpsDue: 3));
+      expect(overview.feesSnapshot, adminHome.feesSnapshot);
       expect(overview.weekAttendance, adminHome.weekAttendance);
       expect(overview.weekAttendance?.days.length, 7);
       expect(overview.weekAttendance?.days.last.percentage, isNull, reason: 'a day with no register');
@@ -135,7 +136,9 @@ void main() {
         'studentTrend': null,
         'admissionsSplit': null,
         'weekAttendance': null,
+        'feesSnapshot': null,
       });
+      expect(overview.feesSnapshot, isNull);
       expect(overview.weekAttendance, isNull);
       expect(overview.studentTrend, isNull);
       expect(overview.admissionsSplit, isNull);

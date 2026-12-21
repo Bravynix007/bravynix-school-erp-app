@@ -11,7 +11,7 @@ import 'package:flutter/semantics.dart';
 /// 50,000 of 80,000 rupees"). The fill moves to a new value over 200 ms unless
 /// Reduce Motion is on.
 class AppProgressBar extends StatelessWidget {
-  const new({required this.value, required this.semanticLabel, this.color, this.height = 8, super.key})
+  const new({required this.value, required this.semanticLabel, this.color, this.trackColor, this.height = 8, super.key})
     : assert(value >= 0 && value <= 1, 'value is a fraction from 0 to 1');
 
   /// 0 to 1.
@@ -22,6 +22,9 @@ class AppProgressBar extends StatelessWidget {
   /// but the status must also be in words, in the label or beside the bar
   /// (WCAG 1.4.1).
   final Color? color;
+
+  /// The track under the fill; a sunken grey by default, and on an accent-filled tile a clear white over the fill.
+  final Color? trackColor;
   final double height;
 
   @override
@@ -46,7 +49,7 @@ class AppProgressBar extends StatelessWidget {
               duration: duration,
               builder: (context, shown, _) => Stack(
                 children: [
-                  const Positioned.fill(child: ColoredBox(color: AppColors.sunken)),
+                  Positioned.fill(child: ColoredBox(color: trackColor ?? AppColors.sunken)),
                   FractionallySizedBox(
                     widthFactor: shown,
                     alignment: AlignmentDirectional.centerStart,

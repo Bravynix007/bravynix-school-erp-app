@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/status_chip.dart' show StatusTone;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -156,6 +157,11 @@ void main() {
       expect(() => StatTile(label: 'a', value: '1', badge: '▲ 1'), throwsAssertionError);
     });
 
+    test('a filled tile takes no status colour, its words being white', () {
+      expect(() => StatTile(label: 'a', value: '1', tone: StatusTone.error, filled: true), throwsAssertionError);
+      expect(() => const StatTile(label: 'a', value: '1', tone: StatusTone.error), returnsNormally);
+    });
+
     testWidgets('a badge that has no room beside the icon makes the bento stack, so it is never cut', (tester) async {
       Widget bentoWith(String badge) => Scaffold(
         body: StatBento(
@@ -177,6 +183,32 @@ void main() {
         lessThan(tester.getRect(find.byKey(const Key('top'))).left),
       );
       await tester.pumpAppScaled(bentoWith('▲ 1,23,45,678'), size: const Size(400, 640));
+      expect(
+        tester.getRect(find.byKey(const Key('hero'))).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byKey(const Key('top'))).top),
+      );
+    });
+
+    testWidgets('counts the icon with the badge: a badge that fits alone but not beside the icon stacks', (
+      tester,
+    ) async {
+      await tester.pumpAppScaled(
+        const Scaffold(
+          body: StatBento(
+            hero: StatTile.hero(
+              key: Key('hero'),
+              label: 'Students',
+              value: '9',
+              icon: Icons.school_outlined,
+              badge: '▲ 1,23,456',
+              badgeLabel: 'change',
+            ),
+            top: StatTile(key: Key('top'), label: 'Staff', value: '1'),
+            bottom: StatTile(key: Key('bottom'), label: 'Pending', value: '2'),
+          ),
+        ),
+        size: const Size(400, 640),
+      );
       expect(
         tester.getRect(find.byKey(const Key('hero'))).bottom,
         lessThanOrEqualTo(tester.getRect(find.byKey(const Key('top'))).top),
