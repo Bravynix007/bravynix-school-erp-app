@@ -59,4 +59,19 @@ void main() {
     final colour = icon.color ?? IconTheme.of(tester.element(find.byIcon(Icons.arrow_back))).color!;
     expect(contrast(colour, AppColors.surface), greaterThanOrEqualTo(3), reason: 'WCAG 1.4.11 for a symbol');
   });
+
+  testWidgets('with no handler it is shut: a tap does nothing and it is announced as disabled', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpApp(
+      const Scaffold(
+        body: Center(child: GlassBackButton(onPressed: null, tooltip: 'Back')),
+      ),
+    );
+    expect(tester.widget<IconButton>(find.byType(IconButton)).onPressed, isNull);
+    expect(
+      tester.getSemantics(find.byTooltip('Back')),
+      isSemantics(tooltip: 'Back', isButton: true, isEnabled: false, hasEnabledState: true),
+    );
+    handle.dispose();
+  });
 }

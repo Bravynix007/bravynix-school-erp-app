@@ -250,6 +250,25 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('nothing cuts the glow off at the bottom of the bar: it paints on down under the page', (tester) async {
+      await tester.pumpApp(
+        const Scaffold(
+          body: Column(children: [AppTopBar(title: 'Students')]),
+        ),
+      );
+      final stack = tester.widget<Stack>(
+        find.ancestor(of: find.byType(TopGlow), matching: find.byType(Stack)).first,
+      );
+      expect(stack.clipBehavior, Clip.none);
+      final glow = tester.getRect(find.byType(TopGlow));
+      final bar = tester.getRect(find.byType(AppTopBar));
+      expect(glow.bottom, greaterThan(bar.bottom + 100), reason: 'most of the light is below the bar');
+      expect(
+        find.ancestor(of: find.byType(TopGlow), matching: find.byType(ClipRect)),
+        findsNothing,
+      );
+    });
+
     testWidgets('the back button is the glass disc', (tester) async {
       await tester.pumpApp(
         Scaffold(
