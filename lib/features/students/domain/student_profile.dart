@@ -171,6 +171,27 @@ class StudentProfile extends Equatable {
   final String? placeName;
   final PlaceNames places;
 
+  /// The student as a row of the list, which the Move and Promote forms take: null when they have no placement to move
+  /// or promote from.
+  StudentListEntry? get listEntry {
+    final placement = record.placement;
+    if (placement == null) return null;
+    return StudentListEntry(
+      StudentSummary(
+        id: record.id,
+        institutionId: record.institutionId,
+        admissionNo: record.admissionNo,
+        firstName: record.firstName,
+        lastName: record.lastName,
+        photoFileId: record.photoFileId,
+        placement: placement,
+        isBlocked: record.isBlocked,
+        version: record.version,
+      ),
+      placeName: placeName,
+    );
+  }
+
   @override
   List<Object?> get props => [record, placeName, places];
 }

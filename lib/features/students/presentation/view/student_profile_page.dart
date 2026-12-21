@@ -33,12 +33,14 @@ import 'package:bravynix_school_erp/features/people/presentation/view/profile_ph
 import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_profile.dart';
 import 'package:bravynix_school_erp/features/students/domain/students_repository.dart';
+import 'package:bravynix_school_erp/features/students/presentation/bloc/student_deactivation_bloc.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/student_profile_bloc.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_access_section.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_error_text.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_form_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_frame.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_identity_section.dart';
+import 'package:bravynix_school_erp/features/students/presentation/view/student_manage_section.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_names.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -143,6 +145,10 @@ class StudentProfileView extends StatelessWidget {
                   read: (record) => getIt<StudentsRepository>().student(record.id),
                 )..add(const ProfilePhotoRequested()),
               ),
+              if (profile.record.isActive)
+                BlocProvider(
+                  create: (_) => StudentDeactivationBloc(getIt<StudentsRepository>(), profile.record.id),
+                ),
               if (profile.record.isActive)
                 BlocProvider(
                   create: (_) => FileUploadBloc(
@@ -256,7 +262,7 @@ class _Details extends StatelessWidget {
         ],
         const SizedBox(height: AppSpacing.xs),
         // A deactivated student's access is not changed (STU-06 is 404).
-        if (record.isActive) const StudentAccessSection(),
+        if (record.isActive) ...[const StudentAccessSection(), StudentManageSection(profile: profile)],
         StudentIdentitySection(record: record),
       ],
     );

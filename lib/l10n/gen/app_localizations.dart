@@ -6733,6 +6733,12 @@ abstract class AppLocalizations {
   /// **'Parent access'**
   String get studentAccessTitle;
 
+  /// No description provided for @studentManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage student'**
+  String get studentManageTitle;
+
   /// No description provided for @studentAccessActive.
   ///
   /// In en, this message translates to:
