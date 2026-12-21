@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
@@ -127,6 +129,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('login.email')), findsOneWidget);
     expect(find.byKey(const Key('login.code')), findsNothing);
+  });
+
+  group('the way back from the code step', () {
+    Future<void> reachCode(WidgetTester tester) async {
+      when(() => auth.requestOtp(any())).thenAnswer(
+        (_) async => const OtpRequested(resendAfter: Duration(seconds: 60), expiresIn: Duration(minutes: 10)),
+      );
+      await pumpLogin(tester);
+      await tester.enterText(find.byKey(const Key('login.email')), 'asha.rao@example.com');
+      await tester.tap(find.byKey(const Key('login.sendCode')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is shut while a code is being checked, and the check ends on the code step', (tester) async {
+      final answer = Completer<AuthSession>();
+      when(
+        () => auth.verifyOtp(
+          email: any(named: 'email'),
+          code: any(named: 'code'),
+        ),
+      ).thenAnswer((_) => answer.future);
+      await reachCode(tester);
+      await tester.enterText(find.byKey(const Key('login.code')), '111111');
+      await tester.pump();
+
+      final back = find.widgetWithIcon(IconButton, Icons.arrow_back);
+      expect(tester.widget<IconButton>(back).onPressed, isNull);
+      await tester.tap(back, warnIfMissed: false);
+      await tester.pump();
+      expect(find.byKey(const Key('login.code')), findsOneWidget);
+
+      answer.complete(testSession);
+      await tester.pumpAndSettle();
+      expect(tester.widget<IconButton>(back).onPressed, isNotNull);
+    });
+
+    testWidgets('is the system back button too: it goes to the email and does not leave the app', (tester) async {
+      await reachCode(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('login.email')), findsOneWidget);
+      expect(find.byKey(const Key('login.code')), findsNothing);
+    });
+  });
+
+  testWidgets('keeps Send code above the keyboard on the smallest phone', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpLogin(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+    await tester.tap(find.byKey(const Key('login.email')));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const Key('login.sendCode'))).bottom, lessThanOrEqualTo(640 - 280));
   });
 
   testWidgets('email → code → signed in', (tester) async {

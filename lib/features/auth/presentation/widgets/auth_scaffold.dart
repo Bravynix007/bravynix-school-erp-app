@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 /// The page of the sign-in steps and the role choice: the aurora behind, the logo tile (or a back button) at the top
 /// and the content under it, in one column that scrolls when the keyboard or a large text takes the room.
 class AuthScaffold extends StatelessWidget {
-  const new({required this.child, this.onBack, this.backTooltip, super.key})
+  const new({required this.child, this.onBack, this.backTooltip, this.backEnabled = true, super.key})
     : assert(onBack == null || backTooltip != null, 'The back button needs a tooltip: it is its spoken name');
 
   /// The widest the column is: a phone's width, kept on a wider screen.
@@ -17,6 +17,9 @@ class AuthScaffold extends StatelessWidget {
   final Widget child;
   final VoidCallback? onBack;
   final String? backTooltip;
+
+  /// False while a request is on its way: the back button is dimmed and does nothing.
+  final bool backEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +48,7 @@ class AuthScaffold extends StatelessWidget {
                         alignment: AlignmentDirectional.centerStart,
                         child: onBack == null
                             ? const AuthLogoTile()
-                            : _BackChip(onBack: onBack!, tooltip: backTooltip!),
+                            : _BackChip(onBack: backEnabled ? onBack : null, tooltip: backTooltip!),
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       child,
@@ -93,7 +96,7 @@ class AuthLogoTile extends StatelessWidget {
 class _BackChip extends StatelessWidget {
   const new({required this.onBack, required this.tooltip});
 
-  final VoidCallback onBack;
+  final VoidCallback? onBack;
   final String tooltip;
 
   @override

@@ -73,6 +73,8 @@ class _EmailFormState extends State<EmailForm> {
                       autocorrect: false,
                       enableSuggestions: false,
                       maxLength: 254,
+                      // Keeps Send code, which is under the field, above the keyboard.
+                      scrollPadding: const EdgeInsets.only(bottom: AppSpacing.xxl * 4),
                       buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
                       decoration: InputDecoration(
                         hintText: l10n.authEmailExample,

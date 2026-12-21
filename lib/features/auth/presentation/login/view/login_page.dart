@@ -36,22 +36,31 @@ class LoginView extends StatelessWidget {
       listenWhen: (previous, current) => current.status == LoginStatus.success && current.session != null,
       listener: (context, state) => context.read<SessionBloc>().add(SessionSignedIn(state.session!)),
       child: BlocBuilder<LoginBloc, LoginState>(
-        buildWhen: (previous, current) => previous.step != current.step,
-        builder: (context, state) => AuthScaffold(
-          onBack: state.step == LoginStep.code ? () => context.read<LoginBloc>().add(const LoginEmailReset()) : null,
-          backTooltip: l10n.useDifferentEmail,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (endReason != null) ...[
-                InlineMessage.info(_endReasonText(l10n, endReason)),
-                const SizedBox(height: AppSpacing.md),
+        buildWhen: (previous, current) =>
+            previous.step != current.step || previous.isSubmitting != current.isSubmitting,
+        // The system back button of the code step goes back to the email, as the arrow does, and not out of the app.
+        builder: (context, state) => PopScope(
+          canPop: state.step == LoginStep.email,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) context.read<LoginBloc>().add(const LoginEmailReset());
+          },
+          child: AuthScaffold(
+            onBack: state.step == LoginStep.code ? () => context.read<LoginBloc>().add(const LoginEmailReset()) : null,
+            backTooltip: l10n.useDifferentEmail,
+            backEnabled: !state.isSubmitting,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (endReason != null) ...[
+                  InlineMessage.info(_endReasonText(l10n, endReason)),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+                  child: state.step == LoginStep.email ? const EmailForm() : const CodeForm(),
+                ),
               ],
-              AnimatedSwitcher(
-                duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
-                child: state.step == LoginStep.email ? const EmailForm() : const CodeForm(),
-              ),
-            ],
+            ),
           ),
         ),
       ),
