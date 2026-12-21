@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/device/screen_protection.dart';
 import 'package:bravynix_school_erp/core/model/phone.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
     show NotifyTarget;
@@ -135,6 +136,19 @@ void main() {
     expect(tester.widget<Text>(find.text('ID A-2026-014')).textAlign, TextAlign.center);
     // Never shrunk below the size the person chose.
     expect(find.ancestor(of: find.text('ID A-2026-014'), matching: find.byType(FittedBox)), findsNothing);
+  });
+
+  testWidgets('centres the status chips under the head', (tester) async {
+    await pump(tester, const StudentProfileLoaded(StudentProfile(balaRecord)));
+    final chips = tester.widget<Wrap>(find.ancestor(of: find.text('Blocked'), matching: find.byType(Wrap)).first);
+    expect(chips.alignment, WrapAlignment.center);
+  });
+
+  testWidgets('sets the ID in the code style', (tester) async {
+    await pump(tester, const StudentProfileLoaded(_ashaProfile));
+    final style = tester.widget<Text>(find.text('ID A-2026-014')).style;
+    expect(style?.fontSize, AppTextStyles.code.fontSize);
+    expect(style?.fontFeatures, AppTextStyles.code.fontFeatures);
   });
 
   testWidgets('offers to add a photo to an active student', (tester) async {
