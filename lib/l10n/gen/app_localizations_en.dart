@@ -3826,6 +3826,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentAccessTitle => 'Parent access';
 
   @override
+  String get studentManageTitle => 'Manage student';
+
+  @override
   String get studentAccessActive => 'Parents and guardians can see this child.';
 
   @override
