@@ -3,6 +3,8 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/aurora_backdrop.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_back_button.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
@@ -210,6 +212,53 @@ void main() {
       expect(find.byIcon(Icons.arrow_back), findsNothing);
       expect(find.widgetWithIcon(IconButton, Icons.close), findsOneWidget);
       expect(find.byTooltip('Close'), findsOneWidget);
+    });
+
+    testWidgets('is clear over the page, with the soft glow behind it that reaches down under the page', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        const Scaffold(
+          body: Column(children: [AppTopBar(title: 'Students')]),
+        ),
+      );
+      final glow = find.descendant(of: find.byType(AppTopBar), matching: find.byType(TopGlow));
+      expect(glow, findsOneWidget);
+      expect(tester.getSize(glow).height, greaterThan(tester.getSize(find.byType(AppTopBar)).height));
+      expect(tester.getTopLeft(glow).dy, tester.getTopLeft(find.byType(AppTopBar)).dy, reason: 'from the very top');
+      final bar = tester.widget<Material>(
+        find.descendant(of: find.byType(AppTopBar), matching: find.byType(Material)).first,
+      );
+      expect(bar.type, MaterialType.transparency, reason: 'no white panel over the page');
+    });
+
+    testWidgets('the glow is behind the page below it: a card there is drawn over the light, and takes its taps', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpApp(
+        Scaffold(
+          body: Column(
+            children: [
+              const AppTopBar(title: 'Students'),
+              TextButton(onPressed: () => taps += 1, child: const Text('Below the bar')),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.text('Below the bar'));
+      expect(taps, 1);
+    });
+
+    testWidgets('the back button is the glass disc', (tester) async {
+      await tester.pumpApp(
+        Scaffold(
+          body: Column(
+            children: [AppTopBar(title: 'Fee receipt', onBack: () {}, backTooltip: 'Back')],
+          ),
+        ),
+      );
+      expect(find.descendant(of: find.byType(AppTopBar), matching: find.byType(GlassBackButton)), findsOneWidget);
     });
 
     testWidgets('the title is a heading', (tester) async {
