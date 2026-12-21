@@ -1267,6 +1267,7 @@
   "@studentCertificateClearTitle": { "placeholders": { "name": { "type": "String" } } },
   "studentCertificateClearMessage": "The number is removed. You can set it again later.",
   "studentAccessTitle": "Parent access",
+  "studentManageTitle": "Manage student",
   "studentAccessActive": "Parents and guardians can see this child.",
   "studentAccessBlockedMessage": "Parent access is blocked. Parents and guardians cannot see this child. Their other children are not affected.",
   "studentBlockAction": "Block parent access",
