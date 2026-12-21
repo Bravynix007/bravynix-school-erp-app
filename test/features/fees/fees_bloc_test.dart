@@ -36,6 +36,7 @@ void main() {
         classId: any(named: 'classId'),
         sectionId: any(named: 'sectionId'),
         academicYearId: any(named: 'academicYearId'),
+        paymentStatus: any(named: 'paymentStatus'),
         page: any(named: 'page'),
       ),
     ).thenAnswer((invocation) async => page?.call(invocation.namedArguments[#page]! as int) ?? feePage());
@@ -294,6 +295,194 @@ void main() {
         const FeesLoaded(StudentFilter(classId: 'c2'), sectionFeeStructure, feeSummary, [ashaFees, balaFees]),
       ],
     );
+
+    group('status chips', () {
+      const partial = FeePaymentStatus.partiallyPaid;
+
+      void answersFor(FeePaymentStatus status, {Future<FeeSummaryPage> Function()? answer}) => when(
+        () => repository.summary(
+          institutionId: 'i1',
+          classId: any(named: 'classId'),
+          sectionId: any(named: 'sectionId'),
+          academicYearId: any(named: 'academicYearId'),
+          paymentStatus: status,
+          page: any(named: 'page'),
+        ),
+      ).thenAnswer((_) => (answer ?? () async => feePage(students: [ashaFees]))());
+
+      Future<void> loaded(FeesBloc bloc) async {
+        bloc.add(const FeesFiltered(_class));
+        await bloc.stream.firstWhere((state) => state is FeesLoaded);
+      }
+
+      Future<void> settled(FeesBloc bloc) =>
+          bloc.stream.firstWhere((state) => state is FeesLoaded && !state.changingStatus);
+
+      blocTest<FeesBloc, FeesState>(
+        'reads the list for the status, keeping the structure and the tiles on screen meanwhile',
+        build: build,
+        setUp: () {
+          answers();
+          answersFor(partial);
+        },
+        act: (bloc) async {
+          await loaded(bloc);
+          bloc.add(const FeesStatusChosen(partial));
+        },
+        skip: 2,
+        expect: () => [
+          isA<FeesLoaded>()
+              .having((state) => state.status, 'status', partial)
+              .having((state) => state.changingStatus, 'changingStatus', true)
+              .having((state) => state.students, 'students', [ashaFees, balaFees])
+              .having((state) => state.structure, 'structure', feeStructure),
+          isA<FeesLoaded>()
+              .having((state) => state.status, 'status', partial)
+              .having((state) => state.changingStatus, 'changingStatus', false)
+              .having((state) => state.students, 'students', [ashaFees])
+              .having((state) => state.page, 'page', 1)
+              .having((state) => state.structure, 'structure', feeStructure),
+        ],
+      );
+
+      blocTest<FeesBloc, FeesState>(
+        'goes back to every student on All',
+        build: build,
+        setUp: () {
+          answers();
+          answersFor(partial);
+        },
+        act: (bloc) async {
+          await loaded(bloc);
+          bloc.add(const FeesStatusChosen(partial));
+          await settled(bloc);
+          bloc.add(const FeesStatusChosen(null));
+        },
+        skip: 4,
+        expect: () => [
+          isA<FeesLoaded>()
+              .having((state) => state.status, 'status', isNull)
+              .having((state) => state.changingStatus, 'changingStatus', true),
+          isA<FeesLoaded>().having((state) => state.status, 'status', isNull).having(
+            (state) => state.students,
+            'students',
+            [ashaFees, balaFees],
+          ),
+        ],
+      );
+
+      blocTest<FeesBloc, FeesState>(
+        'does nothing for the status already chosen',
+        build: build,
+        setUp: answers,
+        act: (bloc) async {
+          await loaded(bloc);
+          bloc.add(const FeesStatusChosen(null));
+        },
+        skip: 2,
+        expect: () => <FeesState>[],
+      );
+
+      blocTest<FeesBloc, FeesState>(
+        'keeps the list and the chip of before, and says why, when the read fails',
+        build: build,
+        setUp: () {
+          answers();
+          answersFor(partial, answer: () async => throw const ApiFailure.network());
+        },
+        act: (bloc) async {
+          await loaded(bloc);
+          bloc.add(const FeesStatusChosen(partial));
+        },
+        skip: 3,
+        expect: () => [
+          isA<FeesLoaded>()
+              .having((state) => state.status, 'status', isNull)
+              .having((state) => state.changingStatus, 'changingStatus', false)
+              .having((state) => state.students, 'students', [ashaFees, balaFees])
+              .having((state) => state.statusFailure, 'statusFailure', const ApiFailure.network()),
+        ],
+      );
+
+      test('drops the answer for a status that comes after another chosen since', () async {
+        answers();
+        final slow = Completer<FeeSummaryPage>();
+        answersFor(partial, answer: () => slow.future);
+        answersFor(FeePaymentStatus.notPaid, answer: () async => feePage(students: [balaFees]));
+        final bloc = build();
+        addTearDown(bloc.close);
+        await loaded(bloc);
+        bloc.add(const FeesStatusChosen(partial));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const FeesStatusChosen(FeePaymentStatus.notPaid));
+        await settled(bloc);
+        slow.complete(feePage(students: [ashaFees]));
+        await Future<void>.delayed(Duration.zero);
+        final state = bloc.state as FeesLoaded;
+        expect(state.status, FeePaymentStatus.notPaid);
+        expect(state.students, [balaFees]);
+        expect(state.changingStatus, isFalse);
+      });
+
+      blocTest<FeesBloc, FeesState>(
+        'is read again with the status when the class is read again, and asked for with it on the next page',
+        build: build,
+        setUp: () {
+          answers();
+          answersFor(partial, answer: () async => feePage(students: [ashaFees], totalPages: 2));
+        },
+        act: (bloc) async {
+          await loaded(bloc);
+          bloc.add(const FeesStatusChosen(partial));
+          await settled(bloc);
+          bloc.add(const FeesRefreshed());
+          await bloc.stream.firstWhere((state) => state is FeesLoaded);
+          bloc.add(const FeesMoreRequested());
+        },
+        verify: (_) {
+          verify(
+            () => repository.summary(
+              institutionId: 'i1',
+              classId: 'c1',
+              paymentStatus: partial,
+              page: any(named: 'page'),
+            ),
+          ).called(greaterThanOrEqualTo(3));
+        },
+      );
+
+      blocTest<FeesBloc, FeesState>(
+        'starts again at All in another class',
+        build: build,
+        setUp: () {
+          answers();
+          answersFor(partial);
+        },
+        act: (bloc) async {
+          await loaded(bloc);
+          bloc.add(const FeesStatusChosen(partial));
+          await settled(bloc);
+          bloc.add(const FeesFiltered(StudentFilter(classId: 'c2')));
+        },
+        verify: (bloc) {
+          expect((bloc.state as FeesLoaded).status, isNull);
+          verify(
+            () => repository.summary(
+              institutionId: 'i1',
+              classId: 'c2',
+              page: any(named: 'page'),
+            ),
+          ).called(1);
+        },
+      );
+
+      blocTest<FeesBloc, FeesState>(
+        'is left alone before a class is read',
+        build: build,
+        act: (bloc) => bloc.add(const FeesStatusChosen(partial)),
+        expect: () => <FeesState>[],
+      );
+    });
   });
 }
 

@@ -8785,6 +8785,48 @@ abstract class AppLocalizations {
   /// **'Collected'**
   String get feesTileCollected;
 
+  /// No description provided for @feesOwing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 student owes} other{{count} students owe}}'**
+  String feesOwing(int count);
+
+  /// No description provided for @feesStatusFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get feesStatusFilterAll;
+
+  /// No description provided for @feesStatusFilterPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get feesStatusFilterPaid;
+
+  /// No description provided for @feesStatusFilterPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get feesStatusFilterPartial;
+
+  /// No description provided for @feesStatusFilterDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get feesStatusFilterDue;
+
+  /// No description provided for @feesStatusFilterNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No students here'**
+  String get feesStatusFilterNoneTitle;
+
+  /// No description provided for @feesStatusFilterNoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No student of this class has this status. Choose All to see everyone.'**
+  String get feesStatusFilterNoneMessage;
+
   /// No description provided for @feesStudentCount.
   ///
   /// In en, this message translates to:

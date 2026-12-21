@@ -5042,6 +5042,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feesTileCollected => 'Collected';
 
   @override
+  String feesOwing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students owe',
+      one: '1 student owes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feesStatusFilterAll => 'All';
+
+  @override
+  String get feesStatusFilterPaid => 'Paid';
+
+  @override
+  String get feesStatusFilterPartial => 'Partial';
+
+  @override
+  String get feesStatusFilterDue => 'Due';
+
+  @override
+  String get feesStatusFilterNoneTitle => 'No students here';
+
+  @override
+  String get feesStatusFilterNoneMessage => 'No student of this class has this status. Choose All to see everyone.';
+
+  @override
   String feesStudentCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

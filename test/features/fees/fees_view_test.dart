@@ -39,6 +39,9 @@ FeesLoaded _loaded({
   ApiFailure? moreFailure,
   bool deleting = false,
   ApiFailure? deleteFailure,
+  FeePaymentStatus? status,
+  bool changingStatus = false,
+  ApiFailure? statusFailure,
 }) => FeesLoaded(
   _filter,
   structure,
@@ -49,6 +52,9 @@ FeesLoaded _loaded({
   moreFailure: moreFailure,
   deleting: deleting,
   deleteFailure: deleteFailure,
+  status: status,
+  changingStatus: changingStatus,
+  statusFailure: statusFailure,
 );
 
 void main() {
@@ -136,6 +142,7 @@ void main() {
               totalFeesAmount: '100000.00',
               paidAmount: paid,
               pendingAmount: pending,
+              owingStudentCount: 1,
             ),
           ),
         );
@@ -153,12 +160,53 @@ void main() {
             totalFeesAmount: '0.00',
             paidAmount: '0.00',
             pendingAmount: '0.00',
+            owingStudentCount: 1,
           ),
           students: const [],
         ),
       );
       expect(find.byType(AppProgressBar), findsNothing);
       expect(find.textContaining('%'), findsNothing);
+    });
+
+    testWidgets('who owes the pending amount, in words, under it', (tester) async {
+      await pump(tester, _loaded());
+      expect(
+        find.descendant(of: find.byKey(const Key('fees.tiles')), matching: find.text('2 students owe')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says 1 student owes for one, and nothing when nobody does', (tester) async {
+      await pump(
+        tester,
+        _loaded(
+          summary: const FeeSummary(
+            studentCount: 3,
+            totalFeesAmount: '100.00',
+            paidAmount: '0.00',
+            pendingAmount: '100.00',
+            owingStudentCount: 1,
+          ),
+        ),
+      );
+      expect(find.text('1 student owes'), findsOneWidget);
+    });
+
+    testWidgets('has no chip of who owes when nobody does', (tester) async {
+      await pump(
+        tester,
+        _loaded(
+          summary: const FeeSummary(
+            studentCount: 3,
+            totalFeesAmount: '100.00',
+            paidAmount: '100.00',
+            pendingAmount: '0.00',
+            owingStudentCount: 0,
+          ),
+        ),
+      );
+      expect(find.textContaining('owe'), findsNothing);
     });
 
     testWidgets('the totals first, then the breakdown they are over, then the students', (tester) async {
@@ -187,6 +235,7 @@ void main() {
             totalFeesAmount: '100.00',
             paidAmount: '0.00',
             pendingAmount: '100.00',
+            owingStudentCount: 1,
           ),
         ),
       );
@@ -283,10 +332,10 @@ void main() {
       expect(find.byKey(const Key('fees.add')), findsOneWidget);
     });
 
-    testWidgets('show a skeleton while it loads, and wait to add', (tester) async {
+    testWidgets('show a skeleton while it loads, and keep Add Fees, so it does not flicker', (tester) async {
       await pump(tester, const FeesLoading());
       expect(find.byKey(const Key('fees.loading')), findsOneWidget);
-      expect(find.byKey(const Key('fees.add')), findsNothing);
+      expect(find.byKey(const Key('fees.add')), findsOneWidget);
     });
 
     testWidgets('say a class has no structure, with the tiles still showing', (tester) async {
@@ -348,9 +397,119 @@ void main() {
 
     testWidgets('says why a page failed, above the button that tries again', (tester) async {
       await pump(tester, _loaded(hasMore: true, moreFailure: const ApiFailure.network()));
-      await tester.scrollUntilVisible(find.byKey(const Key('fees.loadMore')), 200);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('fees.loadMore')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.byKey(const Key('fees.moreError')), findsOneWidget);
       expect(find.byKey(const Key('fees.loadMore')), findsOneWidget);
+    });
+  });
+
+  group('status chips', () {
+    Finder chip(String label) =>
+        find.descendant(of: find.byKey(const Key('fees.statusChips')), matching: find.text(label));
+
+    testWidgets('are All, Paid, Partial and Due, with All chosen', (tester) async {
+      await pump(tester, _loaded());
+      for (final label in ['All', 'Paid', 'Partial', 'Due']) {
+        expect(chip(label), findsOneWidget);
+      }
+      expect(
+        tester.getSemantics(chip('All')),
+        isSemantics(isButton: true, hasSelectedState: true, isSelected: true, hasTapAction: true, label: 'All'),
+      );
+    });
+
+    for (final (label, status) in [
+      ('Paid', FeePaymentStatus.fullyPaid),
+      ('Partial', FeePaymentStatus.partiallyPaid),
+      ('Due', FeePaymentStatus.notPaid),
+      ('All', null),
+    ]) {
+      testWidgets('$label asks for ${status ?? 'every student'}', (tester) async {
+        await pump(tester, _loaded(status: status == null ? FeePaymentStatus.notPaid : null));
+        await tester.tap(chip(label));
+        verify(() => bloc.add(FeesStatusChosen(status))).called(1);
+      });
+    }
+
+    testWidgets('mark the one chosen', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, _loaded(status: FeePaymentStatus.partiallyPaid));
+      expect(
+        tester.getSemantics(chip('Partial')),
+        isSemantics(isSelected: true, hasSelectedState: true, isButton: true, hasTapAction: true, label: 'Partial'),
+      );
+      expect(
+        tester.getSemantics(chip('All')),
+        isSemantics(isSelected: false, hasSelectedState: true, isButton: true, hasTapAction: true, label: 'All'),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('are there when the status chosen has no students, so All can be chosen again', (tester) async {
+      await pump(tester, _loaded(status: FeePaymentStatus.fullyPaid, students: const []));
+      expect(find.byKey(const Key('fees.noneWithStatus')), findsOneWidget);
+      expect(find.text('No students here'), findsOneWidget);
+      expect(find.byKey(const Key('fees.noStudents')), findsNothing);
+      expect(chip('All'), findsOneWidget);
+    });
+
+    testWidgets('are not there for a class with no students', (tester) async {
+      await pump(
+        tester,
+        _loaded(
+          summary: const FeeSummary(
+            studentCount: 0,
+            totalFeesAmount: '0.00',
+            paidAmount: '0.00',
+            pendingAmount: '0.00',
+            owingStudentCount: 0,
+          ),
+          students: const [],
+        ),
+      );
+      expect(find.byKey(const Key('fees.statusChips')), findsNothing);
+      expect(find.byKey(const Key('fees.noStudents')), findsOneWidget);
+    });
+
+    testWidgets('leave out how many students there are while a status is chosen, as that is not the count shown', (
+      tester,
+    ) async {
+      await pump(tester, _loaded(status: FeePaymentStatus.notPaid, students: const [balaFees]));
+      expect(find.byKey(const Key('fees.count')), findsNothing);
+      expect(find.byKey(const ValueKey('fees.student.p2')), findsOneWidget);
+    });
+
+    testWidgets('dim the list of before while the new one is read, and keep it', (tester) async {
+      await pump(tester, _loaded(status: FeePaymentStatus.notPaid, changingStatus: true));
+      expect(
+        tester
+            .widget<Opacity>(
+              find.ancestor(of: find.byKey(const Key('fees.list')), matching: find.byType(Opacity)).first,
+            )
+            .opacity,
+        0.5,
+      );
+      expect(find.byKey(const ValueKey('fees.student.p1')), findsOneWidget);
+    });
+
+    testWidgets('say why a status could not be read, above the list of before', (tester) async {
+      await pump(tester, _loaded(statusFailure: const ApiFailure.network()));
+      expect(find.byKey(const Key('fees.statusError')), findsOneWidget);
+      expect(find.byKey(const ValueKey('fees.student.p1')), findsOneWidget);
+    });
+
+    testWidgets('keep Load more waiting while a status is read', (tester) async {
+      await pump(tester, _loaded(hasMore: true, changingStatus: true));
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('fees.loadMore')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.widget<ButtonStyleButton>(button('fees.loadMore')).onPressed, isNull);
     });
   });
 

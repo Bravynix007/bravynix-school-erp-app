@@ -137,12 +137,16 @@ class FeeSummary extends Equatable {
     required this.totalFeesAmount,
     required this.paidAmount,
     required this.pendingAmount,
+    required this.owingStudentCount,
   });
 
   final int studentCount;
   final String totalFeesAmount;
   final String paidAmount;
   final String pendingAmount;
+
+  /// How many students still owe something (a student who left and still owes included, as in [pendingAmount]).
+  final int owingStudentCount;
 
   /// How much of the fees is paid, 0 to 100; null while nothing is billed.
   double? get collectedPercent {
@@ -154,7 +158,7 @@ class FeeSummary extends Equatable {
   int? get shownPercent => shownPercentOf(collected: paidAmount, pending: pendingAmount, percent: collectedPercent);
 
   @override
-  List<Object?> get props => [studentCount, totalFeesAmount, paidAmount, pendingAmount];
+  List<Object?> get props => [studentCount, totalFeesAmount, paidAmount, pendingAmount, owingStudentCount];
 }
 
 /// How much of an account is paid (PRD 8.3).

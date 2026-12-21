@@ -13,6 +13,7 @@ import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/choice_chip_group.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/fee_totals_tiles.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
@@ -125,14 +126,14 @@ class FeesView extends StatelessWidget {
       child: BlocBuilder<FeesBloc, FeesState>(
         builder: (context, state) => Scaffold(
           backgroundColor: Colors.transparent,
-          floatingActionButton: state is FeesLoading
-              ? null
-              : AppFab(
-                  key: const Key('fees.add'),
-                  icon: Icons.add,
-                  label: l10n.feesAdd,
-                  onPressed: () => unawaited(_openForm(context)),
-                ),
+          // Always there, as every filter change goes through Loading and the button would flicker; a form saved while
+          // the page reads is read for again.
+          floatingActionButton: AppFab(
+            key: const Key('fees.add'),
+            icon: Icons.add,
+            label: l10n.feesAdd,
+            onPressed: () => unawaited(_openForm(context)),
+          ),
           body: Builder(
             builder: (context) => ListView(
               padding: EdgeInsets.fromLTRB(
@@ -214,37 +215,63 @@ class FeesView extends StatelessWidget {
             message: l10n.feesNoStructureMessage,
           ),
         const SizedBox(height: AppSpacing.md),
-        if (loaded.students.isEmpty)
+        if (loaded.summary.studentCount > 0) ...[
+          _StatusChips(loaded: loaded),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (loaded.statusFailure case final failure?) ...[
+          InlineMessage.error(feeErrorText(l10n, failure), key: const Key('fees.statusError')),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (loaded.students.isEmpty && loaded.status == null)
           StatePanel.empty(
             key: const Key('fees.noStudents'),
             title: l10n.feesNoStudentsTitle,
             message: l10n.feesNoStudentsMessage,
           )
-        else ...[
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            child: Text(
-              l10n.feesStudentCount(loaded.summary.studentCount),
-              key: const Key('fees.count'),
-              style: Theme.of(context).textTheme.bodySmall,
+        else if (loaded.students.isEmpty)
+          StatePanel.empty(
+            key: const Key('fees.noneWithStatus'),
+            title: l10n.feesStatusFilterNoneTitle,
+            message: l10n.feesStatusFilterNoneMessage,
+          )
+        else
+          // The list of the status before stays, dimmed, until the one chosen is read.
+          Opacity(
+            opacity: loaded.changingStatus ? 0.5 : 1,
+            child: Column(
+              key: const Key('fees.list'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (loaded.status == null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: Text(
+                      l10n.feesStudentCount(loaded.summary.studentCount),
+                      key: const Key('fees.count'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                RowCard(
+                  key: const Key('fees.students'),
+                  rows: [for (final student in loaded.students) _StudentRow(student: student)],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                if (loaded.moreFailure case final failure?)
+                  InlineMessage.error(feeErrorText(l10n, failure), key: const Key('fees.moreError')),
+                if (loaded.hasMore)
+                  AppButton(
+                    key: const Key('fees.loadMore'),
+                    label: l10n.feesLoadMore,
+                    variant: AppButtonVariant.secondary,
+                    loading: loaded.loadingMore,
+                    onPressed: loaded.loadingMore || loaded.changingStatus
+                        ? null
+                        : () => bloc.add(const FeesMoreRequested()),
+                  ),
+              ],
             ),
           ),
-          RowCard(
-            key: const Key('fees.students'),
-            rows: [for (final student in loaded.students) _StudentRow(student: student)],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          if (loaded.moreFailure case final failure?)
-            InlineMessage.error(feeErrorText(l10n, failure), key: const Key('fees.moreError')),
-          if (loaded.hasMore)
-            AppButton(
-              key: const Key('fees.loadMore'),
-              label: l10n.feesLoadMore,
-              variant: AppButtonVariant.secondary,
-              loading: loaded.loadingMore,
-              onPressed: loaded.loadingMore ? null : () => bloc.add(const FeesMoreRequested()),
-            ),
-        ],
       ],
     };
   }
@@ -422,6 +449,42 @@ class _Tiles extends StatelessWidget {
       percent: summary.collectedPercent,
       collectedLabel: l10n.feesTileCollected,
       pendingLabel: l10n.feesTilePending,
+      owingLabel: summary.owingStudentCount == 0 ? null : l10n.feesOwing(summary.owingStudentCount),
+    );
+  }
+}
+
+/// All, Paid, Partial or Due: which students the list keeps to. Reading the list again for a chip leaves the chips as
+/// they are, and the one chosen is marked at once.
+class _StatusChips extends StatelessWidget {
+  const new({required this.loaded});
+
+  final FeesLoaded loaded;
+
+  static const _options = <FeePaymentStatus?>[
+    null,
+    FeePaymentStatus.fullyPaid,
+    FeePaymentStatus.partiallyPaid,
+    FeePaymentStatus.notPaid,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return KeyedSubtree(
+      key: const Key('fees.statusChips'),
+      child: ChoiceChipGroup<FeePaymentStatus?>(
+        options: _options,
+        scrollable: true,
+        selected: loaded.status,
+        labelOf: (status) => switch (status) {
+          null => l10n.feesStatusFilterAll,
+          FeePaymentStatus.fullyPaid => l10n.feesStatusFilterPaid,
+          FeePaymentStatus.partiallyPaid => l10n.feesStatusFilterPartial,
+          FeePaymentStatus.notPaid => l10n.feesStatusFilterDue,
+        },
+        onSelected: (status) => context.read<FeesBloc>().add(FeesStatusChosen(status)),
+      ),
     );
   }
 }
