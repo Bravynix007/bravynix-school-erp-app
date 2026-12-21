@@ -9,6 +9,7 @@ import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/app_font.dart';
 import '../../helpers/pump_app.dart';
 
 final Finder _dragHandle = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_DragHandle');
@@ -452,5 +453,34 @@ void main() {
       handle.dispose();
       await tester.pumpWidget(const SizedBox());
     });
+  });
+
+  // Last in the file: loadAppFont keeps the real font for every test after it.
+  testWidgets('"Keep active" and "Deactivate now" stack on a 320 px phone: the dialog has less room than the screen', (
+    tester,
+  ) async {
+    await loadAppFont();
+    await tester.pumpAppScaled(
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => showConfirmDialog(
+              context: context,
+              title: 'Deactivate Aarav Kumar?',
+              message: 'They will no longer appear on the roll.',
+              confirmLabel: 'Deactivate now',
+              cancelLabel: 'Keep active',
+              destructive: true,
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    final keep = tester.getRect(find.widgetWithText(OutlinedButton, 'Keep active'));
+    final deactivate = tester.getRect(find.widgetWithText(FilledButton, 'Deactivate now'));
+    expect(deactivate.bottom, lessThanOrEqualTo(keep.top), reason: 'stacked, the confirm on top');
   });
 }

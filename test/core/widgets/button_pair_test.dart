@@ -64,6 +64,26 @@ void main() {
     expect(primary.bottom, lessThanOrEqualTo(secondary.top));
   });
 
+  testWidgets('an icon on the primary takes room: it stacks where the same label without one fits beside', (
+    tester,
+  ) async {
+    await tester.pumpAppScaled(pair(secondary: 'No', width: 220), size: const Size(360, 640));
+    final plain = (
+      tester.getRect(find.widgetWithText(OutlinedButton, 'No')),
+      tester.getRect(find.widgetWithText(FilledButton, 'Save')),
+    );
+    expect(plain.$1.top, plain.$2.top, reason: 'side by side without an icon');
+    await tester.pumpAppScaled(
+      pair(secondary: 'No', width: 220, icon: Icons.check),
+      size: const Size(360, 640),
+    );
+    final withIcon = (
+      tester.getRect(find.widgetWithText(OutlinedButton, 'No')),
+      tester.getRect(find.widgetWithText(FilledButton, 'Save')),
+    );
+    expect(withIcon.$2.bottom, lessThanOrEqualTo(withIcon.$1.top), reason: 'stacked with an icon');
+  });
+
   testWidgets('a danger primary is the red button', (tester) async {
     await tester.pumpAppScaled(pair(variant: AppButtonVariant.danger), size: const Size(360, 640));
     final material = find
