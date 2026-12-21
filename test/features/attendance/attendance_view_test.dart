@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/attendance_status_selector.dart';
 import 'package:bravynix_school_erp/core/widgets/day_picker.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_repository.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_roster.dart';
@@ -166,6 +168,19 @@ void main() {
       expect(sent.map((c) => c.enrolmentId), ['e2']);
       expect(find.text('Attendance submitted for 3 students'), findsOneWidget);
       verify(() => repository.roster('sec1', '2026-11-17')).called(greaterThan(0));
+    });
+
+    testWidgets('puts the whole roll in one glass card, a row for each student', (tester) async {
+      await pump(tester);
+      expect(find.byType(RowCard), findsOneWidget);
+      for (final id in ['e1', 'e2', 'e3']) {
+        expect(
+          find.descendant(of: find.byType(RowCard), matching: find.byKey(ValueKey('attendance.student.$id'))),
+          findsOneWidget,
+          reason: id,
+        );
+      }
+      expect(find.descendant(of: find.byType(RowCard), matching: find.byType(AppCard)), findsNothing);
     });
 
     testWidgets('draws each student with their photo, or their initial when they have none', (tester) async {
