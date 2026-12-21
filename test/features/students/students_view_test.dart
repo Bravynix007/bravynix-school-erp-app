@@ -108,7 +108,9 @@ void main() {
       expect(find.text('Add student'), findsOneWidget);
     });
 
-    testWidgets('is not offered while the list loads, or when it failed or may not be seen', (tester) async {
+    testWidgets('is not offered, nor is the menu, while the list loads or when it failed or may not be seen', (
+      tester,
+    ) async {
       for (final state in <PagedListState<StudentListEntry>>[
         const PagedListLoading<StudentListEntry>(),
         const PagedListFailed<StudentListEntry>(ApiFailure.network()),
@@ -116,6 +118,7 @@ void main() {
       ]) {
         await pump(tester, state);
         expect(find.byType(AppFab), findsNothing, reason: '$state');
+        expect(find.byTooltip('More actions'), findsNothing, reason: 'the menu waits for the list too: $state');
       }
     });
 
@@ -142,6 +145,11 @@ void main() {
       expect(find.byKey(const Key('students.import')), findsOneWidget);
       expect(find.text('Promote a class'), findsOneWidget);
       expect(find.text('Import from a file'), findsOneWidget);
+    });
+
+    testWidgets('is there on an empty list, so a new school can import its students', (tester) async {
+      await pump(tester, const _Loaded([]));
+      expect(find.byTooltip('More actions'), findsOneWidget);
     });
 
     testWidgets('is there while the filters are still being read', (tester) async {

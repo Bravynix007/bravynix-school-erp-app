@@ -37,8 +37,11 @@ class StudentsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      body: Column(
+    // The one Scaffold of the screen is the list's own (in [StudentsView]), so that a snackbar, such as the one the form
+    // shows once a student is added, is lifted above its floating button.
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Column(
         children: [
           AppTopBar(title: l10n.studentsTitle, onBack: () => context.pop(), backTooltip: l10n.back),
           Expanded(
@@ -130,17 +133,13 @@ class StudentsView extends StatelessWidget {
       // The button floats over this body only, under the bar and the switcher.
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        floatingActionButton: BlocSelector<StudentsBloc, PagedListState<StudentListEntry>, bool>(
-          // Offered once the list is read: a role that may not see students may not add them either.
-          selector: (state) => state is PagedListLoaded<StudentListEntry>,
-          builder: (context, loaded) => loaded
-              ? AppFab(
-                  key: const Key('students.add'),
-                  icon: Icons.add,
-                  label: l10n.studentsAddTitle,
-                  onPressed: () => unawaited(_openAddForm(context)),
-                )
-              : const SizedBox.shrink(),
+        floatingActionButton: _OnceRead(
+          child: AppFab(
+            key: const Key('students.add'),
+            icon: Icons.add,
+            label: l10n.studentsAddTitle,
+            onPressed: () => unawaited(_openAddForm(context)),
+          ),
         ),
         body: Builder(
           builder: (context) => PagedListView<StudentListEntry>(
@@ -167,6 +166,20 @@ class StudentsView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Shows [child] once the list is read (an empty one is read too), and nothing while it loads or after it failed: a role
+/// that may not see students may not add or import them either.
+class _OnceRead extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => BlocSelector<StudentsBloc, PagedListState<StudentListEntry>, bool>(
+    selector: (state) => state is PagedListLoaded<StudentListEntry>,
+    builder: (context, read) => read ? child : const SizedBox.shrink(),
+  );
 }
 
 /// What an empty list says: nothing at all yet, nothing for the search, or nothing for the filters.
@@ -211,23 +224,25 @@ class _FiltersAndMenu extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Expanded(child: _Filters()),
-        AppMenuButton(
-          key: const Key('students.menu'),
-          tooltip: l10n.studentsMoreActions,
-          items: [
-            AppMenuItem(
-              itemKey: const Key('students.promoteClass'),
-              icon: Icons.trending_up,
-              label: l10n.studentsPromoteClass,
-              onSelected: () => unawaited(_openPromoteForm(context)),
-            ),
-            AppMenuItem(
-              itemKey: const Key('students.import'),
-              icon: Icons.upload_file,
-              label: l10n.studentsImport,
-              onSelected: () => unawaited(_openImport(context)),
-            ),
-          ],
+        _OnceRead(
+          child: AppMenuButton(
+            key: const Key('students.menu'),
+            tooltip: l10n.studentsMoreActions,
+            items: [
+              AppMenuItem(
+                itemKey: const Key('students.promoteClass'),
+                icon: Icons.trending_up,
+                label: l10n.studentsPromoteClass,
+                onSelected: () => unawaited(_openPromoteForm(context)),
+              ),
+              AppMenuItem(
+                itemKey: const Key('students.import'),
+                icon: Icons.upload_file,
+                label: l10n.studentsImport,
+                onSelected: () => unawaited(_openImport(context)),
+              ),
+            ],
+          ),
         ),
       ],
     );
