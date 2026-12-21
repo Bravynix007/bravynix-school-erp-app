@@ -464,6 +464,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTilePending => 'Pending Admissions';
 
   @override
+  String get homeTilePeriods => 'Periods today';
+
+  @override
+  String get homeTileDiaryDue => 'Diary entries due';
+
+  @override
+  String homeClassTeacher(String section) {
+    return 'Class teacher · $section';
+  }
+
+  @override
   String homeBadgeUp(String count) {
     return '▲ $count';
   }

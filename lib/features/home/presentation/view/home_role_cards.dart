@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_admin_cards.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_day_cards.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_section.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_teacher_tiles.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -23,6 +24,8 @@ class HomeRoleCards extends StatelessWidget {
         RoleCode.societyOwner || RoleCode.institutionAdmin => HomeAdminCards(overview: overview, open: open),
         _ => const SizedBox.shrink(),
       },
+      if (role == RoleCode.teacherStaff && (overview.todayTimetable != null || overview.diaryDue != null))
+        HomeTeacherTiles(lessons: overview.todayTimetable, diaryDue: overview.diaryDue, open: open),
       if (role == RoleCode.teacherStaff || role == RoleCode.studentParent) ...[
         if (overview.todayTimetable case final lessons?) HomeTimetableCard(lessons: lessons, open: open),
         if (overview.classAttendance case final attendance?)

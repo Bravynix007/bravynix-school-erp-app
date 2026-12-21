@@ -895,6 +895,24 @@ abstract class AppLocalizations {
   /// **'Pending Admissions'**
   String get homeTilePending;
 
+  /// No description provided for @homeTilePeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'Periods today'**
+  String get homeTilePeriods;
+
+  /// No description provided for @homeTileDiaryDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary entries due'**
+  String get homeTileDiaryDue;
+
+  /// No description provided for @homeClassTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Class teacher · {section}'**
+  String homeClassTeacher(String section);
+
   /// No description provided for @homeBadgeUp.
   ///
   /// In en, this message translates to:

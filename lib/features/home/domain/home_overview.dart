@@ -390,6 +390,7 @@ class HomeOverview extends Equatable {
     this.todayTimetable,
     this.classAttendance,
     this.childAttendance,
+    this.diaryDue,
     this.recentDiaryEntries,
     this.recentResults,
     this.recentMarks,
@@ -419,6 +420,9 @@ class HomeOverview extends Equatable {
   /// Parent: the child.
   final HomeChildAttendance? childAttendance;
 
+  /// A teacher: how many of today's lessons have no diary entry yet.
+  final int? diaryDue;
+
   /// Teacher.
   final List<HomeDiaryEntry>? recentDiaryEntries;
   final List<HomeResult>? recentResults;
@@ -445,6 +449,7 @@ class HomeOverview extends Equatable {
     todayTimetable,
     classAttendance,
     childAttendance,
+    diaryDue,
     recentDiaryEntries,
     recentResults,
     recentMarks,

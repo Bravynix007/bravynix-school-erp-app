@@ -31,6 +31,7 @@ abstract final class HomeModels {
         json['attendanceCard'],
         (card) => card.containsKey('todayStatus') ? _childAttendance(card) : null,
       ),
+      diaryDue: json['diaryDue'] as int?,
       recentDiaryEntries: _cards(json['recentDiaryEntries'], _diary),
       recentResults: _cards(json['recentResults'], _result),
       recentMarks: _cards(json['recentMarks'], _marks),

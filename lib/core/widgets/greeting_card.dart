@@ -5,10 +5,10 @@ import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:flutter/material.dart';
 
 /// The welcome at the top of a home screen, drawn straight on the page: "Good afternoon · Thu, 23 Oct" over the
-/// person's name in large type, and their role in a small glass pill. No card around it, so the aurora behind shows and
+/// person's name in large type, and their role in small glass pills. No card around it, so the aurora behind shows and
 /// the name is the largest thing on the screen. The words come from the caller.
 class GreetingCard extends StatelessWidget {
-  const new({required this.greeting, required this.name, this.date, this.badge, this.trailing, super.key});
+  const new({required this.greeting, required this.name, this.date, this.badges = const [], this.trailing, super.key});
 
   final String greeting;
   final String name;
@@ -16,8 +16,8 @@ class GreetingCard extends StatelessWidget {
   /// The day, after the greeting.
   final String? date;
 
-  /// The role, in a pill under the name.
-  final String? badge;
+  /// The role, and what more there is to say of it ("Class teacher · 7th A"), each in a pill under the name.
+  final List<String> badges;
 
   /// An avatar or a small illustration, at the end.
   final Widget? trailing;
@@ -49,11 +49,12 @@ class GreetingCard extends StatelessWidget {
                       textScaler: fitWordScaler(context, name, nameStyle, constraints.maxWidth),
                     ),
                   ),
-                  if (badge != null) ...[
+                  if (badges.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.xs),
-                    _Pill(
-                      label: badge!,
-                      room: constraints.maxWidth,
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [for (final badge in badges) _Pill(label: badge, room: constraints.maxWidth)],
                     ),
                   ],
                 ],

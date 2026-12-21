@@ -120,6 +120,7 @@ Map<String, Object?> teacherHomeJson({bool canMark = true, bool isSubmitted = fa
     'isSubmitted': isSubmitted,
     'canMark': canMark,
   },
+  'diaryDue': 2,
   'recentDiaryEntries': [_diaryJson],
   'recentResults': [
     {
@@ -265,6 +266,7 @@ final teacherHome = HomeOverview(
     isSubmitted: false,
     canMark: true,
   ),
+  diaryDue: 2,
   recentDiaryEntries: [diaryEntry],
   recentResults: const [
     HomeResult(

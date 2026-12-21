@@ -341,7 +341,7 @@ class _ComponentGalleryPageState extends State<ComponentGalleryPage> {
                 greeting: 'Good afternoon',
                 name: 'Asha Rao',
                 date: 'Thu, 23 Oct',
-                badge: 'Society Owner',
+                badges: ['Society Owner'],
                 trailing: Icon(Icons.wb_sunny_outlined),
               ),
               const SizedBox(height: AppSpacing.sm),
