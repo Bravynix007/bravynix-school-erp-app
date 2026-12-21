@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/files/data/file_models.dart';
 import 'package:bravynix_school_erp/features/files/data/object_store.dart';
 import 'package:bravynix_school_erp/features/files/domain/chosen_file.dart';
@@ -24,7 +25,7 @@ class FilesRepositoryImpl implements FilesRepository {
     CancelToken? cancelToken,
   }) async {
     final grant = (await _api.request(
-      'files/uploads',
+      APIEndpoint.filesUploads,
       method: HttpMethod.post,
       body: FileModels.requestBody(file, purpose: purpose, institutionId: institutionId),
       cancelToken: cancelToken,
@@ -32,7 +33,7 @@ class FilesRepositoryImpl implements FilesRepository {
     )).data;
     await _store.send(grant.ticket, file, onProgress: onProgress, cancelToken: cancelToken);
     return (await _api.request(
-      'files/${Uri.encodeComponent(grant.fileId)}/confirm',
+      APIEndpoint.fileConfirm(grant.fileId),
       method: HttpMethod.post,
       cancelToken: cancelToken,
       parse: FileModels.uploaded,
@@ -41,15 +42,14 @@ class FilesRepositoryImpl implements FilesRepository {
 
   @override
   Future<UploadedFile> importFromUrl({required String institutionId, required String url}) => _api.data(
-    'files/import-from-url',
+    APIEndpoint.filesImportFromUrl,
     method: HttpMethod.post,
     body: {'institutionId': institutionId, 'url': url},
     parse: FileModels.uploaded,
   );
 
   @override
-  Future<Uri> downloadLink(String fileId) =>
-      _api.data('files/${Uri.encodeComponent(fileId)}/download', parse: FileModels.link);
+  Future<Uri> downloadLink(String fileId) => _api.data(APIEndpoint.fileDownload(fileId), parse: FileModels.link);
 
   @override
   Future<Uint8List> fetch(Uri link, {CancelToken? cancelToken}) => _store.fetch(link, cancelToken: cancelToken);

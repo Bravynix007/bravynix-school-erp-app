@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/ai_chat/data/ai_chat_models.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
@@ -10,15 +11,15 @@ class AiChatRepositoryImpl implements AiChatRepository {
 
   @override
   Future<AiConversation> today(String studentId) =>
-      _api.data('ai/conversations/today', query: {'studentId': studentId}, parse: AiChatModels.conversation);
+      _api.data(APIEndpoint.aiConversationsToday, query: {'studentId': studentId}, parse: AiChatModels.conversation);
 
   @override
   Future<List<String>> suggestions(String studentId) =>
-      _api.data('ai/suggestions', query: {'studentId': studentId}, parse: AiChatModels.suggestions);
+      _api.data(APIEndpoint.aiSuggestions, query: {'studentId': studentId}, parse: AiChatModels.suggestions);
 
   @override
   Stream<AiStreamEvent> ask(String studentId, String message) => _api.serverEvents(
-    'ai/messages',
+    APIEndpoint.aiMessages,
     body: {'studentId': studentId, 'message': message},
     parse: AiChatModels.streamEvent,
   );
@@ -30,7 +31,7 @@ class AiChatRepositoryImpl implements AiChatRepository {
     required AiReportReason reason,
     String? comment,
   }) => _api.data(
-    'ai/reports',
+    APIEndpoint.aiChatReports,
     method: HttpMethod.post,
     body: AiChatModels.reportBody(studentId: studentId, messageId: messageId, reason: reason, comment: comment),
     parse: (_) {},

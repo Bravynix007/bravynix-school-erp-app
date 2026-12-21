@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/teaching_assignments/data/teaching_assignment_models.dart';
 import 'package:bravynix_school_erp/features/teaching_assignments/domain/teaching_assignment.dart';
@@ -10,8 +11,6 @@ class TeachingAssignmentsRepositoryImpl implements TeachingAssignmentsRepository
 
   final ApiClient _api;
 
-  static const _path = 'teaching-assignments';
-
   @override
   Future<ItemsPage<TeachingAssignment>> assignments(
     String institutionId, {
@@ -20,7 +19,7 @@ class TeachingAssignmentsRepositoryImpl implements TeachingAssignmentsRepository
     int page = 1,
   }) async {
     final answer = await _api.request(
-      _path,
+      APIEndpoint.teachingAssignments,
       query: {
         'institutionId': institutionId,
         'academicYearId': academicYearId,
@@ -40,7 +39,7 @@ class TeachingAssignmentsRepositoryImpl implements TeachingAssignmentsRepository
     required String sectionId,
     required String subjectId,
   }) => _api.data(
-    _path,
+    APIEndpoint.teachingAssignments,
     method: HttpMethod.post,
     body: {
       'staffMemberId': staffMemberId,
@@ -53,7 +52,7 @@ class TeachingAssignmentsRepositoryImpl implements TeachingAssignmentsRepository
 
   @override
   Future<void> end(String id) => _api.data(
-    '$_path/${Uri.encodeComponent(id)}',
+    APIEndpoint.teachingAssignment(id),
     method: HttpMethod.delete,
     parse: (_) {},
   );

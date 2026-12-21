@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/audit/data/audit_models.dart';
 import 'package:bravynix_school_erp/features/audit/domain/audit_entry.dart';
 import 'package:bravynix_school_erp/features/audit/domain/audit_repository.dart';
@@ -12,7 +13,7 @@ class AuditRepositoryImpl implements AuditRepository {
   @override
   Future<AuditEntriesPage> entries(AuditFilter filter, {String? cursor}) async {
     final answer = await _api.request(
-      'audit-logs',
+      APIEndpoint.auditLogs,
       query: {
         'institutionId': filter.institutionId,
         'from': filter.from,

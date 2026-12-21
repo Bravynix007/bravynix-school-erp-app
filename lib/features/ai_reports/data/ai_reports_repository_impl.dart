@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/ai_reports/data/ai_report_models.dart';
 import 'package:bravynix_school_erp/features/ai_reports/domain/ai_report.dart';
 import 'package:bravynix_school_erp/features/ai_reports/domain/ai_reports_repository.dart';
@@ -12,7 +13,7 @@ class AiReportsRepositoryImpl implements AiReportsRepository {
   @override
   Future<AiReportsBatch> reports({AiReportStatus? status, String? cursor}) async {
     final answer = await _api.request(
-      'ai-reports',
+      APIEndpoint.aiReports,
       query: {'reportStatus': status?.code, 'cursor': cursor},
       parse: AiReportModels.reports,
     );
@@ -21,6 +22,5 @@ class AiReportsRepositoryImpl implements AiReportsRepository {
   }
 
   @override
-  Future<AiReport> report(String id) =>
-      _api.data('ai-reports/${Uri.encodeComponent(id)}', parse: AiReportModels.report);
+  Future<AiReport> report(String id) => _api.data(APIEndpoint.aiReport(id), parse: AiReportModels.report);
 }

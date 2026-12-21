@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/fees/data/fee_models.dart';
@@ -20,7 +21,7 @@ class FeesRepositoryImpl implements FeesRepository {
     String? sectionId,
     String? academicYearId,
   }) => _api.data(
-    'fee-structures',
+    APIEndpoint.feeStructures,
     query: {
       'institutionId': institutionId,
       'classId': classId,
@@ -39,7 +40,7 @@ class FeesRepositoryImpl implements FeesRepository {
     int page = 1,
   }) async {
     final answer = await _api.request(
-      'fees/summary',
+      APIEndpoint.feesSummary,
       query: {
         'institutionId': institutionId,
         'classId': classId,
@@ -62,7 +63,7 @@ class FeesRepositoryImpl implements FeesRepository {
 
   @override
   Future<FeeStructure> add(FeeStructureDraft draft) => _api.data(
-    'fee-structures',
+    APIEndpoint.feeStructures,
     method: HttpMethod.post,
     body: FeeModels.addBody(draft),
     parse: FeeModels.structure,
@@ -75,7 +76,7 @@ class FeesRepositoryImpl implements FeesRepository {
     required List<String> instalmentDates,
     bool confirmAffectsPaidAccounts = false,
   }) => _api.data(
-    'fee-structures/${Uri.encodeComponent(structure.id)}',
+    APIEndpoint.feeStructure(structure.id),
     method: HttpMethod.patch,
     body: FeeModels.editBody(
       structure,
@@ -88,7 +89,7 @@ class FeesRepositoryImpl implements FeesRepository {
 
   @override
   Future<void> deactivate(String id) => _api.data(
-    'fee-structures/${Uri.encodeComponent(id)}',
+    APIEndpoint.feeStructure(id),
     method: HttpMethod.delete,
     parse: (_) {},
   );
@@ -96,7 +97,7 @@ class FeesRepositoryImpl implements FeesRepository {
   @override
   Future<FeeTab> tab(String studentId, {String? academicYearId}) async {
     final answer = await _api.request(
-      'students/${Uri.encodeComponent(studentId)}/fee-account',
+      APIEndpoint.studentFeeAccount(studentId),
       query: {'academicYearId': academicYearId},
       parse: (raw) => raw == null ? null : FeeModels.account(raw),
     );
@@ -105,13 +106,13 @@ class FeesRepositoryImpl implements FeesRepository {
 
   @override
   Future<Uri> receiptLink(String receiptId) => _api.data(
-    'fee-receipts/${Uri.encodeComponent(receiptId)}/download',
+    APIEndpoint.feeReceiptDownload(receiptId),
     parse: (raw) => Uri.parse(jsonObject(raw)['url'] as String),
   );
 
   @override
   Future<FeeAccount> setConcession(FeeAccount account, {required String amount, String? note}) => _api.data(
-    '${_accountPath(account)}/concession',
+    APIEndpoint.feeAccountConcession(account.id),
     method: HttpMethod.put,
     body: FeeModels.concessionBody(account.version, amount, note),
     parse: FeeModels.account,
@@ -119,7 +120,7 @@ class FeesRepositoryImpl implements FeesRepository {
 
   @override
   Future<FeeAccount> revertConcession(FeeAccount account) => _api.data(
-    '${_accountPath(account)}/concession',
+    APIEndpoint.feeAccountConcession(account.id),
     method: HttpMethod.delete,
     query: {'version': account.version},
     parse: FeeModels.account,
@@ -127,7 +128,7 @@ class FeesRepositoryImpl implements FeesRepository {
 
   @override
   Future<FeeAccount> setLineDiscount(FeeAccount account, String categoryId, String amount) => _api.data(
-    '${_accountPath(account)}/lines/${Uri.encodeComponent(categoryId)}/discount',
+    APIEndpoint.feeAccountLineDiscount(account.id, categoryId),
     method: HttpMethod.put,
     body: {'version': account.version, 'discountAmount': amount},
     parse: FeeModels.account,
@@ -135,7 +136,7 @@ class FeesRepositoryImpl implements FeesRepository {
 
   @override
   Future<FeeAccount> setInstalments(FeeAccount account, List<String> amounts) => _api.data(
-    '${_accountPath(account)}/instalments',
+    APIEndpoint.feeAccountInstalments(account.id),
     method: HttpMethod.put,
     body: FeeModels.instalmentsBody(account, amounts),
     parse: FeeModels.account,
@@ -147,7 +148,7 @@ class FeesRepositoryImpl implements FeesRepository {
     FeePaymentRequest request, {
     required String idempotencyKey,
   }) => _api.data(
-    '${_accountPath(account)}/payments',
+    APIEndpoint.feeAccountPayments(account.id),
     method: HttpMethod.post,
     body: FeeModels.paymentBody(request),
     idempotencyKey: idempotencyKey,
@@ -156,11 +157,9 @@ class FeesRepositoryImpl implements FeesRepository {
 
   @override
   Future<FeeReceipt> cancelReceipt(FeeReceipt receipt, {required String reason}) => _api.data(
-    'fee-receipts/${Uri.encodeComponent(receipt.id)}/cancel',
+    APIEndpoint.feeReceiptCancel(receipt.id),
     method: HttpMethod.post,
     body: {'reason': reason.trim()},
     parse: FeeModels.paymentReceipt,
   );
-
-  static String _accountPath(FeeAccount account) => 'fee-accounts/${Uri.encodeComponent(account.id)}';
 }

@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/time_slots/data/time_slot_models.dart';
 import 'package:bravynix_school_erp/features/time_slots/domain/time_slot.dart';
 import 'package:bravynix_school_erp/features/time_slots/domain/time_slots_repository.dart';
@@ -8,11 +9,9 @@ class TimeSlotsRepositoryImpl implements TimeSlotsRepository {
 
   final ApiClient _api;
 
-  static String _path(String id) => 'timetable/time-slots/${Uri.encodeComponent(id)}';
-
   @override
   Future<List<TimeSlot>> slots(String institutionId) =>
-      _api.data('timetable/time-slots', query: {'institutionId': institutionId}, parse: TimeSlotModels.slots);
+      _api.data(APIEndpoint.timetableTimeSlots, query: {'institutionId': institutionId}, parse: TimeSlotModels.slots);
 
   @override
   Future<TimeSlot> create(
@@ -23,7 +22,7 @@ class TimeSlotsRepositoryImpl implements TimeSlotsRepository {
     required bool isBreak,
     String? label,
   }) => _api.data(
-    'timetable/time-slots',
+    APIEndpoint.timetableTimeSlots,
     method: HttpMethod.post,
     body: TimeSlotModels.createBody(
       institutionId,
@@ -39,12 +38,13 @@ class TimeSlotsRepositoryImpl implements TimeSlotsRepository {
   @override
   Future<TimeSlot> update(TimeSlot slot, {required String startTime, required String endTime, String? label}) =>
       _api.data(
-        _path(slot.id),
+        APIEndpoint.timetableTimeSlot(slot.id),
         method: HttpMethod.patch,
         body: TimeSlotModels.updateBody(slot, startTime: startTime, endTime: endTime, label: label),
         parse: TimeSlotModels.slot,
       );
 
   @override
-  Future<void> deactivate(String id) => _api.data(_path(id), method: HttpMethod.delete, parse: (_) {});
+  Future<void> deactivate(String id) =>
+      _api.data(APIEndpoint.timetableTimeSlot(id), method: HttpMethod.delete, parse: (_) {});
 }

@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/features/attendance/data/attendance_models.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_calendar.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_repository.dart';
@@ -9,15 +10,19 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
 
   final ApiClient _api;
 
-  static String _register(String id) => 'attendance/sessions/${Uri.encodeComponent(id)}';
+  @override
+  Future<MarkingSections> sections(String institutionId) => _api.data(
+    APIEndpoint.attendanceSections,
+    query: {'institutionId': institutionId},
+    parse: AttendanceModels.sections,
+  );
 
   @override
-  Future<MarkingSections> sections(String institutionId) =>
-      _api.data('attendance/sections', query: {'institutionId': institutionId}, parse: AttendanceModels.sections);
-
-  @override
-  Future<AttendanceRoster> roster(String sectionId, String day) =>
-      _api.data('attendance/roster', query: {'sectionId': sectionId, 'date': day}, parse: AttendanceModels.roster);
+  Future<AttendanceRoster> roster(String sectionId, String day) => _api.data(
+    APIEndpoint.attendanceRoster,
+    query: {'sectionId': sectionId, 'date': day},
+    parse: AttendanceModels.roster,
+  );
 
   @override
   Future<int> submit({
@@ -27,7 +32,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     required List<MarkChange> exceptions,
     required String idempotencyKey,
   }) => _api.data(
-    'attendance/sessions',
+    APIEndpoint.attendanceSessions,
     method: HttpMethod.post,
     idempotencyKey: idempotencyKey,
     body: AttendanceModels.submitBody(
@@ -41,7 +46,7 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
 
   @override
   Future<void> correct(String registerId, int version, List<MarkChange> changes) => _api.data(
-    '${_register(registerId)}/marks',
+    APIEndpoint.attendanceSessionMarks(registerId),
     method: HttpMethod.patch,
     body: AttendanceModels.correctBody(version, changes),
     parse: (_) {},
@@ -49,19 +54,17 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
 
   @override
   Future<void> voidRegister(String registerId, int version, String reason) => _api.data(
-    '${_register(registerId)}/void',
+    APIEndpoint.attendanceSessionVoid(registerId),
     method: HttpMethod.post,
     body: {'version': version, 'reason': reason},
     parse: (_) {},
   );
 
-  static String _student(String id) => 'students/${Uri.encodeComponent(id)}/attendance';
-
   @override
   Future<AttendanceCalendar> calendar(String studentId, String month) =>
-      _api.data(_student(studentId), query: {'month': month}, parse: AttendanceModels.calendar);
+      _api.data(APIEndpoint.studentAttendance(studentId), query: {'month': month}, parse: AttendanceModels.calendar);
 
   @override
   Future<DayDetail> dayDetail(String studentId, String day) =>
-      _api.data('${_student(studentId)}/days/${Uri.encodeComponent(day)}', parse: AttendanceModels.dayDetail);
+      _api.data(APIEndpoint.studentAttendanceDay(studentId, day), parse: AttendanceModels.dayDetail);
 }

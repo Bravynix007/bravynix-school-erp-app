@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/admissions/data/enquiry_models.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
@@ -19,7 +20,7 @@ class AdmissionsRepositoryImpl implements AdmissionsRepository {
     EnquiryFilter filter = const EnquiryFilter(),
   }) async {
     final answer = await _api.request(
-      'admission-enquiries',
+      APIEndpoint.admissionEnquiries,
       query: {
         'institutionId': institutionId,
         'page': page,
@@ -35,12 +36,11 @@ class AdmissionsRepositoryImpl implements AdmissionsRepository {
   }
 
   @override
-  Future<Enquiry> enquiry(String id) =>
-      _api.data('admission-enquiries/${Uri.encodeComponent(id)}', parse: EnquiryModels.enquiry);
+  Future<Enquiry> enquiry(String id) => _api.data(APIEndpoint.admissionEnquiry(id), parse: EnquiryModels.enquiry);
 
   @override
   Future<Enquiry> create(String institutionId, EnquiryDraft draft) => _api.data(
-    'admission-enquiries',
+    APIEndpoint.admissionEnquiries,
     method: HttpMethod.post,
     body: EnquiryModels.createBody(institutionId, draft),
     parse: EnquiryModels.enquiry,
@@ -48,7 +48,7 @@ class AdmissionsRepositoryImpl implements AdmissionsRepository {
 
   @override
   Future<Enquiry> update(Enquiry enquiry, EnquiryDraft draft) => _api.data(
-    'admission-enquiries/${Uri.encodeComponent(enquiry.id)}',
+    APIEndpoint.admissionEnquiry(enquiry.id),
     method: HttpMethod.patch,
     body: EnquiryModels.changeBody(enquiry, draft),
     parse: EnquiryModels.enquiry,
@@ -56,11 +56,11 @@ class AdmissionsRepositoryImpl implements AdmissionsRepository {
 
   @override
   Future<void> remove(String id) =>
-      _api.data('admission-enquiries/${Uri.encodeComponent(id)}', method: HttpMethod.delete, parse: (_) {});
+      _api.data(APIEndpoint.admissionEnquiry(id), method: HttpMethod.delete, parse: (_) {});
 
   @override
   Future<Enquiry> followUp(Enquiry enquiry, FollowUpDraft draft) => _api.data(
-    'admission-enquiries/${Uri.encodeComponent(enquiry.id)}/follow-up',
+    APIEndpoint.admissionEnquiryFollowUp(enquiry.id),
     method: HttpMethod.post,
     body: EnquiryModels.followUpBody(enquiry, draft),
     parse: EnquiryModels.enquiry,
@@ -68,7 +68,7 @@ class AdmissionsRepositoryImpl implements AdmissionsRepository {
 
   @override
   Future<StudentPrefill> studentDraft(String id) => _api.data(
-    'admission-enquiries/${Uri.encodeComponent(id)}/student-draft',
+    APIEndpoint.admissionEnquiryStudentDraft(id),
     parse: EnquiryModels.studentDraft,
   );
 }

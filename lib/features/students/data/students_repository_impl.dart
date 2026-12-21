@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
+import 'package:bravynix_school_erp/core/network/endpoints.dart';
 import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/students/data/student_models.dart';
@@ -22,7 +23,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
     StudentFilter filter = const StudentFilter(),
   }) async {
     final answer = await _api.request(
-      'students',
+      APIEndpoint.students,
       query: {
         'institutionId': institutionId,
         'page': page,
@@ -39,12 +40,11 @@ class StudentsRepositoryImpl implements StudentsRepository {
   }
 
   @override
-  Future<StudentRecord> student(String id) =>
-      _api.data('students/${Uri.encodeComponent(id)}', parse: StudentModels.record);
+  Future<StudentRecord> student(String id) => _api.data(APIEndpoint.student(id), parse: StudentModels.record);
 
   @override
   Future<StudentRecord> update(String id, int version, StudentDraft draft) => _api.data(
-    'students/${Uri.encodeComponent(id)}',
+    APIEndpoint.student(id),
     method: HttpMethod.patch,
     body: StudentModels.updateBody(draft, version),
     parse: StudentModels.record,
@@ -52,7 +52,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
 
   @override
   Future<StudentRecord> setPhoto(String id, int version, String? photoFileId) => _api.data(
-    'students/${Uri.encodeComponent(id)}',
+    APIEndpoint.student(id),
     method: HttpMethod.patch,
     body: {'version': version, 'photoFileId': photoFileId},
     parse: StudentModels.record,
@@ -60,15 +60,15 @@ class StudentsRepositoryImpl implements StudentsRepository {
 
   @override
   Future<StudentRecord> block(String id) =>
-      _api.data('students/${Uri.encodeComponent(id)}/block', method: HttpMethod.post, parse: StudentModels.record);
+      _api.data(APIEndpoint.studentBlock(id), method: HttpMethod.post, parse: StudentModels.record);
 
   @override
   Future<StudentRecord> unblock(String id) =>
-      _api.data('students/${Uri.encodeComponent(id)}/unblock', method: HttpMethod.post, parse: StudentModels.record);
+      _api.data(APIEndpoint.studentUnblock(id), method: HttpMethod.post, parse: StudentModels.record);
 
   Future<IdentitySaved> _setIdentity(String id, Map<String, Object?> body) async {
     final answer = await _api.request(
-      'students/${Uri.encodeComponent(id)}/identity',
+      APIEndpoint.studentIdentity(id),
       method: HttpMethod.put,
       body: body,
       parse: StudentModels.identity,
@@ -85,7 +85,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
 
   @override
   Future<String> revealAadhaar(String id, {required String reason}) => _api.data(
-    'students/${Uri.encodeComponent(id)}/identity/reveal',
+    APIEndpoint.studentIdentityReveal(id),
     method: HttpMethod.post,
     body: {'field': 'aadhaar', 'reason': reason},
     parse: (raw) => jsonObject(raw)['value'] as String,
@@ -94,7 +94,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
   @override
   Future<Promoted> promoteStudent(String id, {PromotionTarget? target, String? rollNumber}) async {
     final answer = await _api.request(
-      'students/${Uri.encodeComponent(id)}/promote',
+      APIEndpoint.studentPromote(id),
       method: HttpMethod.post,
       body: {...StudentModels.promotionTarget(target), 'rollNumber': ?rollNumber},
       parse: StudentModels.record,
@@ -113,7 +113,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
     bool keepRollNumbers = true,
   }) async {
     final answer = await _api.request(
-      'promotions',
+      APIEndpoint.promotions,
       method: HttpMethod.post,
       idempotencyKey: idempotencyKey,
       body: {
@@ -136,7 +136,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
 
   @override
   Future<void> deactivate(String id, LeavingReason reason) => _api.data(
-    'students/${Uri.encodeComponent(id)}',
+    APIEndpoint.student(id),
     method: HttpMethod.delete,
     query: {'reason': reason.code},
     parse: (_) {},
@@ -145,7 +145,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
   @override
   Future<List<String>> move(String id, {String? sectionId, String? rollNumber, String? effectiveDate}) async {
     final answer = await _api.request(
-      'students/${Uri.encodeComponent(id)}/placement',
+      APIEndpoint.studentPlacement(id),
       method: HttpMethod.patch,
       body: {'sectionId': ?sectionId, 'rollNumber': ?rollNumber, 'effectiveDate': ?effectiveDate},
       parse: (_) {},
@@ -161,7 +161,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
     String? rollNumber,
   }) async {
     final answer = await _api.request(
-      'students/${Uri.encodeComponent(id)}/class',
+      APIEndpoint.studentClass(id),
       method: HttpMethod.patch,
       body: {'classId': classId, 'sectionId': sectionId, 'rollNumber': ?rollNumber},
       parse: (_) {},
@@ -179,7 +179,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
     String? fromEnquiryId,
   }) async {
     final answer = await _api.request(
-      'students',
+      APIEndpoint.students,
       method: HttpMethod.post,
       body: StudentModels.createBody(
         institutionId,
