@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/accent_surface.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/count_up.dart';
 import 'package:bravynix_school_erp/core/widgets/icon_blob.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart' show StatusTone;
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
@@ -30,6 +31,7 @@ class StatTile extends StatelessWidget {
     this.chart,
     this.tone,
     this.figure,
+    this.count,
     this.filled = false,
     super.key,
   }) : assert(badge == null || badgeLabel != null, 'The badge needs its spoken words'),
@@ -46,6 +48,7 @@ class StatTile extends StatelessWidget {
     String? badgeLabel,
     Widget? chart,
     StatFigure? figure,
+    StatCount? count,
     Key? key,
   }) : this(
          label: label,
@@ -57,6 +60,7 @@ class StatTile extends StatelessWidget {
          badgeLabel: badgeLabel,
          chart: chart,
          figure: figure,
+         count: count,
          filled: true,
          key: key,
        );
@@ -79,6 +83,10 @@ class StatTile extends StatelessWidget {
 
   /// The figure's size: large on a hero, medium on the others, small for an amount in rupees.
   final StatFigure? figure;
+
+  /// What the figure counts up to when it shows (and from the old to the new when it changes); [value] stays what it
+  /// reads when the count is done, and what the tile is sized by. Null for a figure that is not a plain number.
+  final StatCount? count;
   final bool filled;
 
   static const _figures = [FontFeature.tabularFigures()];
@@ -112,6 +120,7 @@ class StatTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final onFill = filled ? scheme.onPrimary : null;
+    final figureStyle = _figure(text)?.copyWith(color: onFill ?? tone?.foreground);
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -135,12 +144,9 @@ class StatTile extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                value,
-                maxLines: 1,
-                softWrap: false,
-                style: _figure(text)?.copyWith(color: onFill ?? tone?.foreground),
-              ),
+              child: count == null
+                  ? Text(value, maxLines: 1, softWrap: false, style: figureStyle)
+                  : CountUp(count: count!, text: value, style: figureStyle),
             ),
             Text(label, style: text.bodySmall?.copyWith(color: onFill)),
             if (note != null) Text(note!, style: text.bodySmall?.copyWith(color: onFill ?? AppColors.inkTertiary)),

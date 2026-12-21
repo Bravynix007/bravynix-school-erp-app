@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
+import 'package:bravynix_school_erp/core/widgets/count_up.dart';
 import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_section.dart';
@@ -26,6 +27,7 @@ class HomeTeacherTiles extends StatelessWidget {
             key: const Key('home.tile.periods'),
             label: l10n.homeTilePeriods,
             value: periods.toString(),
+            count: StatCount.of(periods),
             icon: Icons.schedule_outlined,
             onTap: () => open(AppRoutes.timetable),
           ),
@@ -34,6 +36,7 @@ class HomeTeacherTiles extends StatelessWidget {
             key: const Key('home.tile.diaryDue'),
             label: l10n.homeTileDiaryDue,
             value: diaryDue.toString(),
+            count: StatCount.of(diaryDue!),
             icon: Icons.edit_note_outlined,
             onTap: () => open(AppRoutes.diary),
           ),
