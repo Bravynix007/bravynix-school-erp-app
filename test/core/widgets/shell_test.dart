@@ -79,6 +79,18 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('does not pop for the first count it is given after "not read yet"', (tester) async {
+      await tester.pumpApp(
+        Scaffold(
+          body: NotificationBell(tooltip: 'Notifications', count: null, onPressed: () {}),
+        ),
+      );
+      expect(find.byKey(const Key('notificationBell.badge')), findsNothing);
+      await pump(tester, 5);
+      await tester.pump(const Duration(milliseconds: 96));
+      expect(badgeScale(tester), 1);
+    });
+
     testWidgets('does not pop under Reduce motion', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(reduceMotion: true);
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);

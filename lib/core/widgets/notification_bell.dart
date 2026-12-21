@@ -7,7 +7,8 @@ import 'package:flutter/material.dart';
 /// zero). The tooltip is the spoken name; `unreadLabel` ("3 unread") is added
 /// to it when there is something unread, so the badge is not colour or number
 /// only. Both come from the screen, which knows the language. The badge pops (swells to 130% and settles, 240 ms) when
-/// the count goes up, not when the bell is first drawn, and never under Reduce motion.
+/// the count goes up from one that was read, not when the bell is first drawn or the first answer comes ([count] null: not
+/// read yet), and never under Reduce motion.
 class NotificationBell extends StatefulWidget {
   const new({
     required this.tooltip,
@@ -19,7 +20,9 @@ class NotificationBell extends StatefulWidget {
 
   final String tooltip;
   final VoidCallback? onPressed;
-  final int count;
+
+  /// How many are unread; null while that has not been read yet, which shows no badge and is no count to pop from.
+  final int? count;
   final String? unreadLabel;
 
   @override
@@ -38,7 +41,9 @@ class _NotificationBellState extends State<NotificationBell> with SingleTickerPr
   @override
   void didUpdateWidget(NotificationBell old) {
     super.didUpdateWidget(old);
-    if (widget.count > old.count && !reduceMotion(context)) _pop.forward(from: 0);
+    final before = old.count;
+    final now = widget.count;
+    if (before != null && now != null && now > before && !reduceMotion(context)) _pop.forward(from: 0);
   }
 
   @override
@@ -50,7 +55,7 @@ class _NotificationBellState extends State<NotificationBell> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final count = widget.count;
+    final count = widget.count ?? 0;
     final spoken = count > 0 && widget.unreadLabel != null
         ? '${widget.tooltip}, ${widget.unreadLabel}'
         : widget.tooltip;
