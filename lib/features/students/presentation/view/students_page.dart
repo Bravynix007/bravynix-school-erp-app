@@ -3,10 +3,9 @@ import 'dart:async';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
-import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
-import 'package:bravynix_school_erp/core/widgets/app_button.dart';
-import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/app_menu_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/paged_list_view.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
@@ -24,8 +23,6 @@ import 'package:bravynix_school_erp/features/students/presentation/bloc/students
 import 'package:bravynix_school_erp/features/students/presentation/view/student_error_text.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_filter_sheet.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_form_page.dart';
-import 'package:bravynix_school_erp/features/students/presentation/view/student_leaving_sheet.dart';
-import 'package:bravynix_school_erp/features/students/presentation/view/student_move_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_promote_page.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -91,19 +88,11 @@ Future<void> _openAddForm(BuildContext context) async {
   if (saved ?? false) bloc.add(const PagedListRequested());
 }
 
-/// Opens the form that moves a student; a change joins the list, so it is read again when the form closes with true.
-Future<void> _openMoveForm(BuildContext context, StudentListEntry entry) async {
+/// Opens the form that promotes a class or a section; a promotion changes the list, so it is read again when the form
+/// closes with true.
+Future<void> _openPromoteForm(BuildContext context) async {
   final bloc = context.read<StudentsBloc>();
-  final saved = await context.push<bool>(AppRoutes.studentMove, extra: StudentMoveArgs(entry));
-  if (saved ?? false) bloc.add(const PagedListRequested());
-}
-
-/// Opens the form that promotes one student, or a class or section when [entry] is null; a promotion changes the list, so
-/// it is read again when the form closes with true.
-Future<void> _openPromoteForm(BuildContext context, {StudentListEntry? entry}) async {
-  final bloc = context.read<StudentsBloc>();
-  final args = entry == null ? StudentPromoteArgs.group(bloc.institutionId) : StudentPromoteArgs.one(entry);
-  final saved = await context.push<bool>(AppRoutes.studentPromote, extra: args);
+  final saved = await context.push<bool>(AppRoutes.studentPromote, extra: StudentPromoteArgs.group(bloc.institutionId));
   if (saved ?? false) bloc.add(const PagedListRequested());
 }
 
@@ -122,8 +111,9 @@ Future<void> _openProfile(BuildContext context, String id) async {
   if (!bloc.isClosed) bloc.add(const PagedListRequested());
 }
 
-/// The students of one Institution, under the switcher: a search box, the year, class and section filters, and the
-/// pages read so far.
+/// The students of one Institution, under the switcher: a search box, the year, class and section filters, a menu for
+/// what is done to a class or a file of them, and the pages read so far as the rows of one glass card, with Add student
+/// floating over it. What is done to one student (Move, Promote, Deactivate) is on their profile.
 class StudentsView extends StatelessWidget {
   const new({super.key});
 
@@ -137,51 +127,43 @@ class StudentsView extends StatelessWidget {
       listener: (context, state) {
         if (state is StudentFiltersReady) bloc.add(StudentsFiltered(state.filter));
       },
-      child: PagedListView<StudentListEntry>(
-        bloc: bloc,
-        keyPrefix: 'students',
-        searchHint: l10n.studentsSearchHint,
-        searchClearTooltip: l10n.studentsSearchClear,
-        loadMoreLabel: l10n.studentsLoadMore,
-        errorText: (failure) => studentErrorText(l10n, failure),
-        onRetry: () {
-          bloc.add(const PagedListRequested());
-          // The filters read the same options, so they try again with the list when they failed; a chosen filter stays.
-          final filters = context.read<StudentFiltersBloc>();
-          if (filters.state is StudentFiltersFailed) filters.add(const StudentFiltersStarted());
-        },
-        belowSearch: (context, {required idle}) => _Filters(enabled: idle),
-        empty: (context, query) => _Empty(query: query),
-        leading: (context, {required idle}) => [
-          AppButton(
-            key: const Key('students.add'),
-            label: l10n.studentsAddTitle,
-            icon: Icons.add,
-            variant: AppButtonVariant.secondary,
-            onPressed: idle ? () => _openAddForm(context) : null,
+      // The button floats over this body only, under the bar and the switcher.
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        floatingActionButton: BlocSelector<StudentsBloc, PagedListState<StudentListEntry>, bool>(
+          // Offered once the list is read: a role that may not see students may not add them either.
+          selector: (state) => state is PagedListLoaded<StudentListEntry>,
+          builder: (context, loaded) => loaded
+              ? AppFab(
+                  key: const Key('students.add'),
+                  icon: Icons.add,
+                  label: l10n.studentsAddTitle,
+                  onPressed: () => unawaited(_openAddForm(context)),
+                )
+              : const SizedBox.shrink(),
+        ),
+        body: Builder(
+          builder: (context) => PagedListView<StudentListEntry>(
+            bloc: bloc,
+            keyPrefix: 'students',
+            searchHint: l10n.studentsSearchHint,
+            searchClearTooltip: l10n.studentsSearchClear,
+            loadMoreLabel: l10n.studentsLoadMore,
+            errorText: (failure) => studentErrorText(l10n, failure),
+            onRetry: () {
+              bloc.add(const PagedListRequested());
+              // The filters read the same options, so they try again with the list when they failed; a chosen filter stays.
+              final filters = context.read<StudentFiltersBloc>();
+              if (filters.state is StudentFiltersFailed) filters.add(const StudentFiltersStarted());
+            },
+            belowSearch: (context, {required idle}) => const _FiltersAndMenu(),
+            empty: (context, query) => _Empty(query: query),
+            grouped: true,
+            bottomPadding: AppFab.listClearance(context, l10n.studentsAddTitle),
+            idOf: (entry) => entry.summary.id,
+            itemBuilder: (context, entry, {required busy, required locked}) => _StudentRow(entry: entry),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          AppButton(
-            key: const Key('students.promoteClass'),
-            label: l10n.studentsPromoteClass,
-            icon: Icons.trending_up,
-            variant: AppButtonVariant.secondary,
-            onPressed: idle ? () => _openPromoteForm(context) : null,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          AppButton(
-            key: const Key('students.import'),
-            label: l10n.studentsImport,
-            icon: Icons.upload_file,
-            variant: AppButtonVariant.secondary,
-            onPressed: idle ? () => _openImport(context) : null,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        idOf: (entry) => entry.summary.id,
-        itemBuilder: (context, entry, {required busy, required locked}) =>
-            _StudentCard(entry: entry, busy: busy, locked: locked),
-        changedMessage: (entry) => l10n.studentsDeactivated(entry.summary.fullName),
+        ),
       ),
     );
   }
@@ -214,21 +196,47 @@ class _Empty extends StatelessWidget {
         message: l10n.studentsNoFilterMatchMessage,
       );
     }
-    return StatePanel.empty(
-      title: l10n.studentsEmptyTitle,
-      message: l10n.studentsEmptyMessage,
-      actionLabel: l10n.studentsAddTitle,
-      onAction: () => _openAddForm(context),
+    return StatePanel.empty(title: l10n.studentsEmptyTitle, message: l10n.studentsEmptyMessage);
+  }
+}
+
+/// The filters, and beside them the menu of what is done to a class or a file of students (Promote a class, Import).
+class _FiltersAndMenu extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Expanded(child: _Filters()),
+        AppMenuButton(
+          key: const Key('students.menu'),
+          tooltip: l10n.studentsMoreActions,
+          items: [
+            AppMenuItem(
+              itemKey: const Key('students.promoteClass'),
+              icon: Icons.trending_up,
+              label: l10n.studentsPromoteClass,
+              onSelected: () => unawaited(_openPromoteForm(context)),
+            ),
+            AppMenuItem(
+              itemKey: const Key('students.import'),
+              icon: Icons.upload_file,
+              label: l10n.studentsImport,
+              onSelected: () => unawaited(_openImport(context)),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-/// The year, class and section pills, which open a sheet of choices each. They wait for the options and while a
-/// deactivation goes.
+/// The year, class and section pills, which open a sheet of choices each. They wait for the options.
 class _Filters extends StatelessWidget {
-  const new({required this.enabled});
-
-  final bool enabled;
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -254,20 +262,18 @@ class _Filters extends StatelessWidget {
           if (chosen != null) bloc.add(event(chosen.id));
         }
 
-        // The pills wait while a deactivation goes.
         VoidCallback opens(
           String title,
           List<({String id, String name})> choices,
           String? selected,
           StudentFiltersEvent Function(String? id) event,
-        ) => () {
-          if (enabled) unawaited(pick(title, choices, selected, event));
-        };
+        ) =>
+            () => unawaited(pick(title, choices, selected, event));
 
         return AppFilterBar(
           clearLabel: l10n.studentsFiltersClear,
           pillHint: l10n.studentsFilterHint,
-          onClear: enabled ? () => bloc.add(const StudentFiltersCleared()) : null,
+          onClear: () => bloc.add(const StudentFiltersCleared()),
           filters: [
             AppFilter(
               label: l10n.studentsFilterYear,
@@ -291,83 +297,29 @@ class _Filters extends StatelessWidget {
   }
 }
 
-class _StudentCard extends StatelessWidget {
-  const new({required this.entry, required this.busy, required this.locked});
+/// One student: their photo, name, where they sit, their roll number and Admission ID, and a Blocked badge; a tap opens
+/// the profile.
+class _StudentRow extends StatelessWidget {
+  const new({required this.entry});
 
   final StudentListEntry entry;
-
-  /// A change to this student is on its way.
-  final bool busy;
-
-  /// A change to any student is on its way, so no card starts another.
-  final bool locked;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final summary = entry.summary;
-    // With a year chosen a row shows where the student sat then, which a move would not change: only the placement
-    // they hold now can be moved.
-    final canMove = context.select<StudentFiltersBloc, bool>(
-      (filters) => switch (filters.state) {
-        StudentFiltersReady(:final filter) => filter.academicYearId == null,
-        _ => true,
-      },
-    );
     final detail = [
       ?entry.placeName,
       l10n.studentsRoll(summary.placement.rollNumber),
       if (summary.admissionNo case final id?) l10n.studentsAdmissionId(id),
     ].join(' · ');
-    return AppCard(
+    return PersonListTile(
       key: ValueKey('students.${summary.id}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PersonListTile(
-            name: summary.fullName,
-            photoFileId: summary.photoFileId,
-            subtitle: detail,
-            trailing: summary.isBlocked ? StatusChip(label: l10n.studentsBlocked, tone: StatusTone.error) : null,
-            onTap: locked ? null : () => unawaited(_openProfile(context, summary.id)),
-          ),
-          Wrap(
-            alignment: WrapAlignment.end,
-            children: [
-              if (canMove)
-                AppButton(
-                  key: ValueKey('students.move.${summary.id}'),
-                  label: l10n.studentsMove,
-                  variant: AppButtonVariant.text,
-                  size: AppButtonSize.medium,
-                  onPressed: locked ? null : () => unawaited(_openMoveForm(context, entry)),
-                ),
-              if (canMove)
-                AppButton(
-                  key: ValueKey('students.promote.${summary.id}'),
-                  label: l10n.studentsPromote,
-                  variant: AppButtonVariant.text,
-                  size: AppButtonSize.medium,
-                  onPressed: locked ? null : () => unawaited(_openPromoteForm(context, entry: entry)),
-                ),
-              AppButton(
-                key: ValueKey('students.deactivate.${summary.id}'),
-                label: l10n.studentsDeactivate,
-                variant: AppButtonVariant.text,
-                size: AppButtonSize.medium,
-                loading: busy,
-                onPressed: locked ? null : () => _confirmDeactivate(context),
-              ),
-            ],
-          ),
-        ],
-      ),
+      name: summary.fullName,
+      photoFileId: summary.photoFileId,
+      subtitle: detail,
+      trailing: summary.isBlocked ? StatusChip(label: l10n.studentsBlocked, tone: StatusTone.error) : null,
+      onTap: () => unawaited(_openProfile(context, summary.id)),
     );
-  }
-
-  Future<void> _confirmDeactivate(BuildContext context) async {
-    final bloc = context.read<StudentsBloc>();
-    final reason = await showStudentLeavingSheet(context, name: entry.summary.fullName);
-    if (reason != null) bloc.add(StudentDeactivated(entry, reason));
   }
 }

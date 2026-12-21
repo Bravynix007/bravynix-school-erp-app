@@ -16,7 +16,6 @@ import '../../helpers/sections.dart';
 import '../../helpers/students.dart';
 
 const _down = ApiFailure(statusCode: 503, code: 'UNAVAILABLE', message: 'x');
-const _gone = ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: 'x');
 
 typedef _Loaded = PagedListLoaded<StudentListEntry>;
 
@@ -29,7 +28,6 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const StudentFilter());
-    registerFallbackValue(LeavingReason.left);
   });
   setUp(() {
     students = MockStudentsRepository();
@@ -136,73 +134,6 @@ void main() {
           filter: any(named: 'filter'),
         ),
       ),
-    );
-
-    blocTest<StudentsBloc, PagedListState<StudentListEntry>>(
-      'leaves a filter until the deactivation that is going has answered',
-      setUp: () {
-        list([asha]);
-        when(() => students.deactivate(any(), any())).thenAnswer((_) async {});
-      },
-      build: build,
-      act: (bloc) async {
-        bloc.add(const PagedListRequested());
-        await bloc.stream.firstWhere((state) => state is _Loaded);
-        bloc.add(const StudentDeactivated(ashaEntry, LeavingReason.left));
-        await bloc.stream.firstWhere((state) => state is _Loaded && state.busyId != null);
-        bloc.add(const StudentsFiltered(StudentFilter(classId: 'k1')));
-      },
-      skip: 2,
-      expect: () => [
-        const _Loaded([ashaEntry], busyId: 'p1'),
-        const _Loaded([ashaEntry], changed: ashaEntry),
-      ],
-      verify: (_) => verifyNever(() => students.students('i1', filter: const StudentFilter(classId: 'k1'))),
-    );
-
-    blocTest<StudentsBloc, PagedListState<StudentListEntry>>(
-      'deactivates a student by ID with the reason, then reads the first page again, saying which one went',
-      setUp: () {
-        var gone = false;
-        when(
-          () => students.students(
-            'i1',
-            query: any(named: 'query'),
-            filter: any(named: 'filter'),
-          ),
-        ).thenAnswer((_) async => ItemsPage(gone ? [bala] : [asha, bala], page: 1, totalPages: 1));
-        when(() => students.deactivate('p1', LeavingReason.mistake)).thenAnswer((_) async => gone = true);
-      },
-      build: build,
-      act: (bloc) async {
-        bloc.add(const PagedListRequested());
-        await bloc.stream.firstWhere((state) => state is _Loaded);
-        bloc.add(const StudentDeactivated(ashaEntry, LeavingReason.mistake));
-      },
-      skip: 2,
-      expect: () => [
-        const _Loaded([ashaEntry, balaEntry], busyId: 'p1'),
-        const _Loaded([balaEntry], changed: ashaEntry),
-      ],
-    );
-
-    blocTest<StudentsBloc, PagedListState<StudentListEntry>>(
-      'says why a deactivation was refused, and keeps the list',
-      setUp: () {
-        list([asha]);
-        when(() => students.deactivate('p1', LeavingReason.left)).thenThrow(_gone);
-      },
-      build: build,
-      act: (bloc) async {
-        bloc.add(const PagedListRequested());
-        await bloc.stream.firstWhere((state) => state is _Loaded);
-        bloc.add(const StudentDeactivated(ashaEntry, LeavingReason.left));
-      },
-      skip: 2,
-      expect: () => [
-        const _Loaded([ashaEntry], busyId: 'p1'),
-        const _Loaded([ashaEntry], actionFailure: _gone),
-      ],
     );
 
     blocTest<StudentsBloc, PagedListState<StudentListEntry>>(

@@ -14,44 +14,20 @@ final class StudentsFiltered extends PagedListEvent {
   List<Object?> get props => [filter];
 }
 
-/// The owner or Admin chose why, and confirmed Deactivate on this student's card (STU-05).
-final class StudentDeactivated extends PagedListEvent {
-  const new(this.entry, this.reason);
-
-  final StudentListEntry entry;
-  final LeavingReason reason;
-
-  @override
-  List<Object?> get props => [entry, reason];
-}
-
-/// The students of one Institution (STU-01), searched, filtered and read a page at a time, and the deactivation of one
-/// (STU-05).
+/// The students of one Institution (STU-01), searched, filtered and read a page at a time.
 class StudentsBloc extends PagedListBloc<StudentListEntry> {
   new(this._students, this._options, this.institutionId) {
     on<StudentsFiltered>((event, emit) async {
-      // Like a search, a filter would drop the outcome of the change that is going, so it waits (the screen locks the
-      // filters meanwhile).
-      if (event.filter == _filter || (state is PagedListLoaded<StudentListEntry> && _busy)) return;
+      if (event.filter == _filter) return;
       _filter = event.filter;
       await reload(emit);
     });
-    on<StudentDeactivated>(
-      (event, emit) => change(
-        emit,
-        event.entry,
-        event.entry.summary.id,
-        () => _students.deactivate(event.entry.summary.id, event.reason),
-      ),
-    );
   }
 
   final StudentsRepository _students;
   final SectionOptionsSource _options;
   final String institutionId;
   StudentFilter _filter = const StudentFilter();
-
-  bool get _busy => (state as PagedListLoaded<StudentListEntry>).busyId != null;
 
   @override
   Future<ItemsPage<StudentListEntry>> read(int page, String query) async {

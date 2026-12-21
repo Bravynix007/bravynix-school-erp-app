@@ -6997,6 +6997,12 @@ abstract class AppLocalizations {
   /// **'Promote a class'**
   String get studentsPromoteClass;
 
+  /// No description provided for @studentsMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get studentsMoreActions;
+
   /// No description provided for @promotionTitleOne.
   ///
   /// In en, this message translates to:

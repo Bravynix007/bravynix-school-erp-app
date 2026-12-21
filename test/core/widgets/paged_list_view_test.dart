@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/paged_list_view.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -36,6 +37,9 @@ void main() {
     PagedListState<String> state, {
     double textScale = 1,
     Size size = const Size(400, 1200),
+    bool grouped = false,
+    bool noChangedMessage = false,
+    double? bottomPadding,
   }) {
     when(() => bloc.state).thenReturn(state);
     return tester.pumpAppScaled(
@@ -59,7 +63,9 @@ void main() {
             if (locked) lockedCards.add(item);
             return Text(busy ? '$item (busy)' : item);
           },
-          changedMessage: (item) => '$item changed',
+          changedMessage: noChangedMessage ? null : (item) => '$item changed',
+          grouped: grouped,
+          bottomPadding: bottomPadding ?? 16,
         ),
       ),
       textScale: textScale,
@@ -74,6 +80,51 @@ void main() {
     expect(find.text('Asha'), findsOneWidget);
     expect(find.text('Bala'), findsOneWidget);
     expect(idles.last, isTrue);
+  });
+
+  group('grouped', () {
+    testWidgets('puts every item in the rows of one glass card with a hairline between them', (tester) async {
+      await pump(tester, const _Loaded(['Asha', 'Bala', 'Chitra']), grouped: true);
+      expect(find.byType(RowCard), findsOneWidget);
+      for (final name in ['Asha', 'Bala', 'Chitra']) {
+        expect(find.descendant(of: find.byType(RowCard), matching: find.text(name)), findsOneWidget);
+      }
+      expect(find.descendant(of: find.byType(RowCard), matching: find.byType(Divider)), findsNWidgets(2));
+    });
+
+    testWidgets('is a card for each item when it is not grouped', (tester) async {
+      await pump(tester, const _Loaded(['Asha', 'Bala']));
+      expect(find.byType(RowCard), findsNothing);
+    });
+
+    testWidgets('keeps Load more and the failure of a page under the card', (tester) async {
+      await pump(tester, const _Loaded(['Asha'], hasMore: true, moreFailure: _down), grouped: true);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('things.moreFailed'))).dy,
+        greaterThan(tester.getBottomLeft(find.byType(RowCard)).dy),
+      );
+      expect(
+        tester.getTopLeft(find.byKey(const Key('things.more'))).dy,
+        greaterThan(tester.getBottomLeft(find.byType(RowCard)).dy),
+      );
+    });
+  });
+
+  testWidgets('a list that says nothing of a change shows no snackbar for one', (tester) async {
+    whenListen(
+      bloc,
+      Stream.value(const _Loaded(['Bala'], changed: 'Asha')),
+      initialState: const _Loaded(['Asha', 'Bala']),
+    );
+    await pump(tester, const _Loaded(['Asha', 'Bala']), noChangedMessage: true);
+    await tester.pump();
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('leaves the room asked for under the last item, for a floating button', (tester) async {
+    await pump(tester, const _Loaded(['Asha']), bottomPadding: 120, size: const Size(400, 300));
+    final list = find.byType(ListView);
+    expect(tester.widget<ListView>(list).padding, const EdgeInsets.fromLTRB(16, 16, 16, 120));
   });
 
   testWidgets('shows a placeholder while it loads', (tester) async {
