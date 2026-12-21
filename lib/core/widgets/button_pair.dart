@@ -41,47 +41,45 @@ class ButtonPair extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelLarge;
     Widget laidOut(BuildContext context, double maxWidth) {
-      {
-        // Padding on each side of a button label, and room for an icon.
-        const chrome = 2 * AppSpacing.md;
-        const iconRoom = 28.0;
-        final iconWidth = primaryIcon == null ? 0.0 : iconRoom;
-        AppButton primary(double room) => AppButton(
-          label: primaryLabel,
-          icon: primaryIcon,
-          loading: primaryLoading,
-          variant: primaryVariant,
-          onPressed: onPrimary,
-          labelRoom: room - chrome - iconWidth,
-        );
-        AppButton secondary(double room) => AppButton(
-          label: secondaryLabel!,
-          variant: AppButtonVariant.secondary,
-          onPressed: onSecondary,
-          labelRoom: room - chrome,
-        );
-        if (secondaryLabel == null) return primary(maxWidth);
-        final primaryNeed = measureText(context, primaryLabel, style) + chrome + iconWidth;
-        final secondaryNeed = measureText(context, secondaryLabel!, style) + chrome;
-        final half = (maxWidth - _gap) / 2;
-        final sideBySide = primaryNeed <= half && secondaryNeed <= half;
-        return sideBySide
-            ? Row(
-                children: [
-                  Expanded(child: secondary(half)),
-                  const SizedBox(width: _gap),
-                  Expanded(child: primary(half)),
-                ],
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  primary(maxWidth),
-                  const SizedBox(height: _gap),
-                  secondary(maxWidth),
-                ],
-              );
-      }
+      // Padding on each side of a button label, and room for an icon.
+      const chrome = 2 * AppSpacing.md;
+      const iconRoom = 28.0;
+      final iconWidth = primaryIcon == null ? 0.0 : iconRoom;
+      AppButton primary(double room) => AppButton(
+        label: primaryLabel,
+        icon: primaryIcon,
+        loading: primaryLoading,
+        variant: primaryVariant,
+        onPressed: onPrimary,
+        labelRoom: room - chrome - iconWidth,
+      );
+      AppButton secondary(double room) => AppButton(
+        label: secondaryLabel!,
+        variant: AppButtonVariant.secondary,
+        onPressed: onSecondary,
+        labelRoom: room - chrome,
+      );
+      if (secondaryLabel == null) return primary(maxWidth);
+      final primaryNeed = measureText(context, primaryLabel, style) + chrome + iconWidth;
+      final secondaryNeed = measureText(context, secondaryLabel!, style) + chrome;
+      final half = (maxWidth - _gap) / 2;
+      final sideBySide = primaryNeed <= half && secondaryNeed <= half;
+      return sideBySide
+          ? Row(
+              children: [
+                Expanded(child: secondary(half)),
+                const SizedBox(width: _gap),
+                Expanded(child: primary(half)),
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                primary(maxWidth),
+                const SizedBox(height: _gap),
+                secondary(maxWidth),
+              ],
+            );
     }
 
     final fixed = width;
