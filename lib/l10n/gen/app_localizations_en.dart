@@ -4318,8 +4318,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceNoStudentsMessage => 'No student is placed in this section on this day.';
 
   @override
-  String attendancePresentCount(int present, int total) {
-    return 'Present: $present / $total';
+  String attendanceSummaryTitle(int present, int total) {
+    return '$present of $total present';
+  }
+
+  @override
+  String get attendanceSummaryRing => 'Present';
+
+  @override
+  String attendanceMarkCount(String mark, int count) {
+    return '$mark: $count';
   }
 
   @override

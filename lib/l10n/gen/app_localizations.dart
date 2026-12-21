@@ -7477,11 +7477,23 @@ abstract class AppLocalizations {
   /// **'No student is placed in this section on this day.'**
   String get attendanceNoStudentsMessage;
 
-  /// No description provided for @attendancePresentCount.
+  /// No description provided for @attendanceSummaryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Present: {present} / {total}'**
-  String attendancePresentCount(int present, int total);
+  /// **'{present} of {total} present'**
+  String attendanceSummaryTitle(int present, int total);
+
+  /// No description provided for @attendanceSummaryRing.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get attendanceSummaryRing;
+
+  /// No description provided for @attendanceMarkCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{mark}: {count}'**
+  String attendanceMarkCount(String mark, int count);
 
   /// No description provided for @attendanceMarkPresent.
   ///

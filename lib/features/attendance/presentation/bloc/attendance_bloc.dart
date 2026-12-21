@@ -126,8 +126,11 @@ class BoardLoaded extends AttendanceBoard {
         MarkChange(enrolmentId: student.enrolmentId, mark: markOf(student)),
   ];
 
+  /// How many students have [mark] as the marks stand.
+  int countOf(AttendanceMark mark) => roster.students.where((student) => markOf(student) == mark).length;
+
   /// How many students are Present as the marks stand.
-  int get present => roster.students.where((student) => markOf(student) == AttendanceMark.present).length;
+  int get present => countOf(AttendanceMark.present);
 
   BoardLoaded copyWith({Map<String, AttendanceMark>? marks, bool? saving, ApiFailure? Function()? failure}) =>
       BoardLoaded(

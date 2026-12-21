@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:flutter/material.dart';
 
@@ -14,6 +15,14 @@ enum AttendanceMark {
   new(this.colour);
 
   final Color colour;
+
+  /// The tone of a chip that names this mark (where the buttons are not shown).
+  StatusTone get tone => switch (this) {
+    present => StatusTone.success,
+    absent => StatusTone.error,
+    late || halfDay => StatusTone.warning,
+    leave => StatusTone.info,
+  };
 }
 
 /// What a mark says: `short` is drawn on the button (P, A, L, HD, LV) and
