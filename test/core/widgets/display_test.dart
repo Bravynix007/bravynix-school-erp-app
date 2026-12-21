@@ -192,6 +192,27 @@ void main() {
       expect(tester.getSize(find.byType(PersonListTile)).height, greaterThanOrEqualTo(56));
     });
 
+    testWidgets('PersonListTile is one stop for a screen reader: a button named by the name, detail and trailing', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(
+        Scaffold(
+          body: PersonListTile(
+            name: 'Asha Rao',
+            subtitle: 'Class 7-B',
+            trailing: const StatusChip(label: 'Paid', tone: StatusTone.success),
+            onTap: () {},
+          ),
+        ),
+      );
+      final node = tester.getSemantics(find.text('Asha Rao'));
+      expect(node.flagsCollection.isButton, isTrue);
+      expect(node.label, allOf(contains('Asha Rao'), contains('Class 7-B'), contains('Paid')));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
+
     testWidgets('PersonListTile ends in a chevron when it opens the person, beside a trailing chip too', (
       tester,
     ) async {

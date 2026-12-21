@@ -135,6 +135,16 @@ void main() {
   });
 
   group('taking a register', () {
+    testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    });
+
     testWidgets('lists everyone Present, counts them, and sends only the exceptions on Submit', (tester) async {
       when(
         () => repository.submit(
