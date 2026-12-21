@@ -89,6 +89,7 @@ void main() {
     });
 
     test('returns anything else unchanged', () => expect(Formatters.money('n/a'), 'n/a'));
+    test('writes a negative zero as plain zero', () => expect(Formatters.money('-0.00'), '₹0.00'));
   });
 
   group('dates', () {

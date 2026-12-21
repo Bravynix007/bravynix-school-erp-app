@@ -61,15 +61,14 @@ abstract final class Formatters {
     return '${tenths ~/ 10}.${tenths % 10} MB';
   }
 
-  /// Money arrives as an exact decimal string ("124500.00", API design 7.3)
-  /// and is formatted without passing through a double.
+  /// Money arrives as an exact decimal string ("124500.00", API design 7.3) and is formatted without passing through a
+  /// double ([formatRupees]); anything else comes back unchanged, so a screen shows what it was given rather than fail.
   static String money(String amount) {
-    final match = RegExp(r'^(-?)(\d+)(?:\.(\d{1,2}))?$').firstMatch(amount.trim());
-    if (match == null) return amount;
-    final sign = match[1]!;
-    final integer = match[2]!.replaceFirst(RegExp(r'^0+(?=\d)'), '');
-    final fraction = (match[3] ?? '').padRight(2, '0');
-    return '$sign₹${_groupIndian(integer)}.$fraction';
+    try {
+      return formatRupees(amount);
+    } on FormatException {
+      return amount;
+    }
   }
 
   /// [money] in whole rupees, with the paise left out (not rounded): for a headline figure on a tile, where the Fees
@@ -84,17 +83,5 @@ abstract final class Formatters {
   }
 
   /// A whole number the Indian way, 1,24,500: for a count of students on a tile.
-  static String count(int value) => '${value < 0 ? '-' : ''}${_groupIndian(value.abs().toString())}';
-
-  /// 1,24,500: the last three digits, then pairs.
-  static String _groupIndian(String digits) {
-    if (digits.length <= 3) return digits;
-    final head = digits.substring(0, digits.length - 3);
-    final tail = digits.substring(digits.length - 3);
-    final pairs = <String>[];
-    for (var end = head.length; end > 0; end -= 2) {
-      pairs.insert(0, head.substring(end - 2 < 0 ? 0 : end - 2, end));
-    }
-    return '${pairs.join(',')},$tail';
-  }
+  static String count(int value) => '${value < 0 ? '-' : ''}${groupIndian(value.abs().toString())}';
 }
