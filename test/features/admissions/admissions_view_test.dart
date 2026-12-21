@@ -6,6 +6,8 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
@@ -145,6 +147,23 @@ void main() {
       expect(find.text('Admitted'), findsOneWidget);
       expect(find.text('Follow up on 20-12-2026'), findsOneWidget);
       expect(find.text('Assigned to Kavya Nair'), findsOneWidget);
+    });
+
+    testWidgets('puts the enquiries in one glass card, a row each', (tester) async {
+      list([
+        enquiry(),
+        enquiry(id: 'q2', firstName: 'Bala', lastName: null),
+      ]);
+      await pump(tester);
+      expect(find.byType(RowCard), findsOneWidget);
+      for (final id in ['q1', 'q2']) {
+        expect(
+          find.descendant(of: find.byType(RowCard), matching: find.byKey(ValueKey('admissions.$id'))),
+          findsOneWidget,
+          reason: id,
+        );
+      }
+      expect(find.byType(AppCard), findsNothing);
     });
 
     testWidgets('shows no follow-up day on an Admitted or ended enquiry, though the server keeps it', (tester) async {

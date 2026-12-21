@@ -3,7 +3,6 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
-import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_dialog.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/paged_list_view.dart';
@@ -96,15 +95,16 @@ class StaffView extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
       ],
+      grouped: true,
       idOf: (entry) => entry.summary.id,
       itemBuilder: (context, entry, {required busy, required locked}) =>
-          _StaffCard(entry: entry, busy: busy, locked: locked),
+          _StaffRow(entry: entry, busy: busy, locked: locked),
       changedMessage: (entry) => l10n.staffDeactivated(entry.summary.fullName),
     );
   }
 }
 
-class _StaffCard extends StatelessWidget {
+class _StaffRow extends StatelessWidget {
   const new({required this.entry, required this.busy, required this.locked});
 
   final StaffListEntry entry;
@@ -120,7 +120,7 @@ class _StaffCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final summary = entry.summary;
     final detail = [?summary.employeeCode, ?entry.designationName, ?entry.categoryName].join(' · ');
-    return AppCard(
+    return KeyedSubtree(
       key: ValueKey('staff.${summary.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

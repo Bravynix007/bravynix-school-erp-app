@@ -6,7 +6,6 @@ import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
-import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_dialog.dart';
 import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
@@ -14,6 +13,7 @@ import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_chip_group.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/paged_list_view.dart';
+import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
@@ -142,8 +142,9 @@ class EnquiriesView extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
           ],
         ],
+        grouped: true,
         idOf: (enquiry) => enquiry.id,
-        itemBuilder: (context, enquiry, {required busy, required locked}) => _EnquiryCard(
+        itemBuilder: (context, enquiry, {required busy, required locked}) => _EnquiryRow(
           enquiry: enquiry,
           institutionName: institutionName,
           opening: opening,
@@ -261,7 +262,7 @@ class _Filters extends StatelessWidget {
   }
 }
 
-class _EnquiryCard extends StatelessWidget {
+class _EnquiryRow extends StatelessWidget {
   const new({
     required this.enquiry,
     required this.institutionName,
@@ -319,86 +320,91 @@ class _EnquiryCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final phone = enquiry.phone;
     final message = l10n.admissionsWhatsAppMessage(institutionName, enquiry.fullName, enquiry.className);
-    return AppCard(
+    return KeyedSubtree(
       key: ValueKey('admissions.${enquiry.id}'),
-      onTap: locked ? null : () => unawaited(_openDetail(context)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(enquiry.fullName, style: text.titleSmall),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(l10n.admissionsClassAndNumber(enquiry.className, enquiry.enquiryNo), style: text.bodySmall),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xxs,
-            crossAxisAlignment: WrapCrossAlignment.center,
+      child: Semantics(
+        button: true,
+        child: RingInkWell(
+          onTap: locked ? null : () => unawaited(_openDetail(context)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              StatusChip(label: EnquiryText.status(l10n, enquiry.status), tone: EnquiryText.tone(enquiry.status)),
-              if (enquiry.nextFollowUp case final day?)
-                Text(l10n.admissionsFollowUpOn(Formatters.schoolDate(day)), style: text.bodySmall),
-              if (enquiry.assignedStaff case final staff?)
-                Text(l10n.admissionsAssignedTo(staff.name), style: text.bodySmall),
+              Text(enquiry.fullName, style: text.titleSmall),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(l10n.admissionsClassAndNumber(enquiry.className, enquiry.enquiryNo), style: text.bodySmall),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  StatusChip(label: EnquiryText.status(l10n, enquiry.status), tone: EnquiryText.tone(enquiry.status)),
+                  if (enquiry.nextFollowUp case final day?)
+                    Text(l10n.admissionsFollowUpOn(Formatters.schoolDate(day)), style: text.bodySmall),
+                  if (enquiry.assignedStaff case final staff?)
+                    Text(l10n.admissionsAssignedTo(staff.name), style: text.bodySmall),
+                ],
+              ),
+              LayoutBuilder(
+                // The room a label has, so a long word is drawn smaller at the largest text sizes, not broken.
+                builder: (context, constraints) {
+                  final withIcon = constraints.maxWidth - 2 * AppSpacing.md - 20 - AppSpacing.xs;
+                  final plain = constraints.maxWidth - 2 * AppSpacing.md;
+                  return Wrap(
+                    alignment: WrapAlignment.end,
+                    children: [
+                      AppButton(
+                        key: ValueKey('admissions.call.${enquiry.id}'),
+                        label: l10n.admissionsCall,
+                        icon: Icons.call_outlined,
+                        variant: AppButtonVariant.text,
+                        size: AppButtonSize.medium,
+                        labelRoom: withIcon,
+                        onPressed: locked
+                            ? null
+                            : () => unawaited(
+                                _open(context, EnquiryLinks.call(phone)),
+                              ),
+                      ),
+                      AppButton(
+                        key: ValueKey('admissions.whatsapp.${enquiry.id}'),
+                        label: l10n.admissionsWhatsApp,
+                        icon: Icons.chat_outlined,
+                        variant: AppButtonVariant.text,
+                        size: AppButtonSize.medium,
+                        labelRoom: withIcon,
+                        onPressed: locked
+                            ? null
+                            : () => unawaited(
+                                _open(context, EnquiryLinks.whatsApp(phone, text: message)),
+                              ),
+                      ),
+                      if (canManage && enquiry.convertedStudentId == null) ...[
+                        AppButton(
+                          key: ValueKey('admissions.edit.${enquiry.id}'),
+                          label: l10n.admissionsEdit,
+                          variant: AppButtonVariant.text,
+                          size: AppButtonSize.medium,
+                          labelRoom: plain,
+                          onPressed: locked ? null : () => unawaited(_openForm(context, enquiry: enquiry)),
+                        ),
+                        AppButton(
+                          key: ValueKey('admissions.delete.${enquiry.id}'),
+                          label: l10n.admissionsDelete,
+                          variant: AppButtonVariant.text,
+                          size: AppButtonSize.medium,
+                          labelRoom: plain,
+                          loading: busy,
+                          onPressed: locked ? null : () => unawaited(_confirmDelete(context)),
+                        ),
+                      ],
+                    ],
+                  );
+                },
+              ),
             ],
           ),
-          LayoutBuilder(
-            // The room a label has, so a long word is drawn smaller at the largest text sizes, not broken.
-            builder: (context, constraints) {
-              final withIcon = constraints.maxWidth - 2 * AppSpacing.md - 20 - AppSpacing.xs;
-              final plain = constraints.maxWidth - 2 * AppSpacing.md;
-              return Wrap(
-                alignment: WrapAlignment.end,
-                children: [
-                  AppButton(
-                    key: ValueKey('admissions.call.${enquiry.id}'),
-                    label: l10n.admissionsCall,
-                    icon: Icons.call_outlined,
-                    variant: AppButtonVariant.text,
-                    size: AppButtonSize.medium,
-                    labelRoom: withIcon,
-                    onPressed: locked
-                        ? null
-                        : () => unawaited(
-                            _open(context, EnquiryLinks.call(phone)),
-                          ),
-                  ),
-                  AppButton(
-                    key: ValueKey('admissions.whatsapp.${enquiry.id}'),
-                    label: l10n.admissionsWhatsApp,
-                    icon: Icons.chat_outlined,
-                    variant: AppButtonVariant.text,
-                    size: AppButtonSize.medium,
-                    labelRoom: withIcon,
-                    onPressed: locked
-                        ? null
-                        : () => unawaited(
-                            _open(context, EnquiryLinks.whatsApp(phone, text: message)),
-                          ),
-                  ),
-                  if (canManage && enquiry.convertedStudentId == null) ...[
-                    AppButton(
-                      key: ValueKey('admissions.edit.${enquiry.id}'),
-                      label: l10n.admissionsEdit,
-                      variant: AppButtonVariant.text,
-                      size: AppButtonSize.medium,
-                      labelRoom: plain,
-                      onPressed: locked ? null : () => unawaited(_openForm(context, enquiry: enquiry)),
-                    ),
-                    AppButton(
-                      key: ValueKey('admissions.delete.${enquiry.id}'),
-                      label: l10n.admissionsDelete,
-                      variant: AppButtonVariant.text,
-                      size: AppButtonSize.medium,
-                      labelRoom: plain,
-                      loading: busy,
-                      onPressed: locked ? null : () => unawaited(_confirmDelete(context)),
-                    ),
-                  ],
-                ],
-              );
-            },
-          ),
-        ],
+        ),
       ),
     );
   }
