@@ -3,12 +3,13 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/features/students/domain/student.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/student_filters_bloc.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/students_bloc.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_form_page.dart';
-import 'package:bravynix_school_erp/features/students/presentation/view/student_move_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_promote_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/students_page.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -64,8 +65,10 @@ void main() {
     );
   }
 
-  Finder button(String key) =>
-      find.descendant(of: find.byKey(ValueKey(key)), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+  Future<void> openMenu(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('students.menu')));
+    await tester.pumpAndSettle();
+  }
 
   testWidgets('lists each student with the class and section, roll number and Admission ID, and a Blocked badge', (
     tester,
@@ -76,6 +79,84 @@ void main() {
     expect(find.text('Bala'), findsOneWidget);
     expect(find.text('Roll 2'), findsOneWidget);
     expect(find.text('Blocked'), findsOneWidget);
+  });
+
+  testWidgets('the students are the rows of one glass card, with no button on a row but the tap to open them', (
+    tester,
+  ) async {
+    await pump(tester, const _Loaded([ashaEntry, balaEntry]));
+    expect(find.byType(RowCard), findsOneWidget);
+    for (final id in ['p1', 'p2']) {
+      expect(find.descendant(of: find.byType(RowCard), matching: find.byKey(ValueKey('students.$id'))), findsOneWidget);
+    }
+    expect(find.descendant(of: find.byType(RowCard), matching: find.byType(Divider)), findsOneWidget);
+    for (final gone in ['Move', 'Promote', 'Deactivate']) {
+      expect(find.text(gone), findsNothing, reason: gone);
+    }
+  });
+
+  group('Add student floats over the list', () {
+    testWidgets('as the one extended button, once the list is read', (tester) async {
+      await pump(tester, const _Loaded([ashaEntry]));
+      expect(find.byType(AppFab), findsOneWidget);
+      expect(find.text('Add student'), findsOneWidget);
+    });
+
+    testWidgets('and not as a second button on an empty list', (tester) async {
+      await pump(tester, const _Loaded([]));
+      expect(find.byType(AppFab), findsOneWidget);
+      expect(find.text('Add student'), findsOneWidget);
+    });
+
+    testWidgets('is not offered, nor is the menu, while the list loads or when it failed or may not be seen', (
+      tester,
+    ) async {
+      for (final state in <PagedListState<StudentListEntry>>[
+        const PagedListLoading<StudentListEntry>(),
+        const PagedListFailed<StudentListEntry>(ApiFailure.network()),
+        const PagedListFailed<StudentListEntry>(ApiFailure(statusCode: 403, code: 'FORBIDDEN', message: 'x')),
+      ]) {
+        await pump(tester, state);
+        expect(find.byType(AppFab), findsNothing, reason: '$state');
+        expect(find.byTooltip('More actions'), findsNothing, reason: 'the menu waits for the list too: $state');
+      }
+    });
+
+    testWidgets('leaves the last row room to scroll clear of it', (tester) async {
+      final many = [for (var i = 0; i < 12; i++) ashaEntry];
+      await pump(tester, _Loaded(many), size: const Size(400, 600));
+      await tester.drag(find.byType(ListView), const Offset(0, -5000));
+      await tester.pumpAndSettle();
+      final lastRow = tester.getBottomLeft(find.byType(RowCard)).dy;
+      expect(lastRow, lessThan(tester.getTopLeft(find.byType(AppFab)).dy));
+    });
+  });
+
+  group('the menu', () {
+    testWidgets('is named, sits beside the filters, and offers a class promotion and an import', (tester) async {
+      await pump(tester, const _Loaded([ashaEntry]));
+      expect(find.byTooltip('More actions'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byTooltip('More actions')).dx,
+        greaterThan(tester.getTopRight(find.text('Year')).dx),
+      );
+      await openMenu(tester);
+      expect(find.byKey(const Key('students.promoteClass')), findsOneWidget);
+      expect(find.byKey(const Key('students.import')), findsOneWidget);
+      expect(find.text('Promote a class'), findsOneWidget);
+      expect(find.text('Import from a file'), findsOneWidget);
+    });
+
+    testWidgets('is there on an empty list, so a new school can import its students', (tester) async {
+      await pump(tester, const _Loaded([]));
+      expect(find.byTooltip('More actions'), findsOneWidget);
+    });
+
+    testWidgets('is there while the filters are still being read', (tester) async {
+      when(() => filters.state).thenReturn(const StudentFiltersLoading());
+      await pump(tester, const _Loaded([ashaEntry]));
+      expect(find.byTooltip('More actions'), findsOneWidget);
+    });
   });
 
   testWidgets('draws each student with her photo, or her initial when she has none', (tester) async {
@@ -151,28 +232,12 @@ void main() {
       verifyNever(() => filters.add(any()));
     });
 
-    testWidgets('wait while a deactivation goes', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry], busyId: 'p1'));
-      await tester.tap(find.text('Year'));
-      // The busy card spins, so the frames are pumped by hand.
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.byKey(const Key('studentFilter.any')), findsNothing);
-    });
-
-    testWidgets('can be cleared while the list is idle', (tester) async {
+    testWidgets('can be cleared', (tester) async {
       when(() => filters.state).thenReturn(
         const StudentFiltersReady(studentOptions, filter: StudentFilter(classId: 'c1')),
       );
       await pump(tester, const _Loaded([ashaEntry]));
       expect(find.text('Clear filters'), findsOneWidget);
-    });
-
-    testWidgets('cannot be cleared while a deactivation goes, so they never disagree with the list', (tester) async {
-      when(() => filters.state).thenReturn(
-        const StudentFiltersReady(studentOptions, filter: StudentFilter(classId: 'c1')),
-      );
-      await pump(tester, const _Loaded([ashaEntry], busyId: 'p1'));
-      expect(find.text('Clear filters'), findsNothing);
     });
 
     testWidgets('are left out until the options are read', (tester) async {
@@ -205,105 +270,11 @@ void main() {
     verify(() => bloc.add(const PagedListSearched(''))).called(1);
   });
 
-  testWidgets('locks the search box while a deactivation goes', (tester) async {
-    await pump(tester, const _Loaded([ashaEntry], busyId: 'p1'));
-    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
-  });
-
   testWidgets('never sends more than 100 letters, which is all STU-01 takes', (tester) async {
     await pump(tester, const _Loaded([ashaEntry]));
     await tester.enterText(find.byKey(const Key('students.search')), 'k' * 101);
     await tester.testTextInput.receiveAction(TextInputAction.search);
     verify(() => bloc.add(PagedListSearched('k' * 100))).called(1);
-  });
-
-  group('Deactivate', () {
-    testWidgets('asks why, offers the three reasons, and cannot go ahead without one', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry]));
-      await tester.tap(find.byKey(const ValueKey('students.deactivate.p1')));
-      await tester.pumpAndSettle();
-      expect(find.text('Deactivate Asha Rao?'), findsOneWidget);
-      expect(find.textContaining('Nothing is deleted.'), findsOneWidget);
-      expect(find.text('Left the Institution'), findsOneWidget);
-      expect(find.text('Added by mistake'), findsOneWidget);
-      expect(find.text('Another reason'), findsOneWidget);
-      expect(tester.widget<ButtonStyleButton>(button('studentLeaving.confirm')).onPressed, isNull);
-    });
-
-    testWidgets('does nothing when cancelled', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry]));
-      await tester.tap(find.byKey(const ValueKey('students.deactivate.p1')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('studentLeaving.left')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('studentLeaving.cancel')));
-      await tester.pumpAndSettle();
-      verifyNever(() => bloc.add(any(that: isA<StudentDeactivated>())));
-    });
-
-    testWidgets('goes ahead with the reason chosen', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry]));
-      await tester.tap(find.byKey(const ValueKey('students.deactivate.p1')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('studentLeaving.mistake')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('studentLeaving.confirm')));
-      await tester.pumpAndSettle();
-      verify(() => bloc.add(const StudentDeactivated(ashaEntry, LeavingReason.mistake))).called(1);
-    });
-
-    testWidgets('can change its mind about the reason before confirming', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry]));
-      await tester.tap(find.byKey(const ValueKey('students.deactivate.p1')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('studentLeaving.mistake')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('studentLeaving.other')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('studentLeaving.confirm')));
-      await tester.pumpAndSettle();
-      verify(() => bloc.add(const StudentDeactivated(ashaEntry, LeavingReason.other))).called(1);
-    });
-
-    testWidgets('waits while a deactivation is on its way, on every card', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry, balaEntry], busyId: 'p1'));
-      expect(tester.widget<ButtonStyleButton>(button('students.deactivate.p1')).onPressed, isNull);
-      expect(tester.widget<ButtonStyleButton>(button('students.deactivate.p2')).onPressed, isNull);
-    });
-
-    testWidgets('says why it was refused, above the list', (tester) async {
-      await pump(
-        tester,
-        const _Loaded(
-          [ashaEntry],
-          actionFailure: ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: 'x'),
-        ),
-      );
-      expect(find.byKey(const Key('students.actionFailed')), findsOneWidget);
-      expect(find.text('This student could not be found. They may have been deactivated.'), findsOneWidget);
-    });
-
-    testWidgets('says which student was deactivated', (tester) async {
-      whenListen(
-        bloc,
-        Stream.value(const _Loaded([balaEntry], changed: ashaEntry)),
-        initialState: const _Loaded([ashaEntry, balaEntry]),
-      );
-      await tester.pumpAppScaled(
-        Scaffold(
-          body: MultiBlocProvider(
-            providers: [
-              BlocProvider<StudentsBloc>.value(value: bloc),
-              BlocProvider<StudentFiltersBloc>.value(value: filters),
-            ],
-            child: const StudentsView(),
-          ),
-        ),
-        size: const Size(400, 1200),
-      );
-      await tester.pump();
-      expect(find.text('Asha Rao deactivated'), findsOneWidget);
-    });
   });
 
   group('Load more', () {
@@ -402,11 +373,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(opened.single.institutionId, 'i1');
     });
-
-    testWidgets('waits while a deactivation goes', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry], busyId: 'p1'));
-      expect(tester.widget<ButtonStyleButton>(button('students.add')).onPressed, isNull);
-    });
   });
 
   group('opening a student', () {
@@ -471,124 +437,8 @@ void main() {
       verify(() => bloc.add(const PagedListRequested())).called(1);
     });
 
-    testWidgets('waits while a change to a student goes', (tester) async {
-      final opened = await pumpWithProfile(tester, const _Loaded([ashaEntry, balaEntry], busyId: 'p2'));
-      await tester.tap(find.text('Asha Rao'));
-      // The busy card has a spinner, which never settles.
-      await tester.pump(const Duration(seconds: 1));
-      expect(opened, isEmpty);
-    });
-
     test('builds the location of a student, the ID encoded', () {
       expect(AppRoutes.student('a/b'), '/school-setup/students/a%2Fb');
-    });
-  });
-
-  group('Move', () {
-    /// The list on a router that has the move form's location, which closes with [result] (null: backed out).
-    Future<List<StudentMoveArgs>> pumpWithForm(WidgetTester tester, {required bool? result}) async {
-      when(() => bloc.state).thenReturn(const _Loaded([ashaEntry, balaEntry]));
-      when(() => bloc.institutionId).thenReturn('i1');
-      final opened = <StudentMoveArgs>[];
-      final router = GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (_, _) => Scaffold(
-              body: MultiBlocProvider(
-                providers: [
-                  BlocProvider<StudentsBloc>.value(value: bloc),
-                  BlocProvider<StudentFiltersBloc>.value(value: filters),
-                ],
-                child: const StudentsView(),
-              ),
-            ),
-          ),
-          GoRoute(
-            path: AppRoutes.studentMove,
-            builder: (context, routeState) {
-              opened.add(routeState.extra! as StudentMoveArgs);
-              return Scaffold(
-                body: TextButton(onPressed: () => context.pop(result), child: const Text('close form')),
-              );
-            },
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        noPhotos(
-          MaterialApp.router(
-            theme: AppTheme.light(),
-            routerConfig: router,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-          ),
-        ),
-      );
-      return opened;
-    }
-
-    testWidgets('opens the form for the student of the card, and reads the list again once it was saved', (
-      tester,
-    ) async {
-      final opened = await pumpWithForm(tester, result: true);
-      await tester.tap(find.byKey(const ValueKey('students.move.p1')));
-      await tester.pumpAndSettle();
-      expect(opened.single.entry, ashaEntry);
-      await tester.tap(find.text('close form'));
-      await tester.pumpAndSettle();
-      verify(() => bloc.add(const PagedListRequested())).called(1);
-    });
-
-    testWidgets('leaves the list alone when the form closed without saving', (tester) async {
-      await pumpWithForm(tester, result: null);
-      await tester.tap(find.byKey(const ValueKey('students.move.p1')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('close form'));
-      await tester.pumpAndSettle();
-      verifyNever(() => bloc.add(const PagedListRequested()));
-    });
-
-    testWidgets('is offered on every card', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry, balaEntry]));
-      expect(find.text('Move'), findsNWidgets(2));
-    });
-
-    testWidgets('is not offered while a year is chosen, since a row then shows where the student sat in it', (
-      tester,
-    ) async {
-      when(() => filters.state).thenReturn(
-        const StudentFiltersReady(studentOptions, filter: StudentFilter(academicYearId: 'y0')),
-      );
-      await pump(tester, const _Loaded([ashaEntry]));
-      expect(find.text('Move'), findsNothing);
-      expect(find.text('Deactivate'), findsOneWidget);
-    });
-
-    testWidgets('is offered with a class chosen, since the row still shows the placement they hold', (tester) async {
-      when(() => filters.state).thenReturn(
-        const StudentFiltersReady(studentOptions, filter: StudentFilter(classId: 'c1')),
-      );
-      await pump(tester, const _Loaded([ashaEntry]));
-      expect(find.text('Move'), findsOneWidget);
-    });
-
-    testWidgets('is offered while the filters are still loading', (tester) async {
-      when(() => filters.state).thenReturn(const StudentFiltersLoading());
-      await pump(tester, const _Loaded([ashaEntry]));
-      expect(find.text('Move'), findsOneWidget);
-    });
-
-    testWidgets('is offered when the filters could not be read', (tester) async {
-      when(() => filters.state).thenReturn(const StudentFiltersFailed(ApiFailure.network()));
-      await pump(tester, const _Loaded([ashaEntry]));
-      expect(find.text('Move'), findsOneWidget);
-    });
-
-    testWidgets('waits while a deactivation goes', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry, balaEntry], busyId: 'p2'));
-      expect(tester.widget<ButtonStyleButton>(button('students.move.p1')).onPressed, isNull);
     });
   });
 
@@ -637,88 +487,28 @@ void main() {
       return opened;
     }
 
-    testWidgets('opens the form for the student of the card, and reads the list again once it went through', (
-      tester,
-    ) async {
+    testWidgets('a class is promoted from the menu, for this Institution, and the list is read again', (tester) async {
       final opened = await pumpWithForm(tester, result: true);
-      await tester.tap(find.byKey(const ValueKey('students.promote.p1')));
+      await openMenu(tester);
+      await tester.tap(find.byKey(const Key('students.promoteClass')));
       await tester.pumpAndSettle();
-      expect(opened.single.entry, ashaEntry);
-      expect(opened.single.institutionId, isNull);
+      expect(opened.single.entry, isNull);
+      expect(opened.single.institutionId, 'i1');
       await tester.tap(find.text('close form'));
       await tester.pumpAndSettle();
       verify(() => bloc.add(const PagedListRequested())).called(1);
     });
 
     testWidgets('leaves the list alone when the form closed without promoting', (tester) async {
-      await pumpWithForm(tester, result: null);
-      await tester.tap(find.byKey(const ValueKey('students.promote.p1')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('close form'));
-      await tester.pumpAndSettle();
-      verifyNever(() => bloc.add(const PagedListRequested()));
-    });
-
-    testWidgets('is offered on every card', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry, balaEntry]));
-      expect(find.text('Promote'), findsNWidgets(2));
-    });
-
-    testWidgets('is not offered while a year is chosen, since a row then shows where the student sat in it', (
-      tester,
-    ) async {
-      when(() => filters.state).thenReturn(
-        const StudentFiltersReady(studentOptions, filter: StudentFilter(academicYearId: 'y0')),
-      );
-      await pump(tester, const _Loaded([ashaEntry]));
-      expect(find.text('Promote'), findsNothing);
-      expect(find.text('Deactivate'), findsOneWidget);
-    });
-
-    testWidgets('is offered with a class chosen, since the row still shows the placement they hold', (tester) async {
-      when(() => filters.state).thenReturn(
-        const StudentFiltersReady(studentOptions, filter: StudentFilter(classId: 'c1')),
-      );
-      await pump(tester, const _Loaded([ashaEntry]));
-      expect(find.text('Promote'), findsOneWidget);
-    });
-
-    testWidgets('is offered while the filters are still loading', (tester) async {
-      when(() => filters.state).thenReturn(const StudentFiltersLoading());
-      await pump(tester, const _Loaded([ashaEntry]));
-      expect(find.text('Promote'), findsOneWidget);
-    });
-
-    testWidgets('is offered when the filters could not be read', (tester) async {
-      when(() => filters.state).thenReturn(const StudentFiltersFailed(ApiFailure.network()));
-      await pump(tester, const _Loaded([ashaEntry]));
-      expect(find.text('Promote'), findsOneWidget);
-    });
-
-    testWidgets('waits while a deactivation goes', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry, balaEntry], busyId: 'p2'));
-      expect(tester.widget<ButtonStyleButton>(button('students.promote.p1')).onPressed, isNull);
-    });
-
-    testWidgets(
-      'a class is promoted from the button above the list, for this Institution, and the list is read again',
-      (
-        tester,
-      ) async {
-        final opened = await pumpWithForm(tester, result: true);
+      for (final closed in [null, false]) {
+        await pumpWithForm(tester, result: closed);
+        await openMenu(tester);
         await tester.tap(find.byKey(const Key('students.promoteClass')));
         await tester.pumpAndSettle();
-        expect(opened.single.entry, isNull);
-        expect(opened.single.institutionId, 'i1');
         await tester.tap(find.text('close form'));
         await tester.pumpAndSettle();
-        verify(() => bloc.add(const PagedListRequested())).called(1);
-      },
-    );
-
-    testWidgets('a class waits while a deactivation goes', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry], busyId: 'p1'));
-      expect(tester.widget<ButtonStyleButton>(button('students.promoteClass')).onPressed, isNull);
+        verifyNever(() => bloc.add(const PagedListRequested()));
+      }
     });
   });
 
@@ -769,6 +559,7 @@ void main() {
 
     testWidgets('opens the import for this Institution, and reads the list again once one was started', (tester) async {
       final opened = await pumpWithImport(tester, result: true);
+      await openMenu(tester);
       await tester.tap(find.byKey(const Key('students.import')));
       await tester.pumpAndSettle();
       expect(opened, ['i1']);
@@ -779,16 +570,12 @@ void main() {
 
     testWidgets('leaves the list alone when the import closed without starting', (tester) async {
       await pumpWithImport(tester, result: false);
+      await openMenu(tester);
       await tester.tap(find.byKey(const Key('students.import')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('close import'));
       await tester.pumpAndSettle();
       verifyNever(() => bloc.add(const PagedListRequested()));
-    });
-
-    testWidgets('waits while a deactivation goes', (tester) async {
-      await pump(tester, const _Loaded([ashaEntry], busyId: 'p1'));
-      expect(tester.widget<ButtonStyleButton>(button('students.import')).onPressed, isNull);
     });
   });
 
@@ -853,15 +640,6 @@ void main() {
 
   testWidgets('reads whole at a large text scale on a small phone', (tester) async {
     await pump(tester, const _Loaded([ashaEntry, balaEntry], hasMore: true), textScale: 2, size: const Size(320, 2400));
-    expect(tester.takeException(), isNull);
-    expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
-  });
-
-  testWidgets('the sheet of reasons reads whole at a large text scale', (tester) async {
-    await pump(tester, const _Loaded([ashaEntry]), textScale: 2, size: const Size(320, 1200));
-    await tester.tap(find.byKey(const ValueKey('students.deactivate.p1')));
-    await tester.pumpAndSettle();
-    expect(find.text('Left the Institution'), findsOneWidget);
     expect(tester.takeException(), isNull);
     expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
   });

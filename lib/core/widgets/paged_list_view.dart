@@ -5,6 +5,7 @@ import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_search_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -32,9 +33,11 @@ class PagedListView<T> extends StatefulWidget {
     required this.empty,
     required this.idOf,
     required this.itemBuilder,
-    required this.changedMessage,
+    this.changedMessage,
     this.belowSearch,
     this.leading,
+    this.grouped = false,
+    this.bottomPadding = AppSpacing.screenMargin,
     super.key,
   });
 
@@ -57,14 +60,21 @@ class PagedListView<T> extends StatefulWidget {
   final String Function(T item) idOf;
   final PagedItemBuilder<T> itemBuilder;
 
-  /// What the snackbar says for the item a change went through for.
-  final String Function(T changed) changedMessage;
+  /// What the snackbar says for the item a change went through for; none for a list whose items are not changed here.
+  final String Function(T changed)? changedMessage;
 
   /// Under the search box, given whether the list is idle (no change is on its way).
   final Widget Function(BuildContext context, {required bool idle})? belowSearch;
 
   /// Above the cards of a list that has items, given whether the list is idle.
   final List<Widget> Function(BuildContext context, {required bool idle})? leading;
+
+  /// The items are the rows of one glass card ([RowCard]), set apart by hairlines, in place of a card each: what
+  /// [itemBuilder] answers is then a row's content, not a card.
+  final bool grouped;
+
+  /// Under the last row or button, for a floating button to scroll clear of.
+  final double bottomPadding;
 
   @override
   State<PagedListView<T>> createState() => _PagedListViewState<T>();
@@ -121,12 +131,13 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
           Expanded(
             child: BlocConsumer<PagedListBloc<T>, PagedListState<T>>(
               bloc: bloc,
-              listenWhen: (previous, current) => current is PagedListLoaded<T> && current.changed != null,
+              listenWhen: (previous, current) =>
+                  widget.changedMessage != null && current is PagedListLoaded<T> && current.changed != null,
               listener: (context, state) {
                 if (state is PagedListLoaded<T>) {
                   AppSnackbar.show(
                     context,
-                    message: widget.changedMessage(state.changed as T),
+                    message: widget.changedMessage!(state.changed as T),
                     kind: AppSnackbarKind.success,
                   );
                 }
@@ -166,18 +177,28 @@ class _Items<T> extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final prefix = view.keyPrefix;
     final leading = view.leading;
+    final rows = [
+      for (final item in state.items)
+        view.itemBuilder(context, item, busy: state.busyId == view.idOf(item), locked: !idle),
+    ];
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenMargin),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenMargin,
+        AppSpacing.screenMargin,
+        AppSpacing.screenMargin,
+        view.bottomPadding,
+      ),
       children: [
         if (state.actionFailure case final failure?) ...[
           InlineMessage.error(view.errorText(failure), key: Key('$prefix.actionFailed')),
           const SizedBox(height: AppSpacing.sm),
         ],
         if (leading != null) ...leading(context, idle: idle),
-        for (final item in state.items) ...[
-          view.itemBuilder(context, item, busy: state.busyId == view.idOf(item), locked: !idle),
+        if (view.grouped) ...[
+          RowCard(rows: rows),
           const SizedBox(height: AppSpacing.xs),
-        ],
+        ] else
+          for (final row in rows) ...[row, const SizedBox(height: AppSpacing.xs)],
         if (state.moreFailure case final failure?) ...[
           InlineMessage.error(view.errorText(failure), key: Key('$prefix.moreFailed')),
           const SizedBox(height: AppSpacing.xs),

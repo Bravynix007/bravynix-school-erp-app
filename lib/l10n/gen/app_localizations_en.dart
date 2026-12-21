@@ -3981,6 +3981,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentsPromoteClass => 'Promote a class';
 
   @override
+  String get studentsMoreActions => 'More actions';
+
+  @override
   String get promotionTitleOne => 'Promote student';
 
   @override
