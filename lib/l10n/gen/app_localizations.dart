@@ -97,23 +97,17 @@ abstract class AppLocalizations {
   /// **'BravyNix'**
   String get appName;
 
-  /// No description provided for @authProductName.
+  /// No description provided for @authSplashTitle.
   ///
   /// In en, this message translates to:
-  /// **'School ERP'**
-  String get authProductName;
+  /// **'BravyNix School'**
+  String get authSplashTitle;
 
-  /// No description provided for @authTaglineLead.
+  /// No description provided for @authTagline.
   ///
   /// In en, this message translates to:
-  /// **'School life,'**
-  String get authTaglineLead;
-
-  /// No description provided for @authTaglineEmphasis.
-  ///
-  /// In en, this message translates to:
-  /// **'connected.'**
-  String get authTaglineEmphasis;
+  /// **'Everything your school needs, in one place'**
+  String get authTagline;
 
   /// No description provided for @authEmailExample.
   ///
@@ -142,13 +136,13 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in'**
+  /// **'Welcome back'**
   String get loginTitle;
 
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use the email address you shared with your school.'**
+  /// **'Enter your email. We will send a 6-digit code.'**
   String get loginSubtitle;
 
   /// No description provided for @emailLabel.
@@ -172,13 +166,13 @@ abstract class AppLocalizations {
   /// No description provided for @sendCode.
   ///
   /// In en, this message translates to:
-  /// **'Send sign-in code'**
+  /// **'Send code'**
   String get sendCode;
 
   /// No description provided for @codeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Check your email'**
+  /// **'Enter the code'**
   String get codeTitle;
 
   /// No description provided for @codeSubtitle.
@@ -202,7 +196,7 @@ abstract class AppLocalizations {
   /// No description provided for @verify.
   ///
   /// In en, this message translates to:
-  /// **'Verify code'**
+  /// **'Verify'**
   String get verify;
 
   /// No description provided for @resendIn.

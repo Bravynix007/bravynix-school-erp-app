@@ -24,6 +24,29 @@ void main() {
     resendAvailableAt: now.add(const Duration(seconds: 60)),
   );
 
+  test('a reset while a code is being checked is ignored, so its answer does not land on the email step', () async {
+    final answer = Completer<AuthSession>();
+    when(
+      () => auth.verifyOtp(
+        email: any(named: 'email'),
+        code: any(named: 'code'),
+      ),
+    ).thenAnswer((_) => answer.future);
+    final bloc = LoginBloc(auth, clock: () => now);
+    addTearDown(bloc.close);
+    when(() => auth.requestOtp(any())).thenAnswer((_) async => sent);
+    bloc.add(const LoginEmailSubmitted('asha.rao@example.com'));
+    await Future<void>.delayed(Duration.zero);
+    bloc.add(const LoginCodeSubmitted('111111'));
+    await Future<void>.delayed(Duration.zero);
+    expect(bloc.state.isSubmitting, isTrue);
+
+    bloc.add(const LoginEmailReset());
+    await Future<void>.delayed(Duration.zero);
+    expect(bloc.state.step, LoginStep.code);
+    expect(bloc.state.isSubmitting, isTrue);
+  });
+
   blocTest<LoginBloc, LoginState>(
     'a sent code moves to the code step with the resend timer',
     build: build,

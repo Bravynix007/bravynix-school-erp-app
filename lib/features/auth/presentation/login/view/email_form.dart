@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/bloc/login_bloc.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/view/login_error_text.dart';
@@ -46,61 +47,65 @@ class _EmailFormState extends State<EmailForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AuthHeading(title: l10n.loginTitle, subtitle: l10n.loginSubtitle),
-        const SizedBox(height: AppSpacing.xl),
-        Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (state.failure != null && fieldError == null) ...[
-                InlineMessage.error(loginErrorText(l10n, state.failure!)),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              ExcludeSemantics(child: Text(l10n.emailLabel, style: theme.textTheme.labelLarge)),
-              const SizedBox(height: AppSpacing.xs),
-              MergeSemantics(
-                child: Semantics(
-                  label: l10n.emailLabel,
-                  child: TextFormField(
-                    key: const Key('login.email'),
-                    controller: _email,
-                    autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.send,
-                    autofillHints: const [AutofillHints.email, AutofillHints.username],
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    maxLength: 254,
-                    buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-                    decoration: InputDecoration(
-                      hintText: l10n.authEmailExample,
-                      prefixIcon: const Icon(Icons.mail_outline, size: 20),
-                      errorText: fieldError,
-                      errorMaxLines: 3,
+        const SizedBox(height: AppSpacing.lg),
+        AppCard(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (state.failure != null && fieldError == null) ...[
+                  InlineMessage.error(loginErrorText(l10n, state.failure!)),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                ExcludeSemantics(child: Text(l10n.emailLabel, style: theme.textTheme.labelLarge)),
+                const SizedBox(height: AppSpacing.xs),
+                MergeSemantics(
+                  child: Semantics(
+                    label: l10n.emailLabel,
+                    child: TextFormField(
+                      key: const Key('login.email'),
+                      controller: _email,
+                      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.send,
+                      autofillHints: const [AutofillHints.email, AutofillHints.username],
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      maxLength: 254,
+                      // Keeps Send code, which is under the field, above the keyboard.
+                      scrollPadding: const EdgeInsets.only(bottom: AppSpacing.xxl * 4),
+                      buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                      decoration: InputDecoration(
+                        hintText: l10n.authEmailExample,
+                        prefixIcon: const Icon(Icons.mail_outline, size: 20),
+                        errorText: fieldError,
+                        errorMaxLines: 3,
+                      ),
+                      validator: (value) {
+                        final email = value?.trim() ?? '';
+                        if (email.isEmpty) return l10n.emailRequired;
+                        if (!EmailForm._emailPattern.hasMatch(email)) return l10n.emailInvalid;
+                        return null;
+                      },
+                      onFieldSubmitted: (_) => _submit(),
                     ),
-                    validator: (value) {
-                      final email = value?.trim() ?? '';
-                      if (email.isEmpty) return l10n.emailRequired;
-                      if (!EmailForm._emailPattern.hasMatch(email)) return l10n.emailInvalid;
-                      return null;
-                    },
-                    onFieldSubmitted: (_) => _submit(),
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppButton(
-                key: const Key('login.sendCode'),
-                label: l10n.sendCode,
-                icon: Icons.arrow_forward,
-                iconAlignment: IconAlignment.end,
-                loading: state.isSubmitting,
-                onPressed: _submit,
-              ),
-            ],
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  key: const Key('login.sendCode'),
+                  label: l10n.sendCode,
+                  icon: Icons.arrow_forward,
+                  iconAlignment: IconAlignment.end,
+                  loading: state.isSubmitting,
+                  onPressed: _submit,
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.lg),
         Text(l10n.authSignInHelp, style: theme.textTheme.bodySmall),
       ],
     );

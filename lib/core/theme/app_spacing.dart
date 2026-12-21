@@ -23,7 +23,6 @@ abstract final class AppRadius {
 
   /// Cards, tiles and list panels.
   static const card = 28.0;
-  static const authPanel = 24.0;
 
   /// Option chips (Stitch prompt: 24 px). Not `full`, so a chip with a wrapped label does not become a stadium.
   static const chip = 24.0;

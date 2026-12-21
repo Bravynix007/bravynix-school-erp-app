@@ -55,6 +55,7 @@ class RoleChooserView extends StatelessWidget {
       },
       child: AuthScaffold(
         onBack: canLeave ? () => context.pop() : null,
+        backTooltip: l10n.back,
         child: session.contexts.isEmpty
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

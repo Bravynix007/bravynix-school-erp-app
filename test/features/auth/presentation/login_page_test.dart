@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/bloc/login_bloc.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/view/login_page.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
+import 'package:bravynix_school_erp/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,16 +67,15 @@ void main() {
     await tester.tap(sendCode);
     await tester.pumpAndSettle();
     verify(() => auth.requestOtp('asha.rao@example.com')).called(1);
-    expect(find.text('Check your email'), findsOneWidget);
+    expect(find.text('Enter the code'), findsOneWidget);
   });
 
-  testWidgets('keeps email input and focus when the keyboard collapses the tablet layout', (tester) async {
+  testWidgets('keeps email input and focus when the keyboard opens', (tester) async {
     tester.view
-      ..physicalSize = const Size(900, 700)
+      ..physicalSize = const Size(390, 780)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await pumpLogin(tester);
-    expect(find.textContaining('School life,'), findsOneWidget);
 
     final email = find.byKey(const Key('login.email'));
     await tester.enterText(email, 'asha.rao@example.com');
@@ -84,24 +86,19 @@ void main() {
 
     expect(tester.widget<EditableText>(input).controller.text, 'asha.rao@example.com');
     expect(tester.widget<EditableText>(input).focusNode.hasFocus, isTrue);
-    expect(find.textContaining('School life,'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('adapts the same sign-in form across wide and narrow browser layouts', (tester) async {
+  testWidgets('keeps a phone-wide column on a wide screen, and the input when the window changes', (tester) async {
     tester.view
       ..physicalSize = const Size(1440, 900)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    when(() => auth.requestOtp(any())).thenAnswer(
-      (_) async => const OtpRequested(resendAfter: Duration(seconds: 60), expiresIn: Duration(minutes: 10)),
-    );
     await pumpLogin(tester);
 
     final email = find.byKey(const Key('login.email'));
-    final hero = find.textContaining('School life,');
     final input = find.descendant(of: email, matching: find.byType(EditableText));
-    expect(tester.getRect(hero).right, lessThan(tester.getRect(email).left));
+    expect(tester.getSize(email).width, lessThanOrEqualTo(480));
     await tester.enterText(email, 'asha.rao@example.com');
 
     tester.view.physicalSize = const Size(390, 780);
@@ -109,16 +106,84 @@ void main() {
     expect(tester.getRect(email).right, lessThanOrEqualTo(390));
     expect(tester.widget<EditableText>(input).controller.text, 'asha.rao@example.com');
     expect(tester.widget<EditableText>(input).focusNode.hasFocus, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 
-    tester.view.physicalSize = const Size(1120, 460);
-    await tester.pumpAndSettle();
+  testWidgets('shows the logo on the email step and a back button on the code step, which goes back to the email', (
+    tester,
+  ) async {
+    when(() => auth.requestOtp(any())).thenAnswer(
+      (_) async => const OtpRequested(resendAfter: Duration(seconds: 60), expiresIn: Duration(minutes: 10)),
+    );
+    await pumpLogin(tester);
+    expect(find.byType(AuthLogoTile), findsOneWidget);
+    expect(find.byTooltip('Use a different email'), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('login.email')), 'asha.rao@example.com');
     await tester.tap(find.byKey(const Key('login.sendCode')));
     await tester.pumpAndSettle();
+    expect(find.byType(AuthLogoTile), findsNothing);
+    expect(find.text('asha.rao@example.com'), findsOneWidget);
 
-    final verifyTitle = find.text('Check your email');
-    expect(tester.getRect(hero).right, lessThan(tester.getRect(verifyTitle).left));
-    expect(find.byKey(const Key('login.code')), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('Use a different email'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login.email')), findsOneWidget);
+    expect(find.byKey(const Key('login.code')), findsNothing);
+  });
+
+  group('the way back from the code step', () {
+    Future<void> reachCode(WidgetTester tester) async {
+      when(() => auth.requestOtp(any())).thenAnswer(
+        (_) async => const OtpRequested(resendAfter: Duration(seconds: 60), expiresIn: Duration(minutes: 10)),
+      );
+      await pumpLogin(tester);
+      await tester.enterText(find.byKey(const Key('login.email')), 'asha.rao@example.com');
+      await tester.tap(find.byKey(const Key('login.sendCode')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is shut while a code is being checked, and the check ends on the code step', (tester) async {
+      final answer = Completer<AuthSession>();
+      when(
+        () => auth.verifyOtp(
+          email: any(named: 'email'),
+          code: any(named: 'code'),
+        ),
+      ).thenAnswer((_) => answer.future);
+      await reachCode(tester);
+      await tester.enterText(find.byKey(const Key('login.code')), '111111');
+      await tester.pump();
+
+      final back = find.widgetWithIcon(IconButton, Icons.arrow_back);
+      expect(tester.widget<IconButton>(back).onPressed, isNull);
+      await tester.tap(back, warnIfMissed: false);
+      await tester.pump();
+      expect(find.byKey(const Key('login.code')), findsOneWidget);
+
+      answer.complete(testSession);
+      await tester.pumpAndSettle();
+      expect(tester.widget<IconButton>(back).onPressed, isNotNull);
+    });
+
+    testWidgets('is the system back button too: it goes to the email and does not leave the app', (tester) async {
+      await reachCode(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('login.email')), findsOneWidget);
+      expect(find.byKey(const Key('login.code')), findsNothing);
+    });
+  });
+
+  testWidgets('keeps Send code above the keyboard on the smallest phone', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpLogin(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+    await tester.tap(find.byKey(const Key('login.email')));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const Key('login.sendCode'))).bottom, lessThanOrEqualTo(640 - 280));
   });
 
   testWidgets('email → code → signed in', (tester) async {
@@ -137,8 +202,7 @@ void main() {
     await tester.tap(find.byKey(const Key('login.sendCode')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Check your email'), findsOneWidget);
-    expect(find.textContaining('School life,'), findsNothing);
+    expect(find.text('Enter the code'), findsOneWidget);
     expect(find.textContaining('Resend code in'), findsOneWidget);
 
     // Typing the sixth digit submits.

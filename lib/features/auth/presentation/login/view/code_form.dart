@@ -1,19 +1,20 @@
 import 'dart:async';
 
-import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/bloc/login_bloc.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/view/code_entry.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/view/login_error_text.dart';
+import 'package:bravynix_school_erp/features/auth/presentation/login/view/login_page.dart' show LoginView;
 import 'package:bravynix_school_erp/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// "Check your email": one 6-digit field with one-time-code autofill, Verify,
-/// a resend timer and "Use a different email".
+/// The code step: one 6-digit field with one-time-code autofill, Verify and a resend timer. The way back to the email is
+/// the back button of the page ([LoginView]).
 class CodeForm extends StatefulWidget {
   const new({super.key, this.clock = DateTime.now});
 
@@ -93,67 +94,55 @@ class _CodeFormState extends State<CodeForm> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Align(alignment: AlignmentDirectional.centerStart, child: AuthGlyph(Icons.mail_outline)),
-            const SizedBox(height: AppSpacing.lg),
             AuthHeading(title: l10n.codeTitle, subtitle: l10n.codeSubtitle),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              state.email,
-              style: theme.textTheme.labelLarge?.copyWith(color: AuthColors.brand, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            if (state.failure != null && state.failure!.code != 'OTP_INVALID') ...[
-              InlineMessage.error(loginErrorText(l10n, state.failure!)),
-              const SizedBox(height: AppSpacing.md),
-            ],
-            CodeEntry(
-              controller: _code,
-              label: l10n.codeLabel,
-              enabled: !state.isSubmitting && !state.isCodeDead,
-              invalid: codeError != null,
-              onChanged: _onCodeChanged,
-              onSubmitted: _submit,
-            ),
-            if (codeError != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              InlineMessage.error(codeError),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            AppButton(
-              key: const Key('login.verify'),
-              label: l10n.verify,
-              icon: Icons.arrow_forward,
-              iconAlignment: IconAlignment.end,
-              loading: state.isSubmitting,
-              onPressed: state.isCodeDead ? null : _submit,
-            ),
             const SizedBox(height: AppSpacing.xs),
-            // Wraps rather than overflows: labels grow up to 40% in other languages.
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpacing.sm,
-              children: [
-                if (waiting)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                    child: Text(
-                      l10n.resendIn(_mmss(left)),
-                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.inkSecondary),
-                    ),
-                  )
-                else
-                  TextButton(
-                    key: const Key('login.resend'),
-                    onPressed: state.isSubmitting ? null : _resend,
-                    child: Text(l10n.resendCode),
+            Text(state.email, style: theme.textTheme.labelLarge),
+            const SizedBox(height: AppSpacing.lg),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (state.failure != null && state.failure!.code != 'OTP_INVALID') ...[
+                    InlineMessage.error(loginErrorText(l10n, state.failure!)),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  CodeEntry(
+                    controller: _code,
+                    label: l10n.codeLabel,
+                    enabled: !state.isSubmitting && !state.isCodeDead,
+                    invalid: codeError != null,
+                    onChanged: _onCodeChanged,
+                    onSubmitted: _submit,
                   ),
-                TextButton(
-                  key: const Key('login.changeEmail'),
-                  onPressed: state.isSubmitting ? null : _startAgain,
-                  child: Text(l10n.useDifferentEmail),
-                ),
-              ],
+                  if (codeError != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    InlineMessage.error(codeError),
+                  ],
+                  const SizedBox(height: AppSpacing.md),
+                  AppButton(
+                    key: const Key('login.verify'),
+                    label: l10n.verify,
+                    loading: state.isSubmitting,
+                    onPressed: state.isCodeDead ? null : _submit,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  if (waiting)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                      child: Text(
+                        l10n.resendIn(_mmss(left)),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    )
+                  else
+                    TextButton(
+                      key: const Key('login.resend'),
+                      onPressed: state.isSubmitting ? null : _resend,
+                      child: Text(l10n.resendCode),
+                    ),
+                ],
+              ),
             ),
           ],
         );

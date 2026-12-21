@@ -10,20 +10,19 @@ import 'package:flutter/material.dart';
 /// blur is only for the surfaces that float over scrolling content.
 ///
 /// The child sits on a transparent [Material], so ink and buttons inside work
-/// as they do on a card. Corners are [AppRadius.card].
+/// as they do on a card. Corners are [AppRadius.card], or [radius] for a small tile.
 class GlassSurface extends StatelessWidget {
-  const new({required this.child, super.key});
+  const new({required this.child, this.radius = AppRadius.card, super.key});
 
   final Widget child;
-
-  static const double _radius = AppRadius.card;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
     final tokens = GlassTokens.of(context);
-    final borderRadius = BorderRadius.circular(_radius);
+    final borderRadius = BorderRadius.circular(radius);
     return CustomPaint(
-      painter: _ShadowPainter(radius: _radius, shadows: tokens.shadow),
+      painter: _ShadowPainter(radius: radius, shadows: tokens.shadow),
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: borderRadius,
@@ -34,7 +33,7 @@ class GlassSurface extends StatelessWidget {
           ),
         ),
         child: CustomPaint(
-          foregroundPainter: _RimPainter(radius: _radius, tokens: tokens),
+          foregroundPainter: _RimPainter(radius: radius, tokens: tokens),
           child: ClipRRect(
             borderRadius: borderRadius,
             child: Material(

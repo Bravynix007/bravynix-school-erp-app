@@ -17,6 +17,27 @@ double _scaleOf(WidgetTester tester) => tester.widget<AnimatedScale>(find.byType
 
 void main() {
   group('GlassSurface', () {
+    testWidgets('has the corners of a card, or those it is given for a small tile', (tester) async {
+      await tester.pumpApp(
+        const Scaffold(
+          body: Column(
+            children: [
+              GlassSurface(radius: 24, child: SizedBox(width: 68, height: 68)),
+              GlassSurface(child: SizedBox(width: 68, height: 68)),
+            ],
+          ),
+        ),
+      );
+      final radii = [
+        for (final box in tester.widgetList<DecoratedBox>(
+          find.descendant(of: find.byType(GlassSurface), matching: find.byType(DecoratedBox)),
+        ))
+          if (box.decoration is BoxDecoration && (box.decoration as BoxDecoration).gradient != null)
+            (box.decoration as BoxDecoration).borderRadius,
+      ];
+      expect(radii, [BorderRadius.circular(24), BorderRadius.circular(AppRadius.card)]);
+    });
+
     testWidgets('draws the diagonal glass fill, and the two shadows outside it, from the theme tokens', (tester) async {
       await tester.pumpApp(const Scaffold(body: GlassSurface(child: Text('Hello'))));
       final tokens = GlassTokens.of(tester.element(find.byType(GlassSurface)));

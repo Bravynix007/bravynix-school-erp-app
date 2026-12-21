@@ -33,7 +33,8 @@ final class LoginCodeSubmitted extends LoginEvent {
   List<Object?> get props => [code];
 }
 
-/// "Use a different email", and "Start again" after a lock.
+/// "Use a different email" (the back button of the code step), and "Start again" after a lock. Ignored while a request
+/// is on its way.
 final class LoginEmailReset extends LoginEvent {
   const new();
 }
@@ -96,13 +97,19 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     on<LoginEmailSubmitted>(_onEmailSubmitted);
     on<LoginResendRequested>(_onResend);
     on<LoginCodeSubmitted>(_onCodeSubmitted);
-    on<LoginEmailReset>((event, emit) => emit(LoginState(email: state.email)));
+    on<LoginEmailReset>(_onEmailReset);
   }
 
   final AuthRepository _auth;
 
   /// Injectable so tests control the resend timer.
   final DateTime Function() _now;
+
+  /// Not while a request is on its way: its answer would land on a screen that has moved on.
+  void _onEmailReset(LoginEmailReset event, Emitter<LoginState> emit) {
+    if (state.isSubmitting) return;
+    emit(LoginState(email: state.email));
+  }
 
   Future<void> _onEmailSubmitted(LoginEmailSubmitted event, Emitter<LoginState> emit) async {
     if (state.isSubmitting) return;

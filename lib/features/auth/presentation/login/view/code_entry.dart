@@ -185,9 +185,7 @@ class _DigitSlot extends StatelessWidget {
         ? AppColors.errorBg
         : selected
         ? scheme.primary
-        : focused || digit != null
-        ? scheme.primaryContainer
-        : AppColors.canvas;
+        : AppColors.surface;
     final border = invalid ? AppColors.error : (focused ? scheme.primary : AppColors.fieldBorder);
 
     return Container(
@@ -195,7 +193,7 @@ class _DigitSlot extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         border: Border.all(color: border, width: focused ? 2 : 1),
-        borderRadius: BorderRadius.circular(AppRadius.button),
+        borderRadius: BorderRadius.circular(AppRadius.field),
       ),
       child: digit == null
           ? const SizedBox(
