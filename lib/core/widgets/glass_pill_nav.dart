@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/a11y/reduce_motion.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/core/theme/app_motion.dart';
 import 'package:bravynix_school_erp/core/theme/app_shadows.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
@@ -38,7 +39,7 @@ class GlassPillNav extends StatelessWidget {
     assert(currentIndex >= 0 && currentIndex < items.length, 'currentIndex is outside the tabs');
     final theme = Theme.of(context);
     final localizations = MaterialLocalizations.of(context);
-    final duration = reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 200);
+    final duration = reduceMotion(context) ? Duration.zero : const SpringCurve().settle;
 
     return SafeArea(
       top: false,
@@ -193,7 +194,7 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// Animates the tab's width change, or applies it at once for Reduce Motion
+/// Animates the tab's width change with a spring, running a little past its width and back, or applies it at once for Reduce Motion
 /// (even a zero-length [AnimatedSize] needs a frame to land).
 class _Resize extends StatelessWidget {
   const new({required this.duration, required this.child});
@@ -203,5 +204,5 @@ class _Resize extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      duration == Duration.zero ? child : AnimatedSize(duration: duration, child: child);
+      duration == Duration.zero ? child : AnimatedSize(duration: duration, curve: const SpringCurve(), child: child);
 }

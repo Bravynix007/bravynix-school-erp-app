@@ -48,6 +48,46 @@ void main() {
       ),
     );
 
+    double badgeScale(WidgetTester tester) =>
+        tester.widget<ScaleTransition>(find.byKey(const Key('notificationBell.badge'))).scale.value;
+
+    testWidgets('pops its badge when the count goes up: swells to 130% and settles within 240 ms', (tester) async {
+      await pump(tester, 3);
+      expect(badgeScale(tester), 1, reason: 'not when first drawn');
+      await pump(tester, 4);
+      await tester.pump(const Duration(milliseconds: 96));
+      expect(badgeScale(tester), moreOrLessEquals(1.3, epsilon: 0.01), reason: '40% of the way is the top of the pop');
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(badgeScale(tester), 1);
+    });
+
+    testWidgets('does not pop when the count goes down or stays', (tester) async {
+      await pump(tester, 3);
+      await pump(tester, 3);
+      await tester.pump(const Duration(milliseconds: 96));
+      expect(badgeScale(tester), 1);
+      await pump(tester, 2);
+      await tester.pump(const Duration(milliseconds: 96));
+      expect(badgeScale(tester), 1);
+    });
+
+    testWidgets('pops when the first unread one comes', (tester) async {
+      await pump(tester, 0);
+      await pump(tester, 1);
+      await tester.pump(const Duration(milliseconds: 96));
+      expect(badgeScale(tester), moreOrLessEquals(1.3, epsilon: 0.01));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('does not pop under Reduce motion', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(reduceMotion: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await pump(tester, 3);
+      await pump(tester, 4);
+      await tester.pump(const Duration(milliseconds: 96));
+      expect(badgeScale(tester), 1);
+    });
+
     testWidgets('shows the count, and 9+ above nine, and nothing at zero', (tester) async {
       await pump(tester, 3);
       expect(find.text('3'), findsOneWidget);
@@ -250,6 +290,37 @@ void main() {
       expect(current, 1);
       expect(find.text('Profile'), findsOneWidget);
       expect(find.text('Home'), findsNothing);
+    });
+
+    testWidgets('the chosen pill springs to its width: it runs a little past it and settles', (tester) async {
+      var current = 0;
+      late StateSetter setState;
+      await _pumpAccent(
+        tester,
+        AppAccent.teal,
+        Scaffold(
+          bottomNavigationBar: StatefulBuilder(
+            builder: (context, set) {
+              setState = set;
+              return GlassPillNav(items: _items, currentIndex: current, onSelected: (i) => setState(() => current = i));
+            },
+          ),
+        ),
+      );
+      final profile = find.ancestor(of: find.byIcon(Icons.person), matching: find.byType(AnimatedSize));
+      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.pump();
+      final widths = <double>[];
+      for (var ms = 0; ms < 400; ms += 10) {
+        await tester.pump(const Duration(milliseconds: 10));
+        widths.add(tester.getSize(profile).width);
+      }
+      await tester.pumpAndSettle();
+      final settled = tester.getSize(profile).width;
+      final widest = widths.reduce((a, b) => a > b ? a : b);
+      expect(widest, greaterThan(settled), reason: 'it runs past its width');
+      expect(widest, lessThan(settled * 1.1), reason: 'by a few percent, not a bounce');
+      expect(widths.last, moreOrLessEquals(settled, epsilon: settled * 0.01), reason: 'and is there at 400 ms');
     });
 
     testWidgets('each tab is a named, selected-or-not tab in a group, 48 px at least', (tester) async {
