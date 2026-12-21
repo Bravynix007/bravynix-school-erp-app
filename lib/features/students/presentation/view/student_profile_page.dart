@@ -207,10 +207,11 @@ class _Details extends StatelessWidget {
               ),
               if (record.admissionNo case final id?) ...[
                 const SizedBox(height: AppSpacing.xxs),
-                // One token: at a very large text size on a small phone it shrinks to the card rather than breaking.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(l10n.studentsAdmissionId(id), style: muted?.merge(AppTextStyles.code)),
+                // A very long ID wraps, centred, at the size the person chose; it is never shrunk below it.
+                Text(
+                  l10n.studentsAdmissionId(id),
+                  style: muted?.merge(AppTextStyles.code),
+                  textAlign: TextAlign.center,
                 ),
               ],
               if (where.isNotEmpty) ...[
