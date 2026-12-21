@@ -234,7 +234,15 @@ class FeesBloc extends Bloc<FeesEvent, FeesState> {
     final round = ++_round;
     // The chip chosen shows at once, over the list it replaces, which is kept until the new one is read. A chip chosen
     // while another is being read takes over: the answer to the first is dropped.
-    emit(loaded.copyWith(status: event.status, clearStatus: event.status == null, changingStatus: true));
+    // A next page being read is dropped with the round, so it no longer waits for an answer.
+    emit(
+      loaded.copyWith(
+        status: event.status,
+        clearStatus: event.status == null,
+        changingStatus: true,
+        loadingMore: false,
+      ),
+    );
     try {
       final page = await _fees.summary(
         institutionId: institutionId,

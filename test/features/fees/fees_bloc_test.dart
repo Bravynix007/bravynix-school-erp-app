@@ -424,6 +424,58 @@ void main() {
         expect(state.changingStatus, isFalse);
       });
 
+      for (final fails in [false, true]) {
+        test(
+          'lets Load more work again after a chip was chosen while a next page was read${fails ? ' and failed' : ''}',
+          () async {
+            answers(
+              page: (page) => page == 1
+                  ? feePage(students: [ashaFees], totalPages: 3)
+                  : feePage(students: [balaFees], page: 2, totalPages: 3),
+            );
+            final next = Completer<FeeSummaryPage>();
+            when(
+              () => repository.summary(
+                institutionId: 'i1',
+                classId: any(named: 'classId'),
+                sectionId: any(named: 'sectionId'),
+                academicYearId: any(named: 'academicYearId'),
+                paymentStatus: any(named: 'paymentStatus'),
+                page: 2,
+              ),
+            ).thenAnswer((_) => next.future);
+            answersFor(
+              partial,
+              answer: () async =>
+                  fails ? throw const ApiFailure.network() : feePage(students: [ashaFees], totalPages: 3),
+            );
+            final bloc = build();
+            addTearDown(bloc.close);
+            await loaded(bloc);
+            bloc.add(const FeesMoreRequested());
+            await Future<void>.delayed(Duration.zero);
+            expect((bloc.state as FeesLoaded).loadingMore, isTrue);
+            bloc.add(const FeesStatusChosen(partial));
+            await settled(bloc);
+            next.complete(feePage(students: [balaFees], page: 2, totalPages: 3));
+            await Future<void>.delayed(Duration.zero);
+            final state = bloc.state as FeesLoaded;
+            expect(state.loadingMore, isFalse);
+            bloc.add(const FeesMoreRequested());
+            await Future<void>.delayed(Duration.zero);
+            // The next page is asked for again (and held on the completer above), so the button works.
+            verify(
+              () => repository.summary(
+                institutionId: 'i1',
+                classId: 'c1',
+                paymentStatus: any(named: 'paymentStatus'),
+                page: 2,
+              ),
+            ).called(2);
+          },
+        );
+      }
+
       blocTest<FeesBloc, FeesState>(
         'is read again with the status when the class is read again, and asked for with it on the next page',
         build: build,
