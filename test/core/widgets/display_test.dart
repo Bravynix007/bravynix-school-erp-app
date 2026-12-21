@@ -208,7 +208,8 @@ void main() {
       );
       final node = tester.getSemantics(find.text('Asha Rao'));
       expect(node.flagsCollection.isButton, isTrue);
-      expect(node.label, allOf(contains('Asha Rao'), contains('Class 7-B'), contains('Paid')));
+      // The name comes first: the avatar's initial is left out, or the reader would say "A" before it.
+      expect(node.label, 'Asha Rao\nClass 7-B\nPaid');
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       handle.dispose();
     });
