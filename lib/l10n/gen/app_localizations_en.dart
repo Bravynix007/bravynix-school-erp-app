@@ -13,13 +13,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'BravyNix';
 
   @override
-  String get authProductName => 'School ERP';
+  String get authSplashTitle => 'BravyNix School';
 
   @override
-  String get authTaglineLead => 'School life,';
-
-  @override
-  String get authTaglineEmphasis => 'connected.';
+  String get authTagline => 'Everything your school needs, in one place';
 
   @override
   String get authEmailExample => 'you@example.com';
@@ -34,10 +31,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authRestoreTitle => 'Couldn\'t open the app';
 
   @override
-  String get loginTitle => 'Sign in';
+  String get loginTitle => 'Welcome back';
 
   @override
-  String get loginSubtitle => 'Use the email address you shared with your school.';
+  String get loginSubtitle => 'Enter your email. We will send a 6-digit code.';
 
   @override
   String get emailLabel => 'Email address';
@@ -49,10 +46,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailInvalid => 'Enter a valid email address.';
 
   @override
-  String get sendCode => 'Send sign-in code';
+  String get sendCode => 'Send code';
 
   @override
-  String get codeTitle => 'Check your email';
+  String get codeTitle => 'Enter the code';
 
   @override
   String get codeSubtitle => 'If this email is registered, a code has been sent.';
@@ -64,7 +61,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get codeRequired => 'Enter all six digits.';
 
   @override
-  String get verify => 'Verify code';
+  String get verify => 'Verify';
 
   @override
   String resendIn(String time) {

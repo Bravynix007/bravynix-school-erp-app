@@ -38,7 +38,8 @@ class LoginView extends StatelessWidget {
       child: BlocBuilder<LoginBloc, LoginState>(
         buildWhen: (previous, current) => previous.step != current.step,
         builder: (context, state) => AuthScaffold(
-          showCampus: state.step == LoginStep.email,
+          onBack: state.step == LoginStep.code ? () => context.read<LoginBloc>().add(const LoginEmailReset()) : null,
+          backTooltip: l10n.useDifferentEmail,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

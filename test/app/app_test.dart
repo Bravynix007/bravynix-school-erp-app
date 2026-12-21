@@ -118,7 +118,7 @@ void main() {
 
   testWidgets('with no session, starts on sign-in', (tester) async {
     await start(tester, reply: (_) async => throw StateError('no call expected'));
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 
   testWidgets('with a stored session, restores it from /me and opens home', (tester) async {
@@ -362,7 +362,7 @@ void main() {
 
     await logOutFromProfile(tester);
     await tester.pumpAndSettle();
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
     expect(find.byKey(const Key('child.switcher')), findsNothing);
   });
 
@@ -859,7 +859,7 @@ void main() {
         push: const _FakePush('tok-1', Stream.empty(), launch: 'inbox'),
       );
       // Signed out: the alert opens nothing yet.
-      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.text('Welcome back'), findsOneWidget);
       expect(find.text('Nothing here yet'), findsNothing);
 
       await tester.enterText(find.byKey(const Key('login.email')), 'asha.rao@example.com');
@@ -875,7 +875,7 @@ void main() {
       expect(find.byKey(const Key('home.bell')), findsOneWidget);
       await logOutFromProfile(tester);
       await tester.pumpAndSettle();
-      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.text('Welcome back'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('login.email')), 'asha.rao@example.com');
       await tester.tap(find.byKey(const Key('login.sendCode')));
       await tester.pumpAndSettle();
@@ -998,7 +998,7 @@ void main() {
     );
     await logOutFromProfile(tester);
     await tester.pumpAndSettle();
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 
   testWidgets('the addresses of pictures are forgotten on signing out, as the next person may open others', (
@@ -1081,7 +1081,7 @@ void main() {
       expect(find.text('No role available'), findsOneWidget);
       await tester.tap(find.text('Log out'));
       await tester.pumpAndSettle();
-      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.text('Welcome back'), findsOneWidget);
     });
   });
 }
