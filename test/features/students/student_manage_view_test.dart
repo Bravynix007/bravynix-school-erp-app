@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/core/device/screen_protection.dart';
 import 'package:bravynix_school_erp/core/model/phone.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/students/domain/student.dart';
@@ -227,6 +228,14 @@ void main() {
       await tester.tap(key('studentManage.deactivate'));
       await tester.pumpAndSettle();
     }
+
+    testWidgets('is the one red button of the section, Move and Promote being plain', (tester) async {
+      await pump(tester, const StudentProfileLoaded(_asha));
+      AppButtonVariant variantOf(String id) => tester.widget<AppButton>(find.byKey(Key(id))).variant;
+      expect(variantOf('studentManage.deactivate'), AppButtonVariant.danger);
+      expect(variantOf('studentManage.move'), isNot(AppButtonVariant.danger));
+      expect(variantOf('studentManage.promote'), isNot(AppButtonVariant.danger));
+    });
 
     testWidgets('asks why, offers the three reasons, and cannot go ahead without one', (tester) async {
       await pump(tester, const StudentProfileLoaded(_asha));
