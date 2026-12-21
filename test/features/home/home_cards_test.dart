@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/day_bars.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
 import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
@@ -209,6 +210,134 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
       }
+    });
+
+    group('the attendance card', () {
+      HomeOverview withWeek(HomeWeekAttendance? week) =>
+          HomeOverview(tiles: adminHome.tiles, upcomingEvents: const [], weekAttendance: week);
+      List<HomeAttendanceDay> days(List<double?> percentages) => [
+        for (final (i, percentage) in percentages.indexed)
+          HomeAttendanceDay(date: DateTime(2026, 12, 7 + i), percentage: percentage),
+      ];
+
+      testWidgets('shows the week as a headline, how it stands against last week, and a bar a day', (tester) async {
+        await pumpHome(tester, _admin);
+        expect(find.text('Attendance this week'), findsOneWidget);
+        expect(find.byKey(const Key('home.attendance.week')), findsOneWidget);
+        expect(tester.widget<Text>(find.byKey(const Key('home.attendance.week'))).data, '93%');
+        expect(find.text('▲ 2% vs last week'), findsOneWidget);
+        expect(find.byType(DayBars), findsOneWidget);
+        expect(tester.widget<DayBars>(find.byType(DayBars)).bars, hasLength(7));
+      });
+
+      testWidgets('names each day by its weekday, and says a day without a register has none', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpHome(tester, _admin);
+        final bars = tester.widget<DayBars>(find.byType(DayBars)).bars;
+        expect(bars.first.label, 'M');
+        expect(bars.first.reading, 'Mon · 93%');
+        expect(bars[1].reading, 'Tue · 96%', reason: '95.5 rounds up');
+        expect(bars.last.reading, 'Sun · no register');
+        expect(bars.last.fraction, isNull);
+        expect(find.bySemanticsLabel('Monday, 93% present'), findsOneWidget);
+        expect(find.bySemanticsLabel('Sunday, no register'), findsOneWidget);
+        handle.dispose();
+      });
+
+      testWidgets('says a fall with a down arrow, and the same week in words', (tester) async {
+        homeAnswers(
+          withWeek(HomeWeekAttendance(days: days(const [90, 90]), weekPercentage: 88.4, previousWeekPercentage: 92)),
+        );
+        await pumpHome(tester, _admin);
+        expect(find.text('▼ 4% vs last week'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        homeAnswers(
+          withWeek(HomeWeekAttendance(days: days(const [90, 90]), weekPercentage: 90.2, previousWeekPercentage: 90)),
+        );
+        await pumpHome(tester, _admin);
+        expect(find.text('Same as last week'), findsOneWidget);
+      });
+
+      testWidgets('says no register was taken for a week with none, and the card still stands', (tester) async {
+        homeAnswers(withWeek(HomeWeekAttendance(days: days(const [null, null, null, null, null, null, null]))));
+        await pumpHome(tester, _admin);
+        expect(find.text('No register was taken this week.'), findsOneWidget);
+        expect(find.byKey(const Key('home.attendance.week')), findsNothing);
+        expect(find.textContaining('vs last week'), findsNothing);
+        expect(find.byType(DayBars), findsOneWidget);
+      });
+
+      testWidgets('shows no change when last week had no register', (tester) async {
+        homeAnswers(withWeek(HomeWeekAttendance(days: days(const [90, 92]), weekPercentage: 91)));
+        await pumpHome(tester, _admin);
+        expect(find.byKey(const Key('home.attendance.week')), findsOneWidget);
+        expect(find.textContaining('vs last week'), findsNothing);
+        expect(find.text('Same as last week'), findsNothing);
+      });
+
+      testWidgets('is left out when the card could not be read', (tester) async {
+        homeAnswers(withWeek(null));
+        await pumpHome(tester, _admin);
+        expect(find.byKey(const Key('home.attendance')), findsNothing);
+      });
+
+      testWidgets('puts the bars under the words at a large text size, with every word readable', (tester) async {
+        await pumpHome(tester, _admin, textScale: 2, size: const Size(320, 4000));
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getRect(find.byType(DayBars)).top,
+          greaterThan(tester.getRect(find.byKey(const Key('home.attendance.week'))).bottom),
+        );
+        expect(
+          clippedParagraphs(tester, unbreakable: 320 - 4 * 16).where((c) => !c.contains('Sri Vidya High School')),
+          isEmpty,
+        );
+      });
+
+      for (final width in [320.0, 360.0, 412.0]) {
+        testWidgets('gives every bar a touch target of at least 24 px at $width px wide', (tester) async {
+          await pumpHome(tester, _admin, size: Size(width, 4000));
+          final targets = find.descendant(of: find.byType(DayBars), matching: find.byType(GestureDetector));
+          expect(targets, findsNWidgets(7));
+          for (final target in targets.evaluate()) {
+            final rect = tester.getRect(find.byWidget(target.widget));
+            expect(rect.width, greaterThanOrEqualTo(DayBars.minBarWidth));
+            expect(rect.height, greaterThanOrEqualTo(DayBars.minBarWidth));
+          }
+        });
+      }
+
+      testWidgets('stacks the bars under the words where side by side each bar would be under 24 px', (tester) async {
+        await pumpHome(tester, _admin, size: const Size(360, 4000));
+        expect(
+          tester.getRect(find.byType(DayBars)).top,
+          greaterThan(tester.getRect(find.byKey(const Key('home.attendance.week'))).bottom),
+        );
+      });
+
+      testWidgets('speaks the change in points, not the arrow and a percent', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpHome(tester, _admin);
+        expect(find.bySemanticsLabel(RegExp('Up 2 points from last week')), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('▲')), findsNothing);
+
+        await tester.pumpWidget(const SizedBox());
+        homeAnswers(
+          withWeek(HomeWeekAttendance(days: days(const [90, 90]), weekPercentage: 91.4, previousWeekPercentage: 92)),
+        );
+        await pumpHome(tester, _admin);
+        expect(find.bySemanticsLabel(RegExp('Down 1 point from last week')), findsOneWidget);
+        handle.dispose();
+      });
+
+      testWidgets('puts them side by side at the usual size', (tester) async {
+        await pumpHome(tester, _admin);
+        expect(
+          tester.getRect(find.byType(DayBars)).left,
+          greaterThan(tester.getRect(find.byKey(const Key('home.attendance.week'))).right),
+        );
+      });
     });
 
     group('the chart cards', () {

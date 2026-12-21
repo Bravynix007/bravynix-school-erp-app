@@ -106,6 +106,41 @@ class HomeAdmissionsSplit extends Equatable {
   List<Object?> get props => [newEnquiries, visited, followUpsDue];
 }
 
+/// One day of the week's attendance: the share present, or null for a day with no register (a Sunday, a holiday).
+class HomeAttendanceDay extends Equatable {
+  const new({required this.date, this.percentage});
+
+  final DateTime date;
+
+  /// 0 to 100.
+  final double? percentage;
+
+  @override
+  List<Object?> get props => [date, percentage];
+}
+
+/// The attendance of the last seven days across an Institution, and how the week stands against the one before.
+class HomeWeekAttendance extends Equatable {
+  const new({required this.days, this.weekPercentage, this.previousWeekPercentage});
+
+  /// The seven days ending today, the earliest first.
+  final List<HomeAttendanceDay> days;
+
+  /// Null for a week with no register.
+  final double? weekPercentage;
+  final double? previousWeekPercentage;
+
+  /// This week against the last, in points, when both weeks have registers.
+  double? get change {
+    final now = weekPercentage;
+    final before = previousWeekPercentage;
+    return now == null || before == null ? null : now - before;
+  }
+
+  @override
+  List<Object?> get props => [days, weekPercentage, previousWeekPercentage];
+}
+
 /// An enquiry as a card of the home screen: who, for which class, where it stands and when to follow up.
 class HomeEnquiry extends Equatable {
   const new({
@@ -323,6 +358,7 @@ class HomeOverview extends Equatable {
     this.recentAdmissions,
     this.studentTrend,
     this.admissionsSplit,
+    this.weekAttendance,
     this.todayTimetable,
     this.classAttendance,
     this.childAttendance,
@@ -343,6 +379,7 @@ class HomeOverview extends Equatable {
   final List<HomeEnquiry>? recentAdmissions;
   final HomeStudentTrend? studentTrend;
   final HomeAdmissionsSplit? admissionsSplit;
+  final HomeWeekAttendance? weekAttendance;
 
   /// Teacher and parent.
   final List<HomeLesson>? todayTimetable;
@@ -374,6 +411,7 @@ class HomeOverview extends Equatable {
     recentAdmissions,
     studentTrend,
     admissionsSplit,
+    weekAttendance,
     todayTimetable,
     classAttendance,
     childAttendance,

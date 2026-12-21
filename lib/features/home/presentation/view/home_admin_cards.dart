@@ -9,6 +9,7 @@ import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_text.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_attendance_card.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_section.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +30,7 @@ class HomeAdminCards extends StatelessWidget {
     final recent = overview.recentAdmissions;
     final trend = overview.studentTrend;
     final split = overview.admissionsSplit;
+    final week = overview.weekAttendance;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -56,6 +58,7 @@ class HomeAdminCards extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
+        if (week != null) ...[HomeAttendanceCard(attendance: week), const SizedBox(height: AppSpacing.md)],
         if (due != null) ...[
           HomeSection(
             key: const Key('home.actionRequired'),

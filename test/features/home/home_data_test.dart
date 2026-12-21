@@ -52,6 +52,10 @@ void main() {
       expect(overview.studentTrend, const HomeStudentTrend(homeTrend));
       expect(overview.studentTrend?.change, 8);
       expect(overview.admissionsSplit, const HomeAdmissionsSplit(newEnquiries: 5, visited: 4, followUpsDue: 3));
+      expect(overview.weekAttendance, adminHome.weekAttendance);
+      expect(overview.weekAttendance?.days.length, 7);
+      expect(overview.weekAttendance?.days.last.percentage, isNull, reason: 'a day with no register');
+      expect(overview.weekAttendance?.change, closeTo(2.17, 0.001));
       // Cards of the other roles are not there.
       expect(overview.todayTimetable, isNull);
       expect(overview.classAttendance, isNull);
@@ -126,7 +130,13 @@ void main() {
     });
 
     test('leaves the chart cards null when the API says so, and refuses a trend of one point', () async {
-      final overview = HomeModels.overview({...adminHomeJson(), 'studentTrend': null, 'admissionsSplit': null});
+      final overview = HomeModels.overview({
+        ...adminHomeJson(),
+        'studentTrend': null,
+        'admissionsSplit': null,
+        'weekAttendance': null,
+      });
+      expect(overview.weekAttendance, isNull);
       expect(overview.studentTrend, isNull);
       expect(overview.admissionsSplit, isNull);
       final (:repository, adapter: _) = build(

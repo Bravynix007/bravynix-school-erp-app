@@ -943,6 +943,78 @@ abstract class AppLocalizations {
   /// **'{newCount} new enquiries, {visited} visited, {due} follow-ups due'**
   String homeAdmissionsSplitLabel(int newCount, int visited, int due);
 
+  /// No description provided for @homeWeekAttendanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance this week'**
+  String get homeWeekAttendanceTitle;
+
+  /// No description provided for @homeAttendancePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String homeAttendancePercent(String percent);
+
+  /// No description provided for @homeAttendanceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No register was taken this week.'**
+  String get homeAttendanceNone;
+
+  /// No description provided for @homeAttendanceUp.
+  ///
+  /// In en, this message translates to:
+  /// **'▲ {points}% vs last week'**
+  String homeAttendanceUp(String points);
+
+  /// No description provided for @homeAttendanceDown.
+  ///
+  /// In en, this message translates to:
+  /// **'▼ {points}% vs last week'**
+  String homeAttendanceDown(String points);
+
+  /// No description provided for @homeAttendanceUpSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{points, plural, =1{Up 1 point from last week} other{Up {points} points from last week}}'**
+  String homeAttendanceUpSpoken(int points);
+
+  /// No description provided for @homeAttendanceDownSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{points, plural, =1{Down 1 point from last week} other{Down {points} points from last week}}'**
+  String homeAttendanceDownSpoken(int points);
+
+  /// No description provided for @homeAttendanceSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as last week'**
+  String get homeAttendanceSame;
+
+  /// No description provided for @homeAttendanceDayReading.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} · {percent}%'**
+  String homeAttendanceDayReading(String day, String percent);
+
+  /// No description provided for @homeAttendanceDayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} · no register'**
+  String homeAttendanceDayNone(String day);
+
+  /// No description provided for @homeAttendanceDaySpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {percent}% present'**
+  String homeAttendanceDaySpoken(String day, String percent);
+
+  /// No description provided for @homeAttendanceDayNoneSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, no register'**
+  String homeAttendanceDayNoneSpoken(String day);
+
   /// No description provided for @homeActionRequired.
   ///
   /// In en, this message translates to:

@@ -1,0 +1,131 @@
+import 'dart:ui' show Tristate;
+
+import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/day_bars.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/contrast.dart';
+import '../../helpers/pump_app.dart';
+
+void main() {
+  const bars = [
+    DayBar(label: 'M', reading: 'Mon · 50%', spoken: 'Monday, 50% present', fraction: 0.5),
+    DayBar(label: 'T', reading: 'Tue · 100%', spoken: 'Tuesday, 100% present', fraction: 1),
+    DayBar(label: 'W', reading: 'Wed · no register', spoken: 'Wednesday, no register'),
+  ];
+
+  Widget chart({List<DayBar> shown = bars, double width = 210}) => Scaffold(
+    body: Center(
+      child: SizedBox(
+        width: width,
+        child: DayBars(bars: shown, height: 66),
+      ),
+    ),
+  );
+
+  group('DayBars', () {
+    testWidgets('draws a bar for each day, as tall as its share, and a short stub for a day with nothing', (
+      tester,
+    ) async {
+      await tester.pumpApp(chart());
+      final heights = [
+        for (final box in tester.widgetList<AnimatedContainer>(find.byType(AnimatedContainer)))
+          box.constraints!.maxHeight,
+      ];
+      // 6 px of stub, and the rest of the 66 shared by the fraction.
+      expect(heights, [6 + 60 * 0.5, 66, 6]);
+    });
+
+    testWidgets('begins with the last day chosen, in a deeper accent and wider, and the others lighter', (
+      tester,
+    ) async {
+      await tester.pumpApp(chart());
+      final scheme = AppTheme.light().colorScheme;
+      final colours = [
+        for (final box in tester.widgetList<AnimatedContainer>(find.byType(AnimatedContainer)))
+          (box.decoration! as BoxDecoration).color,
+      ];
+      expect(colours, [DayBars.restColor(scheme), DayBars.restColor(scheme), DayBars.chosenColor(scheme)]);
+      expect(tester.widget<Text>(find.byKey(const Key('dayBars.reading'))).data, 'Wed · no register');
+      expect(
+        [
+          for (final box in tester.widgetList<AnimatedContainer>(find.byType(AnimatedContainer)))
+            box.constraints!.maxWidth,
+        ],
+        [12, 12, 16],
+      );
+    });
+
+    for (final accent in AppAccent.values) {
+      test('${accent.label}: the lighter bars stand out from the card at 3:1, and the chosen one more', () {
+        final scheme = AppTheme.light(accent: accent).colorScheme;
+        expect(contrast(DayBars.restColor(scheme), AppColors.surface), greaterThanOrEqualTo(3));
+        expect(
+          contrast(scheme.primary, AppColors.surface),
+          greaterThan(contrast(DayBars.restColor(scheme), AppColors.surface)),
+        );
+      });
+    }
+
+    testWidgets('a tap on a bar chooses it and the bubble reads that day', (tester) async {
+      await tester.pumpApp(chart());
+      final box = tester.getRect(find.byType(DayBars));
+      // The first of three columns.
+      await tester.tapAt(Offset(box.left + box.width / 6, box.bottom - 30));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.byKey(const Key('dayBars.reading'))).data, 'Mon · 50%');
+      final scheme = AppTheme.light().colorScheme;
+      final first = tester.widgetList<AnimatedContainer>(find.byType(AnimatedContainer)).first;
+      expect((first.decoration! as BoxDecoration).color, DayBars.chosenColor(scheme));
+    });
+
+    testWidgets('keeps the bubble over its bar and inside the chart, whichever bar is chosen', (tester) async {
+      await tester.pumpApp(chart());
+      final box = tester.getRect(find.byType(DayBars));
+      for (final (i, x) in [(0, box.width / 6), (1, box.width / 2), (2, box.width * 5 / 6)]) {
+        await tester.tapAt(Offset(box.left + x, box.bottom - 30));
+        await tester.pumpAndSettle();
+        final bubble = tester.getRect(find.byKey(const Key('dayBars.reading')));
+        expect(bubble.left, greaterThanOrEqualTo(box.left - 0.5), reason: 'bar $i');
+        expect(bubble.right, lessThanOrEqualTo(box.right + 0.5), reason: 'bar $i');
+      }
+    });
+
+    testWidgets('gives each bar to a screen reader as a button with its day, and says which is chosen', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(chart());
+      final monday = tester.getSemantics(find.bySemanticsLabel('Monday, 50% present'));
+      expect(monday.flagsCollection.isButton, isTrue);
+      expect(monday.flagsCollection.isSelected, Tristate.isFalse);
+      final wednesday = tester.getSemantics(find.bySemanticsLabel('Wednesday, no register'));
+      expect(wednesday.flagsCollection.isSelected, Tristate.isTrue);
+
+      tester.semantics.tap(find.semantics.byLabel('Monday, 50% present'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.byKey(const Key('dayBars.reading'))).data, 'Mon · 50%');
+      handle.dispose();
+    });
+
+    testWidgets('moves at once under Reduce motion', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: Scaffold(body: DayBars(bars: bars)),
+          ),
+        ),
+      );
+      expect(tester.widget<AnimatedContainer>(find.byType(AnimatedContainer).first).duration, Duration.zero);
+    });
+
+    testWidgets('chooses the last again when the number of days changes', (tester) async {
+      await tester.pumpApp(chart());
+      await tester.tapAt(tester.getTopLeft(find.byType(DayBars)) + const Offset(10, 60));
+      await tester.pumpAndSettle();
+      await tester.pumpApp(chart(shown: bars.sublist(0, 2)));
+      expect(tester.widget<Text>(find.byKey(const Key('dayBars.reading'))).data, 'Tue · 100%');
+    });
+  });
+}

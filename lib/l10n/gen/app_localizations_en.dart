@@ -516,6 +516,72 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeWeekAttendanceTitle => 'Attendance this week';
+
+  @override
+  String homeAttendancePercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get homeAttendanceNone => 'No register was taken this week.';
+
+  @override
+  String homeAttendanceUp(String points) {
+    return '▲ $points% vs last week';
+  }
+
+  @override
+  String homeAttendanceDown(String points) {
+    return '▼ $points% vs last week';
+  }
+
+  @override
+  String homeAttendanceUpSpoken(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'Up $points points from last week',
+      one: 'Up 1 point from last week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeAttendanceDownSpoken(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'Down $points points from last week',
+      one: 'Down 1 point from last week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAttendanceSame => 'Same as last week';
+
+  @override
+  String homeAttendanceDayReading(String day, String percent) {
+    return '$day · $percent%';
+  }
+
+  @override
+  String homeAttendanceDayNone(String day) {
+    return '$day · no register';
+  }
+
+  @override
+  String homeAttendanceDaySpoken(String day, String percent) {
+    return '$day, $percent% present';
+  }
+
+  @override
+  String homeAttendanceDayNoneSpoken(String day) {
+    return '$day, no register';
+  }
+
+  @override
   String get homeActionRequired => 'Action Required';
 
   @override
