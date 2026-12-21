@@ -54,7 +54,7 @@ class AppTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final lead = onBack != null ? GlassBackButton(onPressed: onBack!, tooltip: backTooltip!, icon: backIcon) : leading;
+    final lead = onBack != null ? GlassBackButton(onPressed: onBack, tooltip: backTooltip!, icon: backIcon) : leading;
     final start = onBack != null ? AppSpacing.xxs : AppSpacing.screenMargin;
     const end = AppSpacing.xxs;
     final leadWidth = onBack != null
