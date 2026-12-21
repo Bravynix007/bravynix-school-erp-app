@@ -144,10 +144,10 @@ void main() {
       ).thenAnswer((_) async => submitted);
       await pump(tester);
       expect(find.text('Asha Rao'), findsOneWidget);
-      expect(find.text('Present: 3 / 3'), findsOneWidget);
+      expect(find.text('3 of 3 present'), findsOneWidget);
 
       await mark(tester, 'e2', 'Absent');
-      expect(find.text('Present: 2 / 3'), findsOneWidget);
+      expect(find.text('2 of 3 present'), findsOneWidget);
 
       await tester.tap(find.text('Confirm & Submit Attendance'));
       await tester.pumpAndSettle();
@@ -366,7 +366,7 @@ void main() {
       await pump(tester);
       expect(find.byKey(const Key('attendance.taken')), findsOneWidget);
       expect(find.textContaining('Taken by R. Nair'), findsOneWidget);
-      expect(find.text('Present: 2 / 3'), findsOneWidget);
+      expect(find.text('2 of 3 present'), findsOneWidget);
       expect(find.text('Void this register'), findsNothing);
 
       await tester.tap(find.text('Save corrections'));

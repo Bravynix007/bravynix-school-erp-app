@@ -18,6 +18,7 @@ import 'package:bravynix_school_erp/features/attendance/domain/attendance_reposi
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_roster.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/bloc/attendance_bloc.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_error_text.dart';
+import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_summary.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/view/void_register_sheet.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
@@ -232,7 +233,6 @@ class _Screen extends StatelessWidget {
     required bool editable,
   }) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     switch (board) {
       case BoardEmpty():
         return [
@@ -282,14 +282,8 @@ class _Screen extends StatelessWidget {
               message: l10n.attendanceNoStudentsMessage,
             )
           else if (roster.canMark || roster.taken != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                l10n.attendancePresentCount(board.present, roster.students.length),
-                key: const Key('attendance.counter'),
-                style: text.titleMedium,
-              ),
-            ),
+            AttendanceSummary(board: board, labels: labels),
+          if (roster.canMark || roster.taken != null) const SizedBox(height: AppSpacing.xs),
         ];
     }
   }
@@ -354,17 +348,10 @@ class _StudentCard extends StatelessWidget {
           else
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: StatusChip(label: labels[mark]!.full, tone: _tone(mark)),
+              child: StatusChip(label: labels[mark]!.full, tone: mark.tone),
             ),
         ],
       ),
     );
   }
-
-  static StatusTone _tone(AttendanceMark mark) => switch (mark) {
-    AttendanceMark.present => StatusTone.success,
-    AttendanceMark.absent => StatusTone.error,
-    AttendanceMark.late || AttendanceMark.halfDay => StatusTone.warning,
-    AttendanceMark.leave => StatusTone.info,
-  };
 }
