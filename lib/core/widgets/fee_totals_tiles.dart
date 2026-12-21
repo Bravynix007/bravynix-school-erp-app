@@ -3,7 +3,7 @@ import 'package:bravynix_school_erp/core/format/money.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/count_up.dart';
 import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
-import 'package:bravynix_school_erp/core/widgets/status_chip.dart' show StatusTone;
+import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -21,6 +21,7 @@ class FeeTotalsTiles extends StatelessWidget {
     required this.pendingLabel,
     this.collectedKey,
     this.pendingKey,
+    this.owingLabel,
     super.key,
   });
 
@@ -32,6 +33,9 @@ class FeeTotalsTiles extends StatelessWidget {
   final String pendingLabel;
   final Key? collectedKey;
   final Key? pendingKey;
+
+  /// Who owes it, in words ("42 students owe"), as a red chip under the pending amount; none when nobody does.
+  final String? owingLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +72,12 @@ class FeeTotalsTiles extends StatelessWidget {
           icon: Icons.receipt_long_outlined,
           tone: StatusTone.error,
           figure: StatFigure.small,
+          chart: owingLabel == null
+              ? null
+              : Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: StatusChip(label: owingLabel!, tone: StatusTone.error),
+                ),
         ),
       ],
     );

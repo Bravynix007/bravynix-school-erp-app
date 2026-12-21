@@ -2,7 +2,7 @@ import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 FeeSummary _summary(String total, String paid, String pending) =>
-    FeeSummary(studentCount: 3, totalFeesAmount: total, paidAmount: paid, pendingAmount: pending);
+    FeeSummary(studentCount: 3, totalFeesAmount: total, paidAmount: paid, pendingAmount: pending, owingStudentCount: 1);
 
 void main() {
   group('collectedPercent', () {

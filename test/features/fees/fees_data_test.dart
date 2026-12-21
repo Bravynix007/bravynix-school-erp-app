@@ -164,6 +164,18 @@ void main() {
       expect((page.students.page, page.students.totalPages, page.students.hasMore), (2, 3, true));
       expect(adapter.paths, ['/v1/fees/summary']);
       expect(adapter.requests.single.uri.query, contains('page=2'));
+      expect(adapter.requests.single.uri.query, isNot(contains('paymentStatus')));
+    });
+
+    test('asks FEE-06 for only the students of a payment status, and reads how many students owe', () async {
+      final (:repository, :adapter) = build(() => okReply(feeSummaryJson()));
+      final page = await repository.summary(
+        institutionId: 'i1',
+        classId: 'c1',
+        paymentStatus: FeePaymentStatus.partiallyPaid,
+      );
+      expect(adapter.requests.single.uri.queryParameters['paymentStatus'], '2');
+      expect(page.summary.owingStudentCount, 2);
     });
 
     test('reads a student account with FEE-07, for the year asked for', () async {

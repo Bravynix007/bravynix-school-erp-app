@@ -37,6 +37,7 @@ class FeesRepositoryImpl implements FeesRepository {
     required String classId,
     String? sectionId,
     String? academicYearId,
+    FeePaymentStatus? paymentStatus,
     int page = 1,
   }) async {
     final answer = await _api.request(
@@ -46,6 +47,7 @@ class FeesRepositoryImpl implements FeesRepository {
         'classId': classId,
         'sectionId': sectionId,
         'academicYearId': academicYearId,
+        'paymentStatus': paymentStatus?.code,
         'page': page,
       },
       parse: FeeModels.summaryPage,

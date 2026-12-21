@@ -23,13 +23,15 @@ abstract class FeesRepository {
     String? academicYearId,
   });
 
-  /// FEE-06: the tiles of the class or section, and page [page] of its students. 422 `CURRENT_YEAR_REQUIRED` when no
-  /// year is chosen and the Institution has no current one.
+  /// FEE-06: the tiles of the class or section, and page [page] of its students, only those whose account has
+  /// [paymentStatus] when it is given (the tiles stay over the whole class). 422 `CURRENT_YEAR_REQUIRED` when no year
+  /// is chosen and the Institution has no current one.
   Future<FeeSummaryPage> summary({
     required String institutionId,
     required String classId,
     String? sectionId,
     String? academicYearId,
+    FeePaymentStatus? paymentStatus,
     int page = 1,
   });
 

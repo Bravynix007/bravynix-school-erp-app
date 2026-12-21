@@ -43,6 +43,7 @@ const feeSummary = FeeSummary(
   totalFeesAmount: '76000.00',
   paidAmount: '20000.00',
   pendingAmount: '56000.00',
+  owingStudentCount: 2,
 );
 
 const ashaFees = FeeStudentRow(
@@ -114,6 +115,7 @@ Map<String, Object?> feeSummaryJson({bool noAccount = true}) => {
     'totalFeesAmount': '76000.00',
     'paidAmount': '20000.00',
     'pendingAmount': '56000.00',
+    'owingStudentCount': 2,
   },
   'students': [
     {

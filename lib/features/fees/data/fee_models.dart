@@ -47,6 +47,7 @@ abstract final class FeeModels {
       totalFeesAmount: json['totalFeesAmount'] as String,
       paidAmount: json['paidAmount'] as String,
       pendingAmount: json['pendingAmount'] as String,
+      owingStudentCount: (json['owingStudentCount'] as num).toInt(),
     );
   }
 
