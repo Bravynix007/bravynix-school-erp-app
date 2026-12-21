@@ -476,6 +476,65 @@ void main() {
         );
       }
 
+      test('asks for the second page of a status, not the third, when More was used before the chip', () async {
+        answers(
+          page: (page) => feePage(students: [ashaFees], page: page, totalPages: 3),
+        );
+        answersFor(partial, answer: () async => feePage(students: [ashaFees], totalPages: 3));
+        final bloc = build();
+        addTearDown(bloc.close);
+        await loaded(bloc);
+        bloc.add(const FeesMoreRequested());
+        await bloc.stream.firstWhere((state) => state is FeesLoaded && state.page == 2 && !state.loadingMore);
+        bloc.add(const FeesStatusChosen(partial));
+        await settled(bloc);
+        expect((bloc.state as FeesLoaded).page, 1);
+        bloc.add(const FeesMoreRequested());
+        await Future<void>.delayed(Duration.zero);
+        verify(
+          () => repository.summary(
+            institutionId: 'i1',
+            classId: 'c1',
+            paymentStatus: partial,
+            page: 2,
+          ),
+        ).called(1);
+        verifyNever(
+          () => repository.summary(
+            institutionId: 'i1',
+            classId: 'c1',
+            paymentStatus: partial,
+            page: 3,
+          ),
+        );
+      });
+
+      test('asks for no page while the list of a chosen status is being read', () async {
+        answers(
+          page: (page) => feePage(students: [ashaFees], page: page, totalPages: 3),
+        );
+        final reading = Completer<FeeSummaryPage>();
+        answersFor(partial, answer: () => reading.future);
+        final bloc = build();
+        addTearDown(bloc.close);
+        await loaded(bloc);
+        bloc.add(const FeesStatusChosen(partial));
+        await Future<void>.delayed(Duration.zero);
+        expect((bloc.state as FeesLoaded).changingStatus, isTrue);
+        bloc.add(const FeesMoreRequested());
+        await Future<void>.delayed(Duration.zero);
+        verifyNever(
+          () => repository.summary(
+            institutionId: 'i1',
+            classId: 'c1',
+            paymentStatus: any(named: 'paymentStatus'),
+            page: 2,
+          ),
+        );
+        expect((bloc.state as FeesLoaded).loadingMore, isFalse);
+        reading.complete(feePage(students: [ashaFees], totalPages: 3));
+      });
+
       blocTest<FeesBloc, FeesState>(
         'is read again with the status when the class is read again, and asked for with it on the next page',
         build: build,

@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
+import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/bloc/fees_bloc.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_structure_form_page.dart';
@@ -175,6 +176,25 @@ void main() {
         find.descendant(of: find.byKey(const Key('fees.tiles')), matching: find.text('2 students owe')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('the chip of who owes is red, as the pending amount it sits under', (tester) async {
+      await pump(tester, _loaded());
+      final chip = tester.widget<StatusChip>(find.widgetWithText(StatusChip, '2 students owe'));
+      expect(chip.tone, StatusTone.error);
+    });
+
+    testWidgets('the list of students ends above the Add Fees button, at the end of a long list', (tester) async {
+      await pump(
+        tester,
+        _loaded(students: List.filled(14, ashaFees)),
+        size: const Size(400, 700),
+      );
+      await tester.drag(find.byType(ListView), const Offset(0, -6000));
+      await tester.pumpAndSettle();
+      final last = tester.getRect(find.byType(RowCard).last);
+      final fab = tester.getRect(find.byKey(const Key('fees.add')));
+      expect(last.bottom, lessThanOrEqualTo(fab.top), reason: 'the list leaves room under its last row');
     });
 
     testWidgets('says 1 student owes for one, and nothing when nobody does', (tester) async {
