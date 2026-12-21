@@ -998,57 +998,138 @@ void main() {
       expect(find.text('opened ${AppRoutes.timetable}'), findsOneWidget);
     });
 
-    testWidgets('shows how many are present, and Mark opens the register', (tester) async {
-      await pumpHome(tester, _teacher);
-      expect(find.text('7th - A'), findsWidgets);
-      expect(find.text('37 / 40 present today'), findsOneWidget);
-      expect(find.text('Not submitted yet'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('home.mark')));
-      await tester.pumpAndSettle();
-      expect(find.text('opened ${AppRoutes.attendance}'), findsOneWidget);
-    });
-
-    testWidgets('offers no Mark button when the register cannot be marked, and says when it was submitted', (
-      tester,
-    ) async {
-      homeAnswers(
-        const HomeOverview(
-          classAttendance: HomeClassAttendance(
-            sectionId: 'sec1',
-            sectionName: 'A',
-            className: '7th',
-            isHoliday: false,
-            rosterCount: 40,
-            presentCount: 37,
-            isSubmitted: true,
-            canMark: false,
-          ),
+    group('the class card', () {
+      HomeOverview withClass({
+        int roster = 34,
+        int present = 31,
+        bool submitted = false,
+        bool canMark = true,
+        bool holiday = false,
+      }) => HomeOverview(
+        classAttendance: HomeClassAttendance(
+          sectionId: 'sec1',
+          sectionName: 'A',
+          className: '7th',
+          isHoliday: holiday,
+          holidayTitle: holiday ? 'Christmas' : null,
+          rosterCount: roster,
+          presentCount: present,
+          isSubmitted: submitted,
+          canMark: canMark,
         ),
       );
-      await pumpHome(tester, _teacher);
-      expect(find.byKey(const Key('home.mark')), findsNothing);
-      expect(find.text('Submitted'), findsOneWidget);
-    });
 
-    testWidgets('names the holiday instead of a count on a holiday', (tester) async {
-      homeAnswers(
-        const HomeOverview(
-          classAttendance: HomeClassAttendance(
-            sectionId: 'sec1',
-            sectionName: 'A',
-            className: '7th',
-            isHoliday: true,
-            holidayTitle: 'Christmas',
-            rosterCount: 40,
-            presentCount: 40,
-            isSubmitted: false,
-            canMark: false,
-          ),
-        ),
+      testWidgets('shows the section and the roll, and Mark opens the register', (tester) async {
+        homeAnswers(withClass());
+        await pumpHome(tester, _teacher);
+        expect(find.text('My class'), findsOneWidget);
+        expect(find.text('7TH A · 34 STUDENTS'), findsOneWidget);
+        expect(find.text('Attendance today'), findsOneWidget);
+        expect(find.text('Not submitted'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('home.mark')));
+        await tester.pumpAndSettle();
+        expect(find.text('opened ${AppRoutes.attendance}'), findsOneWidget);
+      });
+
+      testWidgets('counts nothing before the register is in: no figure, no bar, no absent count', (tester) async {
+        // The roll gives every student 1 Present until the register is submitted, so those numbers mean nothing.
+        homeAnswers(withClass(present: 34));
+        await pumpHome(tester, _teacher);
+        expect(find.text('Register not taken yet'), findsOneWidget);
+        expect(find.byKey(const Key('home.class.figure')), findsNothing);
+        expect(find.byKey(const Key('home.class.bar')), findsNothing);
+        expect(find.textContaining('present'), findsNothing);
+        expect(find.textContaining('absent'), findsNothing);
+        expect(find.byKey(const Key('home.mark')), findsOneWidget);
+      });
+
+      testWidgets('once the register is in, shows how many are present out of the roll', (tester) async {
+        homeAnswers(withClass(submitted: true));
+        await pumpHome(tester, _teacher);
+        expect(tester.widget<Text>(find.byKey(const Key('home.class.figure'))).textSpan?.toPlainText(), '31/34');
+        expect(find.text('present today'), findsOneWidget);
+        expect(find.text('31 present · 3 not present'), findsOneWidget);
+        expect(find.text('Register not taken yet'), findsNothing);
+      });
+
+      testWidgets('cuts the bar into those present and the rest, in that order', (tester) async {
+        homeAnswers(withClass(submitted: true));
+        await pumpHome(tester, _teacher);
+        final bar = tester.widget<SplitBar>(find.byKey(const Key('home.class.bar')));
+        expect([for (final segment in bar.segments) segment.value], [31, 3]);
+        expect(bar.segments.first.color, isNot(bar.segments.last.color));
+      });
+
+      testWidgets(
+        'says present today, and Submitted, once the register is in, with no button when it cannot be marked',
+        (
+          tester,
+        ) async {
+          homeAnswers(withClass(present: 37, roster: 40, submitted: true, canMark: false));
+          await pumpHome(tester, _teacher);
+          expect(find.byKey(const Key('home.mark')), findsNothing);
+          expect(find.text('Submitted'), findsOneWidget);
+          expect(find.text('present today'), findsOneWidget);
+        },
       );
-      await pumpHome(tester, _teacher);
-      expect(find.text('Holiday: Christmas'), findsOneWidget);
-      expect(find.textContaining('present today'), findsNothing);
+
+      testWidgets('speaks the count in one phrase', (tester) async {
+        final handle = tester.ensureSemantics();
+        homeAnswers(withClass(submitted: true));
+        await pumpHome(tester, _teacher);
+        expect(find.bySemanticsLabel('31 of 34 present today'), findsOneWidget);
+        handle.dispose();
+      });
+
+      testWidgets('names the holiday instead of a count on a holiday, with no chip and no bar', (tester) async {
+        homeAnswers(withClass(holiday: true, canMark: false));
+        await pumpHome(tester, _teacher);
+        expect(find.text('Holiday: Christmas'), findsOneWidget);
+        expect(find.textContaining('present'), findsNothing);
+        expect(find.byKey(const Key('home.class.bar')), findsNothing);
+        expect(find.text('Not submitted'), findsNothing);
+      });
+
+      testWidgets('counts a late, half day or leave student as not present, and never a negative count', (
+        tester,
+      ) async {
+        // The card only knows who was marked Present; the others (Late, Half day, Leave, Absent) are the rest.
+        homeAnswers(withClass(present: 38, roster: 40, submitted: true));
+        await pumpHome(tester, _teacher);
+        expect(find.text('38 present · 2 not present'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        homeAnswers(withClass(present: 40, roster: 40, submitted: true));
+        await pumpHome(tester, _teacher);
+        expect(find.text('40 present · 0 not present'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        homeAnswers(withClass(present: 41, roster: 40, submitted: true));
+        await pumpHome(tester, _teacher);
+        expect(tester.takeException(), isNull);
+        expect(find.text('41 present · 0 not present'), findsOneWidget);
+      });
+
+      testWidgets('keeps every word readable at a large text size on the smallest phone', (tester) async {
+        for (final submitted in [false, true]) {
+          homeAnswers(withClass(submitted: submitted));
+          await pumpHome(tester, _teacher, textScale: 2, size: const Size(320, 4000));
+          expect(tester.takeException(), isNull);
+          expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+          await tester.pumpWidget(const SizedBox());
+        }
+        homeAnswers(withClass(submitted: true));
+        await pumpHome(tester, _teacher, textScale: 2, size: const Size(320, 4000));
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getRect(find.byKey(const Key('home.class.bar'))).top,
+          greaterThan(tester.getRect(find.byKey(const Key('home.class.figure'))).bottom),
+          reason: 'the bar goes under the figure',
+        );
+        expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+        await tester.pumpWidget(const SizedBox());
+        await pumpHome(tester, _teacher, size: const Size(320, 4000));
+        expect(tester.takeException(), isNull);
+        expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+      });
     });
 
     testWidgets('draws no attendance card for a teacher who leads no section', (tester) async {

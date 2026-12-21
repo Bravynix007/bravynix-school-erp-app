@@ -1,6 +1,7 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/icon_blob.dart';
 import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart' show StatusTone;
 import 'package:flutter/material.dart';
@@ -16,6 +17,47 @@ bool isButton(WidgetTester tester, Finder tile) => tester
     .any((semantics) => semantics.properties.button ?? false);
 
 void main() {
+  group('StatTileRow', () {
+    testWidgets('makes a short tile as tall as the tall one beside it', (tester) async {
+      await tester.pumpApp(
+        const Scaffold(
+          body: Padding(
+            padding: EdgeInsets.all(16),
+            child: StatTileRow(
+              tiles: [
+                StatTile(key: Key('short'), label: 'Dues', value: '₹3'),
+                StatTile(
+                  key: Key('tall'),
+                  label: 'Collected',
+                  value: '₹9',
+                  note: 'of ₹12',
+                  chart: SizedBox(height: 60),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final short = tester.getSize(find.byKey(const Key('short')));
+      final tall = tester.getSize(find.byKey(const Key('tall')));
+      expect(short.height, tall.height);
+      expect(tall.height, greaterThan(100), reason: 'the tall tile really is taller on its own');
+      expect(
+        tester.getRect(find.byKey(const Key('short'))).right,
+        lessThan(tester.getRect(find.byKey(const Key('tall'))).left),
+      );
+    });
+
+    testWidgets('draws the icon of a toned tile in the tone, not the accent', (tester) async {
+      await tester.pumpApp(
+        const Scaffold(
+          body: StatTile(label: 'Dues', value: '₹3', icon: Icons.warning_amber_outlined, tone: StatusTone.error),
+        ),
+      );
+      expect(tester.widget<IconBlob>(find.byType(IconBlob)).foreground, AppColors.error);
+    });
+  });
+
   Widget bento({VoidCallback? onHero, VoidCallback? onTop}) => Scaffold(
     body: Padding(
       padding: const EdgeInsets.all(16),

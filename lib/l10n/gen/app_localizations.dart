@@ -1189,16 +1189,52 @@ abstract class AppLocalizations {
   /// **'Attendance'**
   String get homeAttendanceTitle;
 
-  /// No description provided for @homeAttendanceClass.
+  /// No description provided for @homeMyClass.
   ///
   /// In en, this message translates to:
-  /// **'{count} / {total} present today'**
-  String homeAttendanceClass(int count, int total);
+  /// **'My class'**
+  String get homeMyClass;
+
+  /// No description provided for @homeClassOverline.
+  ///
+  /// In en, this message translates to:
+  /// **'{section} · {count, plural, =1{1 student} other{{count} students}}'**
+  String homeClassOverline(String section, int count);
+
+  /// No description provided for @homeClassAttendanceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance today'**
+  String get homeClassAttendanceToday;
+
+  /// No description provided for @homePresentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'present today'**
+  String get homePresentToday;
+
+  /// No description provided for @homePresentTodaySpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{present} of {total} present today'**
+  String homePresentTodaySpoken(int present, int total);
+
+  /// No description provided for @homePresentRest.
+  ///
+  /// In en, this message translates to:
+  /// **'{present} present · {rest} not present'**
+  String homePresentRest(int present, int rest);
+
+  /// No description provided for @homeRegisterNotTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Register not taken yet'**
+  String get homeRegisterNotTaken;
 
   /// No description provided for @homeAttendanceNotSubmitted.
   ///
   /// In en, this message translates to:
-  /// **'Not submitted yet'**
+  /// **'Not submitted'**
   String get homeAttendanceNotSubmitted;
 
   /// No description provided for @homeAttendanceSubmitted.
@@ -1216,7 +1252,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAttendanceMark.
   ///
   /// In en, this message translates to:
-  /// **'Mark'**
+  /// **'Mark attendance'**
   String get homeAttendanceMark;
 
   /// No description provided for @homeAttendanceToday.
