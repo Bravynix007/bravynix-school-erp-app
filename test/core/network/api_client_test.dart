@@ -5,6 +5,7 @@ import 'package:bravynix_school_erp/core/network/api_events.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/network/dio_factory.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_http.dart';
@@ -74,6 +75,29 @@ void main() {
   });
 
   group('ApiClient', () {
+    test('debug console distinguishes URL, request and response without printing private values', () async {
+      final lines = <String>[];
+      final previous = debugPrint;
+      debugPrint = (message, {wrapWidth}) => lines.add(message ?? '');
+      addTearDown(() => debugPrint = previous);
+      final api = clientWith(FakeHttpAdapter((_) async => okReply({'accessToken': 'private-token'})));
+      await api.data(
+        'auth/otp',
+        method: HttpMethod.post,
+        query: {'search': 'private-query'},
+        body: {'email': 'private-email', 'code': '123456'},
+        parse: asMap,
+      );
+      expect(lines, hasLength(3));
+      expect(lines[0], startsWith('\x1B[36m[URL '));
+      expect(lines[0], contains('POST http://api.test/v1/auth/otp'));
+      expect(lines[1], startsWith('\x1B[33m[REQ '));
+      expect(lines[2], startsWith('\x1B[32m[RES '));
+      expect(lines[2], contains('200'));
+      expect(lines.join(), isNot(contains('private-')));
+      expect(lines.join(), isNot(contains('123456')));
+    });
+
     test('unwraps data and sends the mobile headers', () async {
       await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
       final adapter = FakeHttpAdapter((_) async => okReply({'name': 'Diya'}));
