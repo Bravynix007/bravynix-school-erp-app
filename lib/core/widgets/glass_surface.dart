@@ -24,14 +24,7 @@ class GlassSurface extends StatelessWidget {
     return CustomPaint(
       painter: _ShadowPainter(radius: radius, shadows: tokens.shadow),
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: borderRadius,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [tokens.fillStart, tokens.fillEnd],
-          ),
-        ),
+        decoration: _fill(tokens, radius),
         child: CustomPaint(
           foregroundPainter: _RimPainter(radius: radius, tokens: tokens),
           child: ClipRRect(
@@ -46,6 +39,16 @@ class GlassSurface extends StatelessWidget {
     );
   }
 }
+
+/// The soft white diagonal fill, in one place for [GlassSurface] and [SliverGlassCard].
+BoxDecoration _fill(GlassTokens tokens, double radius) => BoxDecoration(
+  borderRadius: BorderRadius.circular(radius),
+  gradient: LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [tokens.fillStart, tokens.fillEnd],
+  ),
+);
 
 /// The shadows of the card, drawn outside its shape only. A box shadow is also
 /// painted under the shape, and the fill is see-through, so the card would look
@@ -170,14 +173,7 @@ class SliverGlassCard extends StatelessWidget {
     return DecoratedSliver(
       decoration: _GlassLayer.shadow(radius: radius, shadows: tokens.shadow),
       sliver: DecoratedSliver(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [tokens.fillStart, tokens.fillEnd],
-          ),
-        ),
+        decoration: _fill(tokens, radius),
         sliver: DecoratedSliver(
           decoration: _GlassLayer.rim(radius: radius, tokens: tokens),
           position: DecorationPosition.foreground,
