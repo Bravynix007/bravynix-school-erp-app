@@ -17,20 +17,6 @@ class AuroraBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    Widget glow(_Light light, Color colour) => Positioned.fill(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: light.centre,
-            radius: light.radius,
-            colors: [
-              colour.withValues(alpha: light.alpha),
-              colour.withValues(alpha: 0),
-            ],
-          ),
-        ),
-      ),
-    );
     return ColoredBox(
       color: theme.scaffoldBackgroundColor,
       child: Stack(
@@ -38,9 +24,9 @@ class AuroraBackdrop extends StatelessWidget {
           RepaintBoundary(
             child: Stack(
               children: [
-                glow(_glowAccent, theme.colorScheme.primary),
-                glow(_glowCool, AppColors.info),
-                glow(_glowWarm, AppColors.warning),
+                _glow(_glowAccent, theme.colorScheme.primary),
+                _glow(_glowCool, AppColors.info),
+                _glow(_glowWarm, AppColors.warning),
               ],
             ),
           ),
@@ -58,4 +44,50 @@ class _Light {
   final Alignment centre;
   final double radius;
   final double alpha;
+}
+
+Widget _glow(_Light light, Color colour) => Positioned.fill(
+  child: DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: RadialGradient(
+        center: light.centre,
+        radius: light.radius,
+        colors: [
+          colour.withValues(alpha: light.alpha),
+          colour.withValues(alpha: 0),
+        ],
+      ),
+    ),
+  ),
+);
+
+/// The light at the top of a module screen, in place of the whole aurora: the accent glowing from the top left and a
+/// cool blue at the top right, fading out to nothing before the bottom edge of [height]. A radial gradient's radius is
+/// a share of the box's shorter side, which is its height here, so a radius of 1 or less never leaves a hard edge. Put
+/// it behind the top of the page; it draws over the page colour and paints nothing else, so what is over it (the bar,
+/// glass cards) shows it through.
+class TopGlow extends StatelessWidget {
+  const new({this.height = 260, super.key});
+
+  final double height;
+
+  static const _accent = _Light(Alignment.topLeft, radius: 1, alpha: 0.3);
+  static const _cool = _Light(Alignment.topRight, radius: 0.8, alpha: 0.18);
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: RepaintBoundary(
+          child: SizedBox(
+            height: height,
+            width: double.infinity,
+            child: Stack(
+              children: [_glow(_accent, Theme.of(context).colorScheme.primary), _glow(_cool, AppColors.info)],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
