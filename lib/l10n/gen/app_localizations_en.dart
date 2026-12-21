@@ -596,22 +596,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeFeesDues => 'Dues pending';
 
   @override
-  String homeFeesOf(String total) {
+  String feeTotalsOf(String total) {
     return 'of $total';
   }
 
   @override
-  String homeFeesPercent(String percent) {
+  String feeTotalsPercent(String percent) {
     return '$percent%';
   }
 
   @override
-  String homeFeesPercentLabel(String percent) {
+  String feeTotalsPercentLabel(String percent) {
     return '$percent% collected';
   }
 
   @override
-  String homeFeesProgressLabel(String percent, String total) {
+  String feeTotalsProgressLabel(String percent, String total) {
     return 'Fees collected, $percent% of $total';
   }
 
@@ -5039,10 +5039,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feesDeleted => 'Fees structure deleted successfully';
 
   @override
-  String get feesTileStudents => 'Total Students';
+  String get feesTileCollected => 'Collected';
 
   @override
-  String get feesTilePaid => 'Paid';
+  String feesStudentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students',
+      one: '1 student',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get feesTilePending => 'Pending';

@@ -9,16 +9,18 @@ import 'package:bravynix_school_erp/core/widgets/amount_text.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_dialog.dart';
+import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_sheet.dart';
+import 'package:bravynix_school_erp/core/widgets/fee_totals_tiles.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/key_value_row.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
-import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
@@ -47,8 +49,11 @@ class FeesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      body: Column(
+    // A Material and not a Scaffold: the list below has its own, so that a snackbar is lifted above its floating button,
+    // and the scope's panels still need a Material for their text style.
+    return Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Column(
         children: [
           AppTopBar(title: l10n.feesTitle, onBack: () => context.pop(), backTooltip: l10n.back),
           Expanded(
@@ -118,21 +123,31 @@ class FeesView extends StatelessWidget {
         ),
       ],
       child: BlocBuilder<FeesBloc, FeesState>(
-        builder: (context, state) => ListView(
-          padding: const EdgeInsets.all(AppSpacing.screenMargin),
-          children: [
-            AppButton(
-              key: const Key('fees.add'),
-              label: l10n.feesAdd,
-              icon: Icons.add,
-              variant: AppButtonVariant.secondary,
-              onPressed: state is FeesLoading ? null : () => unawaited(_openForm(context)),
+        builder: (context, state) => Scaffold(
+          backgroundColor: Colors.transparent,
+          floatingActionButton: state is FeesLoading
+              ? null
+              : AppFab(
+                  key: const Key('fees.add'),
+                  icon: Icons.add,
+                  label: l10n.feesAdd,
+                  onPressed: () => unawaited(_openForm(context)),
+                ),
+          body: Builder(
+            builder: (context) => ListView(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screenMargin,
+                AppSpacing.screenMargin,
+                AppSpacing.screenMargin,
+                AppFab.listClearance(context, l10n.feesAdd),
+              ),
+              children: [
+                _Filters(enabled: !(state is FeesLoaded && state.deleting)),
+                const SizedBox(height: AppSpacing.sm),
+                ..._body(context, state),
+              ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-            _Filters(enabled: !(state is FeesLoaded && state.deleting)),
-            const SizedBox(height: AppSpacing.sm),
-            ..._body(context, state),
-          ],
+          ),
         ),
       ),
     );
@@ -183,6 +198,9 @@ class FeesView extends StatelessWidget {
         ),
       ],
       final FeesLoaded loaded => [
+        // The totals come first, as the board has them; the structure they are over follows.
+        _Tiles(summary: loaded.summary),
+        const SizedBox(height: AppSpacing.md),
         if (loaded.deleteFailure case final failure?) ...[
           InlineMessage.error(feeErrorText(l10n, failure), key: const Key('fees.deleteError')),
           const SizedBox(height: AppSpacing.sm),
@@ -195,9 +213,7 @@ class FeesView extends StatelessWidget {
             title: l10n.feesNoStructureTitle,
             message: l10n.feesNoStructureMessage,
           ),
-        const SizedBox(height: AppSpacing.sm),
-        _Tiles(summary: loaded.summary),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         if (loaded.students.isEmpty)
           StatePanel.empty(
             key: const Key('fees.noStudents'),
@@ -205,7 +221,19 @@ class FeesView extends StatelessWidget {
             message: l10n.feesNoStudentsMessage,
           )
         else ...[
-          for (final student in loaded.students) _StudentCard(student: student),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Text(
+              l10n.feesStudentCount(loaded.summary.studentCount),
+              key: const Key('fees.count'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          RowCard(
+            key: const Key('fees.students'),
+            rows: [for (final student in loaded.students) _StudentRow(student: student)],
+          ),
+          const SizedBox(height: AppSpacing.xs),
           if (loaded.moreFailure case final failure?)
             InlineMessage.error(feeErrorText(l10n, failure), key: const Key('fees.moreError')),
           if (loaded.hasMore)
@@ -377,7 +405,7 @@ class _BreakdownCard extends StatelessWidget {
   }
 }
 
-/// Total Students, Total Fees, Paid and Pending over every student of the class or section.
+/// What has been collected of the class or section's fees, and what is pending.
 class _Tiles extends StatelessWidget {
   const new({required this.summary});
 
@@ -386,29 +414,21 @@ class _Tiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
+    return FeeTotalsTiles(
       key: const Key('fees.tiles'),
-      children: [
-        StatTileRow(
-          tiles: [
-            StatTile(label: l10n.feesTileStudents, value: '${summary.studentCount}'),
-            StatTile(label: l10n.feesTotalFees, value: formatRupees(summary.totalFeesAmount)),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        StatTileRow(
-          tiles: [
-            StatTile(label: l10n.feesTilePaid, value: formatRupees(summary.paidAmount)),
-            StatTile(label: l10n.feesTilePending, value: formatRupees(summary.pendingAmount)),
-          ],
-        ),
-      ],
+      collected: summary.paidAmount,
+      pending: summary.pendingAmount,
+      total: summary.totalFeesAmount,
+      percent: summary.collectedPercent,
+      collectedLabel: l10n.feesTileCollected,
+      pendingLabel: l10n.feesTilePending,
     );
   }
 }
 
-/// One student with what they have paid and what is pending; a student no structure bills says so.
-class _StudentCard extends StatelessWidget {
+/// One student of the list: who, and on the right what is still to pay (what was paid, once it is all paid) with the
+/// status under it; a student no structure bills says so.
+class _StudentRow extends StatelessWidget {
   const new({required this.student});
 
   final FeeStudentRow student;
@@ -416,47 +436,36 @@ class _StudentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
     final account = student.account;
     final detail = [
       ?student.sectionName,
       l10n.studentsRoll(student.rollNumber),
       if (student.admissionNo case final id?) l10n.feesAdmissionId(id),
     ].join(' · ');
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: AppCard(
-        key: ValueKey('fees.student.${student.studentId}'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PersonListTile(
-              name: student.fullName,
-              photoFileId: student.photoFileId,
-              subtitle: detail,
-              trailing: account == null ? null : FeePaymentChip(account.paymentStatus),
-              onTap: () => unawaited(context.push(AppRoutes.student(student.studentId))),
+    return PersonListTile(
+      key: ValueKey('fees.student.${student.studentId}'),
+      name: student.fullName,
+      photoFileId: student.photoFileId,
+      subtitle: detail,
+      trailing: account == null
+          ? Text(l10n.feesStudentNoStructure, textAlign: TextAlign.end, style: text.bodySmall)
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  account.paymentStatus == FeePaymentStatus.fullyPaid
+                      ? l10n.feesStudentPaid(formatRupees(account.paidAmount))
+                      : l10n.feesStudentPending(formatRupees(account.balanceAmount)),
+                  textAlign: TextAlign.end,
+                  style: text.titleSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                FeePaymentChip(account.paymentStatus),
+              ],
             ),
-            if (account == null)
-              Text(l10n.feesStudentNoStructure, style: Theme.of(context).textTheme.bodyMedium)
-            else
-              Row(
-                children: [
-                  Expanded(child: _Figure(text: l10n.feesStudentPaid(formatRupees(account.paidAmount)))),
-                  Expanded(child: _Figure(text: l10n.feesStudentPending(formatRupees(account.balanceAmount)))),
-                ],
-              ),
-          ],
-        ),
-      ),
+      onTap: () => unawaited(context.push(AppRoutes.student(student.studentId))),
     );
   }
-}
-
-class _Figure extends StatelessWidget {
-  const new({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(text, style: Theme.of(context).textTheme.bodyMedium);
 }

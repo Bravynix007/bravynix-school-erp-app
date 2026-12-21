@@ -154,15 +154,8 @@ class HomeFeesSnapshot extends Equatable {
   /// 0 to 100, one decimal; null while nothing is billed.
   final double? collectedPercent;
 
-  /// [collectedPercent] as a whole number to say aloud and show: 99.6 is not "100%" while something is pending, nor 0.4
-  /// "0%" once something is collected, as a head would read those as all paid or none paid.
-  int? get shownPercent {
-    final percent = collectedPercent?.round();
-    if (percent == null) return null;
-    final collectedPaise = paiseOf(collected) ?? 0;
-    final pendingPaise = paiseOf(pending) ?? 0;
-    return collectedPaise > 0 && pendingPaise > 0 ? percent.clamp(1, 99) : percent;
-  }
+  /// [collectedPercent] as a whole number to say aloud and show, see [shownPercentOf].
+  int? get shownPercent => shownPercentOf(collected: collected, pending: pending, percent: collectedPercent);
 
   @override
   List<Object?> get props => [total, collected, pending, collectedPercent];

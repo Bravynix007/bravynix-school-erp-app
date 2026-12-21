@@ -1039,29 +1039,29 @@ abstract class AppLocalizations {
   /// **'Dues pending'**
   String get homeFeesDues;
 
-  /// No description provided for @homeFeesOf.
+  /// No description provided for @feeTotalsOf.
   ///
   /// In en, this message translates to:
   /// **'of {total}'**
-  String homeFeesOf(String total);
+  String feeTotalsOf(String total);
 
-  /// No description provided for @homeFeesPercent.
+  /// No description provided for @feeTotalsPercent.
   ///
   /// In en, this message translates to:
   /// **'{percent}%'**
-  String homeFeesPercent(String percent);
+  String feeTotalsPercent(String percent);
 
-  /// No description provided for @homeFeesPercentLabel.
+  /// No description provided for @feeTotalsPercentLabel.
   ///
   /// In en, this message translates to:
   /// **'{percent}% collected'**
-  String homeFeesPercentLabel(String percent);
+  String feeTotalsPercentLabel(String percent);
 
-  /// No description provided for @homeFeesProgressLabel.
+  /// No description provided for @feeTotalsProgressLabel.
   ///
   /// In en, this message translates to:
   /// **'Fees collected, {percent}% of {total}'**
-  String homeFeesProgressLabel(String percent, String total);
+  String feeTotalsProgressLabel(String percent, String total);
 
   /// No description provided for @homeActionRequired.
   ///
@@ -8779,17 +8779,17 @@ abstract class AppLocalizations {
   /// **'Fees structure deleted successfully'**
   String get feesDeleted;
 
-  /// No description provided for @feesTileStudents.
+  /// No description provided for @feesTileCollected.
   ///
   /// In en, this message translates to:
-  /// **'Total Students'**
-  String get feesTileStudents;
+  /// **'Collected'**
+  String get feesTileCollected;
 
-  /// No description provided for @feesTilePaid.
+  /// No description provided for @feesStudentCount.
   ///
   /// In en, this message translates to:
-  /// **'Paid'**
-  String get feesTilePaid;
+  /// **'{count, plural, =1{1 student} other{{count} students}}'**
+  String feesStudentCount(int count);
 
   /// No description provided for @feesTilePending.
   ///

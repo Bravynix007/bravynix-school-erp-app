@@ -3,8 +3,8 @@ import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
-import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/count_up.dart';
+import 'package:bravynix_school_erp/core/widgets/fee_totals_tiles.dart';
 import 'package:bravynix_school_erp/core/widgets/sparkline.dart';
 import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
@@ -120,45 +120,18 @@ class HomeAdminCards extends StatelessWidget {
     );
   }
 
-  /// What has come in and what is still owed this year: the collected fees filled with the accent, with how far along
-  /// it is, beside the dues in red.
+  /// What has come in and what is still owed this year.
   Widget _feesTiles(BuildContext context, HomeFeesSnapshot fees) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final percent = fees.collectedPercent;
-    final total = Formatters.rupees(fees.total);
-    final shown = fees.shownPercent;
-    return StatTileRow(
-      tiles: [
-        StatTile.hero(
-          key: const Key('home.fees.collected'),
-          label: l10n.homeFeesCollected,
-          value: Formatters.rupees(fees.collected),
-          count: StatCount.rupees(fees.collected),
-          icon: Icons.payments_outlined,
-          figure: StatFigure.small,
-          badge: shown == null ? null : l10n.homeFeesPercent(shown.toString()),
-          badgeLabel: shown == null ? null : l10n.homeFeesPercentLabel(shown.toString()),
-          note: l10n.homeFeesOf(total),
-          chart: percent == null
-              ? null
-              : AppProgressBar(
-                  value: (percent / 100).clamp(0, 1),
-                  semanticLabel: l10n.homeFeesProgressLabel(shown.toString(), total),
-                  color: scheme.onPrimary,
-                  trackColor: scheme.onPrimary.withValues(alpha: 0.25),
-                ),
-        ),
-        StatTile(
-          key: const Key('home.fees.dues'),
-          label: l10n.homeFeesDues,
-          value: Formatters.rupees(fees.pending),
-          count: StatCount.rupees(fees.pending),
-          icon: Icons.receipt_long_outlined,
-          tone: StatusTone.error,
-          figure: StatFigure.small,
-        ),
-      ],
+    return FeeTotalsTiles(
+      collected: fees.collected,
+      pending: fees.pending,
+      total: fees.total,
+      percent: fees.collectedPercent,
+      collectedLabel: l10n.homeFeesCollected,
+      pendingLabel: l10n.homeFeesDues,
+      collectedKey: const Key('home.fees.collected'),
+      pendingKey: const Key('home.fees.dues'),
     );
   }
 

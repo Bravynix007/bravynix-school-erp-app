@@ -1,3 +1,4 @@
+import 'package:bravynix_school_erp/core/format/money.dart';
 import 'package:equatable/equatable.dart';
 
 /// Who a fee structure bills: every student of a class, or the students of one section (API design 10.17, PRD 8.2).
@@ -142,6 +143,15 @@ class FeeSummary extends Equatable {
   final String totalFeesAmount;
   final String paidAmount;
   final String pendingAmount;
+
+  /// How much of the fees is paid, 0 to 100; null while nothing is billed.
+  double? get collectedPercent {
+    final total = paiseOf(totalFeesAmount) ?? 0;
+    return total <= 0 ? null : (paiseOf(paidAmount) ?? 0) * 100 / total;
+  }
+
+  /// [collectedPercent] as a whole number to say and show, see [shownPercentOf].
+  int? get shownPercent => shownPercentOf(collected: paidAmount, pending: pendingAmount, percent: collectedPercent);
 
   @override
   List<Object?> get props => [studentCount, totalFeesAmount, paidAmount, pendingAmount];
