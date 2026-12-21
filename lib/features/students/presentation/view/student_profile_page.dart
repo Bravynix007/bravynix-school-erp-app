@@ -5,6 +5,7 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_tag.dart';
@@ -176,6 +177,7 @@ class _Details extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final record = profile.record;
+    final muted = text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     final address = addressText(record.address, profile.places);
     final where = [
       ?profile.placeName,
@@ -198,13 +200,27 @@ class _Details extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
+              // The head of the card, as Board H draws it: the name, who they are in the school, then the facts.
               Semantics(
                 header: true,
-                child: Text(record.fullName, style: text.headlineSmall),
+                child: Text(record.fullName, style: text.headlineSmall, textAlign: TextAlign.center),
               ),
+              if (record.admissionNo case final id?) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                // One token: at a very large text size on a small phone it shrinks to the card rather than breaking.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(l10n.studentsAdmissionId(id), style: muted?.merge(AppTextStyles.code)),
+                ),
+              ],
+              if (where.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Text(where, style: muted, textAlign: TextAlign.center),
+              ],
               if (!record.isActive || record.isBlocked) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Wrap(
+                  alignment: WrapAlignment.center,
                   spacing: AppSpacing.xs,
                   runSpacing: AppSpacing.xxs,
                   children: [
@@ -213,11 +229,9 @@ class _Details extends StatelessWidget {
                   ],
                 ),
               ],
-              const SizedBox(height: AppSpacing.xs),
-              if (record.admissionNo case final id?) KeyValueRow(label: l10n.studentAdmissionNo, value: id, mono: true),
+              const SizedBox(height: AppSpacing.sm),
               if (record.admissionDate case final day?)
                 KeyValueRow(label: l10n.studentAdmissionDate, value: Formatters.schoolDate(day)),
-              if (where.isNotEmpty) KeyValueRow(label: l10n.studentFormPlacement, value: where),
               PersonalRows(
                 gender: record.gender,
                 dateOfBirth: record.dateOfBirth,

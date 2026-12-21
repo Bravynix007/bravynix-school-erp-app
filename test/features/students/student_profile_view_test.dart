@@ -88,7 +88,7 @@ void main() {
     );
     for (final text in [
       'Asha Rao',
-      'A-2026-014',
+      'ID A-2026-014',
       '01-06-2026',
       'Class 1 · Section A · Roll 14',
       'Female',
@@ -116,6 +116,22 @@ void main() {
     expect(find.text('Emergency contact'), findsOneWidget);
     expect(find.text('Blocked'), findsNothing);
     expect(find.text('Deactivated'), findsNothing);
+  });
+
+  testWidgets('heads the card with the name, the ID and the class, then the facts', (tester) async {
+    await pump(tester, const StudentProfileLoaded(_ashaProfile));
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Asha Rao'), lessThan(top('ID A-2026-014')));
+    expect(top('ID A-2026-014'), lessThan(top('Class 1 · Section A · Roll 14')));
+    expect(top('Class 1 · Section A · Roll 14'), lessThan(top('Admission date')));
+    // The ID is in the head, not a row of the facts.
+    expect(find.text('Admission ID'), findsNothing);
+    expect(find.text('Class and section'), findsNothing);
+    for (final text in ['Asha Rao', 'Class 1 · Section A · Roll 14']) {
+      expect(tester.widget<Text>(find.text(text)).textAlign, TextAlign.center, reason: text);
+    }
+    // The ID is a token that shrinks rather than breaks, so it centres as its own box.
+    expect(find.ancestor(of: find.text('ID A-2026-014'), matching: find.byType(FittedBox)), findsOneWidget);
   });
 
   testWidgets('offers to add a photo to an active student', (tester) async {
