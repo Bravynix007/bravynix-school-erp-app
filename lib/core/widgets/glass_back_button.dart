@@ -3,11 +3,11 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
 /// The round back (or close) button at the top of a screen: a white disc over the page, with a hairline. The tooltip is
-/// required: it is the spoken name.
+/// required: it is the spoken name. With no [onPressed] it is shut (dimmed, no tap), as while a request is on its way.
 class GlassBackButton extends StatelessWidget {
   const new({required this.onPressed, required this.tooltip, this.icon = Icons.arrow_back, super.key});
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final String tooltip;
   final IconData icon;
 
