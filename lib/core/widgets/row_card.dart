@@ -5,12 +5,16 @@ import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:flutter/material.dart';
 
 /// One glass card holding a short list, its rows set apart by hairlines: the last diary entries, the last exam results.
-/// When [onTap] is given each row is a button that does it, with the press ripple clipped to the card.
+/// When [onTap] is given each row is a button that does it; [rowTaps] gives each row its own (none for a row that
+/// cannot be pressed now, which is then no button either). The press ripple is clipped to the card.
 class RowCard extends StatelessWidget {
-  const new({required this.rows, this.onTap, super.key});
+  const new({required this.rows, this.onTap, this.rowTaps, super.key})
+    : assert(rowTaps == null || rowTaps.length == rows.length, 'one tap for each row'),
+      assert(onTap == null || rowTaps == null, 'a tap for the card or for each row, not both');
 
   final List<Widget> rows;
   final VoidCallback? onTap;
+  final List<VoidCallback?>? rowTaps;
 
   @override
   Widget build(BuildContext context) {
@@ -20,20 +24,23 @@ class RowCard extends StatelessWidget {
         children: [
           for (final (index, row) in rows.indexed) ...[
             if (index > 0) const Divider(height: 1, thickness: 1, color: AppColors.divider),
-            if (onTap == null)
-              _padded(row)
-            else
-              Semantics(
-                button: true,
-                child: RingInkWell(onTap: onTap, child: _padded(row)),
-              ),
+            _pressable(row, rowTaps == null ? onTap : rowTaps![index]),
           ],
         ],
       ),
     );
   }
 
-  Widget _padded(Widget row) => _RowSlot(child: row);
+  /// The ink is around the padded row, so it runs the width of the card.
+  Widget _pressable(Widget row, VoidCallback? tap) => tap == null
+      ? _RowSlot(child: row)
+      : Semantics(
+          button: true,
+          child: RingInkWell(
+            onTap: tap,
+            child: _RowSlot(child: row),
+          ),
+        );
 }
 
 /// The room a row of a [RowCard] or [SliverRowCard] has inside the card.

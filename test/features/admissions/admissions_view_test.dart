@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
@@ -22,6 +24,7 @@ import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -276,6 +279,28 @@ void main() {
           filter: any(named: 'filter'),
         ),
       ).called(1);
+    });
+
+    testWidgets('while a deletion goes no row is a button, and a tap opens nothing', (tester) async {
+      final handle = tester.ensureSemantics();
+      list([enquiry()]);
+      final removing = Completer<void>();
+      when(() => admissions.remove('q1')).thenAnswer((_) => removing.future);
+      await pump(tester);
+      expect(tester.getSemantics(find.byKey(const ValueKey('admissions.q1'))).flagsCollection.isButton, isTrue);
+      await tester.tap(find.byKey(const ValueKey('admissions.delete.q1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete').last);
+      await tester.pump();
+      final node = tester.getSemantics(find.text('Asha Rao'));
+      expect(node.flagsCollection.isButton, isFalse);
+      expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      await tester.tap(find.text('Asha Rao'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('enquiry q1'), findsNothing);
+      removing.complete();
+      await tester.pumpAndSettle();
+      handle.dispose();
     });
 
     testWidgets('Edit opens the form on that enquiry; a form backed out of leaves the list as it is', (tester) async {
