@@ -10,6 +10,7 @@ import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/app_tag.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/count_up.dart';
 import 'package:bravynix_school_erp/core/widgets/day_bars.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
@@ -214,6 +215,21 @@ void main() {
         expect(find.text('opened $path'), findsOneWidget);
         await tester.pageBack();
         await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('count every figure of the tiles up when they first show, and end on the figure', (tester) async {
+      await pumpHome(tester, _admin);
+      for (final (key, figure) in [
+        ('home.tile.students', '412'),
+        ('home.tile.staff', '38'),
+        ('home.tile.pending', '9'),
+        ('home.fees.collected', '₹12,45,000'),
+        ('home.fees.dues', '₹3,20,500'),
+      ]) {
+        final counting = find.descendant(of: find.byKey(Key(key)), matching: find.byType(CountUp));
+        expect(counting, findsOneWidget, reason: '$key counts up');
+        expect(tester.widget<CountUp>(counting).text, figure);
       }
     });
 
@@ -914,6 +930,17 @@ void main() {
     });
 
     group('the tiles', () {
+      testWidgets('count their figures up when they first show', (tester) async {
+        await pumpHome(tester, _teacher);
+        for (final key in ['home.tile.periods', 'home.tile.diaryDue']) {
+          expect(
+            find.descendant(of: find.byKey(Key(key)), matching: find.byType(CountUp)),
+            findsOneWidget,
+            reason: '$key counts up',
+          );
+        }
+      });
+
       testWidgets('count the periods today without the breaks, and the diary entries due', (tester) async {
         await pumpHome(tester, _teacher);
         expect(
@@ -1229,6 +1256,15 @@ void main() {
                 totalStudents: 0,
                 passedStudents: 0,
               ),
+              HomeResult(
+                publicationId: 'p3',
+                examName: 'Quarterly',
+                sectionName: 'C',
+                className: '9th',
+                totalStudents: 40,
+                passedStudents: 20,
+                classAveragePercentage: '72.57',
+              ),
             ],
           ),
         );
@@ -1242,9 +1278,14 @@ void main() {
               find.descendant(of: find.byKey(const Key('home.results')), matching: find.byType(AppProgressBar)),
             )
             .toList();
-        expect([for (final bar in bars) bar.value], [0.75, 0.0]);
+        expect([for (final bar in bars) bar.value], [0.75, 0.0, 0.5]);
         expect(find.text('64.0%'), findsOneWidget, reason: 'one decimal, as the board shows');
-        expect(find.text('class avg'), findsOneWidget, reason: 'no average entered, none drawn');
+        expect(find.text('72.6%'), findsOneWidget, reason: 'rounded to one decimal, never cut');
+        expect(
+          find.text('class avg'),
+          findsNWidgets(2),
+          reason: 'one for each result with an average, none for the one without',
+        );
         expect(find.text('8th B · 0/0 passed'), findsOneWidget);
       });
 

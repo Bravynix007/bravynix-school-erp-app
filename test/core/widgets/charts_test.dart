@@ -31,6 +31,7 @@ void main() {
 
     testWidgets('puts the last point at the right edge, and the highest of them at the top', (tester) async {
       await tester.pumpApp(line(const [10, 20, 30, 40]));
+      await tester.pumpAndSettle();
       final size = tester.getSize(find.byType(Sparkline));
       final box = find.descendant(of: find.byType(Sparkline), matching: find.byType(CustomPaint)).last;
       expect(
@@ -40,8 +41,54 @@ void main() {
       );
     });
 
+    testWidgets('is drawn in: the dot rides the tip of the line from the left to the right edge', (tester) async {
+      await tester.pumpApp(line(const [10, 20, 30, 40]));
+      final size = tester.getSize(find.byType(Sparkline));
+      final box = find.descendant(of: find.byType(Sparkline), matching: find.byType(CustomPaint)).last;
+      // Nothing is drawn of the line for the first 150 ms; the dot waits on the first point.
+      expect(tester.renderObject(box), paints..circle(x: 5, y: size.height - 5));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.renderObject(box), paints..circle(x: 5, y: size.height - 5), reason: 'the line starts 150 ms in');
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(tester.renderObject(box), isNot(paints..circle(x: 5, y: size.height - 5)), reason: 'on its way');
+      expect(tester.renderObject(box), isNot(paints..circle(x: size.width - 5, y: 5)), reason: 'not there yet');
+      await tester.pump(const Duration(milliseconds: 330));
+      expect(tester.renderObject(box), isNot(paints..circle(radius: 4)), reason: 'the dot swells as the line arrives');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.renderObject(box), paints..circle(x: size.width - 5, y: 5, radius: 4), reason: 'and settles');
+    });
+
+    testWidgets('is drawn again, from the start, when its values change', (tester) async {
+      await tester.pumpApp(line(const [10, 20, 30, 40]));
+      await tester.pumpAndSettle();
+      await tester.pumpApp(line(const [10, 20, 30, 50]));
+      final box = find.descendant(of: find.byType(Sparkline), matching: find.byType(CustomPaint)).last;
+      expect(tester.renderObject(box), paints..circle(x: 5));
+      await tester.pumpAndSettle();
+      expect(tester.renderObject(box), paints..circle(x: tester.getSize(find.byType(Sparkline)).width - 5, y: 5));
+    });
+
+    testWidgets('is not drawn again for the same values', (tester) async {
+      await tester.pumpApp(line(const [10, 20, 30, 40]));
+      await tester.pumpAndSettle();
+      await tester.pumpApp(line(const [10, 20, 30, 40]));
+      final box = find.descendant(of: find.byType(Sparkline), matching: find.byType(CustomPaint)).last;
+      expect(tester.renderObject(box), paints..circle(x: tester.getSize(find.byType(Sparkline)).width - 5, y: 5));
+    });
+
+    testWidgets('is drawn at once under Reduce motion', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(reduceMotion: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await tester.pumpApp(line(const [10, 20, 30, 40]));
+      final box = find.descendant(of: find.byType(Sparkline), matching: find.byType(CustomPaint)).last;
+      expect(tester.renderObject(box), paints..circle(x: tester.getSize(find.byType(Sparkline)).width - 5, y: 5));
+      await tester.pumpApp(line(const [10, 20, 30, 50]));
+      expect(tester.renderObject(box), paints..circle(x: tester.getSize(find.byType(Sparkline)).width - 5, y: 5));
+    });
+
     testWidgets('a line that did not move runs along the middle', (tester) async {
       await tester.pumpApp(line(const [30, 30, 30]));
+      await tester.pumpAndSettle();
       final size = tester.getSize(find.byType(Sparkline));
       final box = find.descendant(of: find.byType(Sparkline), matching: find.byType(CustomPaint)).last;
       expect(tester.renderObject(box), paints..circle(y: size.height / 2));

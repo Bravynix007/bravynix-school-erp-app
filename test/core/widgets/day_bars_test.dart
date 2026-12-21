@@ -26,16 +26,49 @@ void main() {
   );
 
   group('DayBars', () {
+    List<double> barHeights(WidgetTester tester) => [
+      for (final box in find.byType(AnimatedContainer).evaluate())
+        tester.getSize(find.byElementPredicate((e) => e == box)).height,
+    ];
+
     testWidgets('draws a bar for each day, as tall as its share, and a short stub for a day with nothing', (
       tester,
     ) async {
       await tester.pumpApp(chart());
-      final heights = [
-        for (final box in tester.widgetList<AnimatedContainer>(find.byType(AnimatedContainer)))
-          box.constraints!.maxHeight,
-      ];
+      await tester.pumpAndSettle();
       // 6 px of stub, and the rest of the 66 shared by the fraction.
-      expect(heights, [6 + 60 * 0.5, 66, 6]);
+      expect(barHeights(tester), [6 + 60 * 0.5, 66, 6]);
+    });
+
+    testWidgets('rises when it first shows, each bar a little after the one before', (tester) async {
+      await tester.pumpApp(chart());
+      expect(barHeights(tester), [0, 0, 0], reason: 'nothing has risen at the first frame');
+      await tester.pump(const Duration(milliseconds: 60));
+      final part = barHeights(tester);
+      expect(
+        part[0],
+        allOf(greaterThan(0), lessThan(36)),
+        reason: 'the first bar is on its way, the third has not started',
+      );
+      expect(part[0] / 36, greaterThan(part[1] / 66), reason: 'the second bar started 40 ms after the first');
+      expect(part[2], 0, reason: 'a stub rises too, from nothing, 80 ms after the first bar');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(barHeights(tester), [36, 66, 6]);
+    });
+
+    testWidgets('rises from the old height to the new one when a day changes, and not from nothing', (tester) async {
+      await tester.pumpApp(chart());
+      await tester.pumpAndSettle();
+      await tester.pumpApp(
+        chart(
+          shown: [
+            const DayBar(label: 'M', reading: 'Mon · 100%', spoken: 'Monday, 100% present', fraction: 1),
+            ...bars.sublist(1),
+          ],
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(barHeights(tester).first, allOf(greaterThan(36), lessThan(66)));
     });
 
     testWidgets('begins with the last day chosen, in a deeper accent and wider, and the others lighter', (
@@ -140,16 +173,19 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('moves at once under Reduce motion', (tester) async {
+    testWidgets('does not rise or move under Reduce motion: the bars are there at the first frame', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: MediaQuery(
             data: MediaQueryData(disableAnimations: true),
-            child: Scaffold(body: DayBars(bars: bars)),
+            child: Scaffold(
+              body: SizedBox(width: 210, child: DayBars(bars: bars, height: 66)),
+            ),
           ),
         ),
       );
       expect(tester.widget<AnimatedContainer>(find.byType(AnimatedContainer).first).duration, Duration.zero);
+      expect(barHeights(tester), [36, 66, 6]);
     });
 
     testWidgets('chooses the last again when the number of days changes', (tester) async {

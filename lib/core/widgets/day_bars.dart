@@ -58,6 +58,10 @@ class _DayBarsState extends State<DayBars> {
   }
 
   static const _stub = 6.0;
+
+  /// Each bar rises in 260 ms, the next one 40 ms after it, when the bars first show and when a bar's height changes.
+  static const _riseTime = 260;
+  static const _stagger = 40;
   static const double _bubbleGap = AppSpacing.xxs;
   static const double _bubblePadding = AppSpacing.xs;
 
@@ -72,7 +76,8 @@ class _DayBarsState extends State<DayBars> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final count = widget.bars.length;
-    final duration = reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 200);
+    final still = reduceMotion(context);
+    final duration = still ? Duration.zero : const Duration(milliseconds: 200);
     final reading = widget.bars[_chosen].reading;
     final readingStyle = theme.textTheme.labelMedium?.copyWith(color: AppColors.surface);
     final bubble = DecoratedBox(
@@ -121,13 +126,21 @@ class _DayBarsState extends State<DayBars> {
                         onTap: () => setState(() => _chosen = i),
                         child: Align(
                           alignment: Alignment.bottomCenter,
-                          child: AnimatedContainer(
-                            duration: duration,
-                            width: i == _chosen ? 16 : 12,
-                            height: bar.fraction == null ? _stub : _stub + (widget.height - _stub) * bar.fraction!,
-                            decoration: BoxDecoration(
-                              color: i == _chosen ? DayBars.chosenColor(scheme) : DayBars.restColor(scheme),
-                              borderRadius: BorderRadius.circular(AppRadius.full),
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(
+                              begin: 0,
+                              end: bar.fraction == null ? _stub : _stub + (widget.height - _stub) * bar.fraction!,
+                            ),
+                            duration: still ? Duration.zero : Duration(milliseconds: _riseTime + _stagger * i),
+                            curve: Interval(_stagger * i / (_riseTime + _stagger * i), 1, curve: Curves.easeOutCubic),
+                            builder: (context, height, child) => SizedBox(height: height, child: child),
+                            child: AnimatedContainer(
+                              duration: duration,
+                              width: i == _chosen ? 16 : 12,
+                              decoration: BoxDecoration(
+                                color: i == _chosen ? DayBars.chosenColor(scheme) : DayBars.restColor(scheme),
+                                borderRadius: BorderRadius.circular(AppRadius.full),
+                              ),
                             ),
                           ),
                         ),

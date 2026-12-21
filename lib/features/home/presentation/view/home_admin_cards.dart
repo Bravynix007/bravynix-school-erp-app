@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
+import 'package:bravynix_school_erp/core/widgets/count_up.dart';
 import 'package:bravynix_school_erp/core/widgets/sparkline.dart';
 import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
@@ -43,6 +44,7 @@ class HomeAdminCards extends StatelessWidget {
               key: const Key('home.tile.staff'),
               label: l10n.homeTileStaff,
               value: Formatters.count(tiles.teachersAndStaff),
+              count: StatCount.of(tiles.teachersAndStaff),
               icon: Icons.badge_outlined,
               onTap: () => open(AppRoutes.staff),
             ),
@@ -50,6 +52,7 @@ class HomeAdminCards extends StatelessWidget {
               key: const Key('home.tile.pending'),
               label: l10n.homeTilePending,
               value: Formatters.count(tiles.pendingAdmissions),
+              count: StatCount.of(tiles.pendingAdmissions),
               icon: Icons.how_to_reg_outlined,
               onTap: () => open(AppRoutes.admissions),
               note: split == null
@@ -95,6 +98,7 @@ class HomeAdminCards extends StatelessWidget {
       key: const Key('home.tile.students'),
       label: l10n.homeTileStudents,
       value: Formatters.count(total),
+      count: StatCount.of(total),
       icon: Icons.school_outlined,
       onTap: () => open(AppRoutes.students),
       badge: change == 0
@@ -130,6 +134,7 @@ class HomeAdminCards extends StatelessWidget {
           key: const Key('home.fees.collected'),
           label: l10n.homeFeesCollected,
           value: Formatters.rupees(fees.collected),
+          count: StatCount.rupees(fees.collected),
           icon: Icons.payments_outlined,
           figure: StatFigure.small,
           badge: shown == null ? null : l10n.homeFeesPercent(shown.toString()),
@@ -148,6 +153,7 @@ class HomeAdminCards extends StatelessWidget {
           key: const Key('home.fees.dues'),
           label: l10n.homeFeesDues,
           value: Formatters.rupees(fees.pending),
+          count: StatCount.rupees(fees.pending),
           icon: Icons.receipt_long_outlined,
           tone: StatusTone.error,
           figure: StatFigure.small,
