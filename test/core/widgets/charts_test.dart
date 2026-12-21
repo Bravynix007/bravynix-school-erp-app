@@ -1,0 +1,121 @@
+import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/core/widgets/sparkline.dart';
+import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/pump_app.dart';
+
+void main() {
+  group('Sparkline', () {
+    Widget line(List<num> values, {Color color = Colors.white}) => Scaffold(
+      body: Center(
+        child: SizedBox(
+          width: 200,
+          child: Sparkline(values: values, color: color, semanticLabel: 'Students over 4 weeks, 10 to 40'),
+        ),
+      ),
+    );
+
+    testWidgets('draws the area, the line and a dot on the last point, in the colour given', (tester) async {
+      await tester.pumpApp(line(const [10, 20, 30, 40]));
+      final box = find.descendant(of: find.byType(Sparkline), matching: find.byType(CustomPaint));
+      expect(
+        tester.renderObject(box.last),
+        paints
+          ..path()
+          ..path(color: Colors.white, style: PaintingStyle.stroke, strokeWidth: 2.5)
+          ..circle(color: Colors.white, radius: 4),
+      );
+    });
+
+    testWidgets('puts the last point at the right edge, and the highest of them at the top', (tester) async {
+      await tester.pumpApp(line(const [10, 20, 30, 40]));
+      final size = tester.getSize(find.byType(Sparkline));
+      final box = find.descendant(of: find.byType(Sparkline), matching: find.byType(CustomPaint)).last;
+      expect(
+        tester.renderObject(box),
+        paints..circle(x: size.width - 5, y: 5),
+        reason: 'a dot at 40 sits at the top right, inside the 5 px inset',
+      );
+    });
+
+    testWidgets('a line that did not move runs along the middle', (tester) async {
+      await tester.pumpApp(line(const [30, 30, 30]));
+      final size = tester.getSize(find.byType(Sparkline));
+      final box = find.descendant(of: find.byType(Sparkline), matching: find.byType(CustomPaint)).last;
+      expect(tester.renderObject(box), paints..circle(y: size.height / 2));
+    });
+
+    testWidgets('says in words what it shows, and hides the picture from a screen reader', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(line(const [10, 40]));
+      expect(find.bySemanticsLabel('Students over 4 weeks, 10 to 40'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Students over 4 weeks, 10 to 40')).flagsCollection.isImage,
+        isTrue,
+      );
+      handle.dispose();
+    });
+
+    test('needs two points', () {
+      expect(() => Sparkline(values: const [1], color: Colors.white, semanticLabel: 'x'), throwsAssertionError);
+    });
+
+    testWidgets('repaints for new values and not for the same ones', (tester) async {
+      await tester.pumpApp(line(const [10, 20]));
+      final box = find.descendant(of: find.byType(Sparkline), matching: find.byType(CustomPaint)).last;
+      final before = tester.widget<CustomPaint>(box).painter!;
+      await tester.pumpApp(line(const [10, 20]));
+      expect(tester.widget<CustomPaint>(box).painter!.shouldRepaint(before), isFalse);
+      await tester.pumpApp(line(const [10, 21]));
+      expect(tester.widget<CustomPaint>(box).painter!.shouldRepaint(before), isTrue);
+    });
+  });
+
+  group('SplitBar', () {
+    Widget bar(List<SplitSegment> segments) => Scaffold(
+      body: Center(
+        child: SizedBox(
+          width: 202,
+          child: SplitBar(segments: segments, semanticLabel: '5 new, 4 visited, 3 due'),
+        ),
+      ),
+    );
+    const blue = SplitSegment(value: 5, color: AppColors.info);
+    const amber = SplitSegment(value: 4, color: AppColors.warning);
+    const green = SplitSegment(value: 3, color: AppColors.success);
+
+    testWidgets('cuts the width into shares of the counts, with a small gap between', (tester) async {
+      await tester.pumpApp(bar(const [blue, amber, green]));
+      final widths = [
+        for (final colour in [AppColors.info, AppColors.warning, AppColors.success])
+          tester.getSize(find.byWidgetPredicate((w) => w is ColoredBox && w.color == colour)).width,
+      ];
+      // 202 less two gaps of 2, shared 5:4:3.
+      expect(widths, [
+        for (final share in [5, 4, 3]) closeTo(198 * share / 12, 0.01),
+      ]);
+    });
+
+    testWidgets('leaves out a share of nothing, with no gap for it', (tester) async {
+      await tester.pumpApp(bar(const [blue, SplitSegment(value: 0, color: AppColors.warning), green]));
+      expect(find.byWidgetPredicate((w) => w is ColoredBox && w.color == AppColors.warning), findsNothing);
+      final first = tester.getSize(find.byWidgetPredicate((w) => w is ColoredBox && w.color == AppColors.info)).width;
+      expect(first, closeTo(200 * 5 / 8, 0.01));
+    });
+
+    testWidgets('is the empty track when there is nothing to share', (tester) async {
+      await tester.pumpApp(bar(const [SplitSegment(value: 0, color: AppColors.info)]));
+      expect(find.byWidgetPredicate((w) => w is ColoredBox && w.color == AppColors.sunken), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is ColoredBox && w.color == AppColors.info), findsNothing);
+    });
+
+    testWidgets('says the counts in words, which the colours never carry alone', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(bar(const [blue, amber, green]));
+      expect(find.bySemanticsLabel('5 new, 4 visited, 3 due'), findsOneWidget);
+      handle.dispose();
+    });
+  });
+}

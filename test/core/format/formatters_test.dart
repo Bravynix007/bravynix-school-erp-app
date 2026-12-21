@@ -34,6 +34,13 @@ void main() {
     });
   });
 
+  group('Formatters.count', () {
+    const cases = {0: '0', 86: '86', 1240: '1,240', 124500: '1,24,500', 12345678: '1,23,45,678', -1240: '-1,240'};
+    cases.forEach((input, expected) {
+      test('$input → $expected', () => expect(Formatters.count(input), expected));
+    });
+  });
+
   group('Formatters.money', () {
     const cases = {
       '124500.00': '₹1,24,500.00',

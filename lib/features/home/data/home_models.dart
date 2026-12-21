@@ -17,6 +17,8 @@ abstract final class HomeModels {
       tiles: _card(json['tiles'], _tiles),
       actionRequired: _cards(json['actionRequired'], _enquiry),
       recentAdmissions: _cards(json['recentAdmissions'], _enquiry),
+      studentTrend: json['studentTrend'] == null ? null : _trend(json['studentTrend']),
+      admissionsSplit: _card(json['admissionsSplit'], _split),
       todayTimetable: _cards(json['todayTimetable'], _lesson),
       // A teacher's card names its section; a parent's has the child's day.
       classAttendance: _card(
@@ -68,6 +70,18 @@ abstract final class HomeModels {
     totalStudents: (json['totalStudents'] as num).toInt(),
     teachersAndStaff: (json['teachersAndStaff'] as num).toInt(),
     pendingAdmissions: (json['pendingAdmissions'] as num).toInt(),
+  );
+
+  static HomeStudentTrend _trend(Object? raw) {
+    final students = [for (final point in jsonList(raw)) (jsonObject(point)['students'] as num).toInt()];
+    if (students.length < 2) throw const FormatException('A trend has at least two points');
+    return HomeStudentTrend(students);
+  }
+
+  static HomeAdmissionsSplit _split(Map<String, dynamic> json) => HomeAdmissionsSplit(
+    newEnquiries: (json['newEnquiries'] as num).toInt(),
+    visited: (json['visited'] as num).toInt(),
+    followUpsDue: (json['followUpsDue'] as num).toInt(),
   );
 
   static HomeEnquiry _enquiry(Object? raw) {

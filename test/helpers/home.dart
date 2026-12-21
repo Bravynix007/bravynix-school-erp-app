@@ -47,7 +47,15 @@ Map<String, Object?> adminHomeJson() => {
   'tiles': {'totalStudents': 412, 'teachersAndStaff': 38, 'pendingAdmissions': 9},
   'actionRequired': [homeEnquiryJson()],
   'recentAdmissions': [homeEnquiryJson(id: 'q2', studentName: 'Bala Menon', status: 5, followUpDate: null)],
+  'studentTrend': [
+    for (final (i, students) in homeTrend.indexed)
+      {'date': '2026-11-${(i * 7 + 1).toString().padLeft(2, '0')}', 'students': students},
+  ],
+  'admissionsSplit': {'newEnquiries': 5, 'visited': 4, 'followUpsDue': 3},
 };
+
+/// Eight weeks of students, the earliest first; the last is the tile's count.
+const homeTrend = [380, 384, 390, 395, 398, 401, 404, 412];
 
 const Map<String, Object?> _lessonJson = {
   'periodNo': 2,
@@ -160,6 +168,8 @@ final adminHome = HomeOverview(
   ],
   upcomingEvents: [schoolEvent()],
   tiles: const HomeTiles(totalStudents: 412, teachersAndStaff: 38, pendingAdmissions: 9),
+  studentTrend: const HomeStudentTrend(homeTrend),
+  admissionsSplit: const HomeAdmissionsSplit(newEnquiries: 5, visited: 4, followUpsDue: 3),
   actionRequired: const [
     HomeEnquiry(
       id: 'q1',

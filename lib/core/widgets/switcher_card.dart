@@ -98,8 +98,14 @@ class SwitcherCard<T> extends StatelessWidget {
             children: [
               if (leading != null) ...[ExcludeSemantics(child: leading), const SizedBox(width: AppSpacing.xs)],
               Flexible(
-                // A long name wraps rather than being cut, as in the sheet.
-                child: Text(titleOf(selected), style: theme.textTheme.titleMedium),
+                // One line, so the bar it sits in keeps its height whatever the name or the text size; the whole name is
+                // still what a screen reader says, and it is in full in the sheet.
+                child: Text(
+                  titleOf(selected),
+                  style: theme.textTheme.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               if (canSwitch) ...[
                 const SizedBox(width: AppSpacing.xxs),

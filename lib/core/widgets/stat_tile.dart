@@ -22,9 +22,12 @@ class StatTile extends StatelessWidget {
     this.note,
     this.icon,
     this.onTap,
+    this.badge,
+    this.badgeLabel,
+    this.chart,
     this.filled = false,
     super.key,
-  });
+  }) : assert(badge == null || badgeLabel != null, 'The badge needs its spoken words');
 
   /// The accent-filled tile of a [StatBento].
   const new hero({
@@ -33,18 +36,40 @@ class StatTile extends StatelessWidget {
     String? note,
     IconData? icon,
     VoidCallback? onTap,
+    String? badge,
+    String? badgeLabel,
+    Widget? chart,
     Key? key,
-  }) : this(label: label, value: value, note: note, icon: icon, onTap: onTap, filled: true, key: key);
+  }) : this(
+         label: label,
+         value: value,
+         note: note,
+         icon: icon,
+         onTap: onTap,
+         badge: badge,
+         badgeLabel: badgeLabel,
+         chart: chart,
+         filled: true,
+         key: key,
+       );
 
   final String label;
   final String value;
   final String? note;
   final IconData? icon;
   final VoidCallback? onTap;
+
+  /// A short mark by the icon ("▲ 18"), and the words a screen reader says for it ("18 more than last week").
+  final String? badge;
+  final String? badgeLabel;
+
+  /// A picture of the figure under its words: a sparkline, a bar. It takes the width of the tile.
+  final Widget? chart;
   final bool filled;
 
   static const _figures = [FontFeature.tabularFigures()];
   static const double _heroPadding = AppSpacing.md;
+  static const double _iconSize = 40;
 
   TextStyle? _figure(TextTheme text) =>
       (filled ? text.displayMedium : text.headlineLarge)?.copyWith(fontFeatures: _figures);
@@ -55,7 +80,10 @@ class StatTile extends StatelessWidget {
     final valueWidth = measureText(context, value, _figure(text));
     final labelWidth = longestWordWidth(context, label, text.bodySmall);
     final noteWidth = note == null ? 0.0 : longestWordWidth(context, note!, text.bodySmall);
-    final widest = [valueWidth, labelWidth, noteWidth].reduce((a, b) => a > b ? a : b);
+    final topWidth =
+        (icon == null ? 0 : _iconSize + (badge == null ? 0 : AppSpacing.xs)) +
+        (badge == null ? 0 : measureText(context, badge!, text.labelMedium) + AppSpacing.xs * 2);
+    final widest = [valueWidth, labelWidth, noteWidth, topWidth].reduce((a, b) => a > b ? a : b);
     // Card padding on both sides and its 1 px border.
     return widest + AppSpacing.md * 2 + 2;
   }
@@ -69,8 +97,17 @@ class StatTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        if (icon != null) ...[
-          _TileIcon(icon: icon!, hero: filled),
+        if (icon != null || badge != null) ...[
+          Row(
+            children: [
+              if (icon != null) _TileIcon(icon: icon!, hero: filled),
+              if (icon != null && badge != null) const SizedBox(width: AppSpacing.xs),
+              if (badge != null)
+                Flexible(
+                  child: _Badge(text: badge!, label: badgeLabel!, filled: filled),
+                ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.sm),
         ],
         Column(
@@ -83,6 +120,7 @@ class StatTile extends StatelessWidget {
             ),
             Text(label, style: text.bodySmall?.copyWith(color: onFill)),
             if (note != null) Text(note!, style: text.bodySmall?.copyWith(color: onFill ?? AppColors.inkTertiary)),
+            if (chart != null) ...[const SizedBox(height: AppSpacing.xs), chart!],
           ],
         ),
       ],
@@ -91,6 +129,38 @@ class StatTile extends StatelessWidget {
     return _HeroSurface(
       onTap: onTap,
       child: Padding(padding: const EdgeInsets.all(_heroPadding), child: content),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const new({required this.text, required this.label, required this.filled});
+
+  final String text;
+  final String label;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ink = filled ? scheme.onPrimary : scheme.onPrimaryContainer;
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: filled ? scheme.onPrimary.withValues(alpha: 0.2) : scheme.primaryContainer,
+            shape: const StadiumBorder(),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: ink, fontFeatures: StatTile._figures),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -464,6 +464,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTilePending => 'Pending Admissions';
 
   @override
+  String homeBadgeUp(String count) {
+    return '▲ $count';
+  }
+
+  @override
+  String homeBadgeDown(String count) {
+    return '▼ $count';
+  }
+
+  @override
+  String homeStudentsMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more students than a week ago',
+      one: '1 more student than a week ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStudentsFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fewer students than a week ago',
+      one: '1 fewer student than a week ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStudentsTrendNote(String from, String to) {
+    return 'Last 8 weeks $from → $to';
+  }
+
+  @override
+  String homeStudentsTrendLabel(String from, String to) {
+    return 'Students over the last 8 weeks, $from to $to';
+  }
+
+  @override
+  String homeAdmissionsSplit(int newCount, int visited, int due) {
+    return '$newCount new · $visited visited · $due due';
+  }
+
+  @override
+  String homeAdmissionsSplitLabel(int newCount, int visited, int due) {
+    return '$newCount new enquiries, $visited visited, $due follow-ups due';
+  }
+
+  @override
   String get homeActionRequired => 'Action Required';
 
   @override

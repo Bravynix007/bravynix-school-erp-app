@@ -1,7 +1,10 @@
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
+import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/sparkline.dart';
+import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/admissions/presentation/view/enquiry_text.dart';
@@ -24,31 +27,31 @@ class HomeAdminCards extends StatelessWidget {
     final tiles = overview.tiles;
     final due = overview.actionRequired;
     final recent = overview.recentAdmissions;
+    final trend = overview.studentTrend;
+    final split = overview.admissionsSplit;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (tiles != null) ...[
           StatBento(
-            hero: StatTile.hero(
-              key: const Key('home.tile.students'),
-              label: l10n.homeTileStudents,
-              value: '${tiles.totalStudents}',
-              icon: Icons.school_outlined,
-              onTap: () => open(AppRoutes.students),
-            ),
+            hero: _studentsTile(context, tiles.totalStudents, trend),
             top: StatTile(
               key: const Key('home.tile.staff'),
               label: l10n.homeTileStaff,
-              value: '${tiles.teachersAndStaff}',
+              value: Formatters.count(tiles.teachersAndStaff),
               icon: Icons.badge_outlined,
               onTap: () => open(AppRoutes.staff),
             ),
             bottom: StatTile(
               key: const Key('home.tile.pending'),
               label: l10n.homeTilePending,
-              value: '${tiles.pendingAdmissions}',
+              value: Formatters.count(tiles.pendingAdmissions),
               icon: Icons.how_to_reg_outlined,
               onTap: () => open(AppRoutes.admissions),
+              note: split == null
+                  ? null
+                  : l10n.homeAdmissionsSplit(split.newEnquiries, split.visited, split.followUpsDue),
+              chart: split == null ? null : _splitBar(context, split, tiles.pendingAdmissions),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -74,6 +77,50 @@ class HomeAdminCards extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
         ],
       ],
+    );
+  }
+
+  /// The students tile: the count, this week's change beside the icon, and the eight weeks as a line when they were read.
+  StatTile _studentsTile(BuildContext context, int total, HomeStudentTrend? trend) {
+    final l10n = AppLocalizations.of(context);
+    final change = trend?.change ?? 0;
+    final ink = Theme.of(context).colorScheme.onPrimary;
+    return StatTile.hero(
+      key: const Key('home.tile.students'),
+      label: l10n.homeTileStudents,
+      value: Formatters.count(total),
+      icon: Icons.school_outlined,
+      onTap: () => open(AppRoutes.students),
+      badge: change == 0
+          ? null
+          : change > 0
+          ? l10n.homeBadgeUp(Formatters.count(change))
+          : l10n.homeBadgeDown(Formatters.count(-change)),
+      badgeLabel: change > 0 ? l10n.homeStudentsMore(change) : l10n.homeStudentsFewer(-change),
+      note: trend == null
+          ? null
+          : l10n.homeStudentsTrendNote(Formatters.count(trend.first), Formatters.count(trend.last)),
+      chart: trend == null
+          ? null
+          : Sparkline(
+              values: trend.students,
+              color: ink,
+              semanticLabel: l10n.homeStudentsTrendLabel(Formatters.count(trend.first), Formatters.count(trend.last)),
+            ),
+    );
+  }
+
+  /// The open enquiries as new, visited and the rest; the follow-ups that are due are part of those, so they are said in
+  /// words beside the bar and are no share of it.
+  Widget _splitBar(BuildContext context, HomeAdmissionsSplit split, int pending) {
+    final l10n = AppLocalizations.of(context);
+    return SplitBar(
+      segments: [
+        SplitSegment(value: split.newEnquiries, color: AppColors.info),
+        SplitSegment(value: split.visited, color: AppColors.warning),
+        SplitSegment(value: pending - split.newEnquiries - split.visited, color: AppColors.inkTertiary),
+      ],
+      semanticLabel: l10n.homeAdmissionsSplitLabel(split.newEnquiries, split.visited, split.followUpsDue),
     );
   }
 }

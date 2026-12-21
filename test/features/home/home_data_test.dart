@@ -49,6 +49,9 @@ void main() {
       expect(overview.actionRequired, adminHome.actionRequired);
       expect(overview.recentAdmissions, adminHome.recentAdmissions);
       expect(overview.recentAdmissions?.single.followUpDate, isNull);
+      expect(overview.studentTrend, const HomeStudentTrend(homeTrend));
+      expect(overview.studentTrend?.change, 8);
+      expect(overview.admissionsSplit, const HomeAdmissionsSplit(newEnquiries: 5, visited: 4, followUpsDue: 3));
       // Cards of the other roles are not there.
       expect(overview.todayTimetable, isNull);
       expect(overview.classAttendance, isNull);
@@ -120,6 +123,23 @@ void main() {
       expect(adapter.requests.single.uri.queryParameters, {'studentId': 's1'});
       expect(overview.failedCards, isEmpty);
       expect(overview.recentMarks, isNotEmpty);
+    });
+
+    test('leaves the chart cards null when the API says so, and refuses a trend of one point', () async {
+      final overview = HomeModels.overview({...adminHomeJson(), 'studentTrend': null, 'admissionsSplit': null});
+      expect(overview.studentTrend, isNull);
+      expect(overview.admissionsSplit, isNull);
+      final (:repository, adapter: _) = build(
+        () => okReply(
+          {
+            'studentTrend': [
+              {'date': '2026-12-20', 'students': 4},
+            ],
+          },
+          meta: {'failedCards': <String>[]},
+        ),
+      );
+      await expectLater(repository.overview(const InstitutionHome('i1')), throwsA(isA<ApiFailure>()));
     });
 
     test('says why it was refused', () async {

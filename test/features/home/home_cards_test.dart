@@ -10,6 +10,8 @@ import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
 import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
+import 'package:bravynix_school_erp/core/widgets/sparkline.dart';
+import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_calendar.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
@@ -209,6 +211,89 @@ void main() {
       }
     });
 
+    group('the chart cards', () {
+      HomeOverview withCharts({HomeStudentTrend? trend, HomeAdmissionsSplit? split}) =>
+          HomeOverview(tiles: adminHome.tiles, upcomingEvents: const [], studentTrend: trend, admissionsSplit: split);
+
+      testWidgets("show this week's change, the eight weeks as a line, and where the enquiries stand", (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpHome(tester, _admin);
+        expect(find.text('▲ 8'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('8 more students than a week ago')), findsOneWidget);
+        expect(find.text('Last 8 weeks 380 → 412'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('Students over the last 8 weeks, 380 to 412')), findsOneWidget);
+        expect(find.byType(Sparkline), findsOneWidget);
+        expect(find.text('5 new · 4 visited · 3 due'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('5 new enquiries, 4 visited, 3 follow-ups due')), findsOneWidget);
+        handle.dispose();
+      });
+
+      testWidgets('cut the open enquiries into new, visited and the rest, and say the follow-ups due in words only', (
+        tester,
+      ) async {
+        // 12 are open; 5 are new and 4 visited; 3 are due, and those three are among the new ones.
+        homeAnswers(
+          const HomeOverview(
+            tiles: HomeTiles(totalStudents: 412, teachersAndStaff: 38, pendingAdmissions: 12),
+            upcomingEvents: [],
+            admissionsSplit: HomeAdmissionsSplit(newEnquiries: 5, visited: 4, followUpsDue: 3),
+          ),
+        );
+        await pumpHome(tester, _admin);
+        final bar = tester.widget<SplitBar>(find.byType(SplitBar));
+        expect([for (final segment in bar.segments) segment.value], [5, 4, 3]);
+        expect(bar.segments.map((segment) => segment.color).toSet(), hasLength(3));
+        expect(find.text('5 new · 4 visited · 3 due'), findsOneWidget);
+      });
+
+      testWidgets('never draw a share below nothing when the counts were read a moment apart', (tester) async {
+        homeAnswers(
+          const HomeOverview(
+            tiles: HomeTiles(totalStudents: 412, teachersAndStaff: 38, pendingAdmissions: 6),
+            upcomingEvents: [],
+            admissionsSplit: HomeAdmissionsSplit(newEnquiries: 5, visited: 4, followUpsDue: 3),
+          ),
+        );
+        await pumpHome(tester, _admin);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(SplitBar), findsOneWidget);
+      });
+
+      testWidgets('say a fall with a down arrow, and nothing for a week that did not change', (tester) async {
+        homeAnswers(withCharts(trend: const HomeStudentTrend([420, 415, 412])));
+        await pumpHome(tester, _admin);
+        expect(find.text('▼ 3'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        homeAnswers(withCharts(trend: const HomeStudentTrend([412, 412])));
+        await pumpHome(tester, _admin);
+        expect(find.textContaining('▲'), findsNothing);
+        expect(find.textContaining('▼'), findsNothing);
+        expect(find.byType(Sparkline), findsOneWidget);
+      });
+
+      testWidgets('are left out when they could not be read, and the tiles still show', (tester) async {
+        homeAnswers(withCharts());
+        await pumpHome(tester, _admin);
+        expect(find.byType(Sparkline), findsNothing);
+        expect(find.byType(SplitBar), findsNothing);
+        expect(find.textContaining('Last 8 weeks'), findsNothing);
+        expect(find.text('412'), findsOneWidget);
+        expect(find.text('9'), findsOneWidget);
+      });
+
+      testWidgets('keep every word readable at a large text scale', (tester) async {
+        await pumpHome(tester, _admin, textScale: 2, size: const Size(320, 4000));
+        expect(tester.takeException(), isNull);
+        expect(find.byType(Sparkline), findsOneWidget);
+        // Not the school's name in the bar, which is one line on purpose.
+        expect(
+          clippedParagraphs(tester, unbreakable: 320 - 4 * 16).where((c) => !c.contains('Sri Vidya High School')),
+          isEmpty,
+        );
+      });
+    });
+
     testWidgets('lists the follow-ups that are due and the latest enquiries, and opens one', (tester) async {
       await pumpHome(tester, _admin);
       expect(find.text('Action Required'), findsOneWidget);
@@ -343,6 +428,59 @@ void main() {
         position.jumpTo(41);
         await tester.pumpAndSettle();
         expect(tester.widget<AnimatedOpacity>(frost()).opacity, 1);
+      });
+
+      testWidgets('keeps a long school name on one line, so the greeting starts below the bar at any text size', (
+        tester,
+      ) async {
+        when(getIt<InstitutionsRepository>().institutions).thenAnswer(
+          (_) async => [
+            summary(name: 'Green Valley International Residential School'),
+            summary(id: 'i2', code: 'LVS', name: 'Lake View School'),
+          ],
+        );
+        for (final scale in [1.0, 2.0, 3.0, 4.0]) {
+          await tester.pumpWidget(const SizedBox());
+          await pumpHome(tester, _admin, textScale: scale, size: const Size(320, 4000));
+          expect(tester.takeException(), isNull);
+          final bar = tester.getRect(find.byType(GlassBar));
+          final greeting = tester.getRect(find.byKey(const Key('home.greeting')));
+          if (scale == 4) expect(bar.height, greaterThan(AppTopBar.height), reason: 'a bar that grew is measured');
+          expect(greeting.top, greaterThanOrEqualTo(bar.bottom), reason: 'at ${scale}x');
+          expect(
+            tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).edgeOffset,
+            bar.bottom,
+            reason: 'the spinner too, at ${scale}x',
+          );
+        }
+      });
+
+      testWidgets('stays clear when the banners are swiped sideways, which is not the page scrolling', (tester) async {
+        homeAnswers(
+          HomeOverview(
+            tiles: adminHome.tiles,
+            banners: const [
+              HomeBanner(id: 'b1', title: 'One', imageUrl: 'https://cdn.example.com/b1.png'),
+              HomeBanner(id: 'b2', title: 'Two', imageUrl: 'https://cdn.example.com/b2.png'),
+            ],
+            upcomingEvents: const [],
+          ),
+        );
+        await withNetworkImages(() async {
+          await pumpHome(tester, _admin, size: const Size(400, 900));
+          final banners = tester.state<ScrollableState>(
+            find.descendant(of: find.byKey(const Key('home.banners')), matching: find.byType(Scrollable)),
+          );
+          await tester.drag(find.byKey(const Key('home.banners')), const Offset(-300, 0));
+          await tester.pumpAndSettle();
+          expect(banners.position.pixels, greaterThan(40), reason: 'the second banner is showing');
+          expect(tester.widget<AnimatedOpacity>(frost()).opacity, 0);
+        });
+      });
+
+      testWidgets('has the pull-down spinner come out below the bar, not from under it', (tester) async {
+        await pumpHome(tester, _admin, size: const Size(400, 500));
+        expect(tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).edgeOffset, AppTopBar.height);
       });
 
       testWidgets('clears the list under it, so the greeting starts below the bar', (tester) async {
@@ -490,7 +628,12 @@ void main() {
     testWidgets('keeps every word readable at a large text scale', (tester) async {
       await pumpHome(tester, _admin, textScale: 2, size: const Size(320, 4000));
       expect(tester.takeException(), isNull);
-      expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+      // The school's name in the bar is kept to one line on purpose, so the bar keeps its height (the sheet has it whole).
+      final clipped = clippedParagraphs(
+        tester,
+        unbreakable: 320 - 4 * 16,
+      ).where((c) => !c.contains('Sri Vidya High School'));
+      expect(clipped, isEmpty);
     });
   });
 
