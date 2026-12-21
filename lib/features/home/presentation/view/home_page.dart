@@ -391,6 +391,12 @@ class HomeLayout extends StatelessWidget {
     final banners = overview?.banners;
     final events = overview?.upcomingEvents;
     const gap = SizedBox(height: AppSpacing.md);
+    final childName = isChild
+        ? switch (context.watch<ActiveChildBloc>().state) {
+            ActiveChildReady(:final selected) => selected.firstName,
+            _ => null,
+          }
+        : null;
     final list = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
@@ -451,7 +457,13 @@ class HomeLayout extends StatelessWidget {
         },
         if (banners != null && banners.isNotEmpty) ...[HomeBanners(banners: banners), gap],
         if (overview != null && active != null)
-          HomeRoleCards(role: active.role, overview: overview, clock: clock, open: open),
+          HomeRoleCards(
+            role: active.role,
+            overview: overview,
+            clock: clock,
+            open: open,
+            childName: childName,
+          ),
         if (events != null) ...[HomeEventsCard(events: events, open: open), gap],
         HomeQuickAccess(active: active, feesOnly: feesOnly, open: open),
       ],

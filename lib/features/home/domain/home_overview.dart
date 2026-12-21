@@ -281,7 +281,7 @@ class HomeClassAttendance extends Equatable {
 
 /// The attendance card of a parent: the child's day, and the month so far.
 class HomeChildAttendance extends Equatable {
-  const new({required this.todayStatus, this.holidayTitle, this.monthPercentage});
+  const new({required this.todayStatus, this.holidayTitle, this.monthPercentage, this.recentDays = const []});
 
   final DayStatus todayStatus;
   final String? holidayTitle;
@@ -289,8 +289,23 @@ class HomeChildAttendance extends Equatable {
   /// Null while no day of the month was marked.
   final num? monthPercentage;
 
+  /// The last days with a mark or a holiday, oldest first (up to 14), for the strip of dots.
+  final List<HomeChildDay> recentDays;
+
   @override
-  List<Object?> get props => [todayStatus, holidayTitle, monthPercentage];
+  List<Object?> get props => [todayStatus, holidayTitle, monthPercentage, recentDays];
+}
+
+/// One day of the strip on a parent's home: what the day was.
+class HomeChildDay extends Equatable {
+  const new({required this.day, required this.status});
+
+  /// `YYYY-MM-DD`.
+  final String day;
+  final DayStatus status;
+
+  @override
+  List<Object?> get props => [day, status];
 }
 
 /// A diary entry as a card of the home screen.

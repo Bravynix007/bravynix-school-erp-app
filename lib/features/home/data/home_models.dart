@@ -155,7 +155,16 @@ abstract final class HomeModels {
     todayStatus: DayStatus.fromCode(json['todayStatus'] as String) ?? DayStatus.notMarked,
     holidayTitle: json['holidayTitle'] as String?,
     monthPercentage: json['monthPercentage'] as num?,
+    recentDays: [
+      for (final raw in (json['recentDays'] as List<Object?>?) ?? const []) ?_childDay(jsonObject(raw)),
+    ],
   );
+
+  /// A day with a status the app does not know is left out of the strip rather than drawn as something else.
+  static HomeChildDay? _childDay(Map<String, dynamic> json) {
+    final status = DayStatus.fromCode(json['status'] as String);
+    return status == null ? null : HomeChildDay(day: json['date'] as String, status: status);
+  }
 
   static HomeDiaryEntry _diary(Object? raw) {
     final json = jsonObject(raw);

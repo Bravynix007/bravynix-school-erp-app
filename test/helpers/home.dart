@@ -148,6 +148,11 @@ Map<String, Object?> parentHomeJson() => {
     'holidayTitle': null,
     'month': '2026-12',
     'monthPercentage': 92.5,
+    'recentDays': [
+      {'date': '2026-12-11', 'status': 'present'},
+      {'date': '2026-12-12', 'status': 'absent'},
+      {'date': '2026-12-13', 'status': 'holiday'},
+    ],
   },
   'recentMarks': [
     {
@@ -285,7 +290,15 @@ final parentHome = HomeOverview(
   greeting: HomeGreeting(firstName: 'Asha', roleName: 'Parent', date: DateTime(2026, 12, 13)),
   upcomingEvents: const [],
   todayTimetable: const [lesson],
-  childAttendance: const HomeChildAttendance(todayStatus: DayStatus.present, monthPercentage: 92.5),
+  childAttendance: const HomeChildAttendance(
+    todayStatus: DayStatus.present,
+    monthPercentage: 92.5,
+    recentDays: [
+      HomeChildDay(day: '2026-12-11', status: DayStatus.present),
+      HomeChildDay(day: '2026-12-12', status: DayStatus.absent),
+      HomeChildDay(day: '2026-12-13', status: DayStatus.holiday),
+    ],
+  ),
   recentMarks: const [
     HomeMarks(
       examName: 'Half yearly',

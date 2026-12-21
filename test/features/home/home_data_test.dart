@@ -84,6 +84,15 @@ void main() {
       expect(overview.diaryNotes, parentHome.diaryNotes);
     });
 
+    test('read a strip of days, leave out a day of a status the app does not know and accept none at all', () {
+      final json = parentHomeJson();
+      final card = json['attendanceCard']! as Map<String, Object?>;
+      (card['recentDays']! as List<Object?>).add({'date': '2026-12-14', 'status': 'on_a_trip'});
+      expect(HomeModels.overview(json).childAttendance?.recentDays, parentHome.childAttendance?.recentDays);
+      card.remove('recentDays');
+      expect(HomeModels.overview(json).childAttendance?.recentDays, isEmpty);
+    });
+
     test('read a day status the app does not know as a day with nothing marked', () {
       final json = parentHomeJson();
       (json['attendanceCard']! as Map<String, Object?>)['todayStatus'] = 'on_a_trip';
