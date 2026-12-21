@@ -33,8 +33,41 @@ class RowCard extends StatelessWidget {
     );
   }
 
-  Widget _padded(Widget row) => Padding(
+  Widget _padded(Widget row) => _RowSlot(child: row);
+}
+
+/// The room a row of a [RowCard] or [SliverRowCard] has inside the card.
+class _RowSlot extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-    child: row,
+    child: child,
   );
+}
+
+/// A [RowCard] for a long list, as a sliver: the rows are built as they scroll into view (a roll of fifty students
+/// should not ask for fifty photos at once), and the glass runs behind all of them as one card.
+class SliverRowCard extends StatelessWidget {
+  const new({required this.itemCount, required this.rowBuilder, super.key});
+
+  final int itemCount;
+  final Widget Function(BuildContext context, int index) rowBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverGlassCard(
+      sliver: SliverList.separated(
+        itemCount: itemCount,
+        itemBuilder: (context, index) => Material(
+          type: MaterialType.transparency,
+          child: _RowSlot(child: rowBuilder(context, index)),
+        ),
+        separatorBuilder: (_, _) => const Divider(height: 1, thickness: 1, color: AppColors.divider),
+      ),
+    );
+  }
 }

@@ -4,12 +4,12 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
-import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/attendance_status_selector.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
@@ -172,15 +172,19 @@ class _Screen extends StatelessWidget {
                         AppSpacing.screenMargin,
                         AppSpacing.screenMargin,
                       ),
-                      sliver: SliverList.separated(
+                      // The whole roll is one glass card, a row for each student, as Board H draws it. The rows are built as
+                      // they scroll into view, so only the students on screen ask for their photo.
+                      sliver: SliverRowCard(
                         itemCount: loaded.roster.students.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
-                        itemBuilder: (context, index) => _StudentCard(
-                          student: loaded.roster.students[index],
-                          mark: loaded.markOf(loaded.roster.students[index]),
-                          labels: labels,
-                          editable: editable && !loaded.saving,
-                        ),
+                        rowBuilder: (context, index) {
+                          final student = loaded.roster.students[index];
+                          return _StudentRow(
+                            student: student,
+                            mark: loaded.markOf(student),
+                            labels: labels,
+                            editable: editable && !loaded.saving,
+                          );
+                        },
                       ),
                     ),
                 ],
@@ -313,8 +317,9 @@ class _Screen extends StatelessWidget {
   };
 }
 
-/// One student: roll number and name, and the mark as five buttons, or as a chip when the register cannot be changed.
-class _StudentCard extends StatelessWidget {
+/// One row of the roll: roll number and name, and the mark as five buttons, or as a chip when the register cannot be
+/// changed.
+class _StudentRow extends StatelessWidget {
   const new({required this.student, required this.mark, required this.labels, required this.editable});
 
   final RosterStudent student;
@@ -325,7 +330,7 @@ class _StudentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AppCard(
+    return KeyedSubtree(
       key: ValueKey('attendance.student.${student.enrolmentId}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
