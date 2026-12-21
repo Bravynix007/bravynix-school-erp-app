@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
+import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
@@ -99,4 +101,23 @@ void main() {
     expect(find.byType(AppFab), findsOneWidget);
     expect(find.byTooltip('More actions'), findsOneWidget);
   });
+
+  for (final (status, code) in const [(403, 'FORBIDDEN'), (500, 'INTERNAL')]) {
+    testWidgets('a failed Institution scope ($status) shows its message in the body style, not the fallback', (
+      tester,
+    ) async {
+      when(
+        () => getIt<InstitutionsRepository>().institutions(),
+      ).thenAnswer((_) async => throw ApiFailure(statusCode: status, code: code, message: 'x'));
+      await tester.pumpAppScaled(const StudentsPage(), size: const Size(360, 780));
+      await tester.pumpAndSettle();
+      final panel = find.byType(StatePanel);
+      expect(panel, findsOneWidget);
+      final message = find.descendant(of: panel, matching: find.byType(Text)).last;
+      final style = DefaultTextStyle.of(tester.element(message)).style;
+      expect(style.decoration, isNot(TextDecoration.underline));
+      expect(tester.widget<Text>(message).style?.fontSize ?? style.fontSize, lessThan(30));
+      expect(find.byType(Scaffold), findsNothing);
+    });
+  }
 }

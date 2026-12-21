@@ -39,7 +39,9 @@ class StudentsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     // The one Scaffold of the screen is the list's own (in [StudentsView]), so that a snackbar, such as the one the form
     // shows once a student is added, is lifted above its floating button.
-    return ColoredBox(
+    // A Material and not a Scaffold: the scope's panels (no access, failed) need one for their text style, and a
+    // Scaffold here would bring the snackbar back below the button.
+    return Material(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: Column(
         children: [
