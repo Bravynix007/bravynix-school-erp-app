@@ -1,3 +1,4 @@
+import 'package:bravynix_school_erp/core/a11y/large_text.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:flutter/material.dart';
@@ -34,33 +35,37 @@ class InlineMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final largest = largestText(context);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.ink)),
+        if (actionLabel != null && onAction != null)
+          AppButton(
+            key: actionKey,
+            label: actionLabel!,
+            variant: AppButtonVariant.text,
+            size: AppButtonSize.medium,
+            onPressed: onAction,
+          ),
+      ],
+    );
     return Semantics(
       liveRegion: true,
       child: DecoratedBox(
         decoration: BoxDecoration(color: _background, borderRadius: BorderRadius.circular(8)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
+          // At the largest text the icon sits above the sentence, so a long word such as a date has the band's width.
+          child: Flex(
+            direction: largest ? Axis.vertical : Axis.horizontal,
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(_icon, size: 20, color: _foreground),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.ink)),
-                    if (actionLabel != null && onAction != null)
-                      AppButton(
-                        key: actionKey,
-                        label: actionLabel!,
-                        variant: AppButtonVariant.text,
-                        size: AppButtonSize.medium,
-                        onPressed: onAction,
-                      ),
-                  ],
-                ),
-              ),
+              const SizedBox.square(dimension: 8),
+              // As wide as the band either way: a column would otherwise shrink to its words.
+              if (largest) SizedBox(width: double.infinity, child: words) else Expanded(child: words),
             ],
           ),
         ),

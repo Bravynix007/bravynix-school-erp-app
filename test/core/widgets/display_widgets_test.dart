@@ -16,6 +16,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import '../../helpers/app_font.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/contrast.dart';
 import '../../helpers/pump_app.dart';
@@ -1017,4 +1018,25 @@ void main() {
       expect(clippedParagraphs(tester, within: find.byType(SnackBar), unbreakable: 280), isEmpty);
     });
   }
+
+  // Last in the file: loadAppFont keeps the real font for every test after it.
+  testWidgets('AmountSplitRow puts the amount under when a word of the note would not fit beside it', (tester) async {
+    await loadAppFont();
+    await tester.pumpAppScaled(
+      const Scaffold(
+        body: Padding(
+          // The room a row has in a card on a 320 px phone.
+          padding: EdgeInsets.all(32),
+          child: AmountSplitRow(label: 'Tuition', amount: '38000', note: 'Discount ₹2,000.00'),
+        ),
+      ),
+      textScale: 1.5,
+    );
+
+    expect(clippedParagraphs(tester, within: find.byType(AmountSplitRow)), isEmpty);
+    expect(
+      tester.getRect(find.text('₹38,000.00')).top,
+      greaterThanOrEqualTo(tester.getRect(find.text('Discount ₹2,000.00')).bottom),
+    );
+  });
 }

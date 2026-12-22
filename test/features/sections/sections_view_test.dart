@@ -254,4 +254,12 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
   });
+
+  testWidgets('keeps the words of each button whole at three times the text size', (tester) async {
+    await pump(tester, const ListLoaded<Section>([sectionA]), textScale: 3, size: const Size(320, 2400));
+    for (final button in ['timetable', 'edit', 'deactivate']) {
+      final finder = find.byKey(ValueKey('section.$button.${sectionA.id}'));
+      expect(clippedParagraphs(tester, within: finder), isEmpty, reason: button);
+    }
+  });
 }

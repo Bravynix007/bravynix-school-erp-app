@@ -180,33 +180,27 @@ class _Body extends StatelessWidget {
                     Text(l10n.admissionsFollowUpOn(Formatters.schoolDate(day)), style: text.bodySmall),
                 ],
               ),
-              LayoutBuilder(
-                // The room a label has, so a long word is drawn smaller at the largest text sizes, not broken.
-                builder: (context, constraints) {
-                  final room = constraints.maxWidth - 2 * AppSpacing.md - 20 - AppSpacing.xs;
-                  return Wrap(
-                    children: [
-                      AppButton(
-                        key: const Key('enquiry.call'),
-                        label: l10n.admissionsCall,
-                        icon: Icons.call_outlined,
-                        variant: AppButtonVariant.text,
-                        size: AppButtonSize.medium,
-                        labelRoom: room,
-                        onPressed: () => unawaited(_open(context, EnquiryLinks.call(enquiry.phone))),
-                      ),
-                      AppButton(
-                        key: const Key('enquiry.whatsapp'),
-                        label: l10n.admissionsWhatsApp,
-                        icon: Icons.chat_outlined,
-                        variant: AppButtonVariant.text,
-                        size: AppButtonSize.medium,
-                        labelRoom: room,
-                        onPressed: () => unawaited(_open(context, EnquiryLinks.whatsApp(enquiry.phone))),
-                      ),
-                    ],
-                  );
-                },
+              Wrap(
+                children: [
+                  AppButton(
+                    key: const Key('enquiry.call'),
+                    label: l10n.admissionsCall,
+                    icon: Icons.call_outlined,
+                    variant: AppButtonVariant.text,
+                    size: AppButtonSize.medium,
+                    fitLabel: true,
+                    onPressed: () => unawaited(_open(context, EnquiryLinks.call(enquiry.phone))),
+                  ),
+                  AppButton(
+                    key: const Key('enquiry.whatsapp'),
+                    label: l10n.admissionsWhatsApp,
+                    icon: Icons.chat_outlined,
+                    variant: AppButtonVariant.text,
+                    size: AppButtonSize.medium,
+                    fitLabel: true,
+                    onPressed: () => unawaited(_open(context, EnquiryLinks.whatsApp(enquiry.phone))),
+                  ),
+                ],
               ),
             ],
           ),
