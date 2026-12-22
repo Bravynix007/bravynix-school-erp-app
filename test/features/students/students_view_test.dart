@@ -81,6 +81,16 @@ void main() {
     expect(find.text('Blocked'), findsOneWidget);
   });
 
+  testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, const _Loaded([ashaEntry, balaEntry]));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    handle.dispose();
+  });
+
   testWidgets('the students are the rows of one glass card, with no button on a row but the tap to open them', (
     tester,
   ) async {

@@ -27,15 +27,17 @@ class PersonListTile extends StatelessWidget {
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final stacked = scale >= 1.3;
     final showAvatar = avatarFitsBesideText(context);
-    return Semantics(
-      button: onTap != null,
-      child: RingInkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSizes.listTile),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: MergeSemantics(
+    // One node for the row, named by its words: the merge is outside the button, or the button has no name of its own
+    // and the words are a second stop beside it.
+    return MergeSemantics(
+      child: Semantics(
+        button: onTap != null,
+        child: RingInkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSizes.listTile),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
               child: Row(
                 children: [
                   if (showAvatar) ...[

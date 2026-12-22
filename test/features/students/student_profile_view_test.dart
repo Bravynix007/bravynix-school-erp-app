@@ -78,6 +78,16 @@ void main() {
     );
   }
 
+  testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, const StudentProfileLoaded(_ashaProfile));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    handle.dispose();
+  });
+
   testWidgets('shows everything a full profile has', (tester) async {
     await pump(tester, const StudentProfileLoaded(_ashaProfile));
     // The attendance calendar is one tap away.

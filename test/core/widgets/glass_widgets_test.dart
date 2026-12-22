@@ -186,6 +186,33 @@ void main() {
       );
     });
 
+    testWidgets('paints its shadows and rim where the card is, not at the top of the view', (tester) async {
+      await tester.pumpApp(
+        Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              const SliverToBoxAdapter(child: SizedBox(height: 200)),
+              SliverGlassCard(
+                sliver: SliverList.builder(
+                  itemCount: 3,
+                  itemBuilder: (_, i) => SizedBox(height: 100, child: Text('Row $i')),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      // Each layer is drawn from the card's own top-left corner, 200 px down: the shadow and the rim both translate.
+      var translates = 0;
+      expect(
+        tester.renderObject(find.byType(Viewport)),
+        paints..something((method, arguments) {
+          if (method == #translate && arguments[0] == 0.0 && arguments[1] == 200.0) translates += 1;
+          return translates == 2;
+        }),
+      );
+    });
+
     testWidgets('builds only the rows that are near the screen', (tester) async {
       await pumpCard(tester, rows: 200);
       expect(find.text('Row 0'), findsOneWidget);

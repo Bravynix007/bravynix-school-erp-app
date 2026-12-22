@@ -85,6 +85,16 @@ void main() {
     expect(find.byType(AppCard), findsNothing);
   });
 
+  testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, const _Loaded([kavyaEntry, raviEntry]));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    handle.dispose();
+  });
+
   testWidgets('draws each staff member with their photo, or their initial when they have none', (tester) async {
     await pump(tester, const _Loaded([kavyaEntry, raviEntry]));
     expect(avatarOf('Kavya Nair', photoFileId: 'p1'), findsOneWidget);

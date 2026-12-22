@@ -165,9 +165,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sessionEndedTitle => 'You\'ve been signed out';
-
-  @override
   String get sessionEndedExpired => 'Your session expired. Sign in again.';
 
   @override
@@ -867,9 +864,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventVenue => 'Venue';
-
-  @override
-  String get eventAbout => 'About';
 
   @override
   String get eventAudience => 'Told to';
@@ -6393,9 +6387,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiChatBuddySaid => 'Chat Buddy said';
-
-  @override
-  String get aiChatSuggestionsLabel => 'Ideas to ask';
 
   @override
   String aiChatQuestionsLeft(int count) {

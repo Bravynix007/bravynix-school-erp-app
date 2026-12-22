@@ -169,6 +169,22 @@ void main() {
       expect(find.byType(AppCard), findsNothing);
     });
 
+    testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {
+      final handle = tester.ensureSemantics();
+      list([
+        enquiry(
+          assignedStaff: const EnquiryStaff(id: 'f1', name: 'Kavya Nair'),
+        ),
+        enquiry(id: 'q2', firstName: 'Bala', lastName: null, status: EnquiryStatus.admitted, followUpDate: null),
+      ]);
+      await pump(tester);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    });
+
     testWidgets('shows no follow-up day on an Admitted or ended enquiry, though the server keeps it', (tester) async {
       list([enquiry(status: EnquiryStatus.admitted), enquiry(id: 'q2', status: EnquiryStatus.closed)]);
       await pump(tester);
