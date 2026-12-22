@@ -20,7 +20,6 @@ import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/sparkline.dart';
 import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
-import 'package:bravynix_school_erp/core/widgets/whole_word_text.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_calendar.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
@@ -1152,7 +1151,12 @@ void main() {
         homeAnswers(withClass());
         await pumpHome(tester, _teacher, textScale: 3, size: const Size(320, 6000));
         expect(tester.takeException(), isNull);
-        for (final part in [find.byType(WholeWordText), find.byKey(const Key('home.mark'))]) {
+        // By their words, not by the widget that keeps them whole: a title turned back into Text is still looked at.
+        for (final part in [
+          find.text('7TH A · 34 STUDENTS'),
+          find.text('Attendance today'),
+          find.byKey(const Key('home.mark')),
+        ]) {
           expect(clippedParagraphs(tester, within: part), isEmpty);
         }
       });

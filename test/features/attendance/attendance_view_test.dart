@@ -10,6 +10,7 @@ import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
+import 'package:bravynix_school_erp/core/widgets/user_avatar.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_repository.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_roster.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/bloc/attendance_bloc.dart';
@@ -201,6 +202,15 @@ void main() {
       final row = tester.getRect(ink);
       expect(row.left, AppSpacing.screenMargin);
       expect(row.right, tester.view.physicalSize.width / tester.view.devicePixelRatio - AppSpacing.screenMargin);
+    });
+
+    testWidgets('keeps the avatar and the mark buttons the card padding inside it', (tester) async {
+      await pump(tester);
+      final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      expect(tester.getRect(find.byType(UserAvatar).first).left, AppSpacing.screenMargin + AppSpacing.md);
+      final marks = tester.getRect(find.byType(AttendanceStatusSelector).first);
+      expect(marks.left, AppSpacing.screenMargin + AppSpacing.md);
+      expect(marks.right, width - AppSpacing.screenMargin - AppSpacing.md);
     });
 
     testWidgets('builds the rows of a long roll as they scroll in, so only those on screen ask for a photo', (

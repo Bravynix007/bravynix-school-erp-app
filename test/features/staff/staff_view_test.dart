@@ -2,12 +2,14 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
+import 'package:bravynix_school_erp/core/widgets/user_avatar.dart';
 import 'package:bravynix_school_erp/features/staff/domain/staff_member.dart';
 import 'package:bravynix_school_erp/features/staff/presentation/bloc/staff_bloc.dart';
 import 'package:bravynix_school_erp/features/staff/presentation/view/staff_form_page.dart';
@@ -90,6 +92,14 @@ void main() {
     await pump(tester, const _Loaded([kavyaEntry, raviEntry]));
     final ink = find.descendant(of: find.byType(PersonListTile).first, matching: find.byType(RingInkWell));
     expect(tester.getSize(ink).width, tester.getSize(find.byType(RowCard)).width);
+  });
+
+  testWidgets('keeps the avatar and Deactivate the card padding inside it', (tester) async {
+    await pump(tester, const _Loaded([kavyaEntry, raviEntry]));
+    final card = tester.getRect(find.byType(RowCard));
+    expect(tester.getRect(find.byType(UserAvatar).first).left, card.left + AppSpacing.md);
+    final deactivate = find.byKey(ValueKey('staff.deactivate.${kavyaEntry.summary.id}'));
+    expect(tester.getRect(deactivate).right, card.right - AppSpacing.md);
   });
 
   testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {
