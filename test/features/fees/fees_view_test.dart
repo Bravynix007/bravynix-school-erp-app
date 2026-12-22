@@ -23,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/app_font.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/fees.dart';
 import '../../helpers/opened_routes.dart';
@@ -815,5 +816,42 @@ void main() {
     await tester.tap(find.text('Bala'));
     await tester.pumpAndSettle();
     expect(opened, [AppRoutes.student('p2')]);
+  });
+
+  // Last in the file: loadAppFont keeps the real font for every test after it.
+  group('with the app font', () {
+    setUpAll(loadAppFont);
+
+    for (final (width, scale) in [(320.0, 1.0), (320.0, 1.28), (360.0, 1.0), (360.0, 1.28)]) {
+      testWidgets('the chip of a row is drawn at full size on $width px at $scale', (tester) async {
+        await pump(
+          tester,
+          _loaded(students: const [ashaFees]),
+          textScale: scale,
+          size: Size(width, 1400),
+        );
+        expect(drawnScale(tester, find.text('Partially paid')), closeTo(1, 0.001));
+      });
+    }
+
+    testWidgets('a row stays beside when its figure fits, though the whole phrase would not', (tester) async {
+      const row = FeeStudentRow(
+        studentId: 's1',
+        firstName: 'Ravi',
+        lastName: 'Ramanathan',
+        rollNumber: '1',
+        account: FeeAccountBrief(
+          id: 'as1',
+          totalPayableAmount: '18000.00',
+          paidAmount: '0.00',
+          balanceAmount: '18000.00',
+          paymentStatus: FeePaymentStatus.notPaid,
+        ),
+      );
+      await pump(tester, _loaded(students: const [row]), size: const Size(360, 1400));
+      final amount = find.text('Pending ₹18,000.00');
+      expect(tester.getRect(amount).left, greaterThan(tester.getRect(find.text('Ravi Ramanathan')).right));
+      expect(tester.widget<Text>(amount).style?.fontFeatures, const [FontFeature.tabularFigures()]);
+    });
   });
 }

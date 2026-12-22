@@ -54,33 +54,28 @@ void main() {
     expect(surname, hasLength(1));
   });
 
-  testWidgets('puts it under the name rather than split a word of it that must stay whole', (tester) async {
-    const long = 'Pending ₹1,37,000.00';
+  testWidgets('gives the trailing widget the least width it asks for, and moves it under a name that leaves less', (
+    tester,
+  ) async {
+    const wide = SizedBox(key: Key('wide'), width: 500, height: 10);
     await loadAppFont();
-    Future<void> pump(({String text, TextStyle? style})? words) => tester.pumpAppScaled(
+    Future<void> pump(String name, double least) => tester.pumpAppScaled(
       Scaffold(
         body: ListView(
-          padding: const EdgeInsets.all(AppSpacing.screenMargin),
-          children: [
-            PersonListTile(
-              name: 'Asha Rao',
-              inset: PersonListTile.cardInset,
-              onTap: () {},
-              trailing: const Text(long),
-              trailingWords: words,
-            ),
-          ],
+          children: [PersonListTile(name: name, onTap: () {}, trailing: wide, trailingMinWidth: least)],
         ),
       ),
-      textScale: 1.2,
+      size: const Size(360, 640),
     );
+    final trailing = find.byKey(const Key('wide'));
 
-    await pump(null);
-    expect(tester.getRect(find.text(long)).left, greaterThan(tester.getRect(find.text('Asha Rao')).right));
+    // More than half the row, beside a name that still fits what is left.
+    await pump('Asha', 180);
+    expect(tester.getSize(trailing).width, 180);
+    expect(tester.getRect(trailing).left, greaterThan(tester.getRect(find.text('Asha')).right));
 
-    await pump((text: long, style: null));
-    expect(tester.getRect(find.text(long)).top, greaterThanOrEqualTo(tester.getRect(find.text('Asha Rao')).bottom));
-    expect(clippedParagraphs(tester, within: find.byType(PersonListTile)), isEmpty);
+    await pump('Venkataraghavan', 180);
+    expect(tester.getRect(trailing).top, greaterThanOrEqualTo(tester.getRect(find.text('Venkataraghavan')).bottom));
   });
 
   testWidgets('puts it under even a short name once the text is well above the default', (tester) async {

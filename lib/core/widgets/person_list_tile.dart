@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
@@ -20,7 +22,7 @@ class PersonListTile extends StatelessWidget {
     this.photoFileId,
     this.trailing,
     this.trailingUnder,
-    this.trailingWords,
+    this.trailingMinWidth,
     this.onTap,
     this.inset = const EdgeInsets.symmetric(vertical: AppSpacing.xs),
     super.key,
@@ -37,9 +39,10 @@ class PersonListTile extends StatelessWidget {
   /// [trailing] as it is drawn under the name, for one that lines itself up to an edge; [trailing] itself when not given.
   final Widget? trailingUnder;
 
-  /// The words of [trailing] with the style they are drawn in, when none of them may be split (an amount of money):
-  /// [trailing] moves under the name when the longest does not fit beside it.
-  final ({String text, TextStyle? style})? trailingWords;
+  /// The least width [trailing] is drawn in without splitting a word or shrinking one (an amount of money, a status
+  /// chip). It has half the row, or this much where this is more; it moves under the name when the name's words would
+  /// not fit what is left.
+  final double? trailingMinWidth;
   final VoidCallback? onTap;
 
   /// The room around the row, inside its ripple. A row of a flush card passes the card's.
@@ -84,7 +87,7 @@ class PersonListTile extends StatelessWidget {
   }
 
   /// The name and its line, with the right-hand widget beside them; under them at large text, or when a word of the name
-  /// or of [trailingWords] would not fit its half of the row.
+  /// would not fit beside it.
   Widget _words(BuildContext context, {required bool stacked}) {
     final text = Theme.of(context).textTheme;
     Widget words({Widget? under}) => Column(
@@ -100,17 +103,17 @@ class PersonListTile extends StatelessWidget {
     if (trailing == null || stacked) return words(under: under);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final half = (constraints.maxWidth - AppSpacing.sm) / 2;
-        final kept = trailingWords;
-        if (longestWordWidth(context, name, text.titleMedium) > half ||
-            (kept != null && longestWordWidth(context, kept.text, kept.style) > half)) {
-          return words(under: under);
-        }
+        final room = constraints.maxWidth - AppSpacing.sm;
+        final side = math.max(room / 2, trailingMinWidth?.ceilToDouble() ?? 0);
+        if (longestWordWidth(context, name, text.titleMedium) > room - side) return words(under: under);
         return Row(
           children: [
             Expanded(child: words()),
             const SizedBox(width: AppSpacing.sm),
-            Flexible(child: trailing),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: side),
+              child: trailing,
+            ),
           ],
         );
       },

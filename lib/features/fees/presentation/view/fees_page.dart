@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
@@ -24,6 +25,7 @@ import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
+import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
@@ -540,7 +542,13 @@ class _StudentRow extends StatelessWidget {
       subtitle: detail,
       trailing: figures(CrossAxisAlignment.end),
       trailingUnder: figures(CrossAxisAlignment.start),
-      trailingWords: amount,
+      // The amount's figure and the chip's words, whichever is wider.
+      trailingMinWidth: account == null || amount == null
+          ? null
+          : math.max(
+              longestWordWidth(context, amount.text, amount.style),
+              StatusChip.widthOf(context, FeePaymentChip.labelOf(l10n, account.paymentStatus)),
+            ),
       onTap: () => unawaited(context.push(AppRoutes.student(student.studentId))),
     );
   }
