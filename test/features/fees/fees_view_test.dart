@@ -867,9 +867,9 @@ void main() {
         rollNumber: '1',
         account: FeeAccountBrief(
           id: 'as1',
-          totalPayableAmount: '137000.00',
+          totalPayableAmount: '1237000.00',
           paidAmount: '0.00',
-          balanceAmount: '137000.00',
+          balanceAmount: '1237000.00',
           paymentStatus: FeePaymentStatus.notPaid,
         ),
       );
