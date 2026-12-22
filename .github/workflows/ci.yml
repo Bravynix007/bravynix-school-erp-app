@@ -53,6 +53,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Without it every run downloads all of Gradle's files, and Maven Central refuses some with 429.
+          cache: gradle
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
