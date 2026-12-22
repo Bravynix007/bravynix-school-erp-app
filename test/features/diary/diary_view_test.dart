@@ -161,6 +161,16 @@ void main() {
   });
 
   group('the entries', () {
+    testWidgets('can be reached and read: tap targets, labels and text contrast', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    });
+
     testWidgets('show the subject, the day, the description and who wrote each', (tester) async {
       await pump(tester);
       final card = find.byKey(const ValueKey('diary.entry.d1'));
