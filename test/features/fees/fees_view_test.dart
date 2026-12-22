@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
@@ -14,6 +15,7 @@ import 'package:bravynix_school_erp/features/fees/presentation/view/fees_page.da
 import 'package:bravynix_school_erp/features/students/domain/student.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/student_filters_bloc.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
+import 'package:bravynix_school_erp/core/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -262,6 +264,14 @@ void main() {
       await pump(tester, _loaded());
       final ink = find.descendant(of: find.byType(PersonListTile).first, matching: find.byType(RingInkWell));
       expect(tester.getSize(ink).width, tester.getSize(find.byKey(const Key('fees.students'))).width);
+    });
+
+    testWidgets('keeps the avatar the card padding inside it', (tester) async {
+      await pump(tester, _loaded());
+      expect(
+        tester.getRect(find.byType(UserAvatar).first).left,
+        tester.getRect(find.byKey(const Key('fees.students'))).left + AppSpacing.md,
+      );
     });
 
     testWidgets('says 1 student for one', (tester) async {
