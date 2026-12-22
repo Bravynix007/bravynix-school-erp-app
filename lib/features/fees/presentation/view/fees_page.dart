@@ -507,21 +507,25 @@ class _StudentRow extends StatelessWidget {
       l10n.studentsRoll(student.rollNumber),
       if (student.admissionNo case final id?) l10n.feesAdmissionId(id),
     ].join(' · ');
+    final amount = account == null
+        ? null
+        : (
+            text: account.paymentStatus == FeePaymentStatus.fullyPaid
+                ? l10n.feesStudentPaid(formatRupees(account.paidAmount))
+                : l10n.feesStudentPending(formatRupees(account.balanceAmount)),
+            style: text.titleSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          );
     // Lined up to the row's end beside the name, and to its start under it.
     Widget figures(CrossAxisAlignment side) {
       final align = side == CrossAxisAlignment.end ? TextAlign.end : TextAlign.start;
-      if (account == null) return Text(l10n.feesStudentNoStructure, textAlign: align, style: text.bodySmall);
+      if (account == null || amount == null) {
+        return Text(l10n.feesStudentNoStructure, textAlign: align, style: text.bodySmall);
+      }
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: side,
         children: [
-          Text(
-            account.paymentStatus == FeePaymentStatus.fullyPaid
-                ? l10n.feesStudentPaid(formatRupees(account.paidAmount))
-                : l10n.feesStudentPending(formatRupees(account.balanceAmount)),
-            textAlign: align,
-            style: text.titleSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-          ),
+          Text(amount.text, textAlign: align, style: amount.style),
           const SizedBox(height: AppSpacing.xxs),
           FeePaymentChip(account.paymentStatus),
         ],
@@ -536,6 +540,7 @@ class _StudentRow extends StatelessWidget {
       subtitle: detail,
       trailing: figures(CrossAxisAlignment.end),
       trailingUnder: figures(CrossAxisAlignment.start),
+      trailingWords: amount,
       onTap: () => unawaited(context.push(AppRoutes.student(student.studentId))),
     );
   }

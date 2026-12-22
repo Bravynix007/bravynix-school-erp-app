@@ -20,6 +20,7 @@ class PersonListTile extends StatelessWidget {
     this.photoFileId,
     this.trailing,
     this.trailingUnder,
+    this.trailingWords,
     this.onTap,
     this.inset = const EdgeInsets.symmetric(vertical: AppSpacing.xs),
     super.key,
@@ -35,6 +36,10 @@ class PersonListTile extends StatelessWidget {
 
   /// [trailing] as it is drawn under the name, for one that lines itself up to an edge; [trailing] itself when not given.
   final Widget? trailingUnder;
+
+  /// The words of [trailing] with the style they are drawn in, when none of them may be split (an amount of money):
+  /// [trailing] moves under the name when the longest does not fit beside it.
+  final ({String text, TextStyle? style})? trailingWords;
   final VoidCallback? onTap;
 
   /// The room around the row, inside its ripple. A row of a flush card passes the card's.
@@ -78,8 +83,8 @@ class PersonListTile extends StatelessWidget {
     );
   }
 
-  /// The name and its line, with the right-hand widget beside them; under them at large text, or when the name's longest
-  /// word would not fit the half of the row the widget leaves it.
+  /// The name and its line, with the right-hand widget beside them; under them at large text, or when a word of the name
+  /// or of [trailingWords] would not fit its half of the row.
   Widget _words(BuildContext context, {required bool stacked}) {
     final text = Theme.of(context).textTheme;
     Widget words({Widget? under}) => Column(
@@ -96,7 +101,11 @@ class PersonListTile extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final half = (constraints.maxWidth - AppSpacing.sm) / 2;
-        if (longestWordWidth(context, name, text.titleMedium) > half) return words(under: under);
+        final kept = trailingWords;
+        if (longestWordWidth(context, name, text.titleMedium) > half ||
+            (kept != null && longestWordWidth(context, kept.text, kept.style) > half)) {
+          return words(under: under);
+        }
         return Row(
           children: [
             Expanded(child: words()),

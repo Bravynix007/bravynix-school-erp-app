@@ -54,6 +54,35 @@ void main() {
     expect(surname, hasLength(1));
   });
 
+  testWidgets('puts it under the name rather than split a word of it that must stay whole', (tester) async {
+    const long = 'Pending ₹1,37,000.00';
+    await loadAppFont();
+    Future<void> pump(({String text, TextStyle? style})? words) => tester.pumpAppScaled(
+      Scaffold(
+        body: ListView(
+          padding: const EdgeInsets.all(AppSpacing.screenMargin),
+          children: [
+            PersonListTile(
+              name: 'Asha Rao',
+              inset: PersonListTile.cardInset,
+              onTap: () {},
+              trailing: const Text(long),
+              trailingWords: words,
+            ),
+          ],
+        ),
+      ),
+      textScale: 1.2,
+    );
+
+    await pump(null);
+    expect(tester.getRect(find.text(long)).left, greaterThan(tester.getRect(find.text('Asha Rao')).right));
+
+    await pump((text: long, style: null));
+    expect(tester.getRect(find.text(long)).top, greaterThanOrEqualTo(tester.getRect(find.text('Asha Rao')).bottom));
+    expect(clippedParagraphs(tester, within: find.byType(PersonListTile)), isEmpty);
+  });
+
   testWidgets('puts it under even a short name once the text is well above the default', (tester) async {
     await loadAppFont();
     await pumpRow(tester, 'Asha Rao', textScale: 1.4);

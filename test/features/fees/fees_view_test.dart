@@ -395,8 +395,17 @@ void main() {
       expect(tester.widget<Text>(find.text('Pending ₹37,000.00')).textAlign, TextAlign.start);
     });
 
+    testWidgets('a row whose amount would not fit beside the name puts it under, whole', (tester) async {
+      // The name fits its half of this width; the test font's figures do not.
+      await pump(tester, _loaded(students: const [ashaFees]), size: const Size(340, 1400));
+      final row = find.byKey(const ValueKey('fees.student.p1'));
+      final amount = find.descendant(of: row, matching: find.textContaining('₹'));
+      expect(tester.getRect(amount).left, tester.getRect(find.text('Asha Rao')).left);
+    });
+
     testWidgets('a row beside a short name ends its amount and its chip at the same edge', (tester) async {
-      await pump(tester, _loaded(students: const [ashaFees]));
+      // Wide enough for the test font's figures beside the name.
+      await pump(tester, _loaded(students: const [ashaFees]), size: const Size(600, 1400));
       final row = find.byKey(const ValueKey('fees.student.p1'));
       final chip = find.descendant(of: row, matching: find.byType(FeePaymentChip));
       final amount = find.descendant(of: row, matching: find.textContaining('₹'));
