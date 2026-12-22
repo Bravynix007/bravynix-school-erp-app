@@ -97,6 +97,16 @@ void main() {
       find.descendant(of: find.byKey(ValueKey(key)), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
 
   group('shows', () {
+    testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, _loaded());
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    });
+
     testWidgets('the breakdown with each category, its discount and the total, and the tiles', (tester) async {
       await pump(tester, _loaded());
       final card = find.byKey(const Key('fees.breakdown'));
