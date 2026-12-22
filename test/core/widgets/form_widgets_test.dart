@@ -1,8 +1,8 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_switch_tile.dart';
-import 'package:bravynix_school_erp/core/widgets/form_section_card.dart';
 import 'package:bravynix_school_erp/core/widgets/photo_upload_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/selection_tile.dart';
 import 'package:flutter/material.dart';
@@ -271,16 +271,11 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('inside a section card it is its own button, named by its label alone', (tester) async {
+    testWidgets('inside a card it is its own button, named by its label alone', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpApp(
         Scaffold(
-          body: FormSectionCard(
-            number: 1,
-            title: 'Student details',
-            subtitle: 'As on the admission form',
-            stepLabel: 'Step 1/5',
-            stepSpokenLabel: 'Step 1 of 5',
+          body: AppCard(
             child: PhotoUploadTile(label: 'Add photo', onPick: () {}, errorText: 'A photo is needed'),
           ),
         ),
@@ -336,36 +331,6 @@ void main() {
         () => PhotoUploadTile(label: 'x', onPick: () {}, image: MemoryImage(_png)),
         throwsAssertionError,
       );
-    });
-  });
-
-  group('FormSectionCard', () {
-    testWidgets('a numbered heading, its step tag and the fields under it', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpApp(
-        const Scaffold(
-          body: FormSectionCard(
-            number: 2,
-            title: 'Guardian details',
-            subtitle: 'Who we call first',
-            stepLabel: 'Step 2/5',
-            stepSpokenLabel: 'Step 2 of 5',
-            child: Text('Fields'),
-          ),
-        ),
-      );
-      expect(find.text('2'), findsOneWidget);
-      expect(find.text('Step 2/5'), findsOneWidget);
-      expect(find.text('Fields'), findsOneWidget);
-      // One heading says the title, the note and the step in words ("Step 2 of 5", not "two fifths").
-      expect(
-        tester.getSemantics(find.text('Guardian details')),
-        isSemantics(label: 'Guardian details\nWho we call first\nStep 2 of 5', isHeader: true),
-      );
-      expect(find.bySemanticsLabel('Step 2/5'), findsNothing);
-      // The number is decoration: the title and the step tag say it.
-      expect(find.bySemanticsLabel('2'), findsNothing);
-      handle.dispose();
     });
   });
 
@@ -494,15 +459,6 @@ void main() {
                 changeLabel: 'Change photo',
                 onRemove: () {},
                 removeLabel: 'Remove photo',
-              ),
-              const SizedBox(height: 8),
-              const FormSectionCard(
-                number: 3,
-                title: 'Guardian details',
-                subtitle: 'Who we call first',
-                stepLabel: 'Step 3/5',
-                stepSpokenLabel: 'Step 3 of 5',
-                child: Text('Name and phone number'),
               ),
               const SizedBox(height: 8),
               AppFilterBar(

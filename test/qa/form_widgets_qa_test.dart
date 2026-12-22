@@ -8,13 +8,13 @@ import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_switch_tile.dart';
-import 'package:bravynix_school_erp/core/widgets/form_section_card.dart';
 import 'package:bravynix_school_erp/core/widgets/photo_upload_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/selection_tile.dart';
 import 'package:flutter/material.dart';
-
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -109,11 +109,8 @@ class _FormState extends State<_Form> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          FormSectionCard(
-            number: 1,
-            title: t.section,
-            stepLabel: 'Step 1/5',
-            stepSpokenLabel: 'Step 1 of 5',
+          SectionHeader(title: t.section),
+          AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -206,13 +203,11 @@ void main() {
     // The spoken order goes into the run log for the report.
     // ignore: avoid_print
     print(spoken.join('\n'));
-    // The section heading and its step tag come first, each on its own; then the photo tile is its own button
-    // (named "Add photo"; the error may be part of it, see the next test), then one node per row.
-    // Nothing is read before the section heading, and the step tag is read with it or right after it.
+    // The section heading comes first; then the photo tile is its own button (named "Add photo"; the error may be
+    // part of it, see the next test), then one node per row.
     final photo = spoken.indexWhere((s) => s.startsWith('Add photo'));
     expect(photo, greaterThan(0), reason: 'the photo button is named "Add photo" on its own');
     expect(spoken.first, allOf(startsWith('Student details'), endsWith('heading')));
-    expect(spoken.take(photo).join(' '), contains('Step 1 of 5'));
     expect(spoken[photo], endsWith('button, tap'));
     expect(spoken.skip(photo + 1).where((s) => s != 'A photo is needed for the ID card'), [
       'Notify parents when marked absent / Sent by SMS at 10 am, switch on, tap',
