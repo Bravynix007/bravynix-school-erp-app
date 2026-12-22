@@ -70,49 +70,6 @@ class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStat
   }
 }
 
-/// Placeholder rows shaped like a list of people: avatar, two lines.
-class SkeletonList extends StatelessWidget {
-  const new({required this.semanticLabel, this.rows = 5, super.key});
-
-  /// Spoken once for the whole list, e.g. "Loading".
-  final String semanticLabel;
-  final int rows;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: semanticLabel,
-      liveRegion: true,
-      child: ExcludeSemantics(
-        child: Column(
-          children: [
-            for (var i = 0; i < rows; i += 1)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Row(
-                  children: [
-                    SkeletonBox(width: 40, height: 40, radius: AppRadius.full),
-                    SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SkeletonBox(width: 160),
-                          SizedBox(height: AppSpacing.xs),
-                          SkeletonBox(width: 100, height: 12),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Placeholder cards for a screen of cards, one per entry of [heights], while it loads. It fills a scrolling area
 /// and does not scroll itself.
 class SkeletonCards extends StatelessWidget {

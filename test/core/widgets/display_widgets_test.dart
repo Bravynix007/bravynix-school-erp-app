@@ -1039,4 +1039,21 @@ void main() {
       greaterThanOrEqualTo(tester.getRect(find.text('Discount ₹2,000.00')).bottom),
     );
   });
+
+  testWidgets('AmountSplitRow keeps the amount beside a note whose words are short', (tester) async {
+    await loadAppFont();
+    await tester.pumpAppScaled(
+      const Scaffold(
+        body: Padding(
+          padding: EdgeInsets.all(32),
+          child: AmountSplitRow(label: 'Term 1', amount: '20000', note: 'Paid ₹10,000.00 of ₹20,000.00'),
+        ),
+      ),
+    );
+
+    final name = tester.getRect(find.text('Term 1'));
+    final amount = tester.getRect(find.text('₹20,000.00'));
+    expect(amount.left, greaterThan(name.right));
+    expect(amount.top, lessThan(name.bottom));
+  });
 }

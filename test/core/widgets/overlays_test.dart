@@ -426,14 +426,6 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('SkeletonList speaks one label for the whole list', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpApp(const Scaffold(body: SkeletonList(semanticLabel: 'Loading students')));
-      expect(find.bySemanticsLabel('Loading students'), findsOneWidget);
-      handle.dispose();
-      await tester.pumpWidget(const SizedBox());
-    });
-
     testWidgets('SkeletonCards draws one card per height and speaks one label for all of them', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpApp(
