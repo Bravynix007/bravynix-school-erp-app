@@ -59,10 +59,12 @@ void main() {
   ) async {
     const wide = SizedBox(key: Key('wide'), width: 500, height: 10);
     await loadAppFont();
-    Future<void> pump(String name, double least) => tester.pumpAppScaled(
+    Future<void> pump(String name, double least, {String? subtitle}) => tester.pumpAppScaled(
       Scaffold(
         body: ListView(
-          children: [PersonListTile(name: name, onTap: () {}, trailing: wide, trailingMinWidth: least)],
+          children: [
+            PersonListTile(name: name, subtitle: subtitle, onTap: () {}, trailing: wide, trailingMinWidth: least),
+          ],
         ),
       ),
       size: const Size(360, 640),
@@ -76,6 +78,13 @@ void main() {
 
     await pump('Venkataraghavan', 180);
     expect(tester.getRect(trailing).top, greaterThanOrEqualTo(tester.getRect(find.text('Venkataraghavan')).bottom));
+
+    // A word of the line under the name that would not fit what is left moves it under too.
+    await pump('Asha', 180, subtitle: 'ADM-2026-0012-000345');
+    expect(
+      tester.getRect(trailing).top,
+      greaterThanOrEqualTo(tester.getRect(find.text('ADM-2026-0012-000345')).bottom),
+    );
   });
 
   testWidgets('puts it under even a short name once the text is well above the default', (tester) async {

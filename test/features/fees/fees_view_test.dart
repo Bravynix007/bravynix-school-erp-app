@@ -842,16 +842,39 @@ void main() {
         rollNumber: '1',
         account: FeeAccountBrief(
           id: 'as1',
-          totalPayableAmount: '18000.00',
+          totalPayableAmount: '137000.00',
           paidAmount: '0.00',
-          balanceAmount: '18000.00',
+          balanceAmount: '137000.00',
           paymentStatus: FeePaymentStatus.notPaid,
         ),
       );
       await pump(tester, _loaded(students: const [row]), size: const Size(360, 1400));
-      final amount = find.text('Pending ₹18,000.00');
+      final amount = find.text('Pending ₹1,37,000.00');
       expect(tester.getRect(amount).left, greaterThan(tester.getRect(find.text('Ravi Ramanathan')).right));
       expect(tester.widget<Text>(amount).style?.fontFeatures, const [FontFeature.tabularFigures()]);
+    });
+
+    testWidgets('no word of a row breaks to make room for the chip', (tester) async {
+      await pump(tester, _loaded(students: const [ashaFees]), size: const Size(320, 1400));
+      expect(clippedParagraphs(tester, within: find.byType(PersonListTile)), isEmpty);
+    });
+
+    testWidgets('an amount wider than the chip is not split', (tester) async {
+      const row = FeeStudentRow(
+        studentId: 's1',
+        firstName: 'Asha',
+        lastName: 'Rao',
+        rollNumber: '1',
+        account: FeeAccountBrief(
+          id: 'as1',
+          totalPayableAmount: '137000.00',
+          paidAmount: '0.00',
+          balanceAmount: '137000.00',
+          paymentStatus: FeePaymentStatus.notPaid,
+        ),
+      );
+      await pump(tester, _loaded(students: const [row]), textScale: 1.2, size: const Size(320, 1400));
+      expect(clippedParagraphs(tester, within: find.byType(PersonListTile)), isEmpty);
     });
   });
 }

@@ -10,8 +10,8 @@ import 'package:flutter/material.dart';
 
 /// A row for a student, teacher or parent: avatar (the photo of [photoFileId], or the first letter of the name), name, one line of detail,
 /// and an optional widget on the right (a status chip, an amount). At large
-/// text, or beside a long name, the right-hand widget moves under the name, so
-/// the name keeps its width. The row reads as one item: name, detail, then the trailing widget.
+/// text, or where a word of the name or its line would not fit beside it, the right-hand widget moves under them, so
+/// the words keep their width. The row reads as one item: name, detail, then the trailing widget.
 /// With [onTap] it ends in a chevron and opens the person: every list of
 /// students or staff uses this one row, so tapping a person works the same
 /// everywhere.
@@ -40,8 +40,8 @@ class PersonListTile extends StatelessWidget {
   final Widget? trailingUnder;
 
   /// The least width [trailing] is drawn in without splitting a word or shrinking one (an amount of money, a status
-  /// chip). It has half the row, or this much where this is more; it moves under the name when the name's words would
-  /// not fit what is left.
+  /// chip). It has half the row, or this much where this is more; it moves under the name when a word of the name or
+  /// its line would not fit what is left.
   final double? trailingMinWidth;
   final VoidCallback? onTap;
 
@@ -86,7 +86,7 @@ class PersonListTile extends StatelessWidget {
     );
   }
 
-  /// The name and its line, with the right-hand widget beside them; under them at large text, or when a word of the name
+  /// The name and its line, with the right-hand widget beside them; under them at large text, or when a word of either
   /// would not fit beside it.
   Widget _words(BuildContext context, {required bool stacked}) {
     final text = Theme.of(context).textTheme;
@@ -105,7 +105,11 @@ class PersonListTile extends StatelessWidget {
       builder: (context, constraints) {
         final room = constraints.maxWidth - AppSpacing.sm;
         final side = math.max(room / 2, trailingMinWidth?.ceilToDouble() ?? 0);
-        if (longestWordWidth(context, name, text.titleMedium) > room - side) return words(under: under);
+        final needed = math.max(
+          longestWordWidth(context, name, text.titleMedium),
+          longestWordWidth(context, subtitle ?? '', text.bodySmall),
+        );
+        if (needed > room - side) return words(under: under);
         return Row(
           children: [
             Expanded(child: words()),
