@@ -21,7 +21,6 @@ import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/attendance_status_selector.dart';
 import 'package:bravynix_school_erp/core/widgets/choice_chip_group.dart';
 import 'package:bravynix_school_erp/core/widgets/date_badge_card.dart';
-import 'package:bravynix_school_erp/core/widgets/form_section_card.dart';
 import 'package:bravynix_school_erp/core/widgets/greeting_card.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/key_value_row.dart';
@@ -190,12 +189,7 @@ class _ComponentGalleryPageState extends State<ComponentGalleryPage> {
               _gap,
               const SectionHeader(title: 'Forms and settings'),
               const SizedBox(height: AppSpacing.xs),
-              FormSectionCard(
-                number: 1,
-                title: 'Student details',
-                subtitle: 'As on the admission form',
-                stepLabel: 'Step 1/5',
-                stepSpokenLabel: 'Step 1 of 5',
+              AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
