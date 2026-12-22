@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
@@ -8,8 +10,8 @@ import 'package:flutter/material.dart';
 
 /// A row for a student, teacher or parent: avatar (the photo of [photoFileId], or the first letter of the name), name, one line of detail,
 /// and an optional widget on the right (a status chip, an amount). At large
-/// text, or beside a long name, the right-hand widget moves under the name, so
-/// the name keeps its width. The row reads as one item: name, detail, then the trailing widget.
+/// text, or where a word of the name or its line would not fit beside it, the right-hand widget moves under them, so
+/// the words keep their width. The row reads as one item: name, detail, then the trailing widget.
 /// With [onTap] it ends in a chevron and opens the person: every list of
 /// students or staff uses this one row, so tapping a person works the same
 /// everywhere.
@@ -20,6 +22,7 @@ class PersonListTile extends StatelessWidget {
     this.photoFileId,
     this.trailing,
     this.trailingUnder,
+    this.trailingMinWidth,
     this.onTap,
     this.inset = const EdgeInsets.symmetric(vertical: AppSpacing.xs),
     super.key,
@@ -35,6 +38,11 @@ class PersonListTile extends StatelessWidget {
 
   /// [trailing] as it is drawn under the name, for one that lines itself up to an edge; [trailing] itself when not given.
   final Widget? trailingUnder;
+
+  /// The least width [trailing] is drawn in without splitting a word or shrinking one (an amount of money, a status
+  /// chip). It has half the row, or this much where this is more; it moves under the name when a word of the name or
+  /// its line would not fit what is left.
+  final double? trailingMinWidth;
   final VoidCallback? onTap;
 
   /// The room around the row, inside its ripple. A row of a flush card passes the card's.
@@ -78,8 +86,8 @@ class PersonListTile extends StatelessWidget {
     );
   }
 
-  /// The name and its line, with the right-hand widget beside them; under them at large text, or when the name's longest
-  /// word would not fit the half of the row the widget leaves it.
+  /// The name and its line, with the right-hand widget beside them; under them at large text, or when a word of either
+  /// would not fit beside it.
   Widget _words(BuildContext context, {required bool stacked}) {
     final text = Theme.of(context).textTheme;
     Widget words({Widget? under}) => Column(
@@ -95,13 +103,21 @@ class PersonListTile extends StatelessWidget {
     if (trailing == null || stacked) return words(under: under);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final half = (constraints.maxWidth - AppSpacing.sm) / 2;
-        if (longestWordWidth(context, name, text.titleMedium) > half) return words(under: under);
+        final room = constraints.maxWidth - AppSpacing.sm;
+        final side = math.max(room / 2, trailingMinWidth?.ceilToDouble() ?? 0);
+        final needed = math.max(
+          longestWordWidth(context, name, text.titleMedium),
+          longestWordWidth(context, subtitle ?? '', text.bodySmall),
+        );
+        if (needed > room - side) return words(under: under);
         return Row(
           children: [
             Expanded(child: words()),
             const SizedBox(width: AppSpacing.sm),
-            Flexible(child: trailing),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: side),
+              child: trailing,
+            ),
           ],
         );
       },

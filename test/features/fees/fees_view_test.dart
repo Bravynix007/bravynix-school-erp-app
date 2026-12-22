@@ -23,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/app_font.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/fees.dart';
 import '../../helpers/opened_routes.dart';
@@ -395,8 +396,17 @@ void main() {
       expect(tester.widget<Text>(find.text('Pending ₹37,000.00')).textAlign, TextAlign.start);
     });
 
+    testWidgets('a row whose amount would not fit beside the name puts it under, whole', (tester) async {
+      // The name fits its half of this width; the test font's figures do not.
+      await pump(tester, _loaded(students: const [ashaFees]), size: const Size(340, 1400));
+      final row = find.byKey(const ValueKey('fees.student.p1'));
+      final amount = find.descendant(of: row, matching: find.textContaining('₹'));
+      expect(tester.getRect(amount).left, tester.getRect(find.text('Asha Rao')).left);
+    });
+
     testWidgets('a row beside a short name ends its amount and its chip at the same edge', (tester) async {
-      await pump(tester, _loaded(students: const [ashaFees]));
+      // Wide enough for the test font's figures beside the name.
+      await pump(tester, _loaded(students: const [ashaFees]), size: const Size(600, 1400));
       final row = find.byKey(const ValueKey('fees.student.p1'));
       final chip = find.descendant(of: row, matching: find.byType(FeePaymentChip));
       final amount = find.descendant(of: row, matching: find.textContaining('₹'));
@@ -806,5 +816,65 @@ void main() {
     await tester.tap(find.text('Bala'));
     await tester.pumpAndSettle();
     expect(opened, [AppRoutes.student('p2')]);
+  });
+
+  // Last in the file: loadAppFont keeps the real font for every test after it.
+  group('with the app font', () {
+    setUpAll(loadAppFont);
+
+    for (final (width, scale) in [(320.0, 1.0), (320.0, 1.28), (360.0, 1.0), (360.0, 1.28)]) {
+      testWidgets('the chip of a row is drawn at full size on $width px at $scale', (tester) async {
+        await pump(
+          tester,
+          _loaded(students: const [ashaFees]),
+          textScale: scale,
+          size: Size(width, 1400),
+        );
+        expect(drawnScale(tester, find.text('Partially paid')), closeTo(1, 0.001));
+      });
+    }
+
+    testWidgets('a row stays beside when its figure fits, though the whole phrase would not', (tester) async {
+      const row = FeeStudentRow(
+        studentId: 's1',
+        firstName: 'Ravi',
+        lastName: 'Ramanathan',
+        rollNumber: '1',
+        account: FeeAccountBrief(
+          id: 'as1',
+          totalPayableAmount: '137000.00',
+          paidAmount: '0.00',
+          balanceAmount: '137000.00',
+          paymentStatus: FeePaymentStatus.notPaid,
+        ),
+      );
+      await pump(tester, _loaded(students: const [row]), size: const Size(360, 1400));
+      final amount = find.text('Pending ₹1,37,000.00');
+      expect(tester.getRect(amount).left, greaterThan(tester.getRect(find.text('Ravi Ramanathan')).right));
+      expect(tester.widget<Text>(amount).style?.fontFeatures, const [FontFeature.tabularFigures()]);
+    });
+
+    testWidgets('no word of a row breaks to make room for the chip', (tester) async {
+      await pump(tester, _loaded(students: const [ashaFees]), size: const Size(320, 1400));
+      expect(clippedParagraphs(tester, within: find.byType(PersonListTile)), isEmpty);
+    });
+
+    testWidgets('an amount wider than the chip is not split', (tester) async {
+      const row = FeeStudentRow(
+        studentId: 's1',
+        firstName: 'Asha',
+        lastName: 'Rao',
+        rollNumber: '1',
+        account: FeeAccountBrief(
+          id: 'as1',
+          totalPayableAmount: '1237000.00',
+          paidAmount: '0.00',
+          balanceAmount: '1237000.00',
+          paymentStatus: FeePaymentStatus.notPaid,
+        ),
+      );
+      await pump(tester, _loaded(students: const [row]), textScale: 1.2, size: const Size(320, 1400));
+      expect(clippedParagraphs(tester, within: find.byType(PersonListTile)), isEmpty);
+    });
   });
 }

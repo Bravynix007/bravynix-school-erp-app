@@ -54,6 +54,39 @@ void main() {
     expect(surname, hasLength(1));
   });
 
+  testWidgets('gives the trailing widget the least width it asks for, and moves it under a name that leaves less', (
+    tester,
+  ) async {
+    const wide = SizedBox(key: Key('wide'), width: 500, height: 10);
+    await loadAppFont();
+    Future<void> pump(String name, double least, {String? subtitle}) => tester.pumpAppScaled(
+      Scaffold(
+        body: ListView(
+          children: [
+            PersonListTile(name: name, subtitle: subtitle, onTap: () {}, trailing: wide, trailingMinWidth: least),
+          ],
+        ),
+      ),
+      size: const Size(360, 640),
+    );
+    final trailing = find.byKey(const Key('wide'));
+
+    // More than half the row, beside a name that still fits what is left.
+    await pump('Asha', 180);
+    expect(tester.getSize(trailing).width, 180);
+    expect(tester.getRect(trailing).left, greaterThan(tester.getRect(find.text('Asha')).right));
+
+    await pump('Venkataraghavan', 180);
+    expect(tester.getRect(trailing).top, greaterThanOrEqualTo(tester.getRect(find.text('Venkataraghavan')).bottom));
+
+    // A word of the line under the name that would not fit what is left moves it under too.
+    await pump('Asha', 180, subtitle: 'ADM-2026-0012-000345');
+    expect(
+      tester.getRect(trailing).top,
+      greaterThanOrEqualTo(tester.getRect(find.text('ADM-2026-0012-000345')).bottom),
+    );
+  });
+
   testWidgets('puts it under even a short name once the text is well above the default', (tester) async {
     await loadAppFont();
     await pumpRow(tester, 'Asha Rao', textScale: 1.4);

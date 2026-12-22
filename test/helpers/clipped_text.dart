@@ -60,3 +60,6 @@ List<String> clippedParagraphs(
   }
   return clipped;
 }
+
+/// How large [text] is drawn against how large it was laid out: under 1 where a parent has shrunk it to fit.
+double drawnScale(WidgetTester tester, Finder text) => tester.getRect(text).width / tester.getSize(text).width;

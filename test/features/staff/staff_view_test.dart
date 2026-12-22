@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/app_font.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/photo_links.dart';
 import '../../helpers/pump_app.dart';
@@ -466,5 +467,12 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
+  });
+
+  // Last in the file: loadAppFont keeps the real font for every test after it.
+  testWidgets('draws the Blocked chip at full size on a narrow phone', (tester) async {
+    await loadAppFont();
+    await pump(tester, const _Loaded([raviEntry]), size: const Size(320, 1200));
+    expect(drawnScale(tester, find.text('Blocked')), closeTo(1, 0.001));
   });
 }

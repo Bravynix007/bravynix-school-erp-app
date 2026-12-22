@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
@@ -24,6 +25,7 @@ import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
+import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/classes/domain/classes_repository.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
@@ -507,21 +509,25 @@ class _StudentRow extends StatelessWidget {
       l10n.studentsRoll(student.rollNumber),
       if (student.admissionNo case final id?) l10n.feesAdmissionId(id),
     ].join(' · ');
+    final amount = account == null
+        ? null
+        : (
+            text: account.paymentStatus == FeePaymentStatus.fullyPaid
+                ? l10n.feesStudentPaid(formatRupees(account.paidAmount))
+                : l10n.feesStudentPending(formatRupees(account.balanceAmount)),
+            style: text.titleSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          );
     // Lined up to the row's end beside the name, and to its start under it.
     Widget figures(CrossAxisAlignment side) {
       final align = side == CrossAxisAlignment.end ? TextAlign.end : TextAlign.start;
-      if (account == null) return Text(l10n.feesStudentNoStructure, textAlign: align, style: text.bodySmall);
+      if (account == null || amount == null) {
+        return Text(l10n.feesStudentNoStructure, textAlign: align, style: text.bodySmall);
+      }
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: side,
         children: [
-          Text(
-            account.paymentStatus == FeePaymentStatus.fullyPaid
-                ? l10n.feesStudentPaid(formatRupees(account.paidAmount))
-                : l10n.feesStudentPending(formatRupees(account.balanceAmount)),
-            textAlign: align,
-            style: text.titleSmall?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-          ),
+          Text(amount.text, textAlign: align, style: amount.style),
           const SizedBox(height: AppSpacing.xxs),
           FeePaymentChip(account.paymentStatus),
         ],
@@ -536,6 +542,13 @@ class _StudentRow extends StatelessWidget {
       subtitle: detail,
       trailing: figures(CrossAxisAlignment.end),
       trailingUnder: figures(CrossAxisAlignment.start),
+      // The amount's figure and the chip's words, whichever is wider.
+      trailingMinWidth: account == null || amount == null
+          ? null
+          : math.max(
+              longestWordWidth(context, amount.text, amount.style),
+              StatusChip.widthOf(context, FeePaymentChip.labelOf(l10n, account.paymentStatus)),
+            ),
       onTap: () => unawaited(context.push(AppRoutes.student(student.studentId))),
     );
   }
