@@ -337,12 +337,6 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Reference: {requestId}'**
   String errorWithRequestId(String requestId);
 
-  /// No description provided for @sessionEndedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ve been signed out'**
-  String get sessionEndedTitle;
-
   /// No description provided for @sessionEndedExpired.
   ///
   /// In en, this message translates to:
@@ -1452,12 +1446,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Venue'**
   String get eventVenue;
-
-  /// No description provided for @eventAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'About'**
-  String get eventAbout;
 
   /// No description provided for @eventAudience.
   ///
@@ -11202,12 +11190,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chat Buddy said'**
   String get aiChatBuddySaid;
-
-  /// No description provided for @aiChatSuggestionsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Ideas to ask'**
-  String get aiChatSuggestionsLabel;
 
   /// No description provided for @aiChatQuestionsLeft.
   ///
