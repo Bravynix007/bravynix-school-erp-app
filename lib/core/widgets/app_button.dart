@@ -31,6 +31,7 @@ class AppButton extends StatelessWidget {
     this.loading = false,
     this.expand,
     this.labelRoom,
+    this.fitLabel = false,
     super.key,
   });
 
@@ -50,20 +51,38 @@ class AppButton extends StatelessWidget {
   /// broken in half, as a last resort at the largest text sizes.
   final double? labelRoom;
 
+  /// The same for a button whose caller does not know its room: the button finds it with a [LayoutBuilder], so it
+  /// cannot sit where a parent asks for intrinsic sizes.
+  final bool fitLabel;
+
+  static const _iconSize = 20.0;
+
   @override
   Widget build(BuildContext context) {
+    if (!fitLabel) return _button(context, labelRoom);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final iconRoom = icon == null ? 0.0 : _iconSize + AppSpacing.xs;
+        return _button(context, constraints.maxWidth - 2 * _sidePadding - iconRoom);
+      },
+    );
+  }
+
+  double get _sidePadding => size == AppButtonSize.small ? AppSpacing.sm : AppSpacing.md;
+
+  Widget _button(BuildContext context, double? room) {
     final fill = expand ?? size == AppButtonSize.large;
     final minimumSize = fill ? Size.fromHeight(size.height) : Size(AppSpacing.minTouchTarget, size.height);
     final textStyle = size == AppButtonSize.small
         ? Theme.of(context).textTheme.labelMedium
         : Theme.of(context).textTheme.labelLarge;
-    final padding = EdgeInsets.symmetric(horizontal: size == AppButtonSize.small ? AppSpacing.sm : AppSpacing.md);
+    final padding = EdgeInsets.symmetric(horizontal: _sidePadding);
     // While loading a live button stays enabled (so it keeps its colour) but
     // does nothing; a button that was disabled stays disabled.
     final callback = loading && onPressed != null ? () {} : onPressed;
     final child = loading
         ? Semantics(label: label, excludeSemantics: true, child: const _Spinner())
-        : _Label(label: label, icon: icon, iconAlignment: iconAlignment, fill: fill, style: textStyle, room: labelRoom);
+        : _Label(label: label, icon: icon, iconAlignment: iconAlignment, fill: fill, style: textStyle, room: room);
 
     return switch (variant) {
       AppButtonVariant.primary => FilledButton(
@@ -144,7 +163,7 @@ class _Label extends StatelessWidget {
       padding: trailing
           ? const EdgeInsetsDirectional.only(start: AppSpacing.xs)
           : const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-      child: Icon(icon, size: 20),
+      child: Icon(icon, size: AppButton._iconSize),
     );
     return Row(
       mainAxisSize: spread ? MainAxisSize.max : MainAxisSize.min,

@@ -77,17 +77,22 @@ class HomeChildAttendanceCard extends StatelessWidget {
                   container: true,
                   label: l10n.homeAttendanceMonth(_percent(percentage)),
                   child: ExcludeSemantics(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: _percent(percentage),
-                            style: text.displayMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-                          ),
-                          TextSpan(text: '%', style: text.headlineSmall),
-                        ],
+                    // One figure: at the largest text sizes it is drawn smaller rather than losing its % to a second line.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: _percent(percentage),
+                              style: text.displayMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                            ),
+                            TextSpan(text: '%', style: text.headlineSmall),
+                          ],
+                        ),
+                        key: const Key('home.child.percent'),
                       ),
-                      key: const Key('home.child.percent'),
                     ),
                   ),
                 )

@@ -61,10 +61,13 @@ class _RowSlot extends StatelessWidget {
 /// A [RowCard] for a long list, as a sliver: the rows are built as they scroll into view (a roll of fifty students
 /// should not ask for fifty photos at once), and the glass runs behind all of them as one card.
 class SliverRowCard extends StatelessWidget {
-  const new({required this.itemCount, required this.rowBuilder, super.key});
+  const new({required this.itemCount, required this.rowBuilder, this.flush = false, super.key});
 
   final int itemCount;
   final Widget Function(BuildContext context, int index) rowBuilder;
+
+  /// As [RowCard.flush].
+  final bool flush;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +76,7 @@ class SliverRowCard extends StatelessWidget {
         itemCount: itemCount,
         itemBuilder: (context, index) => Material(
           type: MaterialType.transparency,
-          child: _RowSlot(child: rowBuilder(context, index)),
+          child: flush ? rowBuilder(context, index) : _RowSlot(child: rowBuilder(context, index)),
         ),
         separatorBuilder: (_, _) => const Divider(height: 1, thickness: 1, color: AppColors.divider),
       ),

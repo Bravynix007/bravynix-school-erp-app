@@ -13,6 +13,7 @@ import 'package:bravynix_school_erp/core/widgets/choice_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
+import 'package:bravynix_school_erp/core/widgets/whole_word_text.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
@@ -163,7 +164,7 @@ class _MyPaperTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(paper.subjectName, style: Theme.of(context).textTheme.titleSmall),
-          for (final line in lines) PaperLine(line),
+          for (final line in lines) WholeWordText(line),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
@@ -369,7 +370,7 @@ class _ChildPaperTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(paper.subjectName, style: Theme.of(context).textTheme.titleSmall),
-          for (final line in lines) PaperLine(line),
+          for (final line in lines) WholeWordText(line),
         ],
       ),
     );

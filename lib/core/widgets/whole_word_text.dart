@@ -9,10 +9,13 @@ class WholeWordText extends StatelessWidget {
   const new(this.text, {this.style, super.key});
 
   final String text;
+
+  /// The theme's body style when none is given.
   final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
+    final style = this.style ?? Theme.of(context).textTheme.bodyMedium;
     return LayoutBuilder(
       builder: (context, constraints) =>
           Text(text, style: style, textScaler: fitWordScaler(context, text, style, constraints.maxWidth)),

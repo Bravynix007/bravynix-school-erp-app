@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/attendance_status_selector.dart';
 import 'package:bravynix_school_erp/core/widgets/day_picker.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_repository.dart';
@@ -191,6 +193,14 @@ void main() {
         );
       }
       expect(find.descendant(of: find.byType(SliverRowCard), matching: find.byType(AppCard)), findsNothing);
+    });
+
+    testWidgets('a pressed row inks the whole width of the card', (tester) async {
+      await pump(tester);
+      final ink = find.descendant(of: find.byType(PersonListTile).first, matching: find.byType(RingInkWell));
+      final row = tester.getRect(ink);
+      expect(row.left, AppSpacing.screenMargin);
+      expect(row.right, tester.view.physicalSize.width / tester.view.devicePixelRatio - AppSpacing.screenMargin);
     });
 
     testWidgets('builds the rows of a long roll as they scroll in, so only those on screen ask for a photo', (

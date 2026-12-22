@@ -175,6 +175,7 @@ class _Screen extends StatelessWidget {
                       // The whole roll is one glass card, a row for each student, as Board H draws it. The rows are built as
                       // they scroll into view, so only the students on screen ask for their photo.
                       sliver: SliverRowCard(
+                        flush: true,
                         itemCount: loaded.roster.students.length,
                         rowBuilder: (context, index) {
                           final student = loaded.roster.students[index];
@@ -342,20 +343,23 @@ class _StudentRow extends StatelessWidget {
               photoFileId: student.photoFileId,
               subtitle: l10n.studentsRoll(student.rollNumber),
               onTap: () => unawaited(context.push(AppRoutes.student(student.studentId))),
+              inset: PersonListTile.cardInset.copyWith(bottom: AppSpacing.xs),
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          if (editable)
-            AttendanceStatusSelector(
-              labels: labels,
-              selected: mark,
-              onChanged: (chosen) => context.read<AttendanceBloc>().add(AttendanceMarked(student.enrolmentId, chosen)),
-            )
-          else
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: StatusChip(label: labels[mark]!.full, tone: mark.tone),
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.sm),
+            child: editable
+                ? AttendanceStatusSelector(
+                    labels: labels,
+                    selected: mark,
+                    onChanged: (chosen) =>
+                        context.read<AttendanceBloc>().add(AttendanceMarked(student.enrolmentId, chosen)),
+                  )
+                : Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: StatusChip(label: labels[mark]!.full, tone: mark.tone),
+                  ),
+          ),
         ],
       ),
     );

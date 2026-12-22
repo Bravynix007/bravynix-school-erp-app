@@ -3,6 +3,8 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
+import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
@@ -254,6 +256,12 @@ void main() {
       expect(find.byType(RowCard), findsOneWidget);
       expect(find.descendant(of: card, matching: find.byKey(const ValueKey('fees.student.p1'))), findsOneWidget);
       expect(find.descendant(of: card, matching: find.byKey(const ValueKey('fees.student.p2'))), findsOneWidget);
+    });
+
+    testWidgets('a pressed student row inks the whole width of the card', (tester) async {
+      await pump(tester, _loaded());
+      final ink = find.descendant(of: find.byType(PersonListTile).first, matching: find.byType(RingInkWell));
+      expect(tester.getSize(ink).width, tester.getSize(find.byKey(const Key('fees.students'))).width);
     });
 
     testWidgets('says 1 student for one', (tester) async {

@@ -6,7 +6,9 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/app_tag.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
@@ -33,6 +35,7 @@ import 'package:bravynix_school_erp/features/notifications/domain/notifications_
 import 'package:bravynix_school_erp/features/notifications/presentation/view/notification_bell_button.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -1369,6 +1372,15 @@ void main() {
     testWidgets('reads the cards of the child chosen', (tester) async {
       await pumpParent(tester);
       verify(() => home.overview(const ChildHome('s1'))).called(1);
+    });
+
+    testWidgets('keeps the month figure on one line at three times the text size on a small phone', (tester) async {
+      await pumpParent(tester, textScale: 3, size: const Size(320, 9000));
+      final figure = find.byKey(const Key('home.child.percent'));
+      final words = tester.renderObject<RenderParagraph>(find.descendant(of: figure, matching: find.byType(RichText)));
+      expect(words.size.width, greaterThanOrEqualTo(words.getMaxIntrinsicWidth(double.infinity)));
+      final card = tester.getRect(find.ancestor(of: figure, matching: find.byType(AppCard)));
+      expect(tester.getRect(figure).right, lessThanOrEqualTo(card.right - AppSpacing.md));
     });
 
     testWidgets("shows the child's day in words, the month as a figure and the last days as dots", (tester) async {

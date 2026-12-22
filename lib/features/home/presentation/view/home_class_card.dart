@@ -127,15 +127,12 @@ class HomeClassCard extends StatelessWidget {
                 ),
               if (attendance.canMark) ...[
                 const SizedBox(height: AppSpacing.md),
-                LayoutBuilder(
-                  // The room the label has, so a long word is drawn smaller at the largest text sizes, not broken.
-                  builder: (context, constraints) => AppButton(
-                    key: const Key('home.mark'),
-                    label: l10n.homeAttendanceMark,
-                    icon: Icons.event_available_outlined,
-                    labelRoom: constraints.maxWidth - 2 * AppSpacing.md - 20 - AppSpacing.xs,
-                    onPressed: () => open(AppRoutes.attendance),
-                  ),
+                AppButton(
+                  key: const Key('home.mark'),
+                  label: l10n.homeAttendanceMark,
+                  icon: Icons.event_available_outlined,
+                  fitLabel: true,
+                  onPressed: () => open(AppRoutes.attendance),
                 ),
               ],
             ],
