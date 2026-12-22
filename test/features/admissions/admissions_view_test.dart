@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
@@ -6,6 +8,8 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
@@ -20,6 +24,7 @@ import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -147,6 +152,39 @@ void main() {
       expect(find.text('Assigned to Kavya Nair'), findsOneWidget);
     });
 
+    testWidgets('puts the enquiries in one glass card, a row each', (tester) async {
+      list([
+        enquiry(),
+        enquiry(id: 'q2', firstName: 'Bala', lastName: null),
+      ]);
+      await pump(tester);
+      expect(find.byType(RowCard), findsOneWidget);
+      for (final id in ['q1', 'q2']) {
+        expect(
+          find.descendant(of: find.byType(RowCard), matching: find.byKey(ValueKey('admissions.$id'))),
+          findsOneWidget,
+          reason: id,
+        );
+      }
+      expect(find.byType(AppCard), findsNothing);
+    });
+
+    testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {
+      final handle = tester.ensureSemantics();
+      list([
+        enquiry(
+          assignedStaff: const EnquiryStaff(id: 'f1', name: 'Kavya Nair'),
+        ),
+        enquiry(id: 'q2', firstName: 'Bala', lastName: null, status: EnquiryStatus.admitted, followUpDate: null),
+      ]);
+      await pump(tester);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    });
+
     testWidgets('shows no follow-up day on an Admitted or ended enquiry, though the server keeps it', (tester) async {
       list([enquiry(status: EnquiryStatus.admitted), enquiry(id: 'q2', status: EnquiryStatus.closed)]);
       await pump(tester);
@@ -257,6 +295,28 @@ void main() {
           filter: any(named: 'filter'),
         ),
       ).called(1);
+    });
+
+    testWidgets('while a deletion goes no row is a button, and a tap opens nothing', (tester) async {
+      final handle = tester.ensureSemantics();
+      list([enquiry()]);
+      final removing = Completer<void>();
+      when(() => admissions.remove('q1')).thenAnswer((_) => removing.future);
+      await pump(tester);
+      expect(tester.getSemantics(find.byKey(const ValueKey('admissions.q1'))).flagsCollection.isButton, isTrue);
+      await tester.tap(find.byKey(const ValueKey('admissions.delete.q1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete').last);
+      await tester.pump();
+      final node = tester.getSemantics(find.text('Asha Rao'));
+      expect(node.flagsCollection.isButton, isFalse);
+      expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      await tester.tap(find.text('Asha Rao'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('enquiry q1'), findsNothing);
+      removing.complete();
+      await tester.pumpAndSettle();
+      handle.dispose();
     });
 
     testWidgets('Edit opens the form on that enquiry; a form backed out of leaves the list as it is', (tester) async {

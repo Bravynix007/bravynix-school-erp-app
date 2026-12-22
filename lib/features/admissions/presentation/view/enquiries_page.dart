@@ -6,7 +6,6 @@ import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
-import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_dialog.dart';
 import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
@@ -88,6 +87,13 @@ Future<void> _openForm(BuildContext context, {Enquiry? enquiry}) async {
   if ((saved ?? false) && !bloc.isClosed) bloc.add(const PagedListRequested());
 }
 
+/// Opens the enquiry; whatever was recorded on it moves the list, so it is read again when the enquiry closes.
+Future<void> _openDetail(BuildContext context, Enquiry enquiry) async {
+  final bloc = context.read<EnquiriesBloc>();
+  await context.push<void>(AppRoutes.enquiry(enquiry.id));
+  if (!bloc.isClosed) bloc.add(const PagedListRequested());
+}
+
 /// The enquiries of one Institution: a search box, the status groups and the year, and the pages read so far.
 class EnquiriesView extends StatelessWidget {
   const new({required this.institutionName, required this.opening, required this.canManage, super.key});
@@ -142,8 +148,11 @@ class EnquiriesView extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
           ],
         ],
+        grouped: true,
         idOf: (enquiry) => enquiry.id,
-        itemBuilder: (context, enquiry, {required busy, required locked}) => _EnquiryCard(
+        onItemTap: (context, enquiry, {required locked}) =>
+            locked ? null : () => unawaited(_openDetail(context, enquiry)),
+        itemBuilder: (context, enquiry, {required busy, required locked}) => _EnquiryRow(
           enquiry: enquiry,
           institutionName: institutionName,
           opening: opening,
@@ -261,7 +270,7 @@ class _Filters extends StatelessWidget {
   }
 }
 
-class _EnquiryCard extends StatelessWidget {
+class _EnquiryRow extends StatelessWidget {
   const new({
     required this.enquiry,
     required this.institutionName,
@@ -291,13 +300,6 @@ class _EnquiryCard extends StatelessWidget {
     }
   }
 
-  /// Opens the enquiry; whatever was recorded on it moves the list, so it is read again when the enquiry closes.
-  Future<void> _openDetail(BuildContext context) async {
-    final bloc = context.read<EnquiriesBloc>();
-    await context.push<void>(AppRoutes.enquiry(enquiry.id));
-    if (!bloc.isClosed) bloc.add(const PagedListRequested());
-  }
-
   Future<void> _confirmDelete(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<EnquiriesBloc>();
@@ -319,9 +321,8 @@ class _EnquiryCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final phone = enquiry.phone;
     final message = l10n.admissionsWhatsAppMessage(institutionName, enquiry.fullName, enquiry.className);
-    return AppCard(
+    return KeyedSubtree(
       key: ValueKey('admissions.${enquiry.id}'),
-      onTap: locked ? null : () => unawaited(_openDetail(context)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -3,8 +3,10 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/features/staff/domain/staff_member.dart';
 import 'package:bravynix_school_erp/features/staff/presentation/bloc/staff_bloc.dart';
 import 'package:bravynix_school_erp/features/staff/presentation/view/staff_form_page.dart';
@@ -64,6 +66,23 @@ void main() {
     expect(find.text('Ravi'), findsOneWidget);
     expect(find.text('Lower Primary'), findsOneWidget);
     expect(find.text('Blocked'), findsOneWidget);
+  });
+
+  testWidgets('puts the staff in one glass card, a row each, with the Deactivate of each in its row', (tester) async {
+    await pump(tester, const _Loaded([kavyaEntry, raviEntry]));
+    expect(find.byType(RowCard), findsOneWidget);
+    for (final entry in [kavyaEntry, raviEntry]) {
+      final row = find.descendant(
+        of: find.byType(RowCard),
+        matching: find.byKey(ValueKey('staff.${entry.summary.id}')),
+      );
+      expect(row, findsOneWidget);
+      expect(
+        find.descendant(of: row, matching: find.byKey(ValueKey('staff.deactivate.${entry.summary.id}'))),
+        findsOneWidget,
+      );
+    }
+    expect(find.byType(AppCard), findsNothing);
   });
 
   testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {

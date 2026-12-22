@@ -3,6 +3,8 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/features/classroom/domain/classroom.dart';
 import 'package:bravynix_school_erp/features/classroom/presentation/bloc/classroom_bloc.dart';
@@ -73,6 +75,18 @@ void main() {
     expect(find.text('Bala'), findsOneWidget);
     expect(find.text('Roll 3'), findsOneWidget);
     expect(find.byType(OutlinedButton), findsNothing);
+  });
+
+  testWidgets('puts the students in one glass card, a row each', (tester) async {
+    await pump(tester, const PagedListLoaded<ClassroomEntry>([ashaEntry, balaEntry]));
+    expect(find.byType(RowCard), findsOneWidget);
+    for (final entry in [ashaEntry, balaEntry]) {
+      expect(
+        find.descendant(of: find.byType(RowCard), matching: find.byKey(ValueKey('classroom.${entry.student.id}'))),
+        findsOneWidget,
+      );
+    }
+    expect(find.byType(AppCard), findsNothing);
   });
 
   testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {

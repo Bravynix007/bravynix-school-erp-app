@@ -1,7 +1,6 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
-import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/paged_list_view.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
@@ -77,15 +76,16 @@ class ClassroomView extends StatelessWidget {
               title: l10n.studentsNoMatchTitle(query),
               message: l10n.classroomNoMatchMessage,
             ),
+      grouped: true,
       idOf: (entry) => entry.student.id,
       // Nothing changes from this list, so no card is ever busy or locked.
-      itemBuilder: (context, entry, {required busy, required locked}) => _StudentCard(entry: entry),
+      itemBuilder: (context, entry, {required busy, required locked}) => _StudentRow(entry: entry),
       changedMessage: (entry) => entry.student.fullName,
     );
   }
 }
 
-class _StudentCard extends StatelessWidget {
+class _StudentRow extends StatelessWidget {
   const new({required this.entry});
 
   final ClassroomEntry entry;
@@ -94,7 +94,7 @@ class _StudentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final student = entry.student;
-    return AppCard(
+    return KeyedSubtree(
       key: ValueKey('classroom.${student.id}'),
       child: PersonListTile(
         name: student.fullName,
