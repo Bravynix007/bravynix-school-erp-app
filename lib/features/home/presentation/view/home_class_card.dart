@@ -10,6 +10,7 @@ import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:bravynix_school_erp/core/widgets/title_chip_row.dart';
+import 'package:bravynix_school_erp/core/widgets/whole_word_text.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_section.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -59,11 +60,8 @@ class HomeClassCard extends StatelessWidget {
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          overline,
-          style: text.labelMedium?.copyWith(color: AppColors.inkSecondary),
-        ),
-        Semantics(header: true, child: Text(l10n.homeClassAttendanceToday, style: text.titleLarge)),
+        WholeWordText(overline, style: text.labelMedium?.copyWith(color: AppColors.inkSecondary)),
+        Semantics(header: true, child: WholeWordText(l10n.homeClassAttendanceToday, style: text.titleLarge)),
       ],
     );
     final chipLabel = holiday != null
@@ -133,6 +131,7 @@ class HomeClassCard extends StatelessWidget {
                   key: const Key('home.mark'),
                   label: l10n.homeAttendanceMark,
                   icon: Icons.event_available_outlined,
+                  fitLabel: true,
                   onPressed: () => open(AppRoutes.attendance),
                 ),
               ],

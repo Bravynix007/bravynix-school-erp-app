@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/app_font.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/institutions.dart';
 import '../../helpers/pump_app.dart';
@@ -147,6 +148,15 @@ void main() {
       await pump(tester, InstitutionScopeReady(institutions: [withLogo, second], selected: withLogo), textScale: 2);
       expect(find.byType(LogoAvatar), findsNothing);
     });
+  });
+
+  testWidgets('the switcher is as wide as the page between its margins at twice the text size', (tester) async {
+    // Last in the file: loadAppFont keeps the real font for every test after it. At this size the card drops the logo,
+    // and short words would leave it as narrow as they are.
+    await loadAppFont();
+    final short = summary(name: 'VPS');
+    await pump(tester, InstitutionScopeReady(institutions: [short, second], selected: short), textScale: 2);
+    expect(tester.getSize(find.byKey(const Key('institutionScope.switcher'))).width, 320 - 2 * 16);
   });
 }
 

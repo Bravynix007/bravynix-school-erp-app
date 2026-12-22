@@ -6,7 +6,9 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/app_tag.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
@@ -32,6 +34,7 @@ import 'package:bravynix_school_erp/features/notifications/domain/notifications_
 import 'package:bravynix_school_erp/features/notifications/presentation/view/notification_bell_button.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -341,7 +344,7 @@ void main() {
         expect(find.text('Attendance this week'), findsOneWidget);
         expect(find.byKey(const Key('home.attendance.week')), findsOneWidget);
         expect(tester.widget<Text>(find.byKey(const Key('home.attendance.week'))).data, '93%');
-        expect(find.text('▲ 2% vs last week'), findsOneWidget);
+        expect(find.text('▲ 2 points vs last week'), findsOneWidget);
         expect(find.byType(DayBars), findsOneWidget);
         expect(tester.widget<DayBars>(find.byType(DayBars)).bars, hasLength(7));
       });
@@ -365,7 +368,14 @@ void main() {
           withWeek(HomeWeekAttendance(days: days(const [90, 90]), weekPercentage: 88.4, previousWeekPercentage: 92)),
         );
         await pumpHome(tester, _admin);
-        expect(find.text('▼ 4% vs last week'), findsOneWidget);
+        expect(find.text('▼ 4 points vs last week'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        homeAnswers(
+          withWeek(HomeWeekAttendance(days: days(const [90, 90]), weekPercentage: 91, previousWeekPercentage: 90)),
+        );
+        await pumpHome(tester, _admin);
+        expect(find.text('▲ 1 point vs last week'), findsOneWidget);
 
         await tester.pumpWidget(const SizedBox());
         homeAnswers(
@@ -1137,6 +1147,20 @@ void main() {
         expect(find.text('41 present · 0 not present'), findsOneWidget);
       });
 
+      testWidgets('breaks no word of the card, its title or its button, at three times the text size', (tester) async {
+        homeAnswers(withClass());
+        await pumpHome(tester, _teacher, textScale: 3, size: const Size(320, 6000));
+        expect(tester.takeException(), isNull);
+        // By their words, not by the widget that keeps them whole: a title turned back into Text is still looked at.
+        for (final part in [
+          find.text('7TH A · 34 STUDENTS'),
+          find.text('Attendance today'),
+          find.byKey(const Key('home.mark')),
+        ]) {
+          expect(clippedParagraphs(tester, within: part), isEmpty);
+        }
+      });
+
       testWidgets('keeps every word readable at a large text size on the smallest phone', (tester) async {
         for (final submitted in [false, true]) {
           homeAnswers(withClass(submitted: submitted));
@@ -1352,6 +1376,15 @@ void main() {
     testWidgets('reads the cards of the child chosen', (tester) async {
       await pumpParent(tester);
       verify(() => home.overview(const ChildHome('s1'))).called(1);
+    });
+
+    testWidgets('keeps the month figure on one line at three times the text size on a small phone', (tester) async {
+      await pumpParent(tester, textScale: 3, size: const Size(320, 9000));
+      final figure = find.byKey(const Key('home.child.percent'));
+      final words = tester.renderObject<RenderParagraph>(find.descendant(of: figure, matching: find.byType(RichText)));
+      expect(words.size.width, greaterThanOrEqualTo(words.getMaxIntrinsicWidth(double.infinity)));
+      final card = tester.getRect(find.ancestor(of: figure, matching: find.byType(AppCard)));
+      expect(tester.getRect(figure).right, lessThanOrEqualTo(card.right - AppSpacing.md));
     });
 
     testWidgets("shows the child's day in words, the month as a figure and the last days as dots", (tester) async {

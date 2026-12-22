@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/paged_list_view.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +40,7 @@ void main() {
     Size size = const Size(400, 1200),
     bool grouped = false,
     bool noChangedMessage = false,
+    bool flushRows = false,
     double? bottomPadding,
   }) {
     when(() => bloc.state).thenReturn(state);
@@ -65,6 +67,7 @@ void main() {
           },
           changedMessage: noChangedMessage ? null : (item) => '$item changed',
           grouped: grouped,
+          flushRows: flushRows,
           bottomPadding: bottomPadding ?? 16,
         ),
       ),
@@ -82,7 +85,17 @@ void main() {
     expect(idles.last, isTrue);
   });
 
+  testWidgets('starts what is under the search at the left edge, however narrow it is', (tester) async {
+    await pump(tester, const _Loaded(['Asha']));
+    expect(tester.getTopLeft(find.text('below the search')).dx, AppSpacing.screenMargin);
+  });
+
   group('grouped', () {
+    testWidgets('gives rows that take their own taps the whole width of the card', (tester) async {
+      await pump(tester, const _Loaded(['Asha']), grouped: true, flushRows: true);
+      expect(tester.getTopLeft(find.text('Asha')).dx, tester.getTopLeft(find.byType(RowCard)).dx);
+    });
+
     testWidgets('puts every item in the rows of one glass card with a hairline between them', (tester) async {
       await pump(tester, const _Loaded(['Asha', 'Bala', 'Chitra']), grouped: true);
       expect(find.byType(RowCard), findsOneWidget);

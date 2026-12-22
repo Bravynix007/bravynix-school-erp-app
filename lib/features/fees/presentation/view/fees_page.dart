@@ -254,6 +254,7 @@ class FeesView extends StatelessWidget {
                   ),
                 RowCard(
                   key: const Key('fees.students'),
+                  flush: true,
                   rows: [for (final student in loaded.students) _StudentRow(student: student)],
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -508,6 +509,7 @@ class _StudentRow extends StatelessWidget {
     ].join(' · ');
     return PersonListTile(
       key: ValueKey('fees.student.${student.studentId}'),
+      inset: PersonListTile.cardInset,
       name: student.fullName,
       photoFileId: student.photoFileId,
       subtitle: detail,

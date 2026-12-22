@@ -16,6 +16,7 @@ import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
+import 'package:bravynix_school_erp/core/widgets/whole_word_text.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
@@ -23,7 +24,6 @@ import 'package:bravynix_school_erp/features/exams/domain/marks_sheets_repositor
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/marks_sheet_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_input.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_text.dart';
-import 'package:bravynix_school_erp/features/exams/presentation/view/paper_widgets.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -386,7 +386,7 @@ class _Header extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.marksSheetPaper(args.subject, args.examName), style: Theme.of(context).textTheme.titleMedium),
-        PaperLine(l10n.paperMarks(sheet.paper.maxMarks, sheet.paper.passingMarks)),
+        WholeWordText(l10n.paperMarks(sheet.paper.maxMarks, sheet.paper.passingMarks)),
         const SizedBox(height: AppSpacing.xs),
         Wrap(
           spacing: AppSpacing.xs,

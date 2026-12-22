@@ -5,6 +5,7 @@ import 'package:bravynix_school_erp/core/widgets/app_dropdown_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_search_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -234,6 +235,30 @@ void main() {
   });
 
   group('AppDateField', () {
+    testWidgets('keeps a date on one line at three times the text size on a small phone', (tester) async {
+      await tester.pumpAppScaled(
+        const Scaffold(
+          body: Padding(
+            padding: EdgeInsets.all(16),
+            child: AppDateField(label: 'Date', valueText: '22-12-2026', onTap: null),
+          ),
+        ),
+        textScale: 3,
+      );
+      final date = tester.renderObject<RenderParagraph>(find.text('22-12-2026'));
+      expect(date.getMaxIntrinsicWidth(double.infinity), lessThanOrEqualTo(date.size.width));
+    });
+
+    testWidgets('gives the date the room of its icon at twice the text size and more', (tester) async {
+      const field = Scaffold(
+        body: AppDateField(label: 'Date', valueText: '22-12-2026', onTap: null),
+      );
+      await tester.pumpAppScaled(field, textScale: 1.5);
+      expect(find.byIcon(Icons.calendar_today_outlined), findsOneWidget);
+      await tester.pumpAppScaled(field, textScale: 2);
+      expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
+    });
+
     testWidgets('shows the date text and opens the picker on tap', (tester) async {
       var taps = 0;
       await tester.pumpApp(

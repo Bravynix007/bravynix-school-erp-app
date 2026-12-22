@@ -57,6 +57,7 @@ class InstitutionScopeView extends StatelessWidget {
           message: l10n.institutionsEmptyMessage,
         ),
         InstitutionScopeReady(:final institutions, :final selected) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(

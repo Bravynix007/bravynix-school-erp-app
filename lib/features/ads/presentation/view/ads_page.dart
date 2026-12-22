@@ -75,16 +75,13 @@ class AdsView extends StatelessWidget {
           AppTopBar(title: l10n.adsTitle, onBack: () => context.pop(), backTooltip: l10n.back),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenMargin, vertical: AppSpacing.xs),
-            child: LayoutBuilder(
-              // The room the label has, so a long word is drawn smaller at the largest text sizes, not broken.
-              builder: (context, constraints) => AppButton(
-                key: const Key('ads.add'),
-                label: l10n.adsAdd,
-                icon: Icons.add,
-                variant: AppButtonVariant.secondary,
-                labelRoom: constraints.maxWidth - 2 * AppSpacing.md - 20 - AppSpacing.xs,
-                onPressed: () => unawaited(_form(context)),
-              ),
+            child: AppButton(
+              key: const Key('ads.add'),
+              label: l10n.adsAdd,
+              icon: Icons.add,
+              variant: AppButtonVariant.secondary,
+              fitLabel: true,
+              onPressed: () => unawaited(_form(context)),
             ),
           ),
           Expanded(

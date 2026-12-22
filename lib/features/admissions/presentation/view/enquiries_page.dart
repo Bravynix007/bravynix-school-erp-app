@@ -134,16 +134,13 @@ class EnquiriesView extends StatelessWidget {
         empty: (context, query) => _Empty(query: query, canManage: canManage),
         leading: (context, {required idle}) => [
           if (canManage) ...[
-            LayoutBuilder(
-              // The room the label has, so a long word is drawn smaller at the largest text sizes, not broken.
-              builder: (context, constraints) => AppButton(
-                key: const Key('admissions.add'),
-                label: l10n.admissionsAdd,
-                icon: Icons.add,
-                variant: AppButtonVariant.secondary,
-                labelRoom: constraints.maxWidth - 2 * AppSpacing.md - 20 - AppSpacing.xs,
-                onPressed: idle ? () => unawaited(_openForm(context)) : null,
-              ),
+            AppButton(
+              key: const Key('admissions.add'),
+              label: l10n.admissionsAdd,
+              icon: Icons.add,
+              variant: AppButtonVariant.secondary,
+              fitLabel: true,
+              onPressed: idle ? () => unawaited(_openForm(context)) : null,
             ),
             const SizedBox(height: AppSpacing.sm),
           ],

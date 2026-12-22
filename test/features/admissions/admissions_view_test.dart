@@ -464,6 +464,12 @@ void main() {
       await pump(tester, textScale: 2, size: const Size(320, 900));
       expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
     });
+
+    testWidgets('keeps the words of its add button whole at three times the text size', (tester) async {
+      list([enquiry()]);
+      await pump(tester, textScale: 3, size: const Size(320, 900));
+      expect(clippedParagraphs(tester, within: find.byKey(const Key('admissions.add'))), isEmpty);
+    });
   });
 
   group('EnquiryFormView', () {

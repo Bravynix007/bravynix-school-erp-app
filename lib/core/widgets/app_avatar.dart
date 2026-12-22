@@ -1,3 +1,4 @@
+import 'package:bravynix_school_erp/core/a11y/large_text.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +18,7 @@ enum AvatarSize {
 
 /// Whether a picture of a person fits beside their name at the phone's text size. At the largest sizes the name and its
 /// details need the whole row more than the picture does, so rows drop it.
-bool avatarFitsBesideText(BuildContext context) => MediaQuery.textScalerOf(context).scale(14) / 14 < 2;
+bool avatarFitsBesideText(BuildContext context) => !largestText(context);
 
 /// A round avatar: the photo when there is one, otherwise the first letter of the person's name on the accent wash. The
 /// photo is passed as an [ImageProvider], so tests and offline screens never touch the network; screens that hold a

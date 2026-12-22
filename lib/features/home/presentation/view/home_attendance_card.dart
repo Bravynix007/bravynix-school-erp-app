@@ -95,8 +95,8 @@ class HomeAttendanceCard extends StatelessWidget {
       label: points > 0 ? l10n.homeAttendanceUpSpoken(rounded) : l10n.homeAttendanceDownSpoken(rounded),
       excludeSemantics: true,
       child: points > 0
-          ? StatusChip(label: l10n.homeAttendanceUp(rounded.toString()), tone: StatusTone.success)
-          : StatusChip(label: l10n.homeAttendanceDown(rounded.toString()), tone: StatusTone.error),
+          ? StatusChip(label: l10n.homeAttendanceUp(rounded), tone: StatusTone.success)
+          : StatusChip(label: l10n.homeAttendanceDown(rounded), tone: StatusTone.error),
     );
   }
 

@@ -12,12 +12,12 @@ import 'package:bravynix_school_erp/core/widgets/choice_sheet.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
+import 'package:bravynix_school_erp/core/widgets/whole_word_text.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheet.dart';
 import 'package:bravynix_school_erp/features/exams/domain/marks_sheets_repository.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/marks_to_verify_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_text.dart';
-import 'package:bravynix_school_erp/features/exams/presentation/view/paper_widgets.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_scope.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -183,7 +183,7 @@ class _SheetCard extends StatelessWidget {
               StatusChip(label: MarksToVerifyView.statusName(l10n, sheet.status), tone: _tone(sheet.status)),
             ],
           ),
-          for (final line in lines) PaperLine(line),
+          for (final line in lines) WholeWordText(line),
         ],
       ),
     );

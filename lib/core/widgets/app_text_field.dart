@@ -146,7 +146,8 @@ InputDecoration fieldDecoration({
 }) {
   return InputDecoration(
     hintText: hint,
-    hintMaxLines: 3,
+    // As many as an error has: at the largest text sizes a worked example runs long, and a cut one says nothing.
+    hintMaxLines: 6,
     helperText: helper,
     helperMaxLines: 3,
     errorText: error,

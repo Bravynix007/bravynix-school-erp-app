@@ -224,6 +224,12 @@ void main() {
       await tester.pumpAppScaled(BlocProvider<AdsBloc>.value(value: bloc, child: const AdsView()), textScale: 2);
       expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
     });
+
+    testWidgets('keeps the words of Add banner whole at three times the text size', (tester) async {
+      when(() => bloc.state).thenReturn(AdsLoaded([banner()]));
+      await tester.pumpAppScaled(BlocProvider<AdsBloc>.value(value: bloc, child: const AdsView()), textScale: 3);
+      expect(clippedParagraphs(tester, within: find.byKey(const Key('ads.add'))), isEmpty);
+    });
   });
 
   group('AdFormView', () {

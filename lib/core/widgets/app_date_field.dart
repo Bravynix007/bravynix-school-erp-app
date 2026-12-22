@@ -1,5 +1,7 @@
+import 'package:bravynix_school_erp/core/a11y/large_text.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
+import 'package:bravynix_school_erp/core/widgets/whole_word_text.dart';
 import 'package:flutter/material.dart';
 
 /// A field that opens a date picker when tapped (or a time picker, with the
@@ -88,9 +90,11 @@ class _AppDateFieldState extends State<AppDateField> {
                     hint: widget.hint,
                     helper: widget.helper,
                     error: widget.error,
-                    prefixIcon: widget.icon,
+                    // At the largest text sizes the date needs the icon's room, or it breaks inside the year.
+                    prefixIcon: largestText(context) ? null : widget.icon,
                   ).copyWith(enabled: enabled),
-                  child: Text(widget.valueText, style: Theme.of(context).textTheme.bodyMedium),
+                  // A date has no place to wrap: it is drawn smaller rather than broken inside the year.
+                  child: WholeWordText(widget.valueText, style: Theme.of(context).textTheme.bodyMedium),
                 ),
               ),
             ),

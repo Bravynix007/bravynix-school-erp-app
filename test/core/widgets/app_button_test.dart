@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
@@ -15,6 +16,36 @@ Color? _fill(WidgetTester tester, Type button) {
 
 void main() {
   group('AppButton', () {
+    testWidgets('keeps the words of a wrapped label inside its fill', (tester) async {
+      // Short words that fill the width, so the last line reaches into the lower corners.
+      const label = 'Save the day and send it';
+      await tester.pumpAppScaled(
+        Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: AppButton(label: label, onPressed: () {}),
+          ),
+        ),
+        textScale: 3,
+      );
+      final fill = find.descendant(of: find.byType(FilledButton), matching: find.byType(Material));
+      final outline = tester.widget<Material>(fill).shape!.getOuterPath(tester.getRect(fill));
+      final words = tester.renderObject<RenderParagraph>(find.text(label));
+      final lines = [
+        for (final word in RegExp(r'\S+').allMatches(label))
+          ...words.getBoxesForSelection(TextSelection(baseOffset: word.start, extentOffset: word.end)),
+      ];
+      expect(tester.getSize(fill).height, greaterThan(AppSizes.buttonLarge), reason: 'the label has wrapped');
+      for (final line in lines) {
+        // The part of a line box the letters themselves are in.
+        final box = line.toRect().shift(words.localToGlobal(Offset.zero));
+        final letters = Rect.fromLTRB(box.left, box.top + box.height / 5, box.right, box.bottom - box.height / 5);
+        for (final corner in [letters.topLeft, letters.topRight, letters.bottomLeft, letters.bottomRight]) {
+          expect(outline.contains(corner), isTrue, reason: '$corner of $letters');
+        }
+      }
+    });
+
     testWidgets('shows its label and calls onPressed', (tester) async {
       var taps = 0;
       await tester.pumpApp(

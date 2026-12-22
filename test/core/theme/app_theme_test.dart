@@ -80,11 +80,14 @@ void main() {
   });
 
   test('controls follow the designs: 52 px pill buttons and 18 px fields', () {
+    // A radius of more than half the height, so a button of one line is a pill; a taller one keeps these corners.
+    const corners = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)));
+    expect(AppRadius.card * 2, greaterThanOrEqualTo(AppSizes.buttonLarge));
     final theme = AppTheme.light();
     expect(theme.filledButtonTheme.style?.minimumSize?.resolve({}), const Size.fromHeight(AppSizes.buttonLarge));
     expect(theme.outlinedButtonTheme.style?.minimumSize?.resolve({}), const Size.fromHeight(AppSizes.buttonLarge));
-    expect(theme.filledButtonTheme.style?.shape?.resolve({}), const StadiumBorder());
-    expect(theme.outlinedButtonTheme.style?.shape?.resolve({}), const StadiumBorder());
+    expect(theme.filledButtonTheme.style?.shape?.resolve({}), corners);
+    expect(theme.outlinedButtonTheme.style?.shape?.resolve({}), corners);
     final field = theme.inputDecorationTheme.enabledBorder! as OutlineInputBorder;
     expect(field.borderRadius, BorderRadius.circular(AppRadius.field));
     expect(AppRadius.field, 18);
