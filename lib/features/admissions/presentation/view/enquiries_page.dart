@@ -339,62 +339,55 @@ class _EnquiryRow extends StatelessWidget {
                 Text(l10n.admissionsAssignedTo(staff.name), style: text.bodySmall),
             ],
           ),
-          LayoutBuilder(
-            // The room a label has, so a long word is drawn smaller at the largest text sizes, not broken.
-            builder: (context, constraints) {
-              final withIcon = constraints.maxWidth - 2 * AppSpacing.md - 20 - AppSpacing.xs;
-              final plain = constraints.maxWidth - 2 * AppSpacing.md;
-              return Wrap(
-                alignment: WrapAlignment.end,
-                children: [
-                  AppButton(
-                    key: ValueKey('admissions.call.${enquiry.id}'),
-                    label: l10n.admissionsCall,
-                    icon: Icons.call_outlined,
-                    variant: AppButtonVariant.text,
-                    size: AppButtonSize.medium,
-                    labelRoom: withIcon,
-                    onPressed: locked
-                        ? null
-                        : () => unawaited(
-                            _open(context, EnquiryLinks.call(phone)),
-                          ),
-                  ),
-                  AppButton(
-                    key: ValueKey('admissions.whatsapp.${enquiry.id}'),
-                    label: l10n.admissionsWhatsApp,
-                    icon: Icons.chat_outlined,
-                    variant: AppButtonVariant.text,
-                    size: AppButtonSize.medium,
-                    labelRoom: withIcon,
-                    onPressed: locked
-                        ? null
-                        : () => unawaited(
-                            _open(context, EnquiryLinks.whatsApp(phone, text: message)),
-                          ),
-                  ),
-                  if (canManage && enquiry.convertedStudentId == null) ...[
-                    AppButton(
-                      key: ValueKey('admissions.edit.${enquiry.id}'),
-                      label: l10n.admissionsEdit,
-                      variant: AppButtonVariant.text,
-                      size: AppButtonSize.medium,
-                      labelRoom: plain,
-                      onPressed: locked ? null : () => unawaited(_openForm(context, enquiry: enquiry)),
-                    ),
-                    AppButton(
-                      key: ValueKey('admissions.delete.${enquiry.id}'),
-                      label: l10n.admissionsDelete,
-                      variant: AppButtonVariant.text,
-                      size: AppButtonSize.medium,
-                      labelRoom: plain,
-                      loading: busy,
-                      onPressed: locked ? null : () => unawaited(_confirmDelete(context)),
-                    ),
-                  ],
-                ],
-              );
-            },
+          Wrap(
+            alignment: WrapAlignment.end,
+            children: [
+              AppButton(
+                key: ValueKey('admissions.call.${enquiry.id}'),
+                label: l10n.admissionsCall,
+                icon: Icons.call_outlined,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.medium,
+                fitLabel: true,
+                onPressed: locked
+                    ? null
+                    : () => unawaited(
+                        _open(context, EnquiryLinks.call(phone)),
+                      ),
+              ),
+              AppButton(
+                key: ValueKey('admissions.whatsapp.${enquiry.id}'),
+                label: l10n.admissionsWhatsApp,
+                icon: Icons.chat_outlined,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.medium,
+                fitLabel: true,
+                onPressed: locked
+                    ? null
+                    : () => unawaited(
+                        _open(context, EnquiryLinks.whatsApp(phone, text: message)),
+                      ),
+              ),
+              if (canManage && enquiry.convertedStudentId == null) ...[
+                AppButton(
+                  key: ValueKey('admissions.edit.${enquiry.id}'),
+                  label: l10n.admissionsEdit,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.medium,
+                  fitLabel: true,
+                  onPressed: locked ? null : () => unawaited(_openForm(context, enquiry: enquiry)),
+                ),
+                AppButton(
+                  key: ValueKey('admissions.delete.${enquiry.id}'),
+                  label: l10n.admissionsDelete,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.medium,
+                  fitLabel: true,
+                  loading: busy,
+                  onPressed: locked ? null : () => unawaited(_confirmDelete(context)),
+                ),
+              ],
+            ],
           ),
         ],
       ),
