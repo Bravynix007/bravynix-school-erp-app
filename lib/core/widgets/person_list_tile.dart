@@ -19,6 +19,7 @@ class PersonListTile extends StatelessWidget {
     this.subtitle,
     this.photoFileId,
     this.trailing,
+    this.trailingUnder,
     this.onTap,
     this.inset = const EdgeInsets.symmetric(vertical: AppSpacing.xs),
     super.key,
@@ -31,6 +32,9 @@ class PersonListTile extends StatelessWidget {
   final String? subtitle;
   final String? photoFileId;
   final Widget? trailing;
+
+  /// [trailing] as it is drawn under the name, for one that lines itself up to an edge; [trailing] itself when not given.
+  final Widget? trailingUnder;
   final VoidCallback? onTap;
 
   /// The room around the row, inside its ripple. A row of a flush card passes the card's.
@@ -87,11 +91,12 @@ class PersonListTile extends StatelessWidget {
       ],
     );
     final trailing = this.trailing;
-    if (trailing == null || stacked) return words(under: trailing);
+    final under = trailingUnder ?? trailing;
+    if (trailing == null || stacked) return words(under: under);
     return LayoutBuilder(
       builder: (context, constraints) {
         final half = (constraints.maxWidth - AppSpacing.sm) / 2;
-        if (longestWordWidth(context, name, text.titleMedium) > half) return words(under: trailing);
+        if (longestWordWidth(context, name, text.titleMedium) > half) return words(under: under);
         return Row(
           children: [
             Expanded(child: words()),

@@ -11,6 +11,7 @@ import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/core/widgets/user_avatar.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/bloc/fees_bloc.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fee_payment_chip.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_structure_form_page.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fees_page.dart';
 import 'package:bravynix_school_erp/features/students/domain/student.dart';
@@ -368,6 +369,28 @@ void main() {
       expect(find.text('Pending ₹100.00'), findsNWidgets(2));
       expect(find.text('Paid ₹100.00'), findsOneWidget);
       expect(find.text('Pending ₹0.00'), findsNothing);
+    });
+
+    testWidgets('a row under a long name starts its amount and its chip at the same edge', (tester) async {
+      const long = FeeStudentRow(
+        studentId: 's1',
+        firstName: 'Ravi',
+        lastName: 'Venkataraghavan',
+        rollNumber: '1',
+        account: FeeAccountBrief(
+          id: 'as1',
+          totalPayableAmount: '37000.00',
+          paidAmount: '0.00',
+          balanceAmount: '37000.00',
+          paymentStatus: FeePaymentStatus.notPaid,
+        ),
+      );
+      await pump(tester, _loaded(students: const [long]));
+      final name = tester.getRect(find.text('Ravi Venkataraghavan'));
+      final amount = tester.getRect(find.text('Pending ₹37,000.00'));
+      expect(amount.top, greaterThan(name.bottom));
+      expect(amount.left, name.left);
+      expect(tester.getRect(find.byType(FeePaymentChip)).left, name.left);
     });
   });
 
