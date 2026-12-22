@@ -2,13 +2,14 @@ import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
+import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:bravynix_school_erp/core/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 
 /// A row for a student, teacher or parent: avatar (the photo of [photoFileId], or the first letter of the name), name, one line of detail,
 /// and an optional widget on the right (a status chip, an amount). At large
-/// text the right-hand widget moves under the name, so the name keeps its
-/// width. The row reads as one item: name, detail, then the trailing widget.
+/// text, or beside a long name, the right-hand widget moves under the name, so
+/// the name keeps its width. The row reads as one item: name, detail, then the trailing widget.
 /// With [onTap] it ends in a chevron and opens the person: every list of
 /// students or staff uses this one row, so tapping a person works the same
 /// everywhere.
@@ -37,7 +38,6 @@ class PersonListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final stacked = scale >= 1.3;
     final showAvatar = avatarFitsBesideText(context);
@@ -60,20 +60,7 @@ class PersonListTile extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                   ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(name, style: text.titleMedium),
-                        if (subtitle != null) Text(subtitle!, style: text.bodySmall),
-                        if (stacked && trailing != null) ...[const SizedBox(height: AppSpacing.xxs), trailing!],
-                      ],
-                    ),
-                  ),
-                  if (!stacked && trailing != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
-                    Flexible(child: trailing!),
-                  ],
+                  Expanded(child: _words(context, stacked: stacked)),
                   if (onTap != null) ...[
                     const SizedBox(width: AppSpacing.xxs),
                     const Icon(Icons.chevron_right, color: AppColors.inkTertiary),
@@ -84,6 +71,35 @@ class PersonListTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// The name and its line, with the right-hand widget beside them; under them at large text, or when the name's longest
+  /// word would not fit the half of the row the widget leaves it.
+  Widget _words(BuildContext context, {required bool stacked}) {
+    final text = Theme.of(context).textTheme;
+    Widget words({Widget? under}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(name, style: text.titleMedium),
+        if (subtitle != null) Text(subtitle!, style: text.bodySmall),
+        if (under != null) ...[const SizedBox(height: AppSpacing.xxs), under],
+      ],
+    );
+    final trailing = this.trailing;
+    if (trailing == null || stacked) return words(under: trailing);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final half = (constraints.maxWidth - AppSpacing.sm) / 2;
+        if (longestWordWidth(context, name, text.titleMedium) > half) return words(under: trailing);
+        return Row(
+          children: [
+            Expanded(child: words()),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(child: trailing),
+          ],
+        );
+      },
     );
   }
 }

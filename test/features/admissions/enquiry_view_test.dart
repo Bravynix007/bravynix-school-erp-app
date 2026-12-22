@@ -382,4 +382,12 @@ void main() {
     await pump(tester, id: 'q2', textScale: 2, size: const Size(320, 3000));
     expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
   });
+
+  testWidgets('keeps the words of Call and WhatsApp whole at four times the text size', (tester) async {
+    reads(fullEnquiry, id: 'q2');
+    await pump(tester, id: 'q2', textScale: 4, size: const Size(320, 6000));
+    for (final button in ['call', 'whatsapp']) {
+      expect(clippedParagraphs(tester, within: find.byKey(Key('enquiry.$button'))), isEmpty, reason: button);
+    }
+  });
 }

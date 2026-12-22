@@ -193,37 +193,35 @@ class _SectionCard extends StatelessWidget {
           Text(section.displayName, style: text.titleMedium),
           Text(detail, style: text.bodySmall),
           const SizedBox(height: AppSpacing.xs),
-          // The label has the card's width less the button's own padding; a longer word is drawn smaller, not broken.
-          LayoutBuilder(
-            builder: (context, constraints) => Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                AppButton(
-                  key: ValueKey('section.timetable.${section.id}'),
-                  label: l10n.timetableTitle,
-                  variant: AppButtonVariant.secondary,
-                  size: AppButtonSize.medium,
-                  labelRoom: constraints.maxWidth - 2 * AppSpacing.md,
-                  onPressed: locked ? null : onTimetable,
-                ),
-                AppButton(
-                  key: ValueKey('section.edit.${section.id}'),
-                  label: l10n.sectionEdit,
-                  variant: AppButtonVariant.secondary,
-                  size: AppButtonSize.medium,
-                  onPressed: locked ? null : onEdit,
-                ),
-                AppButton(
-                  key: ValueKey('section.deactivate.${section.id}'),
-                  label: l10n.sectionDeactivate,
-                  variant: AppButtonVariant.text,
-                  size: AppButtonSize.medium,
-                  loading: busy,
-                  onPressed: locked ? null : () => _confirmDeactivate(context),
-                ),
-              ],
-            ),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              AppButton(
+                key: ValueKey('section.timetable.${section.id}'),
+                label: l10n.timetableTitle,
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.medium,
+                fitLabel: true,
+                onPressed: locked ? null : onTimetable,
+              ),
+              AppButton(
+                key: ValueKey('section.edit.${section.id}'),
+                label: l10n.sectionEdit,
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.medium,
+                onPressed: locked ? null : onEdit,
+              ),
+              AppButton(
+                key: ValueKey('section.deactivate.${section.id}'),
+                label: l10n.sectionDeactivate,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.medium,
+                fitLabel: true,
+                loading: busy,
+                onPressed: locked ? null : () => _confirmDeactivate(context),
+              ),
+            ],
           ),
         ],
       ),

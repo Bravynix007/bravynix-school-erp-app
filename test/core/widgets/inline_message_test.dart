@@ -1,7 +1,9 @@
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/app_font.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -41,5 +43,24 @@ void main() {
   testWidgets('an action label with no action, or the reverse, shows no button', (tester) async {
     await tester.pumpApp(const Scaffold(body: InlineMessage.warning('Careful', actionLabel: 'Do it')));
     expect(find.text('Do it'), findsNothing);
+  });
+
+  testWidgets('puts its icon above the sentence at the largest text, so a date is not broken', (tester) async {
+    const sentence = 'Taken by R. Nair on 22-12-2026';
+    // Last in the file: loadAppFont keeps the real font for every test after it.
+    await loadAppFont();
+    await tester.pumpAppScaled(const Scaffold(body: InlineMessage.info(sentence)), textScale: 3);
+
+    expect(tester.getRect(find.text(sentence)).top, greaterThan(tester.getRect(find.byType(Icon)).bottom));
+    final paragraph = tester.renderObject<RenderParagraph>(find.text(sentence));
+    final date = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: sentence.indexOf('22-'), extentOffset: sentence.length),
+    );
+    expect(date, hasLength(1));
+  });
+
+  testWidgets('keeps its icon beside the sentence below that', (tester) async {
+    await tester.pumpAppScaled(const Scaffold(body: InlineMessage.info('Saved.')), textScale: 1.5);
+    expect(tester.getRect(find.text('Saved.')).left, greaterThan(tester.getRect(find.byType(Icon)).right));
   });
 }

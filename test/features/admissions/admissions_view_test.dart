@@ -464,6 +464,15 @@ void main() {
       await pump(tester, textScale: 2, size: const Size(320, 900));
       expect(clippedParagraphs(tester, unbreakable: 320 - 4 * 16), isEmpty);
     });
+
+    testWidgets('keeps the words of each row button whole at four times the text size', (tester) async {
+      list([enquiry()]);
+      await pump(tester, textScale: 4, size: const Size(320, 6000));
+      for (final button in ['call', 'whatsapp', 'edit', 'delete']) {
+        final finder = find.byKey(ValueKey('admissions.$button.q1'));
+        expect(clippedParagraphs(tester, within: finder), isEmpty, reason: button);
+      }
+    });
   });
 
   group('EnquiryFormView', () {
