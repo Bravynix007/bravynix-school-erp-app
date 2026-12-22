@@ -45,6 +45,16 @@ void main() {
     expect(find.text('Do it'), findsNothing);
   });
 
+  testWidgets('keeps the full width at the largest text in a column that does not stretch it', (tester) async {
+    await tester.pumpAppScaled(
+      const Scaffold(
+        body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [InlineMessage.info('Saved.')]),
+      ),
+      textScale: 2,
+    );
+    expect(tester.getSize(find.byType(InlineMessage)).width, 320);
+  });
+
   testWidgets('puts its icon above the sentence at the largest text, so a date is not broken', (tester) async {
     const sentence = 'Taken by R. Nair on 22-12-2026';
     // Last in the file: loadAppFont keeps the real font for every test after it.

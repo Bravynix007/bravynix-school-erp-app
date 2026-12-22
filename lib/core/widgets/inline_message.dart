@@ -64,7 +64,8 @@ class InlineMessage extends StatelessWidget {
             children: [
               Icon(_icon, size: 20, color: _foreground),
               const SizedBox.square(dimension: 8),
-              if (largest) words else Expanded(child: words),
+              // As wide as the band either way: a column would otherwise shrink to its words.
+              if (largest) SizedBox(width: double.infinity, child: words) else Expanded(child: words),
             ],
           ),
         ),
