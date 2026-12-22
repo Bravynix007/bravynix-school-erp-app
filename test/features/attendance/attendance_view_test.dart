@@ -10,6 +10,7 @@ import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
+import 'package:bravynix_school_erp/core/widgets/user_avatar.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_repository.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_roster.dart';
 import 'package:bravynix_school_erp/features/attendance/presentation/bloc/attendance_bloc.dart';
@@ -17,7 +18,6 @@ import 'package:bravynix_school_erp/features/attendance/presentation/view/attend
 import 'package:bravynix_school_erp/features/masters/presentation/view/master_dropdown.dart';
 import 'package:bravynix_school_erp/features/sections/presentation/bloc/section_day_bloc.dart';
 import 'package:bravynix_school_erp/features/sections/presentation/view/section_day_frame.dart';
-import 'package:bravynix_school_erp/core/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
