@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_surface.dart';
+import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:flutter/material.dart';
@@ -71,6 +72,23 @@ void main() {
       ),
     );
     expect(tester.getSize(find.byType(RingInkWell)).width, tester.getSize(find.byType(GlassSurface)).width);
+  });
+
+  testWidgets('a flush card gives its rows no room of its own, so a row that takes its own tap inks it all', (
+    tester,
+  ) async {
+    await tester.pumpApp(
+      Scaffold(
+        body: RowCard(
+          flush: true,
+          rows: [PersonListTile(name: 'Asha Rao', onTap: () {}, inset: PersonListTile.cardInset)],
+        ),
+      ),
+    );
+    final card = tester.getRect(find.byType(GlassSurface));
+    expect(tester.getSize(find.byType(RingInkWell)).width, card.width);
+    // The words are where a row of a card that is not flush would have them.
+    expect(tester.getTopLeft(find.text('A')).dx - card.left, greaterThanOrEqualTo(AppSpacing.md));
   });
 
   group('SliverRowCard', () {

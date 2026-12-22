@@ -10,6 +10,7 @@ import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:bravynix_school_erp/core/widgets/title_chip_row.dart';
+import 'package:bravynix_school_erp/core/widgets/whole_word_text.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_section.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -59,11 +60,8 @@ class HomeClassCard extends StatelessWidget {
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          overline,
-          style: text.labelMedium?.copyWith(color: AppColors.inkSecondary),
-        ),
-        Semantics(header: true, child: Text(l10n.homeClassAttendanceToday, style: text.titleLarge)),
+        WholeWordText(overline, style: text.labelMedium?.copyWith(color: AppColors.inkSecondary)),
+        Semantics(header: true, child: WholeWordText(l10n.homeClassAttendanceToday, style: text.titleLarge)),
       ],
     );
     final chipLabel = holiday != null
@@ -129,11 +127,15 @@ class HomeClassCard extends StatelessWidget {
                 ),
               if (attendance.canMark) ...[
                 const SizedBox(height: AppSpacing.md),
-                AppButton(
-                  key: const Key('home.mark'),
-                  label: l10n.homeAttendanceMark,
-                  icon: Icons.event_available_outlined,
-                  onPressed: () => open(AppRoutes.attendance),
+                LayoutBuilder(
+                  // The room the label has, so a long word is drawn smaller at the largest text sizes, not broken.
+                  builder: (context, constraints) => AppButton(
+                    key: const Key('home.mark'),
+                    label: l10n.homeAttendanceMark,
+                    icon: Icons.event_available_outlined,
+                    labelRoom: constraints.maxWidth - 2 * AppSpacing.md - 20 - AppSpacing.xs,
+                    onPressed: () => open(AppRoutes.attendance),
+                  ),
                 ),
               ],
             ],

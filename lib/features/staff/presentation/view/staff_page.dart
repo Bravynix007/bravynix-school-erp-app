@@ -96,6 +96,7 @@ class StaffView extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
       ],
       grouped: true,
+      flushRows: true,
       idOf: (entry) => entry.summary.id,
       itemBuilder: (context, entry, {required busy, required locked}) =>
           _StaffRow(entry: entry, busy: busy, locked: locked),
@@ -131,16 +132,20 @@ class _StaffRow extends StatelessWidget {
             subtitle: detail,
             trailing: summary.isBlocked ? StatusChip(label: l10n.staffBlocked, tone: StatusTone.error) : null,
             onTap: locked ? null : () => _openProfile(context),
+            inset: PersonListTile.cardInset.copyWith(bottom: AppSpacing.xs),
           ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: AppButton(
-              key: ValueKey('staff.deactivate.${summary.id}'),
-              label: l10n.staffDeactivate,
-              variant: AppButtonVariant.text,
-              size: AppButtonSize.medium,
-              loading: busy,
-              onPressed: locked ? null : () => _confirmDeactivate(context),
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.md, bottom: AppSpacing.sm),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AppButton(
+                key: ValueKey('staff.deactivate.${summary.id}'),
+                label: l10n.staffDeactivate,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.medium,
+                loading: busy,
+                onPressed: locked ? null : () => _confirmDeactivate(context),
+              ),
             ),
           ),
         ],

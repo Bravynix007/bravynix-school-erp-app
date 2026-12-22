@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
+import 'package:bravynix_school_erp/core/widgets/whole_word_text.dart';
 import 'package:flutter/material.dart';
 
 /// A section title with an optional "See all" style action on the right. When
@@ -22,7 +23,7 @@ class SectionHeader extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+          child: WholeWordText(title, style: Theme.of(context).textTheme.headlineSmall),
         ),
         if (actionLabel != null)
           AppButton(

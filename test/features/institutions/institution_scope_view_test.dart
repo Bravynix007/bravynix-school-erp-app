@@ -41,6 +41,11 @@ void main() {
     expect(find.text('content for i1'), findsOneWidget);
   });
 
+  testWidgets('the switcher is as wide as the page between its margins', (tester) async {
+    await pump(tester, InstitutionScopeReady(institutions: [first, second], selected: first));
+    expect(tester.getSize(find.byKey(const Key('institutionScope.switcher'))).width, 320 - 2 * 16);
+  });
+
   testWidgets('with several, offers a switcher that asks for the one picked', (tester) async {
     await pump(tester, InstitutionScopeReady(institutions: [first, second], selected: first));
     expect(find.byKey(const Key('institutionScope.switcher')), findsOneWidget);

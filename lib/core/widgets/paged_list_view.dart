@@ -38,6 +38,7 @@ class PagedListView<T> extends StatefulWidget {
     this.leading,
     this.grouped = false,
     this.onItemTap,
+    this.flushRows = false,
     this.bottomPadding = AppSpacing.screenMargin,
     super.key,
   });
@@ -78,6 +79,10 @@ class PagedListView<T> extends StatefulWidget {
   /// cannot be pressed now, leaves the row no button.
   final VoidCallback? Function(BuildContext context, T item, {required bool locked})? onItemTap;
 
+  /// The rows of a [grouped] list keep their own room inside the card ([RowCard.flush]), for rows that take their own
+  /// taps: their ripple then runs the width of the card.
+  final bool flushRows;
+
   /// Under the last row or button, for a floating button to scroll clear of.
   final double bottomPadding;
 
@@ -110,6 +115,8 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
         _ => true,
       },
       builder: (context, idle) => Column(
+        // So what is below the search (filter chips) starts at the left edge, however narrow it is.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, AppSpacing.sm, AppSpacing.screenMargin, 0),
@@ -202,6 +209,7 @@ class _Items<T> extends StatelessWidget {
         if (view.grouped) ...[
           RowCard(
             rows: rows,
+            flush: view.flushRows,
             rowTaps: view.onItemTap == null
                 ? null
                 : [for (final item in state.items) view.onItemTap!(context, item, locked: !idle)],

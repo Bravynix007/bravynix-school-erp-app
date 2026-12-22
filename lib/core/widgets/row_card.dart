@@ -6,15 +6,20 @@ import 'package:flutter/material.dart';
 
 /// One glass card holding a short list, its rows set apart by hairlines: the last diary entries, the last exam results.
 /// When [onTap] is given each row is a button that does it; [rowTaps] gives each row its own (none for a row that
-/// cannot be pressed now, which is then no button either). The press ripple is clipped to the card.
+/// cannot be pressed now, which is then no button either). The press ripple is clipped to the card. Rows that take
+/// their own taps ask for [flush], so their ripple runs the width of the card; each then keeps the [inset] itself.
 class RowCard extends StatelessWidget {
-  const new({required this.rows, this.onTap, this.rowTaps, super.key})
+  const new({required this.rows, this.onTap, this.rowTaps, this.flush = false, super.key})
     : assert(rowTaps == null || rowTaps.length == rows.length, 'one tap for each row'),
       assert(onTap == null || rowTaps == null, 'a tap for the card or for each row, not both');
 
   final List<Widget> rows;
   final VoidCallback? onTap;
   final List<VoidCallback?>? rowTaps;
+  final bool flush;
+
+  /// The room a row has inside the card.
+  static const inset = EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm);
 
   @override
   Widget build(BuildContext context) {
@@ -32,15 +37,15 @@ class RowCard extends StatelessWidget {
   }
 
   /// The ink is around the padded row, so it runs the width of the card.
-  Widget _pressable(Widget row, VoidCallback? tap) => tap == null
-      ? _RowSlot(child: row)
-      : Semantics(
-          button: true,
-          child: RingInkWell(
-            onTap: tap,
-            child: _RowSlot(child: row),
-          ),
-        );
+  Widget _pressable(Widget row, VoidCallback? tap) {
+    final slot = flush ? row : _RowSlot(child: row);
+    return tap == null
+        ? slot
+        : Semantics(
+            button: true,
+            child: RingInkWell(onTap: tap, child: slot),
+          );
+  }
 }
 
 /// The room a row of a [RowCard] or [SliverRowCard] has inside the card.
@@ -50,10 +55,7 @@ class _RowSlot extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-    child: child,
-  );
+  Widget build(BuildContext context) => Padding(padding: RowCard.inset, child: child);
 }
 
 /// A [RowCard] for a long list, as a sliver: the rows are built as they scroll into view (a roll of fifty students

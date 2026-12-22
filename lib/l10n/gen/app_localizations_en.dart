@@ -532,13 +532,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAttendanceNone => 'No register was taken this week.';
 
   @override
-  String homeAttendanceUp(String points) {
-    return '▲ $points% vs last week';
+  String homeAttendanceUp(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '▲ $points points vs last week',
+      one: '▲ 1 point vs last week',
+    );
+    return '$_temp0';
   }
 
   @override
-  String homeAttendanceDown(String points) {
-    return '▼ $points% vs last week';
+  String homeAttendanceDown(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '▼ $points points vs last week',
+      one: '▼ 1 point vs last week',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -18,6 +18,7 @@ import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/sparkline.dart';
 import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/whole_word_text.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
 import 'package:bravynix_school_erp/features/attendance/domain/attendance_calendar.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
@@ -341,7 +342,7 @@ void main() {
         expect(find.text('Attendance this week'), findsOneWidget);
         expect(find.byKey(const Key('home.attendance.week')), findsOneWidget);
         expect(tester.widget<Text>(find.byKey(const Key('home.attendance.week'))).data, '93%');
-        expect(find.text('▲ 2% vs last week'), findsOneWidget);
+        expect(find.text('▲ 2 points vs last week'), findsOneWidget);
         expect(find.byType(DayBars), findsOneWidget);
         expect(tester.widget<DayBars>(find.byType(DayBars)).bars, hasLength(7));
       });
@@ -365,7 +366,14 @@ void main() {
           withWeek(HomeWeekAttendance(days: days(const [90, 90]), weekPercentage: 88.4, previousWeekPercentage: 92)),
         );
         await pumpHome(tester, _admin);
-        expect(find.text('▼ 4% vs last week'), findsOneWidget);
+        expect(find.text('▼ 4 points vs last week'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        homeAnswers(
+          withWeek(HomeWeekAttendance(days: days(const [90, 90]), weekPercentage: 91, previousWeekPercentage: 90)),
+        );
+        await pumpHome(tester, _admin);
+        expect(find.text('▲ 1 point vs last week'), findsOneWidget);
 
         await tester.pumpWidget(const SizedBox());
         homeAnswers(
@@ -1135,6 +1143,15 @@ void main() {
         await pumpHome(tester, _teacher);
         expect(tester.takeException(), isNull);
         expect(find.text('41 present · 0 not present'), findsOneWidget);
+      });
+
+      testWidgets('breaks no word of the card, its title or its button, at three times the text size', (tester) async {
+        homeAnswers(withClass());
+        await pumpHome(tester, _teacher, textScale: 3, size: const Size(320, 6000));
+        expect(tester.takeException(), isNull);
+        for (final part in [find.byType(WholeWordText), find.byKey(const Key('home.mark'))]) {
+          expect(clippedParagraphs(tester, within: part), isEmpty);
+        }
       });
 
       testWidgets('keeps every word readable at a large text size on the smallest phone', (tester) async {

@@ -4,6 +4,8 @@ import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/features/classroom/domain/classroom.dart';
@@ -87,6 +89,12 @@ void main() {
       );
     }
     expect(find.byType(AppCard), findsNothing);
+  });
+
+  testWidgets('a pressed row inks the whole width of the card', (tester) async {
+    await pump(tester, const PagedListLoaded<ClassroomEntry>([ashaEntry, balaEntry]));
+    final ink = find.descendant(of: find.byType(PersonListTile).first, matching: find.byType(RingInkWell));
+    expect(tester.getSize(ink).width, tester.getSize(find.byType(RowCard)).width);
   });
 
   testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {

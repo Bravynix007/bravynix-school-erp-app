@@ -61,7 +61,9 @@ abstract final class AppTheme {
     WidgetStateProperty<BorderSide?> ringOr(BorderSide? rest) =>
         WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.focused) ? focusSide : rest);
 
-    const buttonShape = StadiumBorder();
+    // A pill at the usual heights. A label that wraps at a large text size makes a taller button, whose corners stay
+    // this size: a stadium there would leave the words outside the fill.
+    const buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)));
     // The soft coloured lift under a filled button; none while it is disabled.
     WidgetStateProperty<double> lift() =>
         WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.disabled) ? 0 : 4);

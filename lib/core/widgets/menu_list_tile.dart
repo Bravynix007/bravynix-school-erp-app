@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/icon_blob.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
+import 'package:bravynix_school_erp/core/widgets/whole_word_text.dart';
 import 'package:flutter/material.dart';
 
 /// A row in a menu or settings list: icon, title, optional detail, chevron.
@@ -44,7 +45,7 @@ class MenuListTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: text.titleMedium?.copyWith(color: colour)),
+                      WholeWordText(title, style: text.titleMedium?.copyWith(color: colour)),
                       if (subtitle != null) Text(subtitle!, style: text.bodySmall),
                     ],
                   ),

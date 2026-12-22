@@ -3,6 +3,7 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/aurora_backdrop.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_back_button.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_surface.dart';
+import 'package:bravynix_school_erp/core/widgets/whole_word_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -131,7 +132,7 @@ class AuthHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(title, style: text.displayMedium)),
+        Semantics(header: true, child: WholeWordText(title, style: text.displayMedium)),
         if (subtitle != null) ...[
           const SizedBox(height: AppSpacing.xs),
           Text(subtitle!, style: text.bodyLarge?.copyWith(color: AppColors.inkSecondary)),

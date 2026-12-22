@@ -13,13 +13,27 @@ import 'package:flutter/material.dart';
 /// students or staff uses this one row, so tapping a person works the same
 /// everywhere.
 class PersonListTile extends StatelessWidget {
-  const new({required this.name, this.subtitle, this.photoFileId, this.trailing, this.onTap, super.key});
+  const new({
+    required this.name,
+    this.subtitle,
+    this.photoFileId,
+    this.trailing,
+    this.onTap,
+    this.inset = const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+    super.key,
+  });
+
+  /// The [inset] of a row in a flush card: the card's own, and the row's.
+  static const cardInset = EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + AppSpacing.xs);
 
   final String name;
   final String? subtitle;
   final String? photoFileId;
   final Widget? trailing;
   final VoidCallback? onTap;
+
+  /// The room around the row, inside its ripple. A row of a flush card passes the card's.
+  final EdgeInsets inset;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +51,7 @@ class PersonListTile extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: AppSizes.listTile),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              padding: inset,
               child: Row(
                 children: [
                   if (showAvatar) ...[

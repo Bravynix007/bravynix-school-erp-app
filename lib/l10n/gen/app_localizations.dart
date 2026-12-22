@@ -970,14 +970,14 @@ abstract class AppLocalizations {
   /// No description provided for @homeAttendanceUp.
   ///
   /// In en, this message translates to:
-  /// **'▲ {points}% vs last week'**
-  String homeAttendanceUp(String points);
+  /// **'{points, plural, =1{▲ 1 point vs last week} other{▲ {points} points vs last week}}'**
+  String homeAttendanceUp(int points);
 
   /// No description provided for @homeAttendanceDown.
   ///
   /// In en, this message translates to:
-  /// **'▼ {points}% vs last week'**
-  String homeAttendanceDown(String points);
+  /// **'{points, plural, =1{▼ 1 point vs last week} other{▼ {points} points vs last week}}'**
+  String homeAttendanceDown(int points);
 
   /// No description provided for @homeAttendanceUpSpoken.
   ///

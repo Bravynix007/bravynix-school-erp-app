@@ -160,6 +160,7 @@ class StudentsView extends StatelessWidget {
             belowSearch: (context, {required idle}) => const _FiltersAndMenu(),
             empty: (context, query) => _Empty(query: query),
             grouped: true,
+            flushRows: true,
             bottomPadding: AppFab.listClearance(context, l10n.studentsAddTitle),
             idOf: (entry) => entry.summary.id,
             itemBuilder: (context, entry, {required busy, required locked}) => _StudentRow(entry: entry),
@@ -337,6 +338,7 @@ class _StudentRow extends StatelessWidget {
       subtitle: detail,
       trailing: summary.isBlocked ? StatusChip(label: l10n.studentsBlocked, tone: StatusTone.error) : null,
       onTap: () => unawaited(_openProfile(context, summary.id)),
+      inset: PersonListTile.cardInset,
     );
   }
 }

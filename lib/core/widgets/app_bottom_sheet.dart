@@ -19,6 +19,8 @@ Future<T?> showAppBottomSheet<T>({
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    // Above the tabs' navigation bar, which would otherwise cover the sheet and stay live under it.
+    useRootNavigator: true,
     isDismissible: isDismissible,
     enableDrag: draggable,
     backgroundColor: Colors.transparent,

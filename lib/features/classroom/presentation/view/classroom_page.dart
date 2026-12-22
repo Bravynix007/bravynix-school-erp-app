@@ -77,6 +77,7 @@ class ClassroomView extends StatelessWidget {
               message: l10n.classroomNoMatchMessage,
             ),
       grouped: true,
+      flushRows: true,
       idOf: (entry) => entry.student.id,
       // Nothing changes from this list, so no card is ever busy or locked.
       itemBuilder: (context, entry, {required busy, required locked}) => _StudentRow(entry: entry),
@@ -101,6 +102,7 @@ class _StudentRow extends StatelessWidget {
         photoFileId: student.photoFileId,
         subtitle: [?entry.placeName, l10n.studentsRoll(student.placement.rollNumber)].join(' · '),
         onTap: () => context.push(AppRoutes.classroomStudent(student.id)),
+        inset: PersonListTile.cardInset,
       ),
     );
   }
