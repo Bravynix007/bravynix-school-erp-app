@@ -35,7 +35,6 @@ import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/stat_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
-import 'package:bravynix_school_erp/core/widgets/timeline_row.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/shell_gallery_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -374,16 +373,6 @@ class _ComponentGalleryPageState extends State<ComponentGalleryPage> {
               const Center(
                 child: AppProgressRing(value: 0.94, semanticLabel: 'Attendance', center: Text('94%')),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              const TimelineRow(
-                title: 'Application received',
-                subtitle: 'Submitted by the guardian',
-                time: '3 Mar, 10:15 am',
-                icon: Icons.check,
-                isFirst: true,
-              ),
-              const TimelineRow(title: 'Interview scheduled', subtitle: 'Admissions office', time: '12 Mar'),
-              const TimelineRow(title: 'Decision', done: false, statusLabel: 'Waiting', isLast: true),
               const SizedBox(height: AppSpacing.sm),
               DateBadgeCard(
                 date: DateTime(2026, 3, 7),

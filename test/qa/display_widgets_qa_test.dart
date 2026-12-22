@@ -16,7 +16,6 @@ import 'package:bravynix_school_erp/core/widgets/date_badge_card.dart';
 import 'package:bravynix_school_erp/core/widgets/greeting_card.dart';
 import 'package:bravynix_school_erp/core/widgets/key_value_row.dart';
 import 'package:bravynix_school_erp/core/widgets/quick_access_tile.dart';
-import 'package:bravynix_school_erp/core/widgets/timeline_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -103,12 +102,6 @@ class _Screen extends StatelessWidget {
         KeyValueRow(label: indic ? 'प्रवेश संख्या' : 'Admission no.', value: 'STU-2291', mono: true),
         const KeyValueRow(label: 'Email', value: 'lakshmi.venkat@example.test'),
         const AppProgressRing(value: 0.94, semanticLabel: 'Attendance', center: Text('94%')),
-        TimelineRow(
-          title: indic ? 'ಅರ್ಜಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ' : 'Application received',
-          subtitle: indic ? 'அபிபாவகர் சமர்ப்பித்தார்' : 'Submitted by the guardian',
-          time: '3 Mar, 10:15 am',
-          isFirst: true,
-        ),
         DateBadgeCard(
           date: DateTime(2026, 3, 7),
           title: indic ? 'वार्षिकोत्सव' : 'Annual Day',
@@ -513,31 +506,5 @@ void snackbarEscapeTests() {
       isTrue,
       reason: 'Tab carries on from Save',
     );
-  });
-
-  testWidgets('screen reader: a step still to come says its status after the title', (tester) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpAppScaled(
-      Scaffold(
-        body: ListView(
-          children: const [
-            TimelineRow(title: 'Application received', time: '3 Mar', isFirst: true),
-            TimelineRow(title: 'Interview scheduled', subtitle: 'Admissions office', done: false, statusLabel: 'Next'),
-            TimelineRow(title: 'Decision', done: false, statusLabel: 'Waiting', isLast: true),
-          ],
-        ),
-      ),
-    );
-    final spoken = tester.semantics
-        .simulatedAccessibilityTraversal()
-        .map((n) => n.getSemanticsData().label.replaceAll('\n', ' / '))
-        .where((l) => l.isNotEmpty)
-        .toList();
-    expect(spoken, [
-      'Application received / 3 Mar',
-      'Interview scheduled / Next / Admissions office',
-      'Decision / Waiting',
-    ]);
-    handle.dispose();
   });
 }

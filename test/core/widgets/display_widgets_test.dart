@@ -9,7 +9,6 @@ import 'package:bravynix_school_erp/core/widgets/date_badge_card.dart';
 import 'package:bravynix_school_erp/core/widgets/greeting_card.dart';
 import 'package:bravynix_school_erp/core/widgets/key_value_row.dart';
 import 'package:bravynix_school_erp/core/widgets/quick_access_tile.dart';
-import 'package:bravynix_school_erp/core/widgets/timeline_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -421,116 +420,6 @@ void main() {
       expect(tester.getTopLeft(find.text('E5')).dx, tester.getTopLeft(find.text('B2')).dx);
       expect(tester.getTopLeft(find.text('E5')).dy, greaterThan(tester.getTopLeft(find.text('B2')).dy));
       expect(tester.takeException(), isNull);
-    });
-  });
-
-  group('TimelineRow', () {
-    testWidgets('is read as one item: title, note, time', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpApp(
-        const Scaffold(
-          body: TimelineRow(title: 'Fee paid', subtitle: 'UPI', time: '3 Mar, 10:15 am', icon: Icons.check),
-        ),
-      );
-      expect(tester.getSemantics(find.text('Fee paid')).label, 'Fee paid\nUPI\n3 Mar, 10:15 am');
-      handle.dispose();
-    });
-
-    testWidgets('a step still to come says so after its title', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpApp(
-        const Scaffold(
-          body: TimelineRow(
-            title: 'Interview scheduled',
-            subtitle: 'Admissions office',
-            done: false,
-            statusLabel: 'Waiting',
-          ),
-        ),
-      );
-      expect(
-        tester.getSemantics(find.text('Interview scheduled')).label,
-        'Interview scheduled\nWaiting\nAdmissions office',
-      );
-      handle.dispose();
-    });
-
-    testWidgets('a step still to come without words for its state is refused', (tester) async {
-      expect(() => TimelineRow(title: 'Interview', done: false), throwsAssertionError);
-    });
-
-    testWidgets('the marker sits level with the first line of the title', (tester) async {
-      await tester.pumpApp(
-        const Scaffold(
-          body: TimelineRow(title: 'Fee paid', subtitle: 'UPI\nsecond line\nthird line', isFirst: true),
-        ),
-      );
-      final marker = tester.getRect(
-        find
-            .descendant(of: find.byType(TimelineRow), matching: find.byType(DecoratedBox))
-            .evaluate()
-            .map((e) => find.byWidget(e.widget))
-            .firstWhere((f) {
-              final d = tester.widget<DecoratedBox>(f).decoration;
-              return d is BoxDecoration && d.shape == BoxShape.circle;
-            }),
-      );
-      final title = tester.getRect(find.text('Fee paid'));
-      expect((marker.center.dy - title.center.dy).abs(), lessThan(6));
-    });
-
-    testWidgets('a finished step is the accent and a step to come is an outline', (tester) async {
-      Color? fillOf(WidgetTester t, int index) {
-        final boxes = t
-            .widgetList<DecoratedBox>(
-              find.descendant(of: find.byType(TimelineRow).at(index), matching: find.byType(DecoratedBox)),
-            )
-            .map((d) => d.decoration)
-            .whereType<BoxDecoration>()
-            .where((d) => d.shape == BoxShape.circle);
-        return boxes.single.color;
-      }
-
-      await tester.pumpApp(
-        const Scaffold(
-          body: Column(
-            children: [
-              TimelineRow(title: 'Applied', isFirst: true),
-              TimelineRow(title: 'Interview', done: false, statusLabel: 'Waiting', isLast: true),
-            ],
-          ),
-        ),
-      );
-      expect(fillOf(tester, 0), isNot(AppColors.surface));
-      expect(fillOf(tester, 1), AppColors.surface);
-    });
-
-    testWidgets('the first and last rows draw half the line', (tester) async {
-      await tester.pumpApp(
-        const Scaffold(
-          body: Column(
-            children: [
-              TimelineRow(title: 'One', isFirst: true),
-              TimelineRow(title: 'Two'),
-              TimelineRow(title: 'Three', isLast: true),
-            ],
-          ),
-        ),
-      );
-      int lines(int row) => tester
-          .widgetList<ColoredBox>(
-            find.descendant(of: find.byType(TimelineRow).at(row), matching: find.byType(ColoredBox)),
-          )
-          .where((c) => c.color == AppColors.border)
-          .length;
-      expect(lines(0), 1);
-      expect(lines(1), 2);
-      expect(lines(2), 1);
-    });
-
-    testWidgets('the marker with an icon is 3:1 against the surface when it is still to come', (tester) async {
-      expect(contrast(AppColors.fieldBorder, AppColors.surface), greaterThanOrEqualTo(3));
-      expect(contrast(AppColors.inkSecondary, AppColors.surface), greaterThanOrEqualTo(4.5));
     });
   });
 
@@ -1085,21 +974,6 @@ void main() {
               const SizedBox(height: 12),
               const Center(
                 child: AppProgressRing(value: 0.94, semanticLabel: 'Attendance', center: Text('94%')),
-              ),
-              const SizedBox(height: 12),
-              const TimelineRow(
-                title: 'Application received',
-                subtitle: 'Submitted by the guardian',
-                time: '3 Mar, 10:15 am',
-                icon: Icons.check,
-                isFirst: true,
-              ),
-              const TimelineRow(
-                title: 'Interview scheduled',
-                subtitle: 'Admissions office',
-                done: false,
-                statusLabel: 'Waiting',
-                isLast: true,
               ),
               const SizedBox(height: 12),
               DateBadgeCard(
