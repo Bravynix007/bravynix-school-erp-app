@@ -84,6 +84,16 @@ void main() {
     return opened;
   }
 
+  testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, const ListLoaded<Exam>([termOne, termTwo]));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    handle.dispose();
+  });
+
   testWidgets('lists each exam with its kind and days, and says when its datesheet is published', (tester) async {
     await pump(tester, const ListLoaded<Exam>([termOne, termTwo]));
     expect(find.text('Term 1'), findsOneWidget);

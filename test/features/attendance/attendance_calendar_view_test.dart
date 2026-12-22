@@ -66,6 +66,16 @@ void main() {
   }
 
   group('the month', () {
+    testWidgets('a person can reach and read every control: tap targets, labels and text contrast', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    });
+
     testWidgets('shows the month, both percentages, the days with their letters and the counts under each colour', (
       tester,
     ) async {

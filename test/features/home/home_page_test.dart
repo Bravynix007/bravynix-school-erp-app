@@ -102,6 +102,17 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    // No text contrast guideline here: the home is drawn over the shell's aurora, which this page test does not have, so
+    // the guideline would read the unpainted test background. The tones are held by the glass and colour token tests.
+    testWidgets("a parent's home can be reached: tap targets and labels", (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
+
     testWidgets("a parent's home opens on the child they are viewing", (tester) async {
       await pumpParent(tester, parent, const ActiveChildReady(children: [diya], selected: diya));
       expect(find.text('Diya'), findsOneWidget);
@@ -456,6 +467,15 @@ void main() {
       );
       return tester.pumpApp(BlocProvider<SessionBloc>.value(value: session, child: const HomePage()));
     }
+
+    testWidgets("a teacher's home can be reached: tap targets and labels", (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpAs(tester, const AuthContext(role: RoleCode.teacherStaff, societyId: 's1', societyName: 'North Trust'));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
 
     for (final role in [RoleCode.teacherStaff, RoleCode.institutionAdmin]) {
       testWidgets('is there for ${role.name}, who takes registers', (tester) async {
