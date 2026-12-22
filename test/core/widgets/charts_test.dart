@@ -165,14 +165,19 @@ void main() {
 
     testWidgets('cuts the width into shares of the counts, with a small gap between', (tester) async {
       await tester.pumpApp(bar(const [blue, amber, green]));
-      final widths = [
+      final sizes = [
         for (final colour in [AppColors.info, AppColors.warning, AppColors.success])
-          tester.getSize(find.byWidgetPredicate((w) => w is ColoredBox && w.color == colour)).width,
+          tester.getSize(find.byWidgetPredicate((w) => w is ColoredBox && w.color == colour)),
       ];
       // 202 less two gaps of 2, shared 5:4:3.
-      expect(widths, [
-        for (final share in [5, 4, 3]) closeTo(198 * share / 12, 0.01),
-      ]);
+      expect(
+        [for (final size in sizes) size.width],
+        [
+          for (final share in [5, 4, 3]) closeTo(198 * share / 12, 0.01),
+        ],
+      );
+      // A segment has no child: unless it is stretched it is 0 tall and nothing is drawn.
+      expect([for (final size in sizes) size.height], [8, 8, 8]);
     });
 
     testWidgets('leaves out a share of nothing, with no gap for it', (tester) async {
@@ -184,7 +189,8 @@ void main() {
 
     testWidgets('is the empty track when there is nothing to share', (tester) async {
       await tester.pumpApp(bar(const [SplitSegment(value: 0, color: AppColors.info)]));
-      expect(find.byWidgetPredicate((w) => w is ColoredBox && w.color == AppColors.sunken), findsOneWidget);
+      final track = find.byWidgetPredicate((w) => w is ColoredBox && w.color == AppColors.sunken);
+      expect(tester.getSize(track), const Size(202, 8));
       expect(find.byWidgetPredicate((w) => w is ColoredBox && w.color == AppColors.info), findsNothing);
     });
 
