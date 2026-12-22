@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bravynix_school_erp/core/format/money.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
@@ -51,7 +53,7 @@ class AmountText extends StatelessWidget {
 
 /// A line of a fee breakdown: what, and how much ("Tuition  ₹40,000.00"). The
 /// name wraps; the amount does not. When the amount leaves too little room for
-/// the longest word of the name, the amount goes under the name.
+/// the longest word of the name or the note, the amount goes under them.
 class AmountSplitRow extends StatelessWidget {
   const new({required this.label, required this.amount, this.emphasis = false, this.note, this.amountColor, super.key});
 
@@ -81,8 +83,11 @@ class AmountSplitRow extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final amountWidth = measureText(context, formatRupees(amount), amountStyle);
-            final sideBySide =
-                longestWordWidth(context, label, labelStyle) + AppSpacing.md + amountWidth <= constraints.maxWidth;
+            final wordWidth = math.max(
+              longestWordWidth(context, label, labelStyle),
+              note == null ? 0.0 : longestWordWidth(context, note!, text.bodySmall),
+            );
+            final sideBySide = wordWidth + AppSpacing.md + amountWidth <= constraints.maxWidth;
             final words = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
