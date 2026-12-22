@@ -9,13 +9,20 @@ class FeePaymentChip extends StatelessWidget {
 
   final FeePaymentStatus status;
 
+  /// The words the chip says for [status], for a layout that has to measure them.
+  static String labelOf(AppLocalizations l10n, FeePaymentStatus status) => switch (status) {
+    FeePaymentStatus.fullyPaid => l10n.feesStatusFullyPaid,
+    FeePaymentStatus.partiallyPaid => l10n.feesStatusPartiallyPaid,
+    FeePaymentStatus.notPaid => l10n.feesStatusNotPaid,
+  };
+
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return switch (status) {
-      FeePaymentStatus.fullyPaid => StatusChip(label: l10n.feesStatusFullyPaid, tone: StatusTone.success),
-      FeePaymentStatus.partiallyPaid => StatusChip(label: l10n.feesStatusPartiallyPaid, tone: StatusTone.warning),
-      FeePaymentStatus.notPaid => StatusChip(label: l10n.feesStatusNotPaid, tone: StatusTone.error),
-    };
-  }
+  Widget build(BuildContext context) => StatusChip(
+    label: labelOf(AppLocalizations.of(context), status),
+    tone: switch (status) {
+      FeePaymentStatus.fullyPaid => StatusTone.success,
+      FeePaymentStatus.partiallyPaid => StatusTone.warning,
+      FeePaymentStatus.notPaid => StatusTone.error,
+    },
+  );
 }

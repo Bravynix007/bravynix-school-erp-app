@@ -337,6 +337,7 @@ class _StudentRow extends StatelessWidget {
       photoFileId: summary.photoFileId,
       subtitle: detail,
       trailing: summary.isBlocked ? StatusChip(label: l10n.studentsBlocked, tone: StatusTone.error) : null,
+      trailingMinWidth: summary.isBlocked ? StatusChip.widthOf(context, l10n.studentsBlocked) : null,
       onTap: () => unawaited(_openProfile(context, summary.id)),
       inset: PersonListTile.cardInset,
     );

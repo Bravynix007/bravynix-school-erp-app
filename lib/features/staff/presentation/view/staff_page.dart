@@ -131,6 +131,7 @@ class _StaffRow extends StatelessWidget {
             photoFileId: summary.photoFileId,
             subtitle: detail,
             trailing: summary.isBlocked ? StatusChip(label: l10n.staffBlocked, tone: StatusTone.error) : null,
+            trailingMinWidth: summary.isBlocked ? StatusChip.widthOf(context, l10n.staffBlocked) : null,
             onTap: locked ? null : () => _openProfile(context),
             inset: PersonListTile.cardInset.copyWith(bottom: AppSpacing.xs),
           ),
