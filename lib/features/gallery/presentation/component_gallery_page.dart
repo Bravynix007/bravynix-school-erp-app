@@ -300,7 +300,11 @@ class _ComponentGalleryPageState extends State<ComponentGalleryPage> {
               ),
               const SizedBox(height: AppSpacing.sm),
               if (_loading)
-                const SkeletonCards(semanticLabel: 'Loading', heights: [64, 64, 64])
+                Semantics(
+                  label: 'Loading',
+                  liveRegion: true,
+                  child: const ExcludeSemantics(child: SkeletonBox(height: 120, radius: AppRadius.card)),
+                )
               else ...[
                 AppCard(
                   child: StatePanel.empty(

@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/features/gallery/presentation/component_gallery_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,6 +97,25 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await _settle(tester);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the loading button shows the placeholder in place of the states, and back', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    await tester.scrollUntilVisible(
+      find.text('Show loading placeholder'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Show loading placeholder'));
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+    expect(find.byType(SkeletonBox), findsOneWidget);
+    await tester.tap(find.text('Show content'));
+    await _settle(tester);
+    expect(find.byType(SkeletonBox), findsNothing);
+    handle.dispose();
   });
 
   testWidgets('the snackbars open from the gallery, and the error one stays until dismissed', (tester) async {
