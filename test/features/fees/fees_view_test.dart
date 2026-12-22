@@ -391,6 +391,19 @@ void main() {
       expect(amount.top, greaterThan(name.bottom));
       expect(amount.left, name.left);
       expect(tester.getRect(find.byType(FeePaymentChip)).left, name.left);
+      // And a second line of the amount would start there too.
+      expect(tester.widget<Text>(find.text('Pending ₹37,000.00')).textAlign, TextAlign.start);
+    });
+
+    testWidgets('a row beside a short name ends its amount and its chip at the same edge', (tester) async {
+      await pump(tester, _loaded(students: const [ashaFees]));
+      final row = find.byKey(const ValueKey('fees.student.p1'));
+      final chip = find.descendant(of: row, matching: find.byType(FeePaymentChip));
+      final amount = find.descendant(of: row, matching: find.textContaining('₹'));
+      final name = tester.getRect(find.text('Asha Rao'));
+      expect(tester.getRect(amount).left, greaterThan(name.right));
+      expect(tester.getRect(chip).right, tester.getRect(amount).right);
+      expect(tester.widget<Text>(amount).textAlign, TextAlign.end);
     });
   });
 
