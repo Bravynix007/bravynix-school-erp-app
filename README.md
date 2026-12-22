@@ -14,14 +14,16 @@ flutter pub get
 flutter run --flavor dev --dart-define-from-file=config/dev.json
 ```
 
-| Flavor    | Android id                    | API                                   | Config file           |
-| --------- | ----------------------------- | ------------------------------------- | --------------------- |
-| `dev`     | `com.bravynix.schoolerp.dev`  | `http://10.0.2.2:3000/v1` (plain HTTP)| `config/dev.json`     |
-| `staging` | `com.bravynix.schoolerp.stg`  | `https://api.staging.bravynix.in/v1`  | `config/staging.json` |
-| `prod`    | `com.bravynix.schoolerp`      | `https://api.bravynix.in/v1`          | `config/prod.json`    |
+| Flavor    | Android id                    | API                                                   | Config file           |
+| --------- | ----------------------------- | ----------------------------------------------------- | --------------------- |
+| `dev`     | `com.bravynix.schoolerp.dev`  | `http://10.0.2.2:3000/v1` (plain HTTP)                | `config/dev.json`     |
+| `staging` | `com.bravynix.schoolerp.stg`  | `https://api.staging.bravynix.in/v1`                  | `config/staging.json` |
+| `prod`    | `com.bravynix.schoolerp`      | `https://api-699410771389.asia-south1.run.app/v1`     | `config/prod.json`    |
 
-The staging and production domains are placeholders until the domain is fixed at setup (API
-design 5.1). Config values are compiled into the app: nothing secret goes in `config/`. A debug
+`prod` talks to the live API at its Cloud Run address until the API has its own domain (API design
+5.1); switch `config/prod.json` to that domain before the first store release, because the address
+is compiled into every installed app. The staging domain is a placeholder: there is no staging API
+yet. Config values are compiled into the app: nothing secret goes in `config/`. A debug
 run without a config file talks to the local API; a release build without one refuses to start,
 and so does one whose `APP_FLAVOR` differs from its `--flavor`.
 
