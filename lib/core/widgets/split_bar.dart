@@ -41,6 +41,8 @@ class SplitBar extends StatelessWidget {
             child: shown.isEmpty
                 ? const ColoredBox(color: AppColors.sunken)
                 : Row(
+                    // Stretched: a segment has no child, so it would otherwise be 0 tall and draw nothing.
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (final (i, segment) in shown.indexed) ...[
                         if (i > 0) const SizedBox(width: _gap),
