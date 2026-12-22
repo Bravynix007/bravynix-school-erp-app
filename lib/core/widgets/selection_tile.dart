@@ -3,7 +3,6 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 
 /// The row behind [AppCheckboxTile] and [AppRadioTile] (use those): a mark, a title and an
 /// optional note. The whole row is the target, 56 px tall at least, and it
@@ -128,8 +127,7 @@ class AppCheckboxTile extends StatelessWidget {
   );
 }
 
-/// One option of a group where exactly one can be chosen. Put several in an
-/// [AppRadioGroup], or in your own column with the same `groupValue`.
+/// One option of a group where exactly one can be chosen. Put several in a column with the same `groupValue`.
 class AppRadioTile<T> extends StatelessWidget {
   const new({
     required this.title,
@@ -160,48 +158,4 @@ class AppRadioTile<T> extends StatelessWidget {
     trailing: trailing,
     onTap: onChanged == null ? null : () => onChanged!(value),
   );
-}
-
-/// A column of [AppRadioTile]s for `options`, with the group named for screen
-/// readers ("Fee frequency").
-class AppRadioGroup<T> extends StatelessWidget {
-  const new({
-    required this.label,
-    required this.options,
-    required this.titleOf,
-    required this.value,
-    required this.onChanged,
-    this.subtitleOf,
-    super.key,
-  });
-
-  /// Spoken as the name of the group.
-  final String label;
-  final List<T> options;
-  final String Function(T option) titleOf;
-  final String? Function(T option)? subtitleOf;
-  final T? value;
-  final ValueChanged<T>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      role: SemanticsRole.radioGroup,
-      container: true,
-      label: label,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final option in options)
-            AppRadioTile<T>(
-              title: titleOf(option),
-              subtitle: subtitleOf?.call(option),
-              value: option,
-              groupValue: value,
-              onChanged: onChanged,
-            ),
-        ],
-      ),
-    );
-  }
 }

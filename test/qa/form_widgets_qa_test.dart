@@ -51,7 +51,6 @@ class _Titles {
     required this.notify,
     required this.notifyNote,
     required this.copy,
-    required this.group,
     required this.options,
     required this.filters,
     required this.clear,
@@ -63,7 +62,6 @@ class _Titles {
   final String notify;
   final String notifyNote;
   final String copy;
-  final String group;
   final List<String> options;
   final List<String> filters;
   final String clear;
@@ -76,7 +74,6 @@ const _english = _Titles(
   notify: 'Notify parents when marked absent',
   notifyNote: 'Sent by SMS at 10 am',
   copy: 'Send a copy to the office',
-  group: 'Fee frequency',
   options: ['Monthly', 'Quarterly', 'Yearly'],
   filters: ['Class', 'Section', 'Fee status'],
   clear: 'Clear filters',
@@ -89,7 +86,6 @@ const _indicTitles = _Titles(
   notify: 'अनुपस्थित होने पर अभिभावकों को सूचित करें',
   notifyNote: 'ಬೆಳಿಗ್ಗೆ 10 ಗಂಟೆಗೆ ಎಸ್‌ಎಂಎಸ್',
   copy: 'அலுவலகத்திற்கு ஒரு நகலை அனுப்பவும்',
-  group: 'शुल्क की आवृत्ति',
   options: ['ಮಾಸಿಕ', 'காலாண்டு', 'वार्षिक'],
   filters: ['ತರಗತಿ', 'பிரிவு', 'शुल्क स्थिति'],
   clear: 'फ़िल्टर हटाएँ',
@@ -127,13 +123,13 @@ class _FormState extends State<_Form> {
                   onChanged: (v) => setState(() => notify = v),
                 ),
                 AppCheckboxTile(title: t.copy, value: copy, onChanged: (v) => setState(() => copy = v)),
-                AppRadioGroup<String>(
-                  label: t.group,
-                  options: t.options,
-                  titleOf: (o) => o,
-                  value: frequency,
-                  onChanged: (o) => setState(() => frequency = o),
-                ),
+                for (final option in t.options)
+                  AppRadioTile<String>(
+                    title: option,
+                    value: option,
+                    groupValue: frequency,
+                    onChanged: (o) => setState(() => frequency = o),
+                  ),
               ],
             ),
           ),
@@ -212,7 +208,6 @@ void main() {
     expect(spoken.skip(photo + 1).where((s) => s != 'A photo is needed for the ID card'), [
       'Notify parents when marked absent / Sent by SMS at 10 am, switch on, tap',
       'Send a copy to the office, unchecked, tap',
-      'Fee frequency',
       'Monthly, checked, radio, tap',
       'Quarterly, unchecked, radio, tap',
       'Yearly, unchecked, radio, tap',
@@ -373,20 +368,15 @@ void main() {
     }
   });
 
-  testWidgets('a long list of radio rows keeps one group and each row its own state', (tester) async {
+  testWidgets('each row of a long list of radio rows keeps its own state', (tester) async {
     final handle = tester.ensureSemantics();
     final options = [for (var i = 1; i <= 12; i++) 'Route $i'];
     await tester.pumpAppScaled(
       Scaffold(
         body: ListView(
           children: [
-            AppRadioGroup<String>(
-              label: 'Bus route',
-              options: options,
-              titleOf: (o) => o,
-              value: 'Route 7',
-              onChanged: (_) {},
-            ),
+            for (final option in options)
+              AppRadioTile<String>(title: option, value: option, groupValue: 'Route 7', onChanged: (_) {}),
           ],
         ),
       ),

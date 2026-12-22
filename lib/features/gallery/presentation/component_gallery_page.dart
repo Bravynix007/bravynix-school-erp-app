@@ -207,14 +207,14 @@ class _ComponentGalleryPageState extends State<ComponentGalleryPage> {
                       value: _copyOffice,
                       onChanged: (value) => setState(() => _copyOffice = value),
                     ),
-                    AppRadioGroup<String>(
-                      label: 'Fee frequency',
-                      options: const ['Monthly', 'Quarterly', 'Yearly'],
-                      titleOf: (option) => option,
-                      subtitleOf: (option) => option == 'Yearly' ? 'Due in April' : null,
-                      value: _frequency,
-                      onChanged: (option) => setState(() => _frequency = option),
-                    ),
+                    for (final option in const ['Monthly', 'Quarterly', 'Yearly'])
+                      AppRadioTile<String>(
+                        title: option,
+                        subtitle: option == 'Yearly' ? 'Due in April' : null,
+                        value: option,
+                        groupValue: _frequency,
+                        onChanged: (chosen) => setState(() => _frequency = chosen),
+                      ),
                   ],
                 ),
               ),
@@ -300,7 +300,7 @@ class _ComponentGalleryPageState extends State<ComponentGalleryPage> {
               ),
               const SizedBox(height: AppSpacing.sm),
               if (_loading)
-                const SkeletonList(semanticLabel: 'Loading', rows: 3)
+                const SkeletonCards(semanticLabel: 'Loading', heights: [64, 64, 64])
               else ...[
                 AppCard(
                   child: StatePanel.empty(

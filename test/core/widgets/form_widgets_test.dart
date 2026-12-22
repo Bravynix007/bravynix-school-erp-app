@@ -175,18 +175,21 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('a radio group has one chosen row, named as a group, and reports a tap', (tester) async {
+    testWidgets('a set of radio rows has one chosen row and reports a tap', (tester) async {
       final handle = tester.ensureSemantics();
       String? picked;
       await tester.pumpApp(
         Scaffold(
-          body: AppRadioGroup<String>(
-            label: 'Fee frequency',
-            options: const ['Monthly', 'Quarterly', 'Yearly'],
-            titleOf: (v) => v,
-            subtitleOf: (v) => v == 'Yearly' ? 'Due in April' : null,
-            value: 'Quarterly',
-            onChanged: (v) => picked = v,
+          body: Column(
+            children: [
+              for (final option in const ['Monthly', 'Quarterly', 'Yearly'])
+                AppRadioTile<String>(
+                  title: option,
+                  value: option,
+                  groupValue: 'Quarterly',
+                  onChanged: (v) => picked = v,
+                ),
+            ],
           ),
         ),
       );
@@ -205,7 +208,6 @@ void main() {
           isFocusable: true,
         ),
       );
-      expect(find.bySemanticsLabel('Fee frequency'), findsOneWidget);
       await tester.tap(find.text('Yearly'));
       expect(picked, 'Yearly');
       handle.dispose();
@@ -442,13 +444,8 @@ void main() {
                 onChanged: (_) {},
               ),
               AppCheckboxTile(title: 'Send a copy to the office', subtitle: 'Optional', value: true, onChanged: (_) {}),
-              AppRadioGroup<String>(
-                label: 'Fee frequency',
-                options: const ['Monthly', 'Quarterly', 'Yearly'],
-                titleOf: (v) => v,
-                value: 'Monthly',
-                onChanged: (_) {},
-              ),
+              for (final option in const ['Monthly', 'Quarterly', 'Yearly'])
+                AppRadioTile<String>(title: option, value: option, groupValue: 'Monthly', onChanged: (_) {}),
               PhotoUploadTile(label: 'Add photo', onPick: () {}),
               const SizedBox(height: 8),
               PhotoUploadTile(
