@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:flutter/foundation.dart';
@@ -32,53 +31,54 @@ void main() {
 
   Widget network({String? address = url}) => centred(LogoAvatar.network(name: 'Sri Vidya', url: address));
 
-  /// The white circle the loaded logo sits in; the letter's circle is on the accent wash.
-  Finder framed() => find.byWidgetPredicate(
-    (widget) =>
-        widget is DecoratedBox &&
-        widget.decoration is BoxDecoration &&
-        (widget.decoration as BoxDecoration).color == AppColors.surface,
-  );
+  /// What rounds the corners of a loaded logo.
+  Finder clipped() => find.descendant(of: find.byType(LogoAvatar), matching: find.byType(ClipRRect));
 
-  testWidgets('shows the first letter of the name when there is no logo', (tester) async {
+  testWidgets('shows the first letter of the name in a rounded square when there is no logo', (tester) async {
     await tester.pumpApp(network(address: null));
     expect(find.text('S'), findsOneWidget);
     expect(find.byType(Image), findsNothing);
+    expect(find.byType(CircleAvatar), findsNothing);
+    final box = tester.widget<DecoratedBox>(
+      find.descendant(of: find.byType(LogoAvatar), matching: find.byType(DecoratedBox)),
+    );
+    expect((box.decoration as BoxDecoration).borderRadius, LogoAvatar.cornersOf(AvatarSize.medium));
+    expect(tester.getSize(find.byType(LogoAvatar)), Size.square(AvatarSize.medium.dimension));
   });
 
   testWidgets('shows the letter until the logo has loaded', (tester) async {
     await withNetworkImages(() async {
       await tester.pumpApp(network());
       expect(find.text('S'), findsOneWidget);
-      expect(framed(), findsNothing);
+      expect(clipped(), findsNothing);
     });
   });
 
-  testWidgets('draws a loaded logo whole, inside the circle, at the size of the avatar', (tester) async {
+  testWidgets('fills the rounded square with a wide logo, with nothing behind it', (tester) async {
     final image = (await tester.runAsync(() => createTestImage(width: 40, height: 20)))!;
     addTearDown(image.dispose);
     await tester.pumpApp(centred(LogoAvatar(name: 'Sri Vidya', image: _ReadyImage(image), size: AvatarSize.large)));
     expect(find.text('S'), findsNothing);
-    expect(framed(), findsOneWidget);
     expect(tester.getSize(find.byType(LogoAvatar)), Size.square(AvatarSize.large.dimension));
-    // Never cropped, and inset so the corners of a square logo stay inside the circle.
-    final padding = tester.widget<Padding>(find.descendant(of: framed(), matching: find.byType(Padding)).first);
-    expect(padding.padding, EdgeInsets.all(AvatarSize.large.dimension * 0.15));
-    expect(tester.widget<RawImage>(find.byType(RawImage)).fit, isNot(BoxFit.cover));
+    expect(tester.widget<ClipRRect>(clipped()).borderRadius, LogoAvatar.cornersOf(AvatarSize.large));
+    expect(tester.getSize(find.byType(RawImage)), Size.square(AvatarSize.large.dimension));
+    expect(tester.widget<RawImage>(find.byType(RawImage)).fit, BoxFit.cover);
+    expect(find.descendant(of: find.byType(LogoAvatar), matching: find.byType(DecoratedBox)), findsNothing);
     expect(find.bySemanticsLabel('Sri Vidya'), findsOneWidget);
   });
 
-  testWidgets('decodes the logo at the size it is shown, however large the picture', (tester) async {
+  testWidgets('decodes the logo near the size it is shown, however large the picture', (tester) async {
     await withNetworkImages(() async {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpApp(network());
       final image = tester.widget<Image>(find.byType(Image)).image;
+      // Twice the side in pixels, so a wide picture is still sharp when its sides are cut off.
       expect(
         image,
         isA<ResizeImage>()
-            .having((resize) => resize.width, 'width', 120)
-            .having((resize) => resize.height, 'height', 120)
+            .having((resize) => resize.width, 'width', 240)
+            .having((resize) => resize.height, 'height', 240)
             .having((resize) => resize.policy, 'policy', ResizeImagePolicy.fit)
             .having((resize) => (resize.imageProvider as NetworkImage).url, 'url', url),
       );
@@ -91,7 +91,7 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pumpAndSettle();
       expect(find.text('S'), findsOneWidget);
-      expect(framed(), findsNothing);
+      expect(clipped(), findsNothing);
     }, status: HttpStatus.notFound);
   });
 }

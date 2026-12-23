@@ -177,10 +177,14 @@ class _YearFilter extends StatelessWidget {
     context.watch<ExamsBloc>();
     return BlocBuilder<ExamYearsBloc, ListState<AcademicYear>>(
       builder: (context, state) {
+        const padding = EdgeInsets.fromLTRB(AppSpacing.screenMargin, AppSpacing.sm, AppSpacing.screenMargin, 0);
+        if (state is ListLoading<AcademicYear>) {
+          return const Padding(padding: padding, child: AppFilterBarSkeleton(pills: 1));
+        }
         if (state is! ListLoaded<AcademicYear> || state.items.isEmpty) return const SizedBox.shrink();
         final shown = ExamsView.yearShown(exams, state.items);
         return Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, AppSpacing.sm, AppSpacing.screenMargin, 0),
+          padding: padding,
           child: AppFilterBar(
             clearLabel: l10n.examsFilterClear,
             pillHint: l10n.examsFilterHint,

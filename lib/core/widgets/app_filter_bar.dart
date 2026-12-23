@@ -1,6 +1,7 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
+import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:flutter/material.dart';
 
@@ -72,6 +73,26 @@ class _AppFilterBarState extends State<AppFilterBar> {
       ],
     );
   }
+}
+
+/// The places of the pills while their choices are read. It says nothing of its own: the list under it says that the
+/// screen is loading.
+class AppFilterBarSkeleton extends StatelessWidget {
+  const new({required this.pills, super.key});
+
+  final int pills;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      children: [
+        for (var i = 0; i < pills; i++)
+          const SkeletonBox(width: 96, height: AppSpacing.minTouchTarget, radius: AppRadius.chip),
+      ],
+    ),
+  );
 }
 
 class _FilterPill extends StatelessWidget {

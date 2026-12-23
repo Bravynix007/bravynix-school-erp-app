@@ -262,6 +262,7 @@ class _Filters extends StatelessWidget {
     final bloc = context.read<StudentFiltersBloc>();
     return BlocBuilder<StudentFiltersBloc, StudentFiltersState>(
       builder: (context, state) {
+        if (state is StudentFiltersLoading) return const AppFilterBarSkeleton(pills: 3);
         if (state is! StudentFiltersReady) return const SizedBox.shrink();
         final options = state.options;
         final filter = state.filter;

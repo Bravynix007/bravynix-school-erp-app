@@ -3,8 +3,8 @@ import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
-/// A grey placeholder block that pulses while data loads. With the phone's
-/// "remove animations" setting on it stays still.
+/// A grey placeholder block with a band of light that sweeps across it while data loads (a shimmer). With the phone's
+/// "remove animations" setting on it stays plain grey.
 class SkeletonBox extends StatefulWidget {
   const new({this.width, this.height = 16, this.radius = AppRadius.sm, super.key});
 
@@ -19,7 +19,7 @@ class SkeletonBox extends StatefulWidget {
 class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 900),
+    duration: const Duration(milliseconds: 1200),
   );
 
   @override
@@ -44,7 +44,7 @@ class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStat
         ..stop()
         ..value = 0;
     } else if (!_controller.isAnimating) {
-      _controller.repeat(reverse: true);
+      _controller.repeat();
     }
   }
 
@@ -61,13 +61,29 @@ class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStat
       animation: _controller,
       builder: (context, _) => DecoratedBox(
         decoration: BoxDecoration(
-          color: Color.lerp(AppColors.sunken, AppColors.border, _controller.value),
+          gradient: LinearGradient(
+            colors: const [AppColors.sunken, AppColors.surface, AppColors.sunken],
+            stops: const [0.25, 0.5, 0.75],
+            transform: _Sweep(_controller.value),
+          ),
           borderRadius: BorderRadius.circular(widget.radius),
         ),
         child: SizedBox(width: widget.width, height: widget.height),
       ),
     );
   }
+}
+
+/// Moves a gradient from one width before its box to one width past it, as [progress] goes from 0 to 1. At both ends
+/// the band of light is off the box, which leaves it plain grey.
+class _Sweep extends GradientTransform {
+  const new(this.progress);
+
+  final double progress;
+
+  @override
+  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) =>
+      Matrix4.translationValues(bounds.width * (2 * progress - 1), 0, 0);
 }
 
 /// Placeholder cards for a screen of cards, one per entry of [heights], while it loads. It fills a scrolling area

@@ -39,7 +39,7 @@ void main() {
     });
   });
 
-  testWidgets('pulses a placeholder while the address is fetched, then shows the photo', (tester) async {
+  testWidgets('shimmers a placeholder while the address is fetched, then shows the photo', (tester) async {
     await withNetworkImages(() async {
       final links = FakePhotoLinks({'p1': link})..pending['p1'] = Completer<Uri?>();
       await tester.pumpApp(avatar(fileId: 'p1'), photoLinks: links);

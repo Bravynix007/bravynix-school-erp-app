@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
-import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
@@ -12,6 +11,7 @@ import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/network_picture.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
@@ -170,15 +170,7 @@ class _BannerCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.sm),
               child: AspectRatio(
                 aspectRatio: 16 / 7,
-                child: Image.network(
-                  banner.imageUrl,
-                  fit: BoxFit.cover,
-                  semanticLabel: l10n.adPictureLabel(banner.title),
-                  errorBuilder: (_, _, _) => const ColoredBox(
-                    color: AppColors.sunken,
-                    child: Center(child: ExcludeSemantics(child: Icon(Icons.image_not_supported_outlined))),
-                  ),
-                ),
+                child: NetworkPicture(banner.imageUrl, semanticLabel: l10n.adPictureLabel(banner.title)),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),

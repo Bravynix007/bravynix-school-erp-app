@@ -372,18 +372,23 @@ void main() {
   });
 
   group('Skeleton', () {
-    testWidgets('pulses, and keeps still when the phone removes animations', (tester) async {
-      Color? colourOf() {
-        final box = tester.widget<DecoratedBox>(
-          find.descendant(of: find.byType(SkeletonBox), matching: find.byType(DecoratedBox)),
-        );
-        return (box.decoration as BoxDecoration).color;
-      }
+    final box = find.descendant(of: find.byType(SkeletonBox), matching: find.byType(DecoratedBox));
 
+    /// Where the band of light is, from the left edge of a 100 wide box: -100 and 100 are off it on either side.
+    double bandAt(WidgetTester tester) {
+      final decoration = tester.widget<DecoratedBox>(box).decoration as BoxDecoration;
+      final sweep = (decoration.gradient! as LinearGradient).transform!;
+      return sweep.transform(const Rect.fromLTWH(0, 0, 100, 16))!.getTranslation().x;
+    }
+
+    testWidgets('shimmers, and is plain and still when the phone removes animations', (tester) async {
       await tester.pumpApp(const Scaffold(body: SkeletonBox(width: 100)));
-      final start = colourOf();
-      await tester.pump(const Duration(milliseconds: 450));
-      expect(colourOf(), isNot(start));
+      expect(bandAt(tester), -100);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(bandAt(tester), 0);
+      // It sweeps one way and starts again, rather than going back.
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(bandAt(tester), closeTo(-50, 1));
 
       await tester.pumpWidget(
         const MaterialApp(
@@ -393,9 +398,9 @@ void main() {
           ),
         ),
       );
-      final still = colourOf();
+      expect(bandAt(tester), -100);
       await tester.pump(const Duration(milliseconds: 450));
-      expect(colourOf(), still);
+      expect(bandAt(tester), -100);
       await tester.pumpAndSettle();
     });
 
@@ -403,26 +408,19 @@ void main() {
       tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(reduceMotion: true);
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       await tester.pumpApp(const Scaffold(body: SkeletonBox(width: 100)));
-      final box = find.descendant(of: find.byType(SkeletonBox), matching: find.byType(DecoratedBox));
-      final still = (tester.widget<DecoratedBox>(box).decoration as BoxDecoration).color;
       await tester.pump(const Duration(milliseconds: 450));
-      expect((tester.widget<DecoratedBox>(box).decoration as BoxDecoration).color, still);
+      expect(bandAt(tester), -100);
       await tester.pumpAndSettle();
     });
 
     testWidgets('stops when reduce motion is switched on while the screen is open', (tester) async {
       await tester.pumpApp(const Scaffold(body: SkeletonBox(width: 100)));
-      final box = find.descendant(of: find.byType(SkeletonBox), matching: find.byType(DecoratedBox));
-      Color? colour() => (tester.widget<DecoratedBox>(box).decoration as BoxDecoration).color;
       await tester.pump(const Duration(milliseconds: 450));
-      final moving = colour();
+      expect(bandAt(tester), greaterThan(-100));
       tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(reduceMotion: true);
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       await tester.pump();
-      final stopped = colour();
-      await tester.pump(const Duration(milliseconds: 450));
-      expect(colour(), stopped);
-      expect(stopped, isNot(moving));
+      expect(bandAt(tester), -100);
       await tester.pumpAndSettle();
     });
 

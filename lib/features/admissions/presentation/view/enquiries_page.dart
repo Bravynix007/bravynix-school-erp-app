@@ -214,6 +214,7 @@ class _Filters extends StatelessWidget {
     final bloc = context.read<EnquiryFiltersBloc>();
     return BlocBuilder<EnquiryFiltersBloc, EnquiryFiltersState>(
       builder: (context, state) {
+        if (state is EnquiryFiltersLoading) return const AppFilterBarSkeleton(pills: 2);
         if (state is! EnquiryFiltersReady) return const SizedBox.shrink();
         final filter = state.filter;
         final years = [for (final year in state.years) (id: year.id, name: year.name)];

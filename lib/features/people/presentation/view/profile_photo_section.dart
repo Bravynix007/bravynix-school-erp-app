@@ -219,8 +219,8 @@ class _Words {
   final String notUsable;
 }
 
-/// The round picture, at the size of a profile's head. With a picture, a tap opens it full screen; without one, a tap
-/// adds one where [onAddPhoto] is given.
+/// The picture at the size of a profile's head: round for a person, a rounded square for a school. With a picture, a tap
+/// opens it full screen; without one, a tap adds one where [onAddPhoto] is given.
 class _Avatar extends StatelessWidget {
   const new({
     required this.picture,
@@ -255,7 +255,10 @@ class _Avatar extends StatelessWidget {
       child: RingInkWell(
         key: const Key('profilePhoto.avatar'),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AvatarSize.profile.dimension / 2),
+        borderRadius: switch (picture) {
+          ProfilePicture.photo => BorderRadius.circular(AvatarSize.profile.dimension / 2),
+          ProfilePicture.logo => LogoAvatar.cornersOf(AvatarSize.profile),
+        },
         child: ExcludeSemantics(child: avatar),
       ),
     );

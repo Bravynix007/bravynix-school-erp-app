@@ -1,7 +1,6 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
-import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
@@ -10,6 +9,7 @@ import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/key_value_row.dart';
+import 'package:bravynix_school_erp/core/widgets/network_picture.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
@@ -161,26 +161,16 @@ class _Detail extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (event.image case final image?) ...[
-                // The event's own picture, which anyone it is shown to can open; one that does not load shows a quiet
-                // placeholder of the same size, so the page does not jump.
+                // The event's own picture, which anyone it is shown to can open.
                 ClipRRect(
                   borderRadius: BorderRadius.circular(AppRadius.card),
-                  child: Image.network(
-                    image.url,
-                    key: const Key('event.image'),
+                  child: SizedBox(
                     width: double.infinity,
                     height: eventPictureHeight,
-                    fit: BoxFit.cover,
-                    semanticLabel: l10n.eventPictureLabel,
-                    errorBuilder: (_, _, _) => const SizedBox(
-                      key: Key('event.imagePlaceholder'),
-                      height: eventPictureHeight,
-                      child: ColoredBox(
-                        color: AppColors.sunken,
-                        child: Center(
-                          child: ExcludeSemantics(child: Icon(Icons.image_not_supported_outlined, size: 32)),
-                        ),
-                      ),
+                    child: NetworkPicture(
+                      image.url,
+                      key: const Key('event.image'),
+                      semanticLabel: l10n.eventPictureLabel,
                     ),
                   ),
                 ),
