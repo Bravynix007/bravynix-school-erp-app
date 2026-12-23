@@ -59,6 +59,8 @@ flutter_launcher_icons:
   adaptive_icon_background: '#000000'
   adaptive_icon_foreground: assets/branding/app_icon_foreground.png
   adaptive_icon_monochrome: assets/branding/app_icon_foreground.png
+  # The tool writes web/favicon.png at 16 px, which blurs in the tab; afterwards save
+  # assets/branding/app_icon.png at 64 px over it.
   web:
     generate: true
     background_color: '#000000'
