@@ -27,7 +27,7 @@ included (Aadhaar numbers stay hidden). Give testers a profile or release build,
 (copy `android/key.properties.example`) or, in CI, the `ANDROID_KEYSTORE_PATH`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` secrets; all four
 must be set and non-blank. Without a key, a release APK falls back to the debug key for testing on a
-phone, and a release bundle (`flutter build appbundle`) fails before any task runs, so no
+phone and the build prints a warning; a release bundle (`flutter build appbundle`) fails before any task runs, so no
 debug-signed store bundle is ever written. Neither the key nor its properties are ever committed.
 
 **Release builds**: `flutter build <apk|appbundle|ipa> --release --dart-define-from-file=config/prod.json`.

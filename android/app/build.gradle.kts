@@ -85,6 +85,15 @@ gradle.taskGraph.whenReady {
                 "ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD in CI.",
         )
     }
+    // A release APK still builds without the key, for testing on a phone. It has the real app id, so say what that
+    // costs. `quiet`, not `warn`: `flutter build` runs Gradle with -q, which hides warnings.
+    val buildsReleaseApk = allTasks.any { it.project == project && it.name == "packageRelease" }
+    if (buildsReleaseApk && !hasReleaseKey) {
+        logger.quiet(
+            "WARNING: this release APK is signed with the debug key, not the release key. A properly signed " +
+                "version cannot be installed over it: the phone must uninstall it first.",
+        )
+    }
 }
 
 kotlin {
