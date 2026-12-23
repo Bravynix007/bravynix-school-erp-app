@@ -1053,6 +1053,28 @@ void main() {
   group("a parent's dock with the real font", () {
     setUpAll(loadAppFont);
 
+    // Just before the names go: the chosen and the action's names are bold, which is wider than the regular weight.
+    for (final (width, scale, chosen) in [(320.0, 2.09, 0), (390.0, 2.695, 1), (390.0, 2.7, 0)]) {
+      testWidgets('on $width px at ${scale * 100}% text no bold name breaks mid-word (tab $chosen chosen)', (
+        tester,
+      ) async {
+        await tester.pumpAppScaled(
+          Scaffold(
+            bottomNavigationBar: GlassDockNav(
+              items: _items,
+              currentIndex: chosen,
+              onSelected: _ignore,
+              action: DockAction(icon: Icons.auto_awesome, label: 'Chat Buddy', onPressed: () {}),
+            ),
+          ),
+          textScale: scale,
+          size: Size(width, 900),
+        );
+        expect(tester.takeException(), isNull);
+        expect(clippedParagraphs(tester), isEmpty);
+      });
+    }
+
     for (final scale in [1.0, 1.3, 2.0, 3.0]) {
       testWidgets("at ${scale * 100}% text a parent's dock on 320 px grows to hold the action's name", (tester) async {
         await tester.pumpAppScaled(

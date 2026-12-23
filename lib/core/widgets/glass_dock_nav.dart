@@ -105,7 +105,9 @@ class GlassDockNav extends StatelessWidget {
               builder: (context, constraints) {
                 final columns = items.length + (action == null ? 0 : 1);
                 final column = (constraints.maxWidth - 2 * _padding) / columns;
-                final style = theme.textTheme.labelMedium;
+                // Measured bold, as the chosen tab's and the action's names are drawn, so no tab's name comes and goes
+                // as the choice moves.
+                final style = theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700);
                 final names = [...items.map((item) => item.label), ?action?.label];
                 // A name that cannot fit its column whole would break mid-word: then every tab keeps its icon only.
                 final showLabels = names.every((name) => longestWordWidth(context, name, style) <= column);
