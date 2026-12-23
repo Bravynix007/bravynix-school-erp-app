@@ -2,8 +2,11 @@ package com.bravynix.schoolerp
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -36,6 +39,17 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     else -> result.notImplemented()
+                }
+            }
+        // The app's own page in the phone's settings, to turn a refused permission back on.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.bravynix.schoolerp/settings")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "open") {
+                    val page = Uri.fromParts("package", packageName, null)
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, page))
+                    result.success(null)
+                } else {
+                    result.notImplemented()
                 }
             }
     }

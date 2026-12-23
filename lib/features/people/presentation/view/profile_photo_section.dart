@@ -10,6 +10,7 @@ import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/presentation/bloc/file_upload_bloc.dart';
 import 'package:bravynix_school_erp/features/files/presentation/view/file_error_text.dart';
+import 'package:bravynix_school_erp/features/files/presentation/view/file_pick_failure_message.dart';
 import 'package:bravynix_school_erp/features/files/presentation/view/photo_upload_field.dart';
 import 'package:bravynix_school_erp/features/people/presentation/bloc/profile_photo_bloc.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -162,7 +163,7 @@ class _ProfilePhotoSectionState<T> extends State<ProfilePhotoSection<T>> {
           ],
           if (_pickFailure != null) ...[
             const SizedBox(height: AppSpacing.xs),
-            InlineMessage.error(filePickFailureText(l10n, _pickFailure!)),
+            FilePickFailureMessage(_pickFailure!),
           ],
         ],
       ),

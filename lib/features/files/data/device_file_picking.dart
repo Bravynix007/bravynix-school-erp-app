@@ -27,8 +27,9 @@ class DeviceFilePicking implements FilePicking {
         maxHeight: _photoEdge,
         imageQuality: _photoQuality,
       );
-    } on PlatformException {
-      throw FilePickFailure(source);
+    } on PlatformException catch (error) {
+      // `camera_access_denied`, or `camera_access_restricted` on a phone that forbids it.
+      throw FilePickFailure(source, refused: error.code.startsWith('camera_access_'));
     }
     if (image == null) return null;
     // The phone's own word for the type is not used: on Android the picker re-saves the picture as a JPEG and keeps

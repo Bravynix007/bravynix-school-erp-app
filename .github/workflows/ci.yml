@@ -64,6 +64,16 @@ jobs:
       - run: flutter build apk --debug --dart-define-from-file=config/prod.json
       # A release build catches what debug hides, such as a permission only the debug manifest has.
       - run: flutter build apk --release --dart-define-from-file=config/prod.json
+      # The release manifest as merged from every package. Google Play refuses an app that asks to read all photos,
+      # videos or files when it only needs what the person picks, so none of those may creep in.
+      - name: List the release permissions, and refuse storage or media ones
+        run: |
+          aapt2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          "$aapt2" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee permissions.txt
+          if grep -E 'READ_MEDIA_|_EXTERNAL_STORAGE|ACCESS_MEDIA_LOCATION' permissions.txt; then
+            echo "::error::A storage or media permission is in the release manifest; the system pickers need none."
+            exit 1
+          fi
 
   ios:
     name: iOS build (no signing)

@@ -43,7 +43,11 @@ void main() {
   });
 
   test('says what the phone could not open', () {
-    expect(filePickFailureText(l10n, const FilePickFailure(PhotoSource.camera)), contains('camera'));
+    expect(
+      filePickFailureText(l10n, const FilePickFailure(PhotoSource.camera)),
+      "Couldn't open the camera. Try again.",
+    );
+    expect(filePickFailureText(l10n, const FilePickFailure(PhotoSource.camera, refused: true)), contains('Settings'));
     expect(filePickFailureText(l10n, const FilePickFailure(PhotoSource.gallery)), contains('photos'));
     expect(filePickFailureText(l10n, const FilePickFailure(null)), contains('files'));
   });

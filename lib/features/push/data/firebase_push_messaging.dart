@@ -46,6 +46,20 @@ class FirebasePushMessaging implements PushMessaging {
   }
 
   @override
+  Future<bool> alertsRefused() async {
+    try {
+      final settings = await _messaging.getNotificationSettings();
+      return switch (settings.authorizationStatus) {
+        AuthorizationStatus.denied || AuthorizationStatus.deniedPermanently => true,
+        _ => false,
+      };
+    } on FirebaseException catch (error) {
+      log('Alert settings not read', name: 'push', error: error.code);
+      return false;
+    }
+  }
+
+  @override
   // ignore: deprecated_member_use, the registration token the server sends to (see the class comment).
   Stream<String> get tokenRefreshes => _messaging.onTokenRefresh;
 

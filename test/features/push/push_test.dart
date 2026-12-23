@@ -79,6 +79,7 @@ void main() {
 
   test('until the Firebase driver joins, the phone gives no token and no refresh', () async {
     const messaging = UnavailablePushMessaging();
+    expect(await messaging.alertsRefused(), isFalse);
     expect(await messaging.token(), isNull);
     expect(await messaging.tokenRefreshes.isEmpty, isTrue);
   });

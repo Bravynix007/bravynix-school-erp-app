@@ -35,7 +35,7 @@ String fileViewErrorText(AppLocalizations l10n, ApiFailure failure) => switch (f
 
 /// Why the phone would not give a file.
 String filePickFailureText(AppLocalizations l10n, FilePickFailure failure) => switch (failure.source) {
-  PhotoSource.camera => l10n.errorFilePickCamera,
+  PhotoSource.camera => failure.refused ? l10n.errorCameraRefused : l10n.errorFilePickCamera,
   PhotoSource.gallery => l10n.errorFilePickGallery,
   null => l10n.errorFilePickFiles,
 };

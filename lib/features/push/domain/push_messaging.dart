@@ -4,6 +4,9 @@ abstract class PushMessaging {
   /// This install's token, or null when the phone gives none (no push service, or the person turned alerts off).
   Future<String?> token();
 
+  /// Whether the person turned alerts off for the app, so none show. False before they have been asked.
+  Future<bool> alertsRefused();
+
   /// A new token, when the push service changes this install's: the server is told again.
   Stream<String> get tokenRefreshes;
 
@@ -21,6 +24,9 @@ class UnavailablePushMessaging implements PushMessaging {
 
   @override
   Future<String?> token() async => null;
+
+  @override
+  Future<bool> alertsRefused() async => false;
 
   @override
   Stream<String> get tokenRefreshes => const Stream.empty();

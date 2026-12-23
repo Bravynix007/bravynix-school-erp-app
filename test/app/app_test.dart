@@ -67,6 +67,9 @@ class _FakePush implements PushMessaging {
 
   @override
   Future<String?> launchScreen() async => launch;
+
+  @override
+  Future<bool> alertsRefused() async => false;
 }
 
 void main() {

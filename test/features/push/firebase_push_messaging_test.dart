@@ -58,6 +58,27 @@ void main() {
     });
   });
 
+  group('whether alerts are turned off', () {
+    for (final (status, refused) in [
+      (AuthorizationStatus.denied, true),
+      (AuthorizationStatus.deniedPermanently, true),
+      (AuthorizationStatus.notDetermined, false),
+      (AuthorizationStatus.authorized, false),
+      (AuthorizationStatus.provisional, false),
+    ]) {
+      test('${status.name} is $refused, without asking', () async {
+        when(messaging.getNotificationSettings).thenAnswer((_) async => _settings(status));
+        expect(await build().alertsRefused(), refused);
+        verifyNever(() => messaging.requestPermission());
+      });
+    }
+
+    test('is no when the phone cannot say', () async {
+      when(messaging.getNotificationSettings).thenThrow(FirebaseException(plugin: 'firebase_messaging'));
+      expect(await build().alertsRefused(), isFalse);
+    });
+  });
+
   test('a token the push service changes is passed on', () async {
     final refreshes = StreamController<String>();
     addTearDown(refreshes.close);

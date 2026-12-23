@@ -505,6 +505,12 @@ abstract class AppLocalizations {
   /// **'Choose which notifications reach your phone. One you switch off still appears in your list, it just does not send an alert.'**
   String get notificationSettingsIntro;
 
+  /// No description provided for @notificationSettingsAlertsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off for this app on your phone. Turn them on in Settings to get alerts.'**
+  String get notificationSettingsAlertsOff;
+
   /// No description provided for @notificationCategoryAttendance.
   ///
   /// In en, this message translates to:
@@ -1764,6 +1770,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get retry;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
 
   /// No description provided for @profileTitle.
   ///
@@ -4930,14 +4942,20 @@ abstract class AppLocalizations {
   /// No description provided for @errorFilePickCamera.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t open the camera. Allow it in Settings and try again.'**
+  /// **'Couldn\'t open the camera. Try again.'**
   String get errorFilePickCamera;
 
   /// No description provided for @errorFilePickGallery.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t open your photos. Allow it in Settings and try again.'**
+  /// **'Couldn\'t open your photos. Try again.'**
   String get errorFilePickGallery;
+
+  /// No description provided for @errorCameraRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This app isn\'t allowed to use the camera. Allow it in Settings, then try again.'**
+  String get errorCameraRefused;
 
   /// No description provided for @errorFilePickFiles.
   ///
