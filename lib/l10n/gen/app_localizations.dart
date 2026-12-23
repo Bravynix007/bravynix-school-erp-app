@@ -1891,6 +1891,48 @@ abstract class AppLocalizations {
   /// **'BravyNix has not charged your Society anything so far.'**
   String get platformDuesEmptyMessage;
 
+  /// No description provided for @platformDuesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Dues'**
+  String get platformDuesSection;
+
+  /// No description provided for @platformPriceRatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per student'**
+  String get platformPriceRatesTitle;
+
+  /// No description provided for @platformPriceRatePerStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} per student'**
+  String platformPriceRatePerStudent(String amount);
+
+  /// No description provided for @platformPriceRateSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String platformPriceRateSince(String date);
+
+  /// No description provided for @platformPriceRateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} per student from {date}'**
+  String platformPriceRateFrom(String amount, String date);
+
+  /// No description provided for @platformPriceRateNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No charge yet'**
+  String get platformPriceRateNotYet;
+
+  /// No description provided for @platformPriceRateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No price set yet'**
+  String get platformPriceRateNone;
+
   /// No description provided for @dueStatusDue.
   ///
   /// In en, this message translates to:

@@ -34,6 +34,20 @@ void main() {
     expect(read, due());
   });
 
+  test('reads each Institution’s rate in force and its scheduled rates from BIL-03', () {
+    expect(PlatformDueModels.priceRates([priceRatesJson()]), [priceRates()]);
+    expect(
+      PlatformDueModels.priceRates([
+        {
+          'institution': {'id': 'i1', 'name': 'Sri Vidya High School', 'extra': 1},
+          'rateInForce': null,
+          'upcomingRates': <Object?>[],
+        },
+      ]),
+      [priceRates(rateInForce: null, upcomingRates: [])],
+    );
+  });
+
   test('ignores fields it does not know, as /v1 only ever adds fields', () {
     final read = PlatformDueModels.line({...dueLineJson(), 'somethingNew': 1});
     expect(read, dueLine());

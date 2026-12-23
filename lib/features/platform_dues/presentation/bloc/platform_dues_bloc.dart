@@ -28,12 +28,15 @@ class PlatformDuesLoading extends PlatformDuesState {
 }
 
 class PlatformDuesLoaded extends PlatformDuesState {
-  const new(this.dues);
+  const new(this.dues, this.priceRates);
 
   final PlatformDues dues;
 
+  /// What BravyNix charges per student in each active Institution (BIL-03).
+  final List<InstitutionPriceRates> priceRates;
+
   @override
-  List<Object?> get props => [dues];
+  List<Object?> get props => [dues, priceRates];
 }
 
 class PlatformDuesFailed extends PlatformDuesState {
@@ -45,7 +48,7 @@ class PlatformDuesFailed extends PlatformDuesState {
   List<Object?> get props => [failure];
 }
 
-/// What BravyNix has charged the Owner's Society (BIL-01). View only.
+/// What BravyNix has charged the Owner's Society (BIL-01) and charges per student (BIL-03). View only.
 class PlatformDuesBloc extends Bloc<PlatformDuesEvent, PlatformDuesState> {
   new(this._dues) : super(const PlatformDuesLoading()) {
     on<PlatformDuesRequested>(_onRequested);
@@ -56,7 +59,9 @@ class PlatformDuesBloc extends Bloc<PlatformDuesEvent, PlatformDuesState> {
   Future<void> _onRequested(PlatformDuesRequested event, Emitter<PlatformDuesState> emit) async {
     emit(const PlatformDuesLoading());
     try {
-      emit(PlatformDuesLoaded(await _dues.dues()));
+      // One after the other, as elsewhere: a record's `wait` would wrap a refusal in a ParallelWaitError.
+      final dues = await _dues.dues();
+      emit(PlatformDuesLoaded(dues, await _dues.priceRates()));
     } on ApiFailure catch (failure) {
       emit(PlatformDuesFailed(failure));
     }

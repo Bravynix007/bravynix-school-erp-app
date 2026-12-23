@@ -14,14 +14,29 @@ void main() {
   setUp(() => repository = MockPlatformDuesRepository());
 
   final dues = PlatformDues(totalDueAmount: '80000.00', hasOpenDues: true, dues: [dueLine()]);
+  final rates = [priceRates()];
 
   group('PlatformDuesBloc', () {
     blocTest<PlatformDuesBloc, PlatformDuesState>(
-      'loads the dues of the Society',
+      'loads the dues and the price per student of the Society',
       build: () => PlatformDuesBloc(repository),
-      setUp: () => when(() => repository.dues()).thenAnswer((_) async => dues),
+      setUp: () {
+        when(() => repository.dues()).thenAnswer((_) async => dues);
+        when(() => repository.priceRates()).thenAnswer((_) async => rates);
+      },
       act: (bloc) => bloc.add(const PlatformDuesRequested()),
-      expect: () => [const PlatformDuesLoading(), PlatformDuesLoaded(dues)],
+      expect: () => [const PlatformDuesLoading(), PlatformDuesLoaded(dues, rates)],
+    );
+
+    blocTest<PlatformDuesBloc, PlatformDuesState>(
+      'fails the screen when the prices cannot be read, so it never shows half of it',
+      build: () => PlatformDuesBloc(repository),
+      setUp: () {
+        when(() => repository.dues()).thenAnswer((_) async => dues);
+        when(() => repository.priceRates()).thenThrow(const ApiFailure.network());
+      },
+      act: (bloc) => bloc.add(const PlatformDuesRequested()),
+      expect: () => [const PlatformDuesLoading(), const PlatformDuesFailed(ApiFailure.network())],
     );
 
     blocTest<PlatformDuesBloc, PlatformDuesState>(
@@ -29,6 +44,7 @@ void main() {
       build: () => PlatformDuesBloc(repository),
       setUp: () {
         var calls = 0;
+        when(() => repository.priceRates()).thenAnswer((_) async => rates);
         when(() => repository.dues()).thenAnswer((_) async {
           if (++calls == 1) throw const ApiFailure.network();
           return dues;
@@ -43,7 +59,7 @@ void main() {
         const PlatformDuesLoading(),
         const PlatformDuesFailed(ApiFailure.network()),
         const PlatformDuesLoading(),
-        PlatformDuesLoaded(dues),
+        PlatformDuesLoaded(dues, rates),
       ],
     );
   });

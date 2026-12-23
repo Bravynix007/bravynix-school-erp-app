@@ -143,3 +143,39 @@ class PlatformDues extends Equatable {
   @override
   List<Object?> get props => [totalDueAmount, hasOpenDues, dues];
 }
+
+/// A rate per student BravyNix charges, and the first day it applies (BIL-03).
+class PlatformPriceRate extends Equatable {
+  const new({required this.ratePerStudentAmount, required this.effectiveFromDate});
+
+  /// An exact decimal string (API design 7.3), never a number.
+  final String ratePerStudentAmount;
+
+  /// A school day, `2027-03-23`.
+  final String effectiveFromDate;
+
+  @override
+  List<Object?> get props => [ratePerStudentAmount, effectiveFromDate];
+}
+
+/// What BravyNix charges per student in one Institution of the Owner's Society (BIL-03).
+class InstitutionPriceRates extends Equatable {
+  const new({
+    required this.institutionId,
+    required this.institutionName,
+    required this.upcomingRates,
+    this.rateInForce,
+  });
+
+  final String institutionId;
+  final String institutionName;
+
+  /// The rate that applies today; null before the first rate starts, or when none is set.
+  final PlatformPriceRate? rateInForce;
+
+  /// Rates set to start later, the soonest first.
+  final List<PlatformPriceRate> upcomingRates;
+
+  @override
+  List<Object?> get props => [institutionId, institutionName, rateInForce, upcomingRates];
+}

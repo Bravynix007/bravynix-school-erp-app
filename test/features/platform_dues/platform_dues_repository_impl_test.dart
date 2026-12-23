@@ -58,6 +58,25 @@ void main() {
     expect(adapter.paths, ['/v1/platform-dues/a%2Fb']);
   });
 
+  test('reads the price per student of each Institution from BIL-03', () async {
+    final (:repository, :adapter) = build(
+      () => okReply([
+        priceRatesJson(),
+        {
+          'institution': {'id': 'i2', 'name': 'Green Valley School'},
+          'rateInForce': null,
+          'upcomingRates': <Object?>[],
+        },
+      ]),
+    );
+    expect(await repository.priceRates(), [
+      priceRates(),
+      priceRates(institutionId: 'i2', institutionName: 'Green Valley School', rateInForce: null, upcomingRates: []),
+    ]);
+    expect(adapter.paths, ['/v1/platform-price-rates']);
+    expect(adapter.requests.single.method, 'GET');
+  });
+
   test('turns a 403 and a 404 into an ApiFailure for the screen', () async {
     final (:repository, adapter: _) = build(() => errorReply(403, 'FORBIDDEN'));
     await expectLater(repository.dues(), throwsA(isA<ApiFailure>().having((f) => f.code, 'code', 'FORBIDDEN')));

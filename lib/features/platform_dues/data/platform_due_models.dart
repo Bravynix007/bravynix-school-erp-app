@@ -1,7 +1,7 @@
 import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/features/platform_dues/domain/platform_due.dart';
 
-/// JSON → domain for BIL-01 and BIL-02. Unknown fields are ignored, as /v1 only ever adds fields (API design 5.2).
+/// JSON → domain for BIL-01, BIL-02 and BIL-03. Unknown fields are ignored, as /v1 only ever adds fields (API design 5.2).
 abstract final class PlatformDueModels {
   static DueStatus _status(Map<String, dynamic> json) =>
       DueStatus.fromCode(json['dueStatus']) ?? (throw FormatException('Unknown due status ${json['dueStatus']}'));
@@ -55,4 +55,28 @@ abstract final class PlatformDueModels {
       dues: [for (final item in jsonList(json['dues'])) line(item)],
     );
   }
+
+  static PlatformPriceRate _rate(Object? raw) {
+    final json = jsonObject(raw);
+    return PlatformPriceRate(
+      ratePerStudentAmount: json['ratePerStudentAmount'] as String,
+      effectiveFromDate: json['effectiveFromDate'] as String,
+    );
+  }
+
+  static InstitutionPriceRates _institutionRates(Object? raw) {
+    final json = jsonObject(raw);
+    final institution = jsonObject(json['institution']);
+    final inForce = json['rateInForce'];
+    return InstitutionPriceRates(
+      institutionId: institution['id'] as String,
+      institutionName: institution['name'] as String,
+      rateInForce: inForce == null ? null : _rate(inForce),
+      upcomingRates: [for (final rate in jsonList(json['upcomingRates'])) _rate(rate)],
+    );
+  }
+
+  static List<InstitutionPriceRates> priceRates(Object? raw) => [
+    for (final item in jsonList(raw)) _institutionRates(item),
+  ];
 }

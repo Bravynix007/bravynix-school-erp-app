@@ -68,3 +68,30 @@ Map<String, Object?> dueLineJson({int status = 1, Object? paymentMode, String? p
   'paymentReference': null,
   'invoiceFile': null,
 };
+
+/// Sri Vidya High School at ₹50.00 a student since 01-04-2026, rising to ₹60.00 on 01-06-2027.
+InstitutionPriceRates priceRates({
+  String institutionId = 'i1',
+  String institutionName = 'Sri Vidya High School',
+  PlatformPriceRate? rateInForce = const PlatformPriceRate(
+    ratePerStudentAmount: '50.00',
+    effectiveFromDate: '2026-04-01',
+  ),
+  List<PlatformPriceRate> upcomingRates = const [
+    PlatformPriceRate(ratePerStudentAmount: '60.00', effectiveFromDate: '2027-06-01'),
+  ],
+}) => InstitutionPriceRates(
+  institutionId: institutionId,
+  institutionName: institutionName,
+  rateInForce: rateInForce,
+  upcomingRates: upcomingRates,
+);
+
+/// The JSON of BIL-03's item for [priceRates].
+Map<String, Object?> priceRatesJson() => {
+  'institution': {'id': 'i1', 'name': 'Sri Vidya High School'},
+  'rateInForce': {'ratePerStudentAmount': '50.00', 'effectiveFromDate': '2026-04-01'},
+  'upcomingRates': [
+    {'ratePerStudentAmount': '60.00', 'effectiveFromDate': '2027-06-01'},
+  ],
+};

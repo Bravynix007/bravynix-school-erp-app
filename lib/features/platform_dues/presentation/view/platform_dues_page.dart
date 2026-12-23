@@ -7,6 +7,8 @@ import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/widgets/amount_text.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
+import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
+import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
@@ -19,8 +21,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Profile → Platform dues (PRD 9.3): "You are due ₹X" or "All dues are paid", and what BravyNix charged each
-/// Institution, newest first. View only. Only the Owners of the Society get it (API design 10.22).
+/// Profile → Platform dues (PRD 9.2, 9.3): "You are due ₹X" or "All dues are paid", the price per student of each
+/// Institution, and what BravyNix charged each Institution, newest first. View only. Only the Owners of the Society get
+/// it (API design 10.22).
 class PlatformDuesPage extends StatelessWidget {
   const new({super.key});
 
@@ -61,11 +64,13 @@ class PlatformDuesView extends StatelessWidget {
                   actionLabel: l10n.retry,
                   onAction: () => context.read<PlatformDuesBloc>().add(const PlatformDuesRequested()),
                 ),
-                PlatformDuesLoaded(:final dues) when dues.dues.isEmpty => StatePanel.empty(
-                  title: l10n.platformDuesEmptyTitle,
-                  message: l10n.platformDuesEmptyMessage,
+                PlatformDuesLoaded(:final dues, :final priceRates) when dues.dues.isEmpty && priceRates.isEmpty =>
+                  StatePanel.empty(title: l10n.platformDuesEmptyTitle, message: l10n.platformDuesEmptyMessage),
+                PlatformDuesLoaded(:final dues, :final priceRates) => _Dues(
+                  dues: dues,
+                  priceRates: priceRates,
+                  today: Formatters.schoolDay(clock()),
                 ),
-                PlatformDuesLoaded(:final dues) => _Dues(dues: dues, today: Formatters.schoolDay(clock())),
               },
             ),
           ),
@@ -76,20 +81,77 @@ class PlatformDuesView extends StatelessWidget {
 }
 
 class _Dues extends StatelessWidget {
-  const new({required this.dues, required this.today});
+  const new({required this.dues, required this.priceRates, required this.today});
 
   final PlatformDues dues;
+  final List<InstitutionPriceRates> priceRates;
   final String today;
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(AppSpacing.screenMargin),
-    children: [
-      _Banner(dues: dues),
-      const SizedBox(height: AppSpacing.md),
-      for (final due in dues.dues) ...[_DueCard(due: due, today: today), const SizedBox(height: AppSpacing.xs)],
-    ],
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.screenMargin),
+      children: [
+        // With no dues there is nothing to be paid or owed, so the banner waits for the first due.
+        if (dues.dues.isNotEmpty) ...[_Banner(dues: dues), const SizedBox(height: AppSpacing.md)],
+        if (priceRates.isNotEmpty) ...[
+          SectionHeader(title: l10n.platformPriceRatesTitle),
+          const SizedBox(height: AppSpacing.xs),
+          for (final rates in priceRates) ...[_PriceRateCard(rates: rates), const SizedBox(height: AppSpacing.xs)],
+          const SizedBox(height: AppSpacing.md),
+          SectionHeader(title: l10n.platformDuesSection),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        if (dues.dues.isEmpty) InlineMessage.info(l10n.platformDuesEmptyMessage, key: const Key('platformDues.none')),
+        for (final due in dues.dues) ...[_DueCard(due: due, today: today), const SizedBox(height: AppSpacing.xs)],
+      ],
+    );
+  }
+}
+
+/// What BravyNix charges per student in one Institution (PRD 9.2): the rate today, and any rate set to start later.
+/// Before the first rate starts no due can be raised, so the card says there is no charge yet.
+class _PriceRateCard extends StatelessWidget {
+  const new({required this.rates});
+
+  final InstitutionPriceRates rates;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final secondary = text.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final inForce = rates.rateInForce;
+    return AppCard(
+      key: ValueKey('priceRates.${rates.institutionId}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(rates.institutionName, style: text.titleMedium),
+          const SizedBox(height: AppSpacing.xxs),
+          if (inForce != null) ...[
+            Text(l10n.platformPriceRatePerStudent(formatRupees(inForce.ratePerStudentAmount)), style: text.titleMedium),
+            Text(l10n.platformPriceRateSince(Formatters.schoolDate(inForce.effectiveFromDate)), style: secondary),
+          ] else
+            Text(
+              rates.upcomingRates.isEmpty ? l10n.platformPriceRateNone : l10n.platformPriceRateNotYet,
+              style: text.bodyMedium,
+            ),
+          for (final rate in rates.upcomingRates) ...[
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              l10n.platformPriceRateFrom(
+                formatRupees(rate.ratePerStudentAmount),
+                Formatters.schoolDate(rate.effectiveFromDate),
+              ),
+              style: secondary,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// What is owed, in words that cannot be mistaken (PRD 9.3). A due of 0.00 is listed but owes nothing.
