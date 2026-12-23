@@ -1,6 +1,6 @@
 # bravynix-school-erp-app
 
-The BravyNix School ERP **mobile app** (Android and iOS) for Society Owners, Institution Admins,
+The Bravynix ERP **mobile app** (Android and iOS) for Society Owners, Institution Admins,
 Teachers / Staff and Students / Parents. Super Admins use the web console instead.
 
 Flutter 3.47 (Dart 3.13), **Bloc** for state, **GoRouter** for navigation, feature-first clean
