@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:bravynix_school_erp/app/config/app_config.dart';
 import 'package:bravynix_school_erp/core/device/app_device.dart';
 import 'package:bravynix_school_erp/core/network/api_client.dart';
@@ -143,11 +145,14 @@ void main() {
 
       test('says why when there is no answer', () async {
         final api = clientWith(
-          FakeHttpAdapter((options) async => throw DioException.connectionError(requestOptions: options, reason: 'x')),
+          FakeHttpAdapter(
+            (options) async => throw DioException.connectionError(requestOptions: options, reason: 'no route to host'),
+          ),
         );
         await expectLater(api.data('me', parse: asMap), throwsA(isA<ApiFailure>()));
 
         expect(printed(), contains('status code : no answer (connectionError)\nResponse : '));
+        expect(printed(), contains('no route to host'));
       });
 
       test('never prints an Aadhaar number, sent or revealed', () async {
@@ -174,12 +179,16 @@ void main() {
         expect(printed(), contains('"value": "<hidden>"'));
       });
 
-      test('prints a long line in parts, losing nothing', () async {
-        final long = 'x' * 2000;
+      test('prints a long line in parts Android keeps whole, losing nothing', () async {
+        // Three bytes a letter, then four, so a part counted in bytes or cut inside a character would show.
+        final long = '${'ಕ' * 1000}a${'😀' * 500}';
         final api = clientWith(FakeHttpAdapter((_) async => okReply({'text': long})));
         await api.data('me', parse: asMap);
 
-        expect(lines.map((line) => line.length), everyElement(lessThan(820)));
+        for (final line in lines) {
+          expect(utf8.encode(line).length, lessThan(1024));
+          expect(utf8.decode(utf8.encode(line)), line);
+        }
         expect(printed().replaceAll('\n', ''), contains(long));
       });
     });
