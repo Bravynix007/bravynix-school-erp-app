@@ -31,7 +31,7 @@ void main() {
   testWidgets('shows the logo, the name and the tagline while the stored session is checked', (tester) async {
     await pumpSplash(tester, const SessionUnknown());
     expect(find.byType(AuthLogoTile), findsOneWidget);
-    expect(find.text('BravyNix School'), findsOneWidget);
+    expect(find.text('Bravynix ERP'), findsOneWidget);
     expect(find.text('Everything your school needs, in one place'), findsOneWidget);
     expect(find.text('Checking your sign-in…'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);

@@ -10,10 +10,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'BravyNix';
+  String get appName => 'Bravynix ERP';
 
   @override
-  String get authSplashTitle => 'BravyNix School';
+  String get authSplashTitle => 'Bravynix ERP';
 
   @override
   String get authTagline => 'Everything your school needs, in one place';
