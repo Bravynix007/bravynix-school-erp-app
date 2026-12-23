@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/format/money.dart';
+import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/widgets/amount_text.dart';
@@ -64,11 +65,13 @@ class PlatformDuesView extends StatelessWidget {
                   actionLabel: l10n.retry,
                   onAction: () => context.read<PlatformDuesBloc>().add(const PlatformDuesRequested()),
                 ),
-                PlatformDuesLoaded(:final dues, :final priceRates) when dues.dues.isEmpty && priceRates.isEmpty =>
+                PlatformDuesLoaded(:final dues, :final priceRates, priceRatesFailure: null)
+                    when dues.dues.isEmpty && priceRates.isEmpty =>
                   StatePanel.empty(title: l10n.platformDuesEmptyTitle, message: l10n.platformDuesEmptyMessage),
-                PlatformDuesLoaded(:final dues, :final priceRates) => _Dues(
+                PlatformDuesLoaded(:final dues, :final priceRates, :final priceRatesFailure) => _Dues(
                   dues: dues,
                   priceRates: priceRates,
+                  priceRatesFailure: priceRatesFailure,
                   today: Formatters.schoolDay(clock()),
                 ),
               },
@@ -81,10 +84,11 @@ class PlatformDuesView extends StatelessWidget {
 }
 
 class _Dues extends StatelessWidget {
-  const new({required this.dues, required this.priceRates, required this.today});
+  const new({required this.dues, required this.priceRates, required this.today, this.priceRatesFailure});
 
   final PlatformDues dues;
   final List<InstitutionPriceRates> priceRates;
+  final ApiFailure? priceRatesFailure;
   final String today;
 
   @override
@@ -95,9 +99,16 @@ class _Dues extends StatelessWidget {
       children: [
         // With no dues there is nothing to be paid or owed, so the banner waits for the first due.
         if (dues.dues.isNotEmpty) ...[_Banner(dues: dues), const SizedBox(height: AppSpacing.md)],
-        if (priceRates.isNotEmpty) ...[
+        if (priceRates.isNotEmpty || priceRatesFailure != null) ...[
           SectionHeader(title: l10n.platformPriceRatesTitle),
           const SizedBox(height: AppSpacing.xs),
+          if (priceRatesFailure != null)
+            InlineMessage.error(
+              l10n.platformPriceRatesFailed,
+              key: const Key('priceRates.failed'),
+              actionLabel: l10n.retry,
+              onAction: () => context.read<PlatformDuesBloc>().add(const PlatformDuesRequested()),
+            ),
           for (final rates in priceRates) ...[_PriceRateCard(rates: rates), const SizedBox(height: AppSpacing.xs)],
           const SizedBox(height: AppSpacing.md),
           SectionHeader(title: l10n.platformDuesSection),

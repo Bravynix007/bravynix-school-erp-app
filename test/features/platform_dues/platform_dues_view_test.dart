@@ -41,7 +41,12 @@ void main() {
     String total = '80000.00',
     bool open = true,
     List<InstitutionPriceRates> rates = const [],
-  }) => PlatformDuesLoaded(PlatformDues(totalDueAmount: total, hasOpenDues: open, dues: dues), rates);
+    ApiFailure? ratesFailure,
+  }) => PlatformDuesLoaded(
+    PlatformDues(totalDueAmount: total, hasOpenDues: open, dues: dues),
+    priceRates: rates,
+    priceRatesFailure: ratesFailure,
+  );
 
   testWidgets('says "You are due" with the amount, and lists each due with its status', (tester) async {
     await pump(
@@ -141,6 +146,15 @@ void main() {
     expect(find.text('No price set yet'), findsOneWidget);
     expect(find.text('No charge yet'), findsNothing);
     expect(find.textContaining('per student from'), findsNothing);
+  });
+
+  testWidgets('keeps the dues when the prices fail, and loads again from the price line', (tester) async {
+    await pump(tester, loaded([dueLine()], ratesFailure: const ApiFailure.network()));
+    expect(find.text('The prices could not be loaded.'), findsOneWidget);
+    expect(find.text('You are due ₹80,000.00'), findsOneWidget);
+    expect(find.byKey(const ValueKey('due.d1')), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byKey(const Key('priceRates.failed')), matching: find.text('Try again')));
+    verify(() => bloc.add(const PlatformDuesRequested())).called(1);
   });
 
   testWidgets('shows a placeholder while it loads', (tester) async {

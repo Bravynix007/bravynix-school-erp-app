@@ -1903,6 +1903,12 @@ abstract class AppLocalizations {
   /// **'Price per student'**
   String get platformPriceRatesTitle;
 
+  /// No description provided for @platformPriceRatesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The prices could not be loaded.'**
+  String get platformPriceRatesFailed;
+
   /// No description provided for @platformPriceRatePerStudent.
   ///
   /// In en, this message translates to:

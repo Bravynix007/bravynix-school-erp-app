@@ -25,18 +25,34 @@ void main() {
         when(() => repository.priceRates()).thenAnswer((_) async => rates);
       },
       act: (bloc) => bloc.add(const PlatformDuesRequested()),
-      expect: () => [const PlatformDuesLoading(), PlatformDuesLoaded(dues, rates)],
+      expect: () => [const PlatformDuesLoading(), PlatformDuesLoaded(dues, priceRates: rates)],
     );
 
     blocTest<PlatformDuesBloc, PlatformDuesState>(
-      'fails the screen when the prices cannot be read, so it never shows half of it',
+      'keeps the dues when the prices fail, with the failure for a line of its own',
       build: () => PlatformDuesBloc(repository),
       setUp: () {
         when(() => repository.dues()).thenAnswer((_) async => dues);
         when(() => repository.priceRates()).thenThrow(const ApiFailure.network());
       },
       act: (bloc) => bloc.add(const PlatformDuesRequested()),
-      expect: () => [const PlatformDuesLoading(), const PlatformDuesFailed(ApiFailure.network())],
+      expect: () => [
+        const PlatformDuesLoading(),
+        PlatformDuesLoaded(dues, priceRatesFailure: const ApiFailure.network()),
+      ],
+    );
+
+    blocTest<PlatformDuesBloc, PlatformDuesState>(
+      'shows the dues with no prices when the server does not have them yet (404)',
+      build: () => PlatformDuesBloc(repository),
+      setUp: () {
+        when(() => repository.dues()).thenAnswer((_) async => dues);
+        when(
+          () => repository.priceRates(),
+        ).thenThrow(const ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: 'x'));
+      },
+      act: (bloc) => bloc.add(const PlatformDuesRequested()),
+      expect: () => [const PlatformDuesLoading(), PlatformDuesLoaded(dues)],
     );
 
     blocTest<PlatformDuesBloc, PlatformDuesState>(
@@ -59,7 +75,7 @@ void main() {
         const PlatformDuesLoading(),
         const PlatformDuesFailed(ApiFailure.network()),
         const PlatformDuesLoading(),
-        PlatformDuesLoaded(dues, rates),
+        PlatformDuesLoaded(dues, priceRates: rates),
       ],
     );
   });

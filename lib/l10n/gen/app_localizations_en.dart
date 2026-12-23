@@ -1134,6 +1134,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformPriceRatesTitle => 'Price per student';
 
   @override
+  String get platformPriceRatesFailed => 'The prices could not be loaded.';
+
+  @override
   String platformPriceRatePerStudent(String amount) {
     return '$amount per student';
   }

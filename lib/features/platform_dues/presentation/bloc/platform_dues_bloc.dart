@@ -28,15 +28,18 @@ class PlatformDuesLoading extends PlatformDuesState {
 }
 
 class PlatformDuesLoaded extends PlatformDuesState {
-  const new(this.dues, this.priceRates);
+  const new(this.dues, {this.priceRates = const [], this.priceRatesFailure});
 
   final PlatformDues dues;
 
   /// What BravyNix charges per student in each active Institution (BIL-03).
   final List<InstitutionPriceRates> priceRates;
 
+  /// Why the prices could not be read; the dues are still shown.
+  final ApiFailure? priceRatesFailure;
+
   @override
-  List<Object?> get props => [dues, priceRates];
+  List<Object?> get props => [dues, priceRates, priceRatesFailure];
 }
 
 class PlatformDuesFailed extends PlatformDuesState {
@@ -59,11 +62,21 @@ class PlatformDuesBloc extends Bloc<PlatformDuesEvent, PlatformDuesState> {
   Future<void> _onRequested(PlatformDuesRequested event, Emitter<PlatformDuesState> emit) async {
     emit(const PlatformDuesLoading());
     try {
-      // One after the other, as elsewhere: a record's `wait` would wrap a refusal in a ParallelWaitError.
       final dues = await _dues.dues();
-      emit(PlatformDuesLoaded(dues, await _dues.priceRates()));
+      emit(await _withPriceRates(dues));
     } on ApiFailure catch (failure) {
       emit(PlatformDuesFailed(failure));
+    }
+  }
+
+  /// The prices never cost the Owner the dues: a server without BIL-03 yet (404) shows no price section, and any other
+  /// failure is kept for a short line of its own.
+  Future<PlatformDuesLoaded> _withPriceRates(PlatformDues dues) async {
+    try {
+      return PlatformDuesLoaded(dues, priceRates: await _dues.priceRates());
+    } on ApiFailure catch (failure) {
+      if (failure.code == 'NOT_FOUND') return PlatformDuesLoaded(dues);
+      return PlatformDuesLoaded(dues, priceRatesFailure: failure);
     }
   }
 }
