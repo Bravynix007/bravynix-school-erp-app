@@ -2,28 +2,12 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "prod (Android)",
+      "name": "BravyNix",
       "request": "launch",
       "type": "dart",
       "flutterMode": "debug",
       "program": "lib/main.dart",
-      "args": ["--flavor", "prod", "--dart-define-from-file=config/prod.json"]
-    },
-    {
-      "name": "dev (Android)",
-      "request": "launch",
-      "type": "dart",
-      "flutterMode": "debug",
-      "program": "lib/main.dart",
-      "args": ["--flavor", "dev", "--dart-define-from-file=config/dev.json"]
-    },
-    {
-      "name": "staging (Android)",
-      "request": "launch",
-      "type": "dart",
-      "flutterMode": "debug",
-      "program": "lib/main.dart",
-      "args": ["--flavor", "staging", "--dart-define-from-file=config/staging.json"]
+      "args": ["--dart-define-from-file=config/prod.json"]
     }
   ]
 }

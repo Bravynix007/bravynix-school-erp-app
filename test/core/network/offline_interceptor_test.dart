@@ -21,7 +21,7 @@ import '../../helpers/network.dart';
 class _MockConnectivity extends Mock implements Connectivity;
 
 void main() {
-  const config = AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://api.test/v1');
+  const config = AppConfig(apiBaseUrl: 'http://api.test/v1');
   const device = AppDevice(platform: DevicePlatform.android, appVersion: '1.4.2');
 
   /// A client whose server answers [reply]; a reply of null is a connection that never got an answer.

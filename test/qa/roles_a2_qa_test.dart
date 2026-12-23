@@ -32,7 +32,7 @@ Map<String, Object?> _me({String? active}) => {
 };
 
 void main() {
-  const config = AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://api.test/v1');
+  const config = AppConfig(apiBaseUrl: 'http://api.test/v1');
   const device = AppDevice(platform: DevicePlatform.android, appVersion: '0.1.0');
   const tokens = AuthTokens(accessToken: 'a', refreshToken: 'r');
 

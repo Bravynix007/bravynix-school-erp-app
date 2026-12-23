@@ -2,7 +2,7 @@ import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
 
-/// Logs bloc errors in every build, and transitions in dev only. State is
+/// Logs bloc errors in every build, and transitions in debug builds only. State is
 /// never logged in release builds: it can hold children's data.
 class AppBlocObserver extends BlocObserver {
   const new({this.verbose = false});

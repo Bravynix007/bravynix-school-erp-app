@@ -19,7 +19,7 @@ import '../../helpers/fake_http.dart';
 import '../../helpers/students.dart';
 
 void main() {
-  const config = AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://api.test/v1');
+  const config = AppConfig(apiBaseUrl: 'http://api.test/v1');
   const device = AppDevice(platform: DevicePlatform.android, appVersion: '1.4.2');
 
   ({StudentsRepositoryImpl repository, FakeHttpAdapter adapter}) build(FakeReply Function() reply) {

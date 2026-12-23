@@ -79,7 +79,7 @@ void main() {
   events.sessionEnded.listen(ended.add);
   final repository = AuthRepositoryImpl(
     api: createApiClient(
-      config: const AppConfig(flavor: Flavor.dev, apiBaseUrl: _api),
+      config: const AppConfig(apiBaseUrl: _api),
       device: _device,
       tokens: tokens,
       events: events,

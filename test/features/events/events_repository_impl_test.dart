@@ -15,7 +15,7 @@ void main() {
   ({EventsRepositoryImpl repository, FakeHttpAdapter adapter}) build(FakeReply Function() reply) {
     final adapter = FakeHttpAdapter((_) async => reply());
     final api = createApiClient(
-      config: const AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://api.test/v1'),
+      config: const AppConfig(apiBaseUrl: 'http://api.test/v1'),
       device: const AppDevice(platform: DevicePlatform.android, appVersion: '1.4.2'),
       tokens: InMemoryTokenStorage(const AuthTokens(accessToken: 'a1', refreshToken: 'r1')),
       events: ApiEvents(),

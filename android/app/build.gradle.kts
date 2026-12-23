@@ -25,11 +25,9 @@ val releaseKeyPassword = signingValue("keyPassword", "ANDROID_KEY_PASSWORD")
 val hasReleaseKey =
     listOf(releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword).all { it != null }
 
-// google-services.json is not committed (README, Firebase): it sits in app/ or in a flavor's folder
-// (app/src/dev, app/src/staging, app/src/prod). A build without it still runs, with no push; a prod release refuses.
-val hasFirebaseConfig =
-    file("google-services.json").exists() ||
-        listOf("dev", "staging", "prod").any { file("src/$it/google-services.json").exists() }
+// google-services.json is not committed (README, Firebase): it sits in android/app. A build without it
+// still runs, with no push; a release bundle for the store refuses.
+val hasFirebaseConfig = file("google-services.json").exists()
 if (hasFirebaseConfig) apply(plugin = "com.google.gms.google-services")
 
 android {
@@ -50,33 +48,6 @@ android {
         versionName = flutter.versionName
     }
 
-    // AGP 9 turns resValue off by default; the flavors use it for the app name.
-    buildFeatures {
-        resValues = true
-    }
-
-    // One flavor per environment, so dev, staging and prod installs sit side by side.
-    // Run with: flutter run --flavor dev --dart-define-from-file=config/dev.json
-    flavorDimensions += "environment"
-    productFlavors {
-        create("dev") {
-            dimension = "environment"
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
-            resValue("string", "app_name", "BravyNix Dev")
-        }
-        create("staging") {
-            dimension = "environment"
-            applicationIdSuffix = ".stg"
-            versionNameSuffix = "-stg"
-            resValue("string", "app_name", "BravyNix Staging")
-        }
-        create("prod") {
-            dimension = "environment"
-            resValue("string", "app_name", "BravyNix")
-        }
-    }
-
     signingConfigs {
         if (hasReleaseKey) {
             create("release") {
@@ -90,26 +61,26 @@ android {
 
     buildTypes {
         release {
-            // Without the release key, dev and staging release builds fall back to the debug key
-            // so `flutter run --release` works on a developer's phone. A prod release refuses
+            // Without the release key, a release APK falls back to the debug key so
+            // `flutter run --release` works on a developer's phone. A release bundle refuses
             // (below): a store build signed with the debug key could never be updated.
             signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
     }
 }
 
-// Checked once the task graph is known and before any task runs, so no debug-signed prod APK or
-// AAB is ever written: a check in the tasks themselves ran after the bundle was packaged and signed.
+// Checked once the task graph is known and before any task runs, so no debug-signed store bundle is
+// ever written: a check in the tasks themselves ran after the bundle was packaged and signed.
 gradle.taskGraph.whenReady {
-    val buildsProdRelease = allTasks.any { it.project == project && it.name.contains("ProdRelease") }
-    if (buildsProdRelease && !file("src/prod/google-services.json").exists() && !file("google-services.json").exists()) {
+    val buildsStoreBundle = allTasks.any { it.project == project && it.name == "bundleRelease" }
+    if (buildsStoreBundle && !hasFirebaseConfig) {
         throw GradleException(
-            "A prod release needs the Firebase file: google-services.json in android/app/src/prod (README, Firebase).",
+            "A release bundle needs the Firebase file: google-services.json in android/app (README, Firebase).",
         )
     }
-    if (buildsProdRelease && !hasReleaseKey) {
+    if (buildsStoreBundle && !hasReleaseKey) {
         throw GradleException(
-            "A prod release needs the release key: storeFile, storePassword, keyAlias and keyPassword " +
+            "A release bundle needs the release key: storeFile, storePassword, keyAlias and keyPassword " +
                 "in android/key.properties, or ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, " +
                 "ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD in CI.",
         )

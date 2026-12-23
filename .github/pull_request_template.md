@@ -15,7 +15,7 @@
 - [ ] `flutter analyze --fatal-infos` and `dart format` clean
 - [ ] Bloc tests (`bloc_test`) for every new state change
 - [ ] Widget tests for new screens, including a large text scale
-- [ ] Ran on a device or emulator against the local API (`--flavor dev`)
+- [ ] Ran on a device or emulator (`--dart-define-from-file=config/prod.json`)
 
 ## QA entry criteria (QA strategy 10)
 
