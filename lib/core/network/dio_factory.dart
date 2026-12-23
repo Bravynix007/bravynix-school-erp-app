@@ -36,8 +36,9 @@ ApiClient createApiClient({
   final common = [
     if (network != null) OfflineInterceptor(network),
     headers,
-    if (kDebugMode) ApiConsoleInterceptor(),
     StreamErrorInterceptor(),
+    // After the stream one, so a refused stream is logged with its envelope.
+    if (kDebugMode) ApiConsoleInterceptor(),
   ];
 
   Dio build() {
