@@ -1,5 +1,4 @@
 import 'package:bravynix_school_erp/bootstrap.dart';
 
-/// Run a flavor with its config, e.g.
-/// `flutter run --flavor dev --dart-define-from-file=config/dev.json`.
+/// Run with its config: `flutter run --dart-define-from-file=config/prod.json`.
 Future<void> main() => bootstrap();

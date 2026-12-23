@@ -43,7 +43,7 @@ jobs:
           retention-days: 7
 
   android:
-    name: Android builds (dev debug, staging release)
+    name: Android builds (debug and release APK)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: checks
@@ -61,10 +61,9 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build apk --debug --flavor dev --dart-define-from-file=config/dev.json
+      - run: flutter build apk --debug --dart-define-from-file=config/prod.json
       # A release build catches what debug hides, such as a permission only the debug manifest has.
-      # Release builds go through tool/build.dart, which checks the config file matches the flavor.
-      - run: dart run tool/build.dart apk staging
+      - run: flutter build apk --release --dart-define-from-file=config/prod.json
 
   ios:
     name: iOS build (no signing)
@@ -81,4 +80,4 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build ios --debug --no-codesign --dart-define-from-file=config/dev.json
+      - run: flutter build ios --debug --no-codesign --dart-define-from-file=config/prod.json

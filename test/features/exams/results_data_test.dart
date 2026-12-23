@@ -14,7 +14,7 @@ import '../../helpers/results.dart';
 
 /// EXM-19 to EXM-22 over a fake HTTP adapter.
 void main() {
-  const config = AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://api.test/v1');
+  const config = AppConfig(apiBaseUrl: 'http://api.test/v1');
   const device = AppDevice(platform: DevicePlatform.android, appVersion: '1.4.2');
 
   ({ResultsRepositoryImpl repository, FakeHttpAdapter adapter}) build(FakeReply Function() reply) {

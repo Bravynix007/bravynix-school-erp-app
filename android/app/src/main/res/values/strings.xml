@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">BravyNix</string>
     <!-- The name of the alerts channel in the phone's notification settings. -->
     <string name="alerts_channel_name">Alerts</string>
 </resources>

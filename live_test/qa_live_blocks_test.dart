@@ -76,7 +76,7 @@ class _Person {
     final tokens = InMemoryTokenStorage();
     final events = ApiEvents();
     api = createApiClient(
-      config: const AppConfig(flavor: Flavor.dev, apiBaseUrl: _api),
+      config: const AppConfig(apiBaseUrl: _api),
       device: _device,
       tokens: tokens,
       events: events,

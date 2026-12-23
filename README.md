@@ -10,38 +10,24 @@ architecture (system design 6, ADR stack row "Mobile app").
 
 ```bash
 flutter pub get
-# Local API from bravynix-school-erp-backend on the host; the emulator reaches it at 10.0.2.2.
-flutter run --flavor dev --dart-define-from-file=config/dev.json
+flutter run --dart-define-from-file=config/prod.json
 ```
 
-| Flavor    | Android id                    | API                                                   | Config file           |
-| --------- | ----------------------------- | ----------------------------------------------------- | --------------------- |
-| `dev`     | `com.bravynix.schoolerp.dev`  | `http://10.0.2.2:3000/v1` (plain HTTP)                | `config/dev.json`     |
-| `staging` | `com.bravynix.schoolerp.stg`  | `https://api.staging.bravynix.in/v1`                  | `config/staging.json` |
-| `prod`    | `com.bravynix.schoolerp`      | `https://api-699410771389.asia-south1.run.app/v1`     | `config/prod.json`    |
-
-`prod` talks to the live API at its Cloud Run address until the API has its own domain (API design
-5.1); switch `config/prod.json` to that domain before the first store release, because the address
-is compiled into every installed app. The staging domain is a placeholder: there is no staging API
-yet. Config values are compiled into the app: nothing secret goes in `config/`. A debug
-run without a config file talks to the local API; a release build without one refuses to start,
-and so does one whose `APP_FLAVOR` differs from its `--flavor`.
+There is one build: it talks to the live API at
+`https://api-699410771389.asia-south1.run.app/v1` (`config/prod.json`), so every run, from VS Code too, uses
+the live server and its real data. That address is the API's Cloud Run address until the API has its own domain
+(API design 5.1); switch `config/prod.json` to that domain before the first store release, because the address is
+compiled into every installed app. Config values are compiled into the app: nothing secret goes in `config/`. A
+build without the config file refuses to start, and so does one whose URL is not HTTPS.
 
 **Release signing.** Store builds are signed with the release key from `android/key.properties`
 (copy `android/key.properties.example`) or, in CI, the `ANDROID_KEYSTORE_PATH`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` secrets; all four
-must be set and non-blank. Without a key, dev and staging release builds fall back to the debug
-key for testing on a phone, and a prod release build fails before any task runs, so no
-debug-signed prod APK or AAB is ever written. Neither the key nor its properties are ever
-committed.
+must be set and non-blank. Without a key, a release APK falls back to the debug key for testing on a
+phone, and a release bundle (`flutter build appbundle`) fails before any task runs, so no
+debug-signed store bundle is ever written. Neither the key nor its properties are ever committed.
 
-On iOS, flavors need Xcode schemes, which are set up with the first iOS build on a Mac. Until
-then run iOS without `--flavor`: `flutter run --dart-define-from-file=config/dev.json`.
-
-**Release builds** go through `dart run tool/build.dart <apk|appbundle|ipa> <dev|staging|prod>`,
-which picks `config/<flavor>.json` itself and refuses a file whose `APP_FLAVOR` or URL does not
-fit the flavor. On Android the app checks this again when it starts; on iOS, without schemes,
-the script is the only check, so never build an iOS release by hand.
+**Release builds**: `flutter build <apk|appbundle|ipa> --release --dart-define-from-file=config/prod.json`.
 
 | Command                                         | What it does                                  |
 | ----------------------------------------------- | --------------------------------------------- |
@@ -49,7 +35,7 @@ the script is the only check, so never build an iOS release by hand.
 | `dart format .`                                 | Formats at a 120-column page width            |
 | `flutter test --coverage`                       | Unit, bloc and widget tests                   |
 | `flutter gen-l10n`                              | Regenerates `lib/l10n/gen` from the ARB files |
-| `flutter build apk --flavor dev --dart-define-from-file=config/dev.json` | Android build |
+| `flutter build apk --dart-define-from-file=config/prod.json` | Android build |
 
 ## Live checks
 
@@ -77,24 +63,12 @@ it needs `psql` as the `postgres` user and the name of the backend's database
 Alerts arrive through Firebase Cloud Messaging (SDD 18). The Firebase client files are **not committed**: they hold the
 project's API key, so each machine and release job takes them from the Firebase console (project
 `bravynix-school-erp`, Project settings, Your apps). Without them the app still builds and runs, with no push:
-alerts reach the inbox only, and a prod release build refuses to start without the Android file.
+alerts reach the inbox only, and a release bundle refuses to build without the Android file.
 
 | File                       | Goes to                                                                      |
 | -------------------------- | ---------------------------------------------------------------------------- |
-| `google-services.json`     | `android/app/src/prod/`, and a copy in `src/dev/` and `src/staging/` (below) |
+| `google-services.json`     | `android/app/`                                                               |
 | `GoogleService-Info.plist` | `ios/Runner/` (a build step copies it into the app)                          |
-
-Until the `.dev` and `.stg` Android apps are registered in Firebase, the dev and staging flavors reuse the prod app's
-file with only the package name changed:
-
-```bash
-cd android/app/src
-for flavor in dev:com.bravynix.schoolerp.dev staging:com.bravynix.schoolerp.stg; do
-  mkdir -p "${flavor%%:*}"
-  jq --arg id "${flavor##*:}" '.client[0].client_info.android_client_info.package_name = $id' \
-    prod/google-services.json > "${flavor%%:*}/google-services.json"
-done
-```
 
 On iOS, alerts also need the APNs authentication key uploaded in Firebase (Project settings, Cloud Messaging) and the
 Push Notifications capability on the App ID; the entitlement and the background mode are in the project. A tap on an
@@ -107,7 +81,7 @@ alert opens the inbox, and the notice there opens what it is about. The server s
 lib/
   main.dart, bootstrap.dart   Entry point; error handlers, Bloc observer, DI, runApp
   app/
-    config/                   AppConfig and Flavor from --dart-define-from-file
+    config/                   AppConfig from --dart-define-from-file
     di/injection.dart         get_it registrations (the composition root)
     router/                   GoRouter, the session redirect, route paths
     app.dart                  MaterialApp.router, theme, localisation, SessionBloc

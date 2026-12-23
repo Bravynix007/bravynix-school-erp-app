@@ -21,7 +21,7 @@ void main() {
   test('registers the token, the platform, the version and the language of this install (ME-04)', () async {
     final adapter = FakeHttpAdapter((_) async => okReply(null));
     final api = createApiClient(
-      config: const AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://api.test/v1'),
+      config: const AppConfig(apiBaseUrl: 'http://api.test/v1'),
       device: const AppDevice(platform: DevicePlatform.ios, appVersion: '1.4.2'),
       tokens: InMemoryTokenStorage(const AuthTokens(accessToken: 'a1', refreshToken: 'r1')),
       events: ApiEvents(),
