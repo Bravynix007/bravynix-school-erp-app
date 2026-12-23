@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/photo_viewer.dart';
+import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/features/files/data/cached_photo_links.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_purpose.dart';
@@ -295,6 +296,12 @@ void main() {
         expect(find.text('Change logo'), findsOneWidget);
         expect(find.text('Remove logo'), findsOneWidget);
       });
+    });
+
+    testWidgets('rings the rounded square it draws when pressed or focused, not a circle', (tester) async {
+      await pump(tester, withoutPhoto, picture: ProfilePicture.logo);
+      final ring = tester.widget<RingInkWell>(find.byKey(const Key('profilePhoto.avatar')));
+      expect(ring.borderRadius, LogoAvatar.cornersOf(AvatarSize.profile));
     });
 
     testWidgets('says a refused picture could not be used as the logo', (tester) async {

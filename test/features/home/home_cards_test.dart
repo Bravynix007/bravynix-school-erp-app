@@ -18,6 +18,7 @@ import 'package:bravynix_school_erp/core/widgets/glass_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
 import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
+import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/sparkline.dart';
 import 'package:bravynix_school_erp/core/widgets/split_bar.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
@@ -29,6 +30,7 @@ import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_repository.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_page.dart';
+import 'package:bravynix_school_erp/features/institutions/domain/institution.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/notifications_repository.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/view/notification_bell_button.dart';
@@ -872,6 +874,26 @@ void main() {
       await pumpHome(tester, _admin);
       verifyNever(() => home.overview(any()));
       expect(find.byKey(const Key('home.quick.admissions')), findsOneWidget);
+    });
+
+    testWidgets('keeps the places of the school switcher and the cards while the schools are read', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final read = Completer<List<InstitutionSummary>>();
+      when(getIt<InstitutionsRepository>().institutions).thenAnswer((_) => read.future);
+      await pumpHome(tester, _admin);
+      final switcher = find.byWidgetPredicate((widget) => widget is SkeletonBox && widget.width == 180);
+      expect(switcher, findsOneWidget);
+      // Three cards under it, spoken of once.
+      expect(find.byType(SkeletonBox), findsNWidgets(4));
+      expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+
+      read.complete([summary()]);
+      await tester.pumpAndSettle();
+      expect(find.byType(SkeletonBox), findsNothing);
+      expect(find.text('412'), findsOneWidget);
     });
 
     testWidgets('shows the ads carousel, and a tap on a banner opens its link', (tester) async {

@@ -9,7 +9,9 @@ import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
+import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/row_card.dart';
+import 'package:bravynix_school_erp/features/academic_years/domain/academic_year.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_years_repository.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/admissions_repository.dart';
 import 'package:bravynix_school_erp/features/admissions/domain/enquiry.dart';
@@ -424,6 +426,27 @@ void main() {
       ).thenThrow(const ApiFailure(statusCode: 403, code: 'FORBIDDEN', message: 'x'));
       await pump(tester);
       expect(find.byKey(const Key('admissions.forbidden')), findsOneWidget);
+    });
+
+    testWidgets('keeps the places of the group chips and the year while the years are read', (tester) async {
+      // The placeholders would shimmer on for as long as the years do not answer.
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final read = Completer<List<AcademicYear>>();
+      when(() => years.years('i1')).thenAnswer((_) => read.future);
+      list([enquiry()]);
+      await pump(tester);
+      expect(tester.widgetList<AppFilterBarSkeleton>(find.byType(AppFilterBarSkeleton)).map((row) => row.pills), [
+        3,
+        1,
+      ]);
+
+      read.complete([earlierYear, currentYear]);
+      await tester.pumpAndSettle();
+      expect(find.byType(AppFilterBarSkeleton), findsNothing);
+      expect(find.byKey(const Key('admissions.groups')), findsOneWidget);
     });
 
     testWidgets('after the years failed to load, Try again reads them again and the year filter appears', (

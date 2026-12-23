@@ -46,6 +46,13 @@ void main() {
     expect(tester.getSize(find.byType(LogoAvatar)), Size.square(AvatarSize.medium.dimension));
   });
 
+  testWidgets('keeps the letter its size at any text size, so it stays in the square', (tester) async {
+    await tester.pumpAppScaled(network(address: null));
+    final usual = tester.getSize(find.text('S'));
+    await tester.pumpAppScaled(network(address: null), textScale: 3);
+    expect(tester.getSize(find.text('S')), usual);
+  });
+
   testWidgets('shows the letter until the logo has loaded', (tester) async {
     await withNetworkImages(() async {
       await tester.pumpApp(network());

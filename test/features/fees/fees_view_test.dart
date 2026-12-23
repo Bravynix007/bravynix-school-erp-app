@@ -3,6 +3,7 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
@@ -660,10 +661,11 @@ void main() {
       verifyNever(() => filters.add(any()));
     });
 
-    testWidgets('are not drawn until the options are read', (tester) async {
+    testWidgets('keep their places until the options are read', (tester) async {
       when(() => filters.state).thenReturn(const StudentFiltersLoading());
       await pump(tester, const FeesChooseClass());
       expect(find.text('Year'), findsNothing);
+      expect(tester.widget<AppFilterBarSkeleton>(find.byType(AppFilterBarSkeleton)).pills, 3);
       expect(find.text('Choose a class'), findsOneWidget);
     });
   });

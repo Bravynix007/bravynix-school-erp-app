@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/paged_list_bloc.dart';
@@ -5,6 +7,7 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
+import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
@@ -269,10 +272,18 @@ void main() {
       expect(find.text('Clear filters'), findsOneWidget);
     });
 
-    testWidgets('are left out until the options are read', (tester) async {
-      when(() => filters.state).thenReturn(const StudentFiltersLoading());
+    testWidgets('keep their places until the options are read, and give them up when they cannot be', (tester) async {
+      final read = StreamController<StudentFiltersState>();
+      addTearDown(read.close);
+      whenListen(filters, read.stream, initialState: const StudentFiltersLoading());
       await pump(tester, const _Loaded([ashaEntry]));
       expect(find.text('Year'), findsNothing);
+      expect(tester.widget<AppFilterBarSkeleton>(find.byType(AppFilterBarSkeleton)).pills, 3);
+
+      read.add(const StudentFiltersFailed(ApiFailure.network()));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(AppFilterBarSkeleton), findsNothing);
     });
 
     testWidgets('pass the chosen filter on to the list', (tester) async {

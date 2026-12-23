@@ -3,6 +3,7 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/features/academic_years/domain/academic_year.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exam.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/exam_years_bloc.dart';
@@ -138,13 +139,16 @@ void main() {
     expect(find.text('Academic year: 2025-2026'), findsOneWidget);
   });
 
-  testWidgets('has no year pill while the years are not read, or when there are none', (tester) async {
+  testWidgets('keeps the year pill’s place while the years are read, and has none when there are none', (tester) async {
     when(() => years.state).thenReturn(const ListLoading<AcademicYear>());
     await pump(tester, const ListLoaded<Exam>([termOne]));
     expect(find.textContaining('Academic year'), findsNothing);
+    expect(tester.widget<AppFilterBarSkeleton>(find.byType(AppFilterBarSkeleton)).pills, 1);
+    await tester.pumpWidget(const SizedBox());
     when(() => years.state).thenReturn(const ListLoaded<AcademicYear>([]));
     await pump(tester, const ListLoaded<Exam>([termOne]));
     expect(find.textContaining('Academic year'), findsNothing);
+    expect(find.byType(AppFilterBarSkeleton), findsNothing);
   });
 
   testWidgets('shows the exam being deactivated at work, and no other', (tester) async {
