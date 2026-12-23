@@ -1,5 +1,5 @@
 name: bravynix_school_erp
-description: BravyNix School ERP mobile app for Society Owners, Institution Admins, Teachers and Parents.
+description: Bravynix ERP mobile app for Society Owners, Institution Admins, Teachers and Parents.
 publish_to: 'none'
 
 # versionName+versionCode. The API's version gate reads the name (API design 5.2).
@@ -51,6 +51,8 @@ dev_dependencies:
 
 # Launcher icons from the Bravynix logo. Regenerate after changing assets/branding:
 # dart run flutter_launcher_icons
+# Then undo its change to ios/Runner.xcodeproj/project.pbxproj (it sets
+# ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS to AppIcon, which is wrong).
 flutter_launcher_icons:
   image_path: assets/branding/app_icon.png
   android: true
@@ -66,6 +68,7 @@ flutter_launcher_icons:
 
 # Native launch screen, shown until Flutter draws the in-app splash; the colour is the app canvas.
 # Regenerate after changing assets/branding: dart run flutter_native_splash:create
+# It re-indents ios/Runner/Info.plist; keep only its UIStatusBarHidden key and restore the rest.
 flutter_native_splash:
   color: '#F1F3F1'
   image: assets/branding/splash_logo.png
