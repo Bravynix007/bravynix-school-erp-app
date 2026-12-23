@@ -146,6 +146,8 @@ void main() {
     await _settle(tester);
     expect(find.text('Fee receipt'), findsOneWidget, reason: 'the back variant of the top bar');
     await tester.scrollUntilVisible(find.text('Open a module screen'), 400, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Open a module screen'));
+    await _settle(tester);
     await tester.tap(find.text('Open a module screen'));
     await _settle(tester);
     expect(find.text('Attendance'), findsOneWidget);

@@ -4,7 +4,7 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/device/app_device.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
-import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_dock_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -105,7 +105,7 @@ void main() {
   testWidgets('without an active role, /profile is not reachable', (tester) async {
     await start(tester);
     expect(find.text('Choose a role'), findsOneWidget);
-    expect(find.byType(GlassPillNav), findsNothing);
+    expect(find.byType(GlassDockNav), findsNothing);
     expect(find.byTooltip('Back'), findsNothing);
   });
 }
