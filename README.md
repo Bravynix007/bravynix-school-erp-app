@@ -27,6 +27,9 @@ yet. Config values are compiled into the app: nothing secret goes in `config/`. 
 run without a config file talks to the local API; a release build without one refuses to start,
 and so does one whose `APP_FLAVOR` differs from its `--flavor`.
 
+A debug build prints every API call to the device log with its real data, sign-in tokens and codes
+included (Aadhaar numbers stay hidden). Give testers a profile or release build, which print none.
+
 **Release signing.** Store builds are signed with the release key from `android/key.properties`
 (copy `android/key.properties.example`) or, in CI, the `ANDROID_KEYSTORE_PATH`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` secrets; all four
