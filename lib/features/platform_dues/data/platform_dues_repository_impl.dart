@@ -14,4 +14,8 @@ class PlatformDuesRepositoryImpl implements PlatformDuesRepository {
 
   @override
   Future<PlatformDue> due(String id) => _api.data(APIEndpoint.platformDue(id), parse: PlatformDueModels.due);
+
+  @override
+  Future<List<InstitutionPriceRates>> priceRates() =>
+      _api.data(APIEndpoint.platformPriceRates, parse: PlatformDueModels.priceRates);
 }

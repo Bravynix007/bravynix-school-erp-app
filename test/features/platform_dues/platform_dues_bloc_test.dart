@@ -14,12 +14,43 @@ void main() {
   setUp(() => repository = MockPlatformDuesRepository());
 
   final dues = PlatformDues(totalDueAmount: '80000.00', hasOpenDues: true, dues: [dueLine()]);
+  final rates = [priceRates()];
 
   group('PlatformDuesBloc', () {
     blocTest<PlatformDuesBloc, PlatformDuesState>(
-      'loads the dues of the Society',
+      'loads the dues and the price per student of the Society',
       build: () => PlatformDuesBloc(repository),
-      setUp: () => when(() => repository.dues()).thenAnswer((_) async => dues),
+      setUp: () {
+        when(() => repository.dues()).thenAnswer((_) async => dues);
+        when(() => repository.priceRates()).thenAnswer((_) async => rates);
+      },
+      act: (bloc) => bloc.add(const PlatformDuesRequested()),
+      expect: () => [const PlatformDuesLoading(), PlatformDuesLoaded(dues, priceRates: rates)],
+    );
+
+    blocTest<PlatformDuesBloc, PlatformDuesState>(
+      'keeps the dues when the prices fail, with the failure for a line of its own',
+      build: () => PlatformDuesBloc(repository),
+      setUp: () {
+        when(() => repository.dues()).thenAnswer((_) async => dues);
+        when(() => repository.priceRates()).thenThrow(const ApiFailure.network());
+      },
+      act: (bloc) => bloc.add(const PlatformDuesRequested()),
+      expect: () => [
+        const PlatformDuesLoading(),
+        PlatformDuesLoaded(dues, priceRatesFailure: const ApiFailure.network()),
+      ],
+    );
+
+    blocTest<PlatformDuesBloc, PlatformDuesState>(
+      'shows the dues with no prices when the server does not have them yet (404)',
+      build: () => PlatformDuesBloc(repository),
+      setUp: () {
+        when(() => repository.dues()).thenAnswer((_) async => dues);
+        when(
+          () => repository.priceRates(),
+        ).thenThrow(const ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: 'x'));
+      },
       act: (bloc) => bloc.add(const PlatformDuesRequested()),
       expect: () => [const PlatformDuesLoading(), PlatformDuesLoaded(dues)],
     );
@@ -29,6 +60,7 @@ void main() {
       build: () => PlatformDuesBloc(repository),
       setUp: () {
         var calls = 0;
+        when(() => repository.priceRates()).thenAnswer((_) async => rates);
         when(() => repository.dues()).thenAnswer((_) async {
           if (++calls == 1) throw const ApiFailure.network();
           return dues;
@@ -43,7 +75,7 @@ void main() {
         const PlatformDuesLoading(),
         const PlatformDuesFailed(ApiFailure.network()),
         const PlatformDuesLoading(),
-        PlatformDuesLoaded(dues),
+        PlatformDuesLoaded(dues, priceRates: rates),
       ],
     );
   });

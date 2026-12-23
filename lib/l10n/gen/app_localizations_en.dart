@@ -1135,6 +1135,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformDuesEmptyMessage => 'BravyNix has not charged your Society anything so far.';
 
   @override
+  String get platformDuesSection => 'Dues';
+
+  @override
+  String get platformPriceRatesTitle => 'Price per student';
+
+  @override
+  String get platformPriceRatesFailed => 'The prices could not be loaded.';
+
+  @override
+  String platformPriceRatePerStudent(String amount) {
+    return '$amount per student';
+  }
+
+  @override
+  String platformPriceRateSince(String date) {
+    return 'Since $date';
+  }
+
+  @override
+  String platformPriceRateFrom(String amount, String date) {
+    return '$amount per student from $date';
+  }
+
+  @override
+  String get platformPriceRateNotYet => 'No charge yet';
+
+  @override
+  String get platformPriceRateNone => 'No price set yet';
+
+  @override
   String get dueStatusDue => 'Due';
 
   @override

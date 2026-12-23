@@ -9,4 +9,8 @@ abstract class PlatformDuesRepository {
 
   /// BIL-02: one due of the Owner's own Society; 404 for any other.
   Future<PlatformDue> due(String id);
+
+  /// BIL-03: the rate per student of each active Institution of the Society, today and from later dates. It answers
+  /// while the Owners are blocked, like the dues.
+  Future<List<InstitutionPriceRates>> priceRates();
 }

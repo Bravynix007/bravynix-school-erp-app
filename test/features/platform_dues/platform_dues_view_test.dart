@@ -36,8 +36,17 @@ void main() {
     );
   }
 
-  PlatformDuesLoaded loaded(List<PlatformDueLine> dues, {String total = '80000.00', bool open = true}) =>
-      PlatformDuesLoaded(PlatformDues(totalDueAmount: total, hasOpenDues: open, dues: dues));
+  PlatformDuesLoaded loaded(
+    List<PlatformDueLine> dues, {
+    String total = '80000.00',
+    bool open = true,
+    List<InstitutionPriceRates> rates = const [],
+    ApiFailure? ratesFailure,
+  }) => PlatformDuesLoaded(
+    PlatformDues(totalDueAmount: total, hasOpenDues: open, dues: dues),
+    priceRates: rates,
+    priceRatesFailure: ratesFailure,
+  );
 
   testWidgets('says "You are due" with the amount, and lists each due with its status', (tester) async {
     await pump(
@@ -92,6 +101,62 @@ void main() {
     expect(find.byKey(const Key('platformDues.banner')), findsNothing);
   });
 
+  testWidgets('shows the price per student of each Institution: today, and from a later date', (tester) async {
+    await pump(
+      tester,
+      loaded(
+        [dueLine()],
+        rates: [
+          priceRates(),
+          priceRates(institutionId: 'i2', institutionName: 'Green Valley School', upcomingRates: []),
+        ],
+      ),
+    );
+    expect(find.text('Price per student'), findsOneWidget);
+    expect(find.text('₹50.00 per student'), findsNWidgets(2));
+    expect(find.text('Since 01-04-2026'), findsNWidgets(2));
+    expect(find.text('₹60.00 per student from 01-06-2027'), findsOneWidget);
+    expect(find.text('Dues'), findsOneWidget);
+  });
+
+  testWidgets('says there is no charge yet before the first price starts, with no dues and no banner', (tester) async {
+    await pump(
+      tester,
+      loaded(
+        [],
+        total: '0.00',
+        open: false,
+        rates: [
+          priceRates(
+            rateInForce: null,
+            upcomingRates: const [PlatformPriceRate(ratePerStudentAmount: '100.00', effectiveFromDate: '2027-03-23')],
+          ),
+        ],
+      ),
+    );
+    expect(find.text('No charge yet'), findsOneWidget);
+    expect(find.text('₹100.00 per student from 23-03-2027'), findsOneWidget);
+    expect(find.text('BravyNix has not charged your Society anything so far.'), findsOneWidget);
+    expect(find.byKey(const Key('platformDues.banner')), findsNothing);
+    expect(find.text('All dues are paid'), findsNothing);
+  });
+
+  testWidgets('says when an Institution has no price set at all', (tester) async {
+    await pump(tester, loaded([dueLine()], rates: [priceRates(rateInForce: null, upcomingRates: [])]));
+    expect(find.text('No price set yet'), findsOneWidget);
+    expect(find.text('No charge yet'), findsNothing);
+    expect(find.textContaining('per student from'), findsNothing);
+  });
+
+  testWidgets('keeps the dues when the prices fail, and loads again from the price line', (tester) async {
+    await pump(tester, loaded([dueLine()], ratesFailure: const ApiFailure.network()));
+    expect(find.text('The prices could not be loaded.'), findsOneWidget);
+    expect(find.text('You are due ₹80,000.00'), findsOneWidget);
+    expect(find.byKey(const ValueKey('due.d1')), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byKey(const Key('priceRates.failed')), matching: find.text('Try again')));
+    verify(() => bloc.add(const PlatformDuesRequested())).called(1);
+  });
+
   testWidgets('shows a placeholder while it loads', (tester) async {
     await pump(tester, const PlatformDuesLoading());
     expect(find.bySemanticsLabel('Loading'), findsOneWidget);
@@ -141,11 +206,21 @@ void main() {
   testWidgets('reads whole at a large text scale on a small phone', (tester) async {
     await pump(
       tester,
-      loaded([
-        dueLine(totalAmount: '12345678.90', institutionName: 'Sri Vidya Educational Society Senior Secondary School'),
-        dueLine(id: 'd2', status: DueStatus.paid, paidDate: '2026-11-01'),
-        dueLine(id: 'd3', status: DueStatus.cancelled),
-      ], total: '12345678.90'),
+      loaded(
+        [
+          dueLine(totalAmount: '12345678.90', institutionName: 'Sri Vidya Educational Society Senior Secondary School'),
+          dueLine(id: 'd2', status: DueStatus.paid, paidDate: '2026-11-01'),
+          dueLine(id: 'd3', status: DueStatus.cancelled),
+        ],
+        total: '12345678.90',
+        rates: [
+          priceRates(
+            institutionName: 'Sri Vidya Educational Society Senior Secondary School',
+            rateInForce: const PlatformPriceRate(ratePerStudentAmount: '12345.50', effectiveFromDate: '2026-04-01'),
+          ),
+          priceRates(institutionId: 'i2', rateInForce: null),
+        ],
+      ),
       textScale: 2,
     );
     expect(tester.takeException(), isNull);
