@@ -15,6 +15,10 @@ void main() {
       expect(() => AppConfig.resolve(''), throwsStateError);
     });
 
+    test('a plain HTTP URL refuses to start', () {
+      expect(() => AppConfig.resolve('http://api.bravynix.in/v1'), throwsStateError);
+    });
+
     test('a valid URL resolves', () {
       expect(
         AppConfig.resolve('https://api.bravynix.in/v1'),
