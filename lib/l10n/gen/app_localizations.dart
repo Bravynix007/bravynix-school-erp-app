@@ -94,13 +94,13 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'BravyNix'**
+  /// **'Bravynix ERP'**
   String get appName;
 
   /// No description provided for @authSplashTitle.
   ///
   /// In en, this message translates to:
-  /// **'BravyNix School'**
+  /// **'Bravynix ERP'**
   String get authSplashTitle;
 
   /// No description provided for @authTagline.
