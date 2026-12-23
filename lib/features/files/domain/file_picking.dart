@@ -17,8 +17,12 @@ abstract class FilePicking {
 
 /// The phone would not open the camera, the gallery or the files (a permission refused, no camera).
 class FilePickFailure implements Exception {
-  const new(this.source);
+  const new(this.source, {this.refused = false});
 
   /// Null for the file browser.
   final PhotoSource? source;
+
+  /// The person has not allowed the app to use it: only the camera asks (the pickers for photos and files hand over
+  /// just what is picked, so they need no permission).
+  final bool refused;
 }

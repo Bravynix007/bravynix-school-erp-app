@@ -5,6 +5,8 @@ import 'package:bravynix_school_erp/app/config/app_config.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/device/app_device.dart';
+import 'package:bravynix_school_erp/core/device/device_phone_settings.dart';
+import 'package:bravynix_school_erp/core/device/phone_settings.dart';
 import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
@@ -67,6 +69,9 @@ class _FakePush implements PushMessaging {
 
   @override
   Future<String?> launchScreen() async => launch;
+
+  @override
+  Future<bool> alertsRefused() async => false;
 }
 
 void main() {
@@ -119,6 +124,8 @@ void main() {
   testWidgets('with no session, starts on sign-in', (tester) async {
     await start(tester, reply: (_) async => throw StateError('no call expected'));
     expect(find.text('Welcome back'), findsOneWidget);
+    // Every Open settings button asks for it only when tapped.
+    expect(getIt<PhoneSettings>(), isA<DevicePhoneSettings>());
   });
 
   testWidgets('with a stored session, restores it from /me and opens home', (tester) async {

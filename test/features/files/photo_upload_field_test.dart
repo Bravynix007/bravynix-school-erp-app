@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/core/device/phone_settings.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/app_progress.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
@@ -17,6 +19,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/clipped_text.dart';
 import '../../helpers/files.dart';
+import '../../helpers/phone_settings.dart';
 import '../../helpers/pump_app.dart';
 
 class _MockUploadBloc extends MockBloc<FileUploadEvent, FileUploadState> implements FileUploadBloc;
@@ -152,8 +155,8 @@ void main() {
     tester,
   ) async {
     for (final (source, text) in [
-      (PhotoSource.camera, "Couldn't open the camera. Allow it in Settings and try again."),
-      (PhotoSource.gallery, "Couldn't open your photos. Allow it in Settings and try again."),
+      (PhotoSource.camera, "Couldn't open the camera. Try again."),
+      (PhotoSource.gallery, "Couldn't open your photos. Try again."),
       (null, "Couldn't open your files. Try again."),
     ]) {
       final picking = FakeFilePicking(failure: FilePickFailure(source));
@@ -180,6 +183,34 @@ void main() {
     await tester.tap(find.byKey(const Key('photo.camera')));
     await tester.pumpAndSettle();
     expect(find.byType(InlineMessage), findsNothing);
+  });
+
+  testWidgets('a refused camera offers the phone settings, and reads whole at a large text scale', (tester) async {
+    final settings = FakePhoneSettings();
+    getIt.registerSingleton<PhoneSettings>(settings);
+    addTearDown(getIt.reset);
+    final picking = FakeFilePicking(failure: const FilePickFailure(PhotoSource.camera, refused: true));
+    await pump(tester, const FileUploadIdle(), picking: picking, textScale: 2);
+    await tester.tap(find.text('Add photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('photo.camera')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("isn't allowed to use the camera"), findsOneWidget);
+    expect(clippedParagraphs(tester), isEmpty);
+    await tester.ensureVisible(find.text('Open settings'));
+    await tester.tap(find.text('Open settings'));
+    expect(settings.opened, 1);
+  });
+
+  testWidgets('a failure that is not a refusal does not send the person to settings', (tester) async {
+    final picking = FakeFilePicking(failure: const FilePickFailure(PhotoSource.camera));
+    await pump(tester, const FileUploadIdle(), picking: picking);
+    await tester.tap(find.text('Add photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('photo.camera')));
+    await tester.pumpAndSettle();
+    expect(find.byType(InlineMessage), findsOneWidget);
+    expect(find.text('Open settings'), findsNothing);
   });
 
   testWidgets('shows the photo and its progress while it goes, and does not let it be changed meanwhile', (

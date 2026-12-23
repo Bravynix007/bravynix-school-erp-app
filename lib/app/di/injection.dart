@@ -1,6 +1,8 @@
 import 'package:bravynix_school_erp/app/config/app_config.dart';
 import 'package:bravynix_school_erp/core/device/android_screen_protection.dart';
 import 'package:bravynix_school_erp/core/device/app_device.dart';
+import 'package:bravynix_school_erp/core/device/device_phone_settings.dart';
+import 'package:bravynix_school_erp/core/device/phone_settings.dart';
 import 'package:bravynix_school_erp/core/device/screen_protection.dart';
 import 'package:bravynix_school_erp/core/l10n/app_language.dart';
 import 'package:bravynix_school_erp/core/network/api_client.dart';
@@ -184,6 +186,7 @@ Future<void> configureDependencies(
     ..registerLazySingleton<FileOpening>(UrlFileOpening.new)
     ..registerLazySingleton<DocumentsRepository>(() => DocumentsRepositoryImpl(api: getIt()))
     ..registerLazySingleton<ScreenProtection>(AndroidScreenProtection.new)
+    ..registerLazySingleton<PhoneSettings>(DevicePhoneSettings.new)
     ..registerLazySingleton<AuthRepository>(
       () => AuthRepositoryImpl(
         api: getIt(),

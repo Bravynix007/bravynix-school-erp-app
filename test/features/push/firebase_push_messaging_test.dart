@@ -45,16 +45,39 @@ void main() {
       verify(() => messaging.requestPermission()).called(1);
     });
 
-    test('gives no token to a person who turned alerts off', () async {
-      when(() => messaging.requestPermission()).thenAnswer((_) async => _settings(AuthorizationStatus.denied));
-      expect(await build().token(), isNull);
-      verifyNever(messaging.getToken);
-    });
+    for (final status in [AuthorizationStatus.denied, AuthorizationStatus.deniedPermanently]) {
+      test('gives no token to a person who turned alerts off (${status.name})', () async {
+        when(() => messaging.requestPermission()).thenAnswer((_) async => _settings(status));
+        expect(await build().token(), isNull);
+        verifyNever(messaging.getToken);
+      });
+    }
 
     test('gives no token while Apple has not given the phone its own', () async {
       when(() => messaging.requestPermission()).thenAnswer((_) async => _settings(AuthorizationStatus.authorized));
       when(messaging.getToken).thenThrow(FirebaseException(plugin: 'firebase_messaging', code: 'apns-token-not-set'));
       expect(await build().token(), isNull);
+    });
+  });
+
+  group('whether alerts are turned off', () {
+    for (final (status, refused) in [
+      (AuthorizationStatus.denied, true),
+      (AuthorizationStatus.deniedPermanently, true),
+      (AuthorizationStatus.notDetermined, false),
+      (AuthorizationStatus.authorized, false),
+      (AuthorizationStatus.provisional, false),
+    ]) {
+      test('${status.name} is $refused, without asking', () async {
+        when(messaging.getNotificationSettings).thenAnswer((_) async => _settings(status));
+        expect(await build().alertsRefused(), refused);
+        verifyNever(() => messaging.requestPermission());
+      });
+    }
+
+    test('is no when the phone cannot say', () async {
+      when(messaging.getNotificationSettings).thenThrow(FirebaseException(plugin: 'firebase_messaging'));
+      expect(await build().alertsRefused(), isFalse);
     });
   });
 

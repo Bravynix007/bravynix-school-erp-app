@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/core/device/phone_settings.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/speaker_choice_store.dart';
 import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
@@ -20,6 +21,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/ai_chat.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/mocks.dart';
+import '../../helpers/phone_settings.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/voice.dart';
 
@@ -37,13 +39,16 @@ void main() {
   late FakeSpeechRecognizer recognizer;
   late FakeSpeechSynthesizer synthesizer;
   late InMemorySpeakerChoiceStore choice;
+  late FakePhoneSettings settings;
 
   setUp(() {
     repository = MockAiChatRepository();
     recognizer = FakeSpeechRecognizer();
     synthesizer = FakeSpeechSynthesizer();
     choice = InMemorySpeakerChoiceStore();
+    settings = FakePhoneSettings();
     getIt
+      ..registerSingleton<PhoneSettings>(settings)
       ..registerSingleton<AiChatRepository>(repository)
       ..registerSingleton<SpeechRecognizer>(recognizer)
       ..registerSingleton<SpeechSynthesizer>(synthesizer)
@@ -419,6 +424,13 @@ void main() {
         await recognizer.fail(problem);
         await tester.pumpAndSettle();
         expect(find.text(text), findsOneWidget);
+        // Only a refused mic can be turned on in the phone's settings.
+        final refused = problem == VoiceInputProblem.permissionDenied;
+        expect(find.text('Open settings'), refused ? findsOneWidget : findsNothing);
+        if (refused) {
+          await tester.tap(find.text('Open settings'));
+          expect(settings.opened, 1);
+        }
         expect(find.text("I'm listening\nSpeak naturally"), findsNothing);
         await tester.tap(find.byKey(const Key('aiChat.mic')));
         await tester.pumpAndSettle();

@@ -35,13 +35,23 @@ class FirebasePushMessaging implements PushMessaging {
   Future<String?> token() async {
     try {
       final settings = await _messaging.requestPermission();
-      if (settings.authorizationStatus == AuthorizationStatus.denied) return null;
+      if (_refused(settings)) return null;
       // ignore: deprecated_member_use, the registration token the server sends to (see the class comment).
       return await _messaging.getToken();
     } on FirebaseException catch (error) {
       // iOS has no token until Apple has given the phone its own (no APNs key, or a simulator).
       log('No push token', name: 'push', error: error.code);
       return null;
+    }
+  }
+
+  @override
+  Future<bool> alertsRefused() async {
+    try {
+      return _refused(await _messaging.getNotificationSettings());
+    } on FirebaseException catch (error) {
+      log('Alert settings not read', name: 'push', error: error.code);
+      return false;
     }
   }
 
@@ -54,6 +64,12 @@ class FirebasePushMessaging implements PushMessaging {
 
   @override
   Stream<String> get screenTaps => _opened.map(_screenOf).where((screen) => screen != null).cast<String>();
+
+  /// Android 13 and later say `deniedPermanently` once the person has said no for good.
+  static bool _refused(NotificationSettings settings) => switch (settings.authorizationStatus) {
+    AuthorizationStatus.denied || AuthorizationStatus.deniedPermanently => true,
+    _ => false,
+  };
 
   String? _screenOf(RemoteMessage? message) => message?.data['screen'] as String?;
 }

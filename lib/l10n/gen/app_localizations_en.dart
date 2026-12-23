@@ -255,6 +255,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose which notifications reach your phone. One you switch off still appears in your list, it just does not send an alert.';
 
   @override
+  String get notificationSettingsAlertsOff =>
+      'Notifications are turned off for this app on your phone. Turn them on in Settings to get alerts.';
+
+  @override
   String get notificationCategoryAttendance => 'Attendance';
 
   @override
@@ -1061,6 +1065,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Try again';
+
+  @override
+  String get openSettings => 'Open settings';
 
   @override
   String get profileTitle => 'Profile';
@@ -2847,10 +2854,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorFileSchoolNotFound => 'You can\'t add files for this school.';
 
   @override
-  String get errorFilePickCamera => 'Couldn\'t open the camera. Allow it in Settings and try again.';
+  String get errorFilePickCamera => 'Couldn\'t open the camera. Try again.';
 
   @override
-  String get errorFilePickGallery => 'Couldn\'t open your photos. Allow it in Settings and try again.';
+  String get errorFilePickGallery => 'Couldn\'t open your photos. Try again.';
+
+  @override
+  String get errorCameraRefused => 'This app isn\'t allowed to use the camera. Allow it in Settings, then try again.';
 
   @override
   String get errorFilePickFiles => 'Couldn\'t open your files. Try again.';

@@ -11,6 +11,10 @@ import 'package:bravynix_school_erp/features/auth/presentation/session/session_b
 import 'package:bravynix_school_erp/features/notifications/domain/inbox_item.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/notifications_repository.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/bloc/notification_settings_bloc.dart';
+import 'package:bravynix_school_erp/features/push/domain/push_messaging.dart';
+import 'package:bravynix_school_erp/features/push/domain/push_registrar.dart';
+import 'package:bravynix_school_erp/features/push/presentation/bloc/phone_alerts_bloc.dart';
+import 'package:bravynix_school_erp/features/push/presentation/view/phone_alerts_notice.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,9 +26,16 @@ class NotificationSettingsPage extends StatelessWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) =>
-        NotificationSettingsBloc(getIt<NotificationsRepository>())..add(const NotificationSettingsRequested()),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) =>
+            NotificationSettingsBloc(getIt<NotificationsRepository>())..add(const NotificationSettingsRequested()),
+      ),
+      BlocProvider(
+        create: (_) => PhoneAlertsBloc(getIt<PushMessaging>(), getIt<PushRegistrar>())..add(const PhoneAlertsChecked()),
+      ),
+    ],
     child: NotificationSettingsView(
       categories: NotificationCategory.receivedBy(context.read<SessionBloc>().state.activeRole),
     ),
@@ -107,6 +118,7 @@ class _Settings extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenMargin),
       children: [
+        const PhoneAlertsNotice(),
         Text(l10n.notificationSettingsIntro, style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: AppSpacing.sm),
         if (state.actionFailure case final failure?) ...[

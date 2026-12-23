@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/core/device/phone_settings.dart';
 import 'package:bravynix_school_erp/core/storage/speaker_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
@@ -218,6 +221,7 @@ class _ConversationState extends State<_Conversation> {
     final retry = shownFailure != null && question != null && aiChatCanRetry(shownFailure);
     final voice = context.watch<AiVoiceBloc>().state;
     final problem = voice.problem;
+    final canAllowMic = problem == VoiceInputProblem.permissionDenied && PhoneSettings.available;
     final rows = <Widget>[
       _Bubble(
         key: const Key('aiChat.greeting'),
@@ -325,7 +329,12 @@ class _ConversationState extends State<_Conversation> {
           if (problem != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, 0, AppSpacing.screenMargin, AppSpacing.sm),
-              child: InlineMessage.error(aiVoiceErrorText(l10n, problem), key: const Key('aiChat.voiceProblem')),
+              child: InlineMessage.error(
+                aiVoiceErrorText(l10n, problem),
+                key: const Key('aiChat.voiceProblem'),
+                actionLabel: canAllowMic ? l10n.openSettings : null,
+                onAction: canAllowMic ? () => unawaited(getIt<PhoneSettings>().open()) : null,
+              ),
             ),
           if (voice.listening)
             Padding(

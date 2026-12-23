@@ -169,6 +169,21 @@ void main() {
         );
       }
     });
+
+    test('says when the person has not allowed the camera, and not for any other failure', () async {
+      for (final (code, refused) in [
+        ('camera_access_denied', true),
+        ('camera_access_restricted', true),
+        ('no_available_camera', false),
+      ]) {
+        images.failure = PlatformException(code: code);
+        await expectLater(
+          const DeviceFilePicking().photo(PhotoSource.camera),
+          throwsA(isA<FilePickFailure>().having((failure) => failure.refused, 'refused', refused)),
+          reason: code,
+        );
+      }
+    });
   });
 
   group('document', () {
