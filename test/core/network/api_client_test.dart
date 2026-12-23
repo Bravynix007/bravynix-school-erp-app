@@ -180,8 +180,9 @@ void main() {
       });
 
       test('prints a long line in parts Android keeps whole, losing nothing', () async {
-        // Three bytes a letter, then four, so a part counted in bytes or cut inside a character would show.
-        final long = '${'ಕ' * 1000}a${'😀' * 500}';
+        // Three bytes a letter, then a stretch of four-byte emoji, so too long a part shows. The `a` between two emoji
+        // moves each cut along, so one cut by UTF-16 units would land inside an emoji wherever the line starts.
+        final long = '${'ಕ' * 1000}${'😀' * 500}${'a😀' * 500}';
         final api = clientWith(FakeHttpAdapter((_) async => okReply({'text': long})));
         await api.data('me', parse: asMap);
 
