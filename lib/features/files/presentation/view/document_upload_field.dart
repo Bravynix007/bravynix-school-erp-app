@@ -6,7 +6,6 @@ import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
 import 'package:bravynix_school_erp/features/files/presentation/bloc/file_upload_bloc.dart';
 import 'package:bravynix_school_erp/features/files/presentation/view/file_error_text.dart';
-import 'package:bravynix_school_erp/features/files/presentation/view/file_pick_failure_message.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -110,7 +109,7 @@ class _DocumentUploadFieldState extends State<DocumentUploadField> {
             ],
             if (_pickFailure != null) ...[
               const SizedBox(height: AppSpacing.xs),
-              FilePickFailureMessage(_pickFailure!),
+              InlineMessage.error(filePickFailureText(l10n, _pickFailure!)),
             ],
           ],
         );

@@ -45,11 +45,13 @@ void main() {
       verify(() => messaging.requestPermission()).called(1);
     });
 
-    test('gives no token to a person who turned alerts off', () async {
-      when(() => messaging.requestPermission()).thenAnswer((_) async => _settings(AuthorizationStatus.denied));
-      expect(await build().token(), isNull);
-      verifyNever(messaging.getToken);
-    });
+    for (final status in [AuthorizationStatus.denied, AuthorizationStatus.deniedPermanently]) {
+      test('gives no token to a person who turned alerts off (${status.name})', () async {
+        when(() => messaging.requestPermission()).thenAnswer((_) async => _settings(status));
+        expect(await build().token(), isNull);
+        verifyNever(messaging.getToken);
+      });
+    }
 
     test('gives no token while Apple has not given the phone its own', () async {
       when(() => messaging.requestPermission()).thenAnswer((_) async => _settings(AuthorizationStatus.authorized));

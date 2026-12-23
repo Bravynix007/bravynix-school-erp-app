@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/core/device/phone_settings.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
@@ -22,6 +24,7 @@ import '../../helpers/clipped_text.dart';
 import '../../helpers/files.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/network_images.dart';
+import '../../helpers/phone_settings.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/staff.dart';
 
@@ -255,8 +258,11 @@ void main() {
     expect(avatarShown(tester).image, isNull);
   });
 
-  testWidgets('says the phone would not give a photo', (tester) async {
-    picking.failure = const FilePickFailure(PhotoSource.camera);
+  testWidgets('says the phone would not give a photo, with the way to allow the camera', (tester) async {
+    final settings = FakePhoneSettings();
+    getIt.registerSingleton<PhoneSettings>(settings);
+    addTearDown(getIt.reset);
+    picking.failure = const FilePickFailure(PhotoSource.camera, refused: true);
     await pump(tester, withoutPhoto);
     await tester.tap(find.byKey(const Key('profilePhoto.avatar')));
     await tester.pumpAndSettle();
@@ -264,6 +270,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(InlineMessage), findsOneWidget);
     verifyNever(() => staff.setPhoto(any(), any()));
+    await tester.ensureVisible(find.text('Open settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open settings'));
+    expect(settings.opened, 1);
   });
 
   testWidgets('reads whole at a large text scale on a small phone', (tester) async {

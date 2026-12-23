@@ -67,9 +67,13 @@ jobs:
       # The release manifest as merged from every package. Google Play refuses an app that asks to read all photos,
       # videos or files when it only needs what the person picks, so none of those may creep in.
       - name: List the release permissions, and refuse storage or media ones
+        # bash with pipefail: a list that could not be read fails the step, not passes it.
+        shell: bash
         run: |
           aapt2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
           "$aapt2" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee permissions.txt
+          # Every build asks for the network, so a list without it was not read.
+          grep -q 'android.permission.INTERNET' permissions.txt
           if grep -E 'READ_MEDIA_|_EXTERNAL_STORAGE|ACCESS_MEDIA_LOCATION' permissions.txt; then
             echo "::error::A storage or media permission is in the release manifest; the system pickers need none."
             exit 1
