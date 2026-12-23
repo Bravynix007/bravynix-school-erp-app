@@ -4,7 +4,8 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
 /// A grey placeholder block with a band of light that sweeps across it while data loads (a shimmer). With the phone's
-/// "remove animations" setting on it stays plain grey.
+/// "remove animations" setting on it stays plain grey. The grey is [AppColors.border], which shows on every accent's
+/// page and on white cards; [AppColors.sunken] is all but the colour of the page.
 class SkeletonBox extends StatefulWidget {
   const new({this.width, this.height = 16, this.radius = AppRadius.sm, super.key});
 
@@ -62,7 +63,7 @@ class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStat
       builder: (context, _) => DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: const [AppColors.sunken, AppColors.surface, AppColors.sunken],
+            colors: const [AppColors.border, AppColors.surface, AppColors.border],
             stops: const [0.25, 0.5, 0.75],
             transform: _Sweep(_controller.value),
           ),

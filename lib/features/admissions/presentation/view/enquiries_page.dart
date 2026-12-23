@@ -214,7 +214,17 @@ class _Filters extends StatelessWidget {
     final bloc = context.read<EnquiryFiltersBloc>();
     return BlocBuilder<EnquiryFiltersBloc, EnquiryFiltersState>(
       builder: (context, state) {
-        if (state is EnquiryFiltersLoading) return const AppFilterBarSkeleton(pills: 2);
+        // Two rows, as what replaces them: the group chips, and the year under them.
+        if (state is EnquiryFiltersLoading) {
+          return const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppFilterBarSkeleton(pills: 3),
+              SizedBox(height: AppSpacing.xs),
+              AppFilterBarSkeleton(pills: 1),
+            ],
+          );
+        }
         if (state is! EnquiryFiltersReady) return const SizedBox.shrink();
         final filter = state.filter;
         final years = [for (final year in state.years) (id: year.id, name: year.name)];

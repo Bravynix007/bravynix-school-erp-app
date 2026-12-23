@@ -404,6 +404,24 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('rests on a grey that shows on every page colour and on white', (tester) async {
+      await tester.pumpApp(const Scaffold(body: SkeletonBox(width: 100)));
+      final decoration = tester.widget<DecoratedBox>(box).decoration as BoxDecoration;
+      final resting = (decoration.gradient! as LinearGradient).colors.first;
+      double contrast(Color a, Color b) {
+        final [low, high] = [a.computeLuminance(), b.computeLuminance()]..sort();
+        return (high + 0.05) / (low + 0.05);
+      }
+
+      for (final accent in AppAccent.values) {
+        expect(contrast(resting, accent.canvas), greaterThan(1.08), reason: accent.label);
+      }
+      expect(contrast(resting, AppColors.surface), greaterThan(1.08));
+      // The band of light is off the box at the start, so this grey is all there is to see.
+      expect(bandAt(tester), -100);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('keeps still when the phone says reduce motion (iOS)', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(reduceMotion: true);
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
