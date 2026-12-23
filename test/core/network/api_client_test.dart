@@ -5,6 +5,7 @@ import 'package:bravynix_school_erp/core/network/api_events.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/network/dio_factory.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -75,27 +76,112 @@ void main() {
   });
 
   group('ApiClient', () {
-    test('debug console distinguishes URL, request and response without printing private values', () async {
-      final lines = <String>[];
-      final previous = debugPrint;
-      debugPrint = (message, {wrapWidth}) => lines.add(message ?? '');
-      addTearDown(() => debugPrint = previous);
-      final api = clientWith(FakeHttpAdapter((_) async => okReply({'accessToken': 'private-token'})));
-      await api.data(
-        'auth/otp',
-        method: HttpMethod.post,
-        query: {'search': 'private-query'},
-        body: {'email': 'private-email', 'code': '123456'},
-        parse: asMap,
-      );
-      expect(lines, hasLength(3));
-      expect(lines[0], startsWith('\x1B[36m[URL '));
-      expect(lines[0], contains('POST http://api.test/v1/auth/otp'));
-      expect(lines[1], startsWith('\x1B[33m[REQ '));
-      expect(lines[2], startsWith('\x1B[32m[RES '));
-      expect(lines[2], contains('200'));
-      expect(lines.join(), isNot(contains('private-')));
-      expect(lines.join(), isNot(contains('123456')));
+    group('debug console', () {
+      late List<String> lines;
+
+      setUp(() {
+        lines = [];
+        final previous = debugPrint;
+        debugPrint = (message, {wrapWidth}) => lines.add(message ?? '');
+        addTearDown(() => debugPrint = previous);
+      });
+
+      // The text without its colour codes.
+      String printed() => lines.join('\n').replaceAll(RegExp(r'\x1B\[\d+m'), '');
+
+      test('prints a call as one block with its real data', () async {
+        final api = clientWith(FakeHttpAdapter((_) async => okReply({'accessToken': 'real-token'})));
+        await api.data(
+          'auth/otp',
+          method: HttpMethod.post,
+          query: {'search': 'asha'},
+          body: {'email': 'a@school.test', 'code': '123456'},
+          parse: asMap,
+        );
+
+        expect(
+          printed(),
+          startsWith(
+            '--------------------------------------------POST /v1/auth/otp----------------------------------------\n'
+            'Url : http://api.test/v1/auth/otp?search=asha\n'
+            'Req body : {\n'
+            '  "email": "a@school.test",\n'
+            '  "code": "123456"\n'
+            '}\n'
+            'status code : 200\n'
+            'Response : {',
+          ),
+        );
+        expect(printed(), contains('"accessToken": "real-token"'));
+        expect(lines.first, startsWith('\x1B[36m'));
+      });
+
+      test('prints a refusal with its status and body', () async {
+        final api = clientWith(FakeHttpAdapter((_) async => errorReply(403, 'ROLE_FORBIDDEN')));
+        await expectLater(api.data('me', parse: asMap), throwsA(isA<ApiFailure>()));
+
+        expect(printed(), contains('Req body : null\nstatus code : 403 (badResponse)\n'));
+        expect(printed(), contains('"code": "ROLE_FORBIDDEN"'));
+      });
+
+      test('says a streamed answer is one, and leaves it to be read', () async {
+        final api = clientWith(FakeHttpAdapter((_) async => okReply(null)));
+        await api.serverEvents('ai/chat', body: {'question': 'q'}, parse: (event) => event).toList();
+
+        expect(printed(), contains('Response : <stream>'));
+      });
+
+      test('prints the body of a refused stream, not the stream', () async {
+        final api = clientWith(FakeHttpAdapter((_) async => errorReply(403, 'ROLE_FORBIDDEN')));
+        await expectLater(
+          api.serverEvents('ai/chat', body: {'question': 'q'}, parse: (event) => event).toList(),
+          throwsA(isA<ApiFailure>()),
+        );
+
+        expect(printed(), contains('"code": "ROLE_FORBIDDEN"'));
+      });
+
+      test('says why when there is no answer', () async {
+        final api = clientWith(
+          FakeHttpAdapter((options) async => throw DioException.connectionError(requestOptions: options, reason: 'x')),
+        );
+        await expectLater(api.data('me', parse: asMap), throwsA(isA<ApiFailure>()));
+
+        expect(printed(), contains('status code : no answer (connectionError)\nResponse : '));
+      });
+
+      test('never prints an Aadhaar number, sent or revealed', () async {
+        final api = clientWith(FakeHttpAdapter((_) async => okReply({'value': '234567890123'})));
+        await api.data(
+          'students/s1/identity',
+          method: HttpMethod.put,
+          body: {
+            'aadhaarNumber': '999988887777',
+            'identity': [
+              {'aadhaar': '111122223333'},
+            ],
+          },
+          parse: asMap,
+        );
+        expect(printed(), isNot(contains('999988887777')));
+        expect(printed(), isNot(contains('111122223333')));
+        // A `value` is hidden only where it is a revealed number.
+        expect(printed(), contains('234567890123'));
+
+        lines.clear();
+        await api.data('students/s1/identity/reveal', method: HttpMethod.post, parse: asMap);
+        expect(printed(), isNot(contains('234567890123')));
+        expect(printed(), contains('"value": "<hidden>"'));
+      });
+
+      test('prints a long line in parts, losing nothing', () async {
+        final long = 'x' * 2000;
+        final api = clientWith(FakeHttpAdapter((_) async => okReply({'text': long})));
+        await api.data('me', parse: asMap);
+
+        expect(lines.map((line) => line.length), everyElement(lessThan(820)));
+        expect(printed().replaceAll('\n', ''), contains(long));
+      });
     });
 
     test('unwraps data and sends the mobile headers', () async {
