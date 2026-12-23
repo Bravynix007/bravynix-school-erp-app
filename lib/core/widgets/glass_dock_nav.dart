@@ -220,11 +220,10 @@ class _Tab extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.all(2),
-              // The initial stands in for an icon, so it keeps its size at a large text size, as icons do.
-              child: MediaQuery.withNoTextScaling(
-                child: ExcludeSemantics(
-                  child: AppAvatar(name: avatarName, size: AvatarSize.small),
-                ),
+              // The tab's name is spoken by the tab. The initial keeps its size at any text size, as an icon does
+              // (CircleAvatar holds its text at no scaling).
+              child: ExcludeSemantics(
+                child: AppAvatar(name: avatarName, size: AvatarSize.small),
               ),
             ),
           )

@@ -394,15 +394,34 @@ void main() {
       expect(ring(), AppAccent.teal.text);
     });
 
-    testWidgets('the initial keeps its size at a large text size, as an icon does', (tester) async {
+    testWidgets('the initial keeps its size at a large text size, as an icon does (CircleAvatar holds it)', (
+      tester,
+    ) async {
+      Future<double> initialHeight(double scale) async {
+        await tester.pumpAppScaled(
+          const Scaffold(
+            bottomNavigationBar: GlassDockNav(items: _items, currentIndex: 0, onSelected: _ignore),
+          ),
+          textScale: scale,
+        );
+        expect(tester.getSize(find.byType(AppAvatar)), const Size.square(32));
+        final initial = tester.renderObject<RenderParagraph>(find.text('K'));
+        expect(initial.textScaler, TextScaler.noScaling);
+        return initial.getMaxIntrinsicHeight(double.infinity);
+      }
+
+      final regular = await initialHeight(1);
+      expect(await initialHeight(2), regular);
+    });
+
+    testWidgets('the dock sits above the home indicator', (tester) async {
       await tester.pumpAppScaled(
         const Scaffold(
           bottomNavigationBar: GlassDockNav(items: _items, currentIndex: 0, onSelected: _ignore),
         ),
-        textScale: 3,
+        bottomPadding: 34,
       );
-      expect(tester.getSize(find.byType(AppAvatar)), const Size.square(32));
-      expect(tester.getSize(find.text('K')).height, lessThan(32));
+      expect(tester.getRect(find.byType(GlassBlur)).bottom, lessThanOrEqualTo(640 - 34 - AppSpacing.sm));
     });
 
     testWidgets('tapping a tab reports its index, and the dock follows the chosen one', (tester) async {
@@ -421,17 +440,20 @@ void main() {
       await tester.tap(find.text('Profile'));
       await tester.pump();
       final avatar = find.byType(AppAvatar);
+      final left = find.byIcon(Icons.home_outlined);
       final scales = [scaleOf(tester, avatar)];
+      final leftScales = [scaleOf(tester, left)];
       for (var ms = 0; ms < 400; ms += 10) {
         await tester.pump(const Duration(milliseconds: 10));
         scales.add(scaleOf(tester, avatar));
+        leftScales.add(scaleOf(tester, left));
       }
       expect(scales.first, moreOrLessEquals(0.8, epsilon: 0.01), reason: 'it starts small');
       final largest = scales.reduce((a, b) => a > b ? a : b);
       expect(largest, greaterThan(1), reason: 'it runs past full size');
       expect(largest, lessThan(1.03), reason: 'by a little, not a bounce');
       expect(scales.last, moreOrLessEquals(1, epsilon: 0.002), reason: 'and is there at 400 ms');
-      expect(scaleOf(tester, find.byIcon(Icons.home_outlined)), 1, reason: 'the tab left does not move');
+      expect(leftScales, everyElement(1.0), reason: 'the tab left does not move, in any frame');
     });
 
     testWidgets('with reduced motion the chosen mark does not pop', (tester) async {
