@@ -20,9 +20,8 @@ class NetworkPicture extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       fit: BoxFit.cover,
-      frameBuilder: (_, child, frame, loadedAtOnce) => loadedAtOnce || frame != null
-          ? child
-          : const SkeletonBox(width: double.infinity, height: double.infinity, radius: 0),
+      frameBuilder: (_, child, frame, loadedAtOnce) =>
+          loadedAtOnce || frame != null ? child : const SkeletonBox(height: double.infinity, radius: 0),
       errorBuilder: (_, _, _) => const ColoredBox(
         color: AppColors.sunken,
         child: Center(child: ExcludeSemantics(child: Icon(Icons.image_not_supported_outlined, size: 32))),

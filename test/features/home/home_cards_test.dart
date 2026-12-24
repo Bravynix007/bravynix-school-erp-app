@@ -30,6 +30,7 @@ import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_repository.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_page.dart';
+import 'package:bravynix_school_erp/features/home/presentation/view/home_quick_access.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institution.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/features/notifications/domain/notifications_repository.dart';
@@ -886,8 +887,14 @@ void main() {
       await pumpHome(tester, _admin);
       final switcher = find.byWidgetPredicate((widget) => widget is SkeletonBox && widget.width == 180);
       expect(switcher, findsOneWidget);
-      // Three cards under it, spoken of once.
+      // Three cards under it, each as wide as the page's content, spoken of once.
       expect(find.byType(SkeletonBox), findsNWidgets(4));
+      final content = tester.getSize(find.byType(HomeQuickAccess)).width;
+      final cards = find.byWidgetPredicate((widget) => widget is SkeletonBox && widget.width == null);
+      expect(cards, findsNWidgets(3));
+      for (var card = 0; card < 3; card++) {
+        expect(tester.getSize(cards.at(card)).width, content);
+      }
       expect(find.bySemanticsLabel('Loading'), findsOneWidget);
 
       read.complete([summary()]);

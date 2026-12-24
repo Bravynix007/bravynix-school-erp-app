@@ -404,6 +404,12 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('with no width it fills the width of a column that does not stretch it', (tester) async {
+      await tester.pumpApp(const Scaffold(body: Column(children: [SkeletonBox(height: 88)])));
+      expect(tester.getSize(find.byType(SkeletonBox)), const Size(800, 88));
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('rests on a grey that shows on every page colour and on white', (tester) async {
       await tester.pumpApp(const Scaffold(body: SkeletonBox(width: 100)));
       final decoration = tester.widget<DecoratedBox>(box).decoration as BoxDecoration;
