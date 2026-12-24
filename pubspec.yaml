@@ -47,7 +47,7 @@ dev_dependencies:
   plugin_platform_interface: ^2.1.8
   shared_preferences_platform_interface: ^2.4.1
   url_launcher_platform_interface: ^2.3.2
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
 
 # Launcher icons from the Bravynix logo. Regenerate after changing assets/branding:
 # dart run flutter_launcher_icons
