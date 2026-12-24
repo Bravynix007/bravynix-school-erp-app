@@ -4,7 +4,7 @@ import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
-import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_dock_nav.dart';
 import 'package:bravynix_school_erp/core/widgets/notification_bell.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/sticky_bottom_actions.dart';
@@ -22,6 +22,7 @@ class ShellGalleryPage extends StatefulWidget {
 
 class _ShellGalleryPageState extends State<ShellGalleryPage> {
   int _tab = 0;
+  int _parentTab = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -52,18 +53,29 @@ class _ShellGalleryPageState extends State<ShellGalleryPage> {
             child: AppTopBar(title: 'Fee receipt', onBack: () {}, backTooltip: 'Back'),
           ),
           const SizedBox(height: AppSpacing.md),
-          GlassPillNav(
+          GlassDockNav(
             currentIndex: _tab,
             onSelected: (index) => setState(() => _tab = index),
             items: const [
-              PillNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home, label: 'Home'),
-              PillNavItem(
+              DockNavItem.icon(icon: Icons.home_outlined, selectedIcon: Icons.home, label: 'Home'),
+              DockNavItem.icon(
                 icon: Icons.event_available_outlined,
                 selectedIcon: Icons.event_available,
                 label: 'Attendance',
               ),
-              PillNavItem(icon: Icons.person_outline, selectedIcon: Icons.person, label: 'Profile'),
+              DockNavItem.avatar(avatarName: 'Kavya Iyer', label: 'Profile'),
             ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          // A parent's dock: the action rises from the middle.
+          GlassDockNav(
+            currentIndex: _parentTab,
+            onSelected: (index) => setState(() => _parentTab = index),
+            items: const [
+              DockNavItem.icon(icon: Icons.home_outlined, selectedIcon: Icons.home, label: 'Home'),
+              DockNavItem.avatar(avatarName: 'Sunita Rao', label: 'Profile'),
+            ],
+            action: DockAction(icon: Icons.auto_awesome, label: 'Chat Buddy', onPressed: () {}),
           ),
           const SizedBox(height: AppSpacing.md),
           Align(

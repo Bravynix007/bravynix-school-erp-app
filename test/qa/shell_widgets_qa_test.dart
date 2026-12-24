@@ -12,7 +12,7 @@ import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
-import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_dock_nav.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_surface.dart';
 import 'package:bravynix_school_erp/core/widgets/notification_bell.dart';
 import 'package:bravynix_school_erp/core/widgets/person_list_tile.dart';
@@ -390,14 +390,14 @@ void main() {
                           secondaryLabel: 'ರದ್ದುಮಾಡಿ',
                           onSecondary: () {},
                         ),
-                        GlassPillNav(
+                        GlassDockNav(
                           currentIndex: tab,
                           onSelected: (i) => setState(() => tab = i),
                           items: const [
-                            PillNavItem(icon: Icons.home_outlined, label: 'मुख्य पृष्ठ'),
-                            PillNavItem(icon: Icons.event_available_outlined, label: 'உபஸ்திதி வருகைப் பதிவு'),
-                            PillNavItem(icon: Icons.payments_outlined, label: 'ಶುಲ್ಕ'),
-                            PillNavItem(icon: Icons.person_outline, label: 'प्रोफ़ाइल'),
+                            DockNavItem.icon(icon: Icons.home_outlined, label: 'मुख्य पृष्ठ'),
+                            DockNavItem.icon(icon: Icons.event_available_outlined, label: 'உபஸ்திதி வருகைப் பதிவு'),
+                            DockNavItem.icon(icon: Icons.payments_outlined, label: 'ಶುಲ್ಕ'),
+                            DockNavItem.icon(icon: Icons.person_outline, label: 'प्रोफ़ाइल'),
                           ],
                         ),
                       ],
@@ -414,7 +414,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(clippedParagraphs(tester, unbreakable: 320 - 2 * 16), isEmpty);
         for (var i = 0; i < 4; i++) {
-          await tester.tap(find.descendant(of: find.byType(GlassPillNav), matching: find.byType(InkWell)).at(i));
+          await tester.tap(find.descendant(of: find.byType(GlassDockNav), matching: find.byType(InkWell)).at(i));
           await tester.pumpAndSettle();
           expect(tab, i);
           expect(tester.takeException(), isNull);
@@ -425,37 +425,34 @@ void main() {
   });
 
   group('Reduce Motion', () {
-    testWidgets('iOS Reduce Motion: switching tabs resizes the pills in the same frame', (tester) async {
+    Finder chosenMark() => find.byIcon(Icons.event_available);
+    double scaleOf(WidgetTester tester) => tester
+        .widget<Transform>(find.ancestor(of: chosenMark(), matching: find.byType(Transform)).first)
+        .transform
+        .storage[0];
+
+    testWidgets('iOS Reduce Motion: the chosen tab is drawn at full size in the same frame', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(reduceMotion: true);
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       await tester.pumpAppScaled(const ShellGalleryPage(), size: const Size(360, 780));
       await _settle(tester);
-      // With Reduce Motion the tab has no AnimatedSize at all, so find the tab by its tooltip.
-      final attendance = find.byTooltip('Attendance');
-      final before = tester.getSize(attendance).width;
-      await tester.tap(attendance);
+      await tester.tap(find.byTooltip('Attendance'));
       await tester.pump();
-      await tester.pump();
-      final after = tester.getSize(attendance).width;
-      expect(after, greaterThan(before + 20), reason: 'the chosen pill should be full width at once');
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(tester.getSize(attendance).width, after);
+      expect(scaleOf(tester), 1);
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(scaleOf(tester), 1);
     });
 
-    testWidgets(
-      'without Reduce Motion the same switch animates as a spring (the tab must not be rebuilt from scratch)',
-      (tester) async {
-        await tester.pumpAppScaled(const ShellGalleryPage(), size: const Size(360, 780));
-        await _settle(tester);
-        final attendance = find.descendant(of: find.byType(GlassPillNav), matching: find.byType(AnimatedSize)).at(1);
-        await tester.tap(attendance);
-        await tester.pump();
-        // Early on: a spring that runs past its width is held to the room the bar has, so it is on its way only at first.
-        await tester.pump(const Duration(milliseconds: 10));
-        final mid = tester.getSize(attendance).width;
-        await tester.pump(const Duration(milliseconds: 500));
-        expect(tester.getSize(attendance).width, greaterThan(mid));
-      },
-    );
+    testWidgets('without Reduce Motion the same switch pops the chosen mark with the spring', (tester) async {
+      await tester.pumpAppScaled(const ShellGalleryPage(), size: const Size(360, 780));
+      await _settle(tester);
+      await tester.tap(find.byTooltip('Attendance'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 10));
+      final early = scaleOf(tester);
+      expect(early, lessThan(1));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(scaleOf(tester), 1);
+    });
   });
 }

@@ -257,67 +257,6 @@ void main() {
       }
     });
 
-    testWidgets("a parent's home has the Chat Buddy button, which opens the chat", (tester) async {
-      final session = _MockSessionBloc();
-      when(() => session.state).thenReturn(
-        const SessionAuthenticated(AuthSession(person: testPerson, contexts: [parent], activeContext: parent)),
-      );
-      final child = _MockActiveChildBloc();
-      when(() => child.state).thenReturn(const ActiveChildReady(children: [diya], selected: diya));
-      final router = GoRouter(
-        routes: [
-          GoRoute(path: '/', builder: (_, _) => const HomePage()),
-          GoRoute(path: AppRoutes.aiChat, builder: (_, _) => const Text('chat screen')),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        noPhotos(
-          MultiBlocProvider(
-            providers: [
-              BlocProvider<SessionBloc>.value(value: session),
-              BlocProvider<ActiveChildBloc>.value(value: child),
-            ],
-            child: MaterialApp.router(
-              theme: AppTheme.light(),
-              routerConfig: router,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('home.chat')));
-      await tester.pumpAndSettle();
-      expect(find.text('chat screen'), findsOneWidget);
-    });
-
-    testWidgets('no Chat Buddy button for a blocked child, one who left owing, or no child', (tester) async {
-      const blocked = LinkedChild(studentId: 's2', firstName: 'Meera', institutionName: 'Lake View', isBlocked: true);
-      const left = LinkedChild(
-        studentId: 's3',
-        firstName: 'Arun',
-        institutionName: 'Green Valley School',
-        isBlocked: false,
-        feesOnly: true,
-      );
-      await pumpParent(
-        tester,
-        const AuthContext(role: RoleCode.studentParent, children: [blocked]),
-        const ActiveChildReady(children: [blocked], selected: blocked),
-      );
-      expect(find.byKey(const Key('home.chat')), findsNothing);
-      await pumpParent(
-        tester,
-        const AuthContext(role: RoleCode.studentParent, children: [left]),
-        const ActiveChildReady(children: [left], selected: left),
-      );
-      expect(find.byKey(const Key('home.chat')), findsNothing);
-      await pumpParent(tester, parent, const ActiveChildNone());
-      expect(find.byKey(const Key('home.chat')), findsNothing);
-    });
-
     testWidgets("a sibling's home gets every tile back once they are chosen", (tester) async {
       const left = LinkedChild(
         studentId: 's3',
@@ -481,21 +420,6 @@ void main() {
       testWidgets('is there for ${role.name}, who takes registers', (tester) async {
         await pumpAs(tester, AuthContext(role: role, societyId: 's1', societyName: 'North Trust'));
         expect(find.byKey(const Key('home.quick.attendance')), findsOneWidget);
-      });
-    }
-  });
-
-  group('the Chat Buddy button', () {
-    for (final role in [RoleCode.teacherStaff, RoleCode.institutionAdmin]) {
-      testWidgets('is for a parent only: not on the home of ${role.name}', (tester) async {
-        final active = AuthContext(role: role, societyId: 's1', societyName: 'North Trust');
-        final session = _MockSessionBloc();
-        when(() => session.state).thenReturn(
-          SessionAuthenticated(AuthSession(person: testPerson, contexts: [active], activeContext: active)),
-        );
-        await tester.pumpApp(BlocProvider<SessionBloc>.value(value: session, child: const HomePage()));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('home.chat')), findsNothing);
       });
     }
   });

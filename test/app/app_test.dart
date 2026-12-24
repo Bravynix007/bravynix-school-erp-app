@@ -12,7 +12,7 @@ import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/widgets/aurora_backdrop.dart';
-import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_dock_nav.dart';
 import 'package:bravynix_school_erp/core/widgets/quick_access_tile.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_of_notice_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
@@ -162,14 +162,15 @@ void main() {
     ) async {
       await start(tester, tokens: tokens, reply: owner);
       expect(find.byType(AuroraBackdrop), findsOneWidget);
-      expect(find.byType(GlassPillNav), findsOneWidget);
-      expect(find.text('Home'), findsWidgets, reason: 'the chosen tab names itself');
+      expect(find.byType(GlassDockNav), findsOneWidget);
+      expect(find.text('Home'), findsWidgets);
       expect(find.byTooltip('Profile'), findsOneWidget);
+      expect(find.text('Chat Buddy'), findsNothing, reason: 'Chat Buddy is for parents');
 
       await openProfileTab(tester);
       expect(find.byKey(const Key('profile.logOut')), findsOneWidget);
       expect(find.byTooltip('Back'), findsNothing, reason: 'a tab has no way back');
-      expect(find.byType(GlassPillNav), findsOneWidget);
+      expect(find.byType(GlassDockNav), findsOneWidget);
 
       await tester.tap(find.byTooltip('Home'));
       await tester.pumpAndSettle();
@@ -178,7 +179,7 @@ void main() {
 
     testWidgets('the navigation marks the tab that is open', (tester) async {
       await start(tester, tokens: tokens, reply: owner);
-      int selected() => tester.widget<GlassPillNav>(find.byType(GlassPillNav)).currentIndex;
+      int selected() => tester.widget<GlassDockNav>(find.byType(GlassDockNav)).currentIndex;
       expect(selected(), 0);
       await openProfileTab(tester);
       expect(selected(), 1);
@@ -195,20 +196,20 @@ void main() {
           .widgetList<QuickAccessTile>(find.byType(QuickAccessTile))
           .map((tile) => tester.getRect(find.byWidget(tile)).bottom)
           .reduce((a, b) => a > b ? a : b);
-      expect(lowest, lessThanOrEqualTo(tester.getRect(find.byType(GlassPillNav)).top));
+      expect(lowest, lessThanOrEqualTo(tester.getRect(find.byType(GlassDockNav)).top));
     });
 
     testWidgets('a screen opened from a tab covers the navigation and gives it back on return', (tester) async {
       await start(tester, tokens: tokens, reply: owner);
       await tester.tap(find.byType(NotificationBellButton));
       await tester.pumpAndSettle();
-      expect(find.byType(GlassPillNav), findsNothing);
+      expect(find.byType(GlassDockNav), findsNothing);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.byType(GlassPillNav), findsOneWidget);
+      expect(find.byType(GlassDockNav), findsOneWidget);
     });
 
-    testWidgets("the parent's chat button floats above the navigation, and the last card can scroll clear of it", (
+    testWidgets("the parent's Chat Buddy sits in the dock, and the end of the home scrolls clear of it", (
       tester,
     ) async {
       await start(
@@ -235,9 +236,19 @@ void main() {
           ],
         }),
       );
-      final fab = tester.getRect(find.byKey(const Key('home.chat')));
-      final nav = tester.getRect(find.byType(GlassPillNav));
-      expect(fab.bottom, lessThanOrEqualTo(nav.top), reason: 'the button is not behind the navigation');
+      final nav = tester.getRect(find.byType(GlassDockNav));
+      expect(
+        find.descendant(of: find.byType(GlassDockNav), matching: find.text('Chat Buddy')),
+        findsOneWidget,
+        reason: 'no button floats over the cards',
+      );
+      tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(100000);
+      await tester.pumpAndSettle();
+      final lowest = tester
+          .widgetList<QuickAccessTile>(find.byType(QuickAccessTile))
+          .map((tile) => tester.getRect(find.byWidget(tile)).bottom)
+          .reduce((a, b) => a > b ? a : b);
+      expect(lowest, lessThanOrEqualTo(nav.top), reason: 'the last tiles clear the dock, the button and the fade');
     });
 
     testWidgets('the end of Profile scrolls clear of the navigation', (tester) async {
@@ -246,7 +257,7 @@ void main() {
       final logOut = find.byKey(const Key('profile.logOut'));
       await tester.scrollUntilVisible(logOut, 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
-      expect(tester.getRect(logOut).bottom, lessThanOrEqualTo(tester.getRect(find.byType(GlassPillNav)).top));
+      expect(tester.getRect(logOut).bottom, lessThanOrEqualTo(tester.getRect(find.byType(GlassDockNav)).top));
     });
 
     testWidgets('back on Profile goes to Home, and back on Home leaves the app', (tester) async {
@@ -272,12 +283,12 @@ void main() {
 
     testWidgets('a redirect to Profile for an Owner without a staff record shows the Profile tab', (tester) async {
       await start(tester, tokens: tokens, reply: owner);
-      final context = tester.element(find.byType(GlassPillNav));
+      final context = tester.element(find.byType(GlassDockNav));
       unawaited(GoRouter.of(context).push(AppRoutes.ownStaffRecord));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byKey(const Key('profile.logOut')), findsOneWidget);
-      expect(find.byType(GlassPillNav), findsOneWidget);
+      expect(find.byType(GlassDockNav), findsOneWidget);
     });
 
     testWidgets('a tab keeps what it showed while the other is open', (tester) async {
