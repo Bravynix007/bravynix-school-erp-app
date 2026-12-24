@@ -11,6 +11,9 @@ Future<void> openProfileTab(WidgetTester tester) async {
 Future<void> logOutFromProfile(WidgetTester tester) async {
   await openProfileTab(tester);
   final logOut = find.byKey(const Key('profile.logOut'));
-  await tester.scrollUntilVisible(logOut, 200, scrollable: find.byType(Scrollable).first);
+  // To the end of the page, where the last row is clear of the navigation over it.
+  final page = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+  page.jumpTo(page.maxScrollExtent);
+  await tester.pumpAndSettle();
   await tester.tap(logOut);
 }

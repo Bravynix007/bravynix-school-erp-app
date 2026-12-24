@@ -1,8 +1,6 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
-import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
-import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
@@ -42,7 +40,6 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final state = context.watch<SessionBloc>().state;
     final active = state is SessionAuthenticated ? state.session.activeContext : null;
     final name = state is SessionAuthenticated ? state.session.person.greetingName : '';
@@ -76,19 +73,6 @@ class HomePage extends StatelessWidget {
           child: HomeBody(clock: clock),
         ),
       },
-      // Chat Buddy is for a student's parent, about a child whose data is open (PRD 7.15).
-      floatingActionButton: active?.role == RoleCode.studentParent && _chatOpen(context)
-          // Above the navigation that floats over the tab.
-          ? Padding(
-              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-              child: AppFab(
-                key: const Key('home.chat'),
-                icon: Icons.chat_bubble_outline,
-                label: l10n.aiChatOpen,
-                onPressed: () => context.push(AppRoutes.aiChat),
-              ),
-            )
-          : null,
     );
   }
 }
@@ -235,12 +219,6 @@ class _InstitutionChip extends StatelessWidget {
     },
   );
 }
-
-/// The child chosen may be talked about: their data is not blocked and they have not left owing fees only.
-bool _chatOpen(BuildContext context) => switch (context.watch<ActiveChildBloc>().state) {
-  ActiveChildReady(:final selected) => !selected.isBlocked && !selected.feesOnly,
-  _ => false,
-};
 
 /// An Owner's or an Admin's home: the cards of the Institution chosen (the switcher is in the bar). Quick Access is there
 /// even when the Institutions could not be read, or the Society has none yet and the Owner is about to add the first.
@@ -424,9 +402,8 @@ class HomeLayout extends StatelessWidget {
         // Below the bar that floats over the top of the page.
         _BarInset.of(context),
         AppSpacing.screenMargin,
-        // Clear of the navigation that floats over the tab; a child's home also has the chat button over its last card.
-        MediaQuery.paddingOf(context).bottom +
-            (isChild && !feesOnly ? AppFab.listClearance(context, l10n.aiChatOpen) : AppSpacing.screenMargin),
+        // Clear of the navigation that floats over the tab.
+        MediaQuery.paddingOf(context).bottom + AppSpacing.screenMargin,
       ),
       children: [
         HomeHeader(

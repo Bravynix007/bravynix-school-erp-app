@@ -1,12 +1,13 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_fab.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/aurora_backdrop.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_back_button.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_blur.dart';
-import 'package:bravynix_school_erp/core/widgets/glass_pill_nav.dart';
+import 'package:bravynix_school_erp/core/widgets/glass_dock_nav.dart';
 import 'package:bravynix_school_erp/core/widgets/glass_surface.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/notification_bell.dart';
@@ -17,21 +18,22 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/app_font.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/contrast.dart';
 import '../../helpers/pump_app.dart';
 
 const _items = [
-  PillNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home, label: 'Home'),
-  PillNavItem(icon: Icons.person_outline, selectedIcon: Icons.person, label: 'Profile'),
+  DockNavItem.icon(icon: Icons.home_outlined, selectedIcon: Icons.home, label: 'Home'),
+  DockNavItem.avatar(avatarName: 'Kavya Iyer', label: 'Profile'),
 ];
 
 const _fiveItems = [
-  PillNavItem(icon: Icons.home_outlined, label: 'Home'),
-  PillNavItem(icon: Icons.event_available_outlined, label: 'Attendance'),
-  PillNavItem(icon: Icons.school_outlined, label: 'Students'),
-  PillNavItem(icon: Icons.payments_outlined, label: 'Fees'),
-  PillNavItem(icon: Icons.person_outline, label: 'Profile'),
+  DockNavItem.icon(icon: Icons.home_outlined, label: 'Home'),
+  DockNavItem.icon(icon: Icons.event_available_outlined, selectedIcon: Icons.event_available, label: 'Attendance'),
+  DockNavItem.icon(icon: Icons.school_outlined, label: 'Students'),
+  DockNavItem.icon(icon: Icons.payments_outlined, label: 'Fees'),
+  DockNavItem.avatar(avatarName: 'Kavya Iyer', label: 'Profile'),
 ];
 
 Future<void> _pumpAccent(WidgetTester tester, AppAccent accent, Widget home) => tester.pumpWidget(
@@ -312,96 +314,159 @@ void main() {
     });
   });
 
-  group('GlassPillNav', () {
+  group('GlassDockNav', () {
     Future<void> pump(
       WidgetTester tester, {
-      List<PillNavItem> items = _items,
+      List<DockNavItem> items = _items,
       int current = 0,
       ValueChanged<int>? onSelected,
+      DockAction? action,
       AppAccent accent = AppAccent.teal,
     }) => _pumpAccent(
       tester,
       accent,
       Scaffold(
-        bottomNavigationBar: GlassPillNav(items: items, currentIndex: current, onSelected: onSelected ?? (_) {}),
+        bottomNavigationBar: GlassDockNav(
+          items: items,
+          currentIndex: current,
+          onSelected: onSelected ?? (_) {},
+          action: action,
+        ),
       ),
     );
 
-    testWidgets('is a 64 px pill of frosted glass, and the chosen tab is an accent pill with its label', (
+    /// A dock whose chosen tab follows the taps, as the shell's does.
+    Future<ValueGetter<int>> pumpFollowing(WidgetTester tester, {DockAction? action}) async {
+      var current = 0;
+      await _pumpAccent(
+        tester,
+        AppAccent.teal,
+        Scaffold(
+          bottomNavigationBar: StatefulBuilder(
+            builder: (context, setState) => GlassDockNav(
+              items: _items,
+              currentIndex: current,
+              onSelected: (i) => setState(() => current = i),
+              action: action,
+            ),
+          ),
+        ),
+      );
+      return () => current;
+    }
+
+    double scaleOf(WidgetTester tester, Finder mark) => tester
+        .widget<Transform>(find.ancestor(of: mark, matching: find.byType(Transform)).first)
+        .transform
+        // The x scale: the z axis keeps 1, so the largest scale would never show the pop's start.
+        .storage[0];
+
+    testWidgets('is a dock of frosted glass with every tab named, the chosen one in the accent', (tester) async {
+      await pump(tester);
+      final glass = tester.widget<GlassBlur>(find.byType(GlassBlur));
+      expect(glass.borderRadius, BorderRadius.circular(AppRadius.card));
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Profile'), findsOneWidget, reason: 'every tab shows its name, not only the chosen one');
+      expect(find.byIcon(Icons.home), findsOneWidget, reason: 'the chosen tab is filled');
+      expect(tester.widget<Icon>(find.byIcon(Icons.home)).color, AppAccent.teal.text);
+      expect(tester.widget<Text>(find.text('Home')).style?.color, AppAccent.teal.text);
+      expect(tester.widget<Text>(find.text('Home')).style?.fontWeight, FontWeight.w700);
+      expect(tester.widget<Text>(find.text('Profile')).style?.color, AppColors.inkSecondary);
+    });
+
+    testWidgets("the avatar tab shows the person's initial, ringed in the accent only while it is chosen", (
       tester,
     ) async {
+      Color ring() =>
+          (tester
+                      .widget<DecoratedBox>(
+                        find.ancestor(of: find.byType(AppAvatar), matching: find.byType(DecoratedBox)).first,
+                      )
+                      .decoration
+                  as BoxDecoration)
+              .border!
+              .top
+              .color;
       await pump(tester);
-      final bar = tester.widget<DecoratedBox>(
-        find.ancestor(of: find.byType(GlassBlur), matching: find.byType(DecoratedBox)).first,
-      );
-      expect((bar.decoration as BoxDecoration).borderRadius, BorderRadius.circular(AppRadius.full));
-      expect(tester.widget<GlassBlur>(find.byType(GlassBlur)).borderRadius, BorderRadius.circular(AppRadius.full));
-      expect(tester.getSize(find.byType(GlassPillNav)).height, greaterThanOrEqualTo(64));
-      expect(find.text('Home'), findsOneWidget);
-      expect(find.text('Profile'), findsNothing, reason: 'only the chosen tab shows its label');
-      expect(find.byIcon(Icons.home), findsOneWidget);
-      expect(find.byIcon(Icons.person_outline), findsOneWidget);
-      final pill = tester.widget<Material>(find.ancestor(of: find.text('Home'), matching: find.byType(Material)).first);
-      expect(pill.color, AppAccent.teal.primary);
-      expect(tester.widget<Icon>(find.byIcon(Icons.person_outline)).color, AppColors.inkSecondary);
-      expect(tester.widget<Text>(find.text('Home')).style?.color, Colors.white);
+      expect(find.text('K'), findsOneWidget);
+      expect(ring(), Colors.transparent);
+      await pump(tester, current: 1);
+      expect(ring(), AppAccent.teal.text);
     });
 
-    testWidgets('tapping another tab reports its index, and the bar follows the chosen one', (tester) async {
-      var current = 0;
-      late StateSetter setState;
-      await _pumpAccent(
-        tester,
-        AppAccent.teal,
-        Scaffold(
-          bottomNavigationBar: StatefulBuilder(
-            builder: (context, set) {
-              setState = set;
-              return GlassPillNav(
-                items: _items,
-                currentIndex: current,
-                onSelected: (i) => setState(() => current = i),
-              );
-            },
+    testWidgets('the initial keeps its size at a large text size, as an icon does (CircleAvatar holds it)', (
+      tester,
+    ) async {
+      Future<double> initialHeight(double scale) async {
+        await tester.pumpAppScaled(
+          const Scaffold(
+            bottomNavigationBar: GlassDockNav(items: _items, currentIndex: 0, onSelected: _ignore),
           ),
+          textScale: scale,
+        );
+        expect(tester.getSize(find.byType(AppAvatar)), const Size.square(32));
+        final initial = tester.renderObject<RenderParagraph>(find.text('K'));
+        expect(initial.textScaler, TextScaler.noScaling);
+        return initial.getMaxIntrinsicHeight(double.infinity);
+      }
+
+      final regular = await initialHeight(1);
+      expect(await initialHeight(2), regular);
+    });
+
+    testWidgets('the dock sits above the home indicator', (tester) async {
+      await tester.pumpAppScaled(
+        const Scaffold(
+          bottomNavigationBar: GlassDockNav(items: _items, currentIndex: 0, onSelected: _ignore),
         ),
+        bottomPadding: 34,
       );
-      await tester.tap(find.byIcon(Icons.person_outline));
+      expect(tester.getRect(find.byType(GlassBlur)).bottom, lessThanOrEqualTo(640 - 34 - AppSpacing.sm));
+    });
+
+    testWidgets('tapping a tab reports its index, and the dock follows the chosen one', (tester) async {
+      final current = await pumpFollowing(tester);
+      await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
-      expect(current, 1);
-      expect(find.text('Profile'), findsOneWidget);
-      expect(find.text('Home'), findsNothing);
+      expect(current(), 1);
+      expect(find.byIcon(Icons.home_outlined), findsOneWidget);
+      expect(tester.widget<Text>(find.text('Profile')).style?.color, AppAccent.teal.text);
     });
 
-    testWidgets('the chosen pill springs to its width: it runs a little past it and settles', (tester) async {
-      var current = 0;
-      late StateSetter setState;
-      await _pumpAccent(
-        tester,
-        AppAccent.teal,
-        Scaffold(
-          bottomNavigationBar: StatefulBuilder(
-            builder: (context, set) {
-              setState = set;
-              return GlassPillNav(items: _items, currentIndex: current, onSelected: (i) => setState(() => current = i));
-            },
-          ),
-        ),
-      );
-      final profile = find.ancestor(of: find.byIcon(Icons.person), matching: find.byType(AnimatedSize));
-      await tester.tap(find.byIcon(Icons.person_outline));
+    testWidgets('the chosen mark pops in with the spring: from 80% past full size, settled by 400 ms', (tester) async {
+      await pumpFollowing(tester);
+      final home = find.byIcon(Icons.home);
+      expect(scaleOf(tester, home), 1, reason: 'not when the dock is first drawn');
+      await tester.tap(find.text('Profile'));
       await tester.pump();
-      final widths = <double>[];
+      final avatar = find.byType(AppAvatar);
+      final left = find.byIcon(Icons.home_outlined);
+      final scales = [scaleOf(tester, avatar)];
+      final leftScales = [scaleOf(tester, left)];
       for (var ms = 0; ms < 400; ms += 10) {
         await tester.pump(const Duration(milliseconds: 10));
-        widths.add(tester.getSize(profile).width);
+        scales.add(scaleOf(tester, avatar));
+        leftScales.add(scaleOf(tester, left));
       }
-      await tester.pumpAndSettle();
-      final settled = tester.getSize(profile).width;
-      final widest = widths.reduce((a, b) => a > b ? a : b);
-      expect(widest, greaterThan(settled), reason: 'it runs past its width');
-      expect(widest, lessThan(settled * 1.1), reason: 'by a few percent, not a bounce');
-      expect(widths.last, moreOrLessEquals(settled, epsilon: settled * 0.01), reason: 'and is there at 400 ms');
+      expect(scales.first, moreOrLessEquals(0.8, epsilon: 0.01), reason: 'it starts small');
+      final largest = scales.reduce((a, b) => a > b ? a : b);
+      expect(largest, greaterThan(1), reason: 'it runs past full size');
+      expect(largest, lessThan(1.03), reason: 'by a little, not a bounce');
+      expect(scales.last, moreOrLessEquals(1, epsilon: 0.002), reason: 'and is there at 400 ms');
+      expect(leftScales, everyElement(1.0), reason: 'the tab left does not move, in any frame');
+    });
+
+    testWidgets('with reduced motion the chosen mark does not pop', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await pumpFollowing(tester);
+      await tester.tap(find.text('Profile'));
+      for (var ms = 0; ms < 100; ms += 20) {
+        await tester.pump(const Duration(milliseconds: 20));
+        expect(scaleOf(tester, find.byType(AppAvatar)), 1);
+      }
     });
 
     testWidgets('each tab is a named, selected-or-not tab in a group, 48 px at least', (tester) async {
@@ -419,15 +484,16 @@ void main() {
         ),
       );
       expect(
-        tester.getSemantics(find.byIcon(Icons.school_outlined)),
+        tester.getSemantics(find.text('Profile')),
         isSemantics(
-          label: 'Students',
-          hint: 'Tab 3 of 5',
+          label: 'Profile',
+          hint: 'Tab 5 of 5',
           isSelected: false,
           isInMutuallyExclusiveGroup: true,
           hasTapAction: true,
           isFocusable: true,
         ),
+        reason: 'the avatar is not read out as a picture of a name',
       );
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
@@ -435,145 +501,185 @@ void main() {
       handle.dispose();
     });
 
-    for (final accent in AppAccent.values) {
-      testWidgets('${accent.label}: the chosen label is readable on the accent, the other icons on the glass', (
+    group('with an action', () {
+      DockAction chat(VoidCallback onPressed) =>
+          DockAction(icon: Icons.auto_awesome, label: 'Chat Buddy', onPressed: onPressed);
+
+      testWidgets('it rises from the middle, between the tabs, and its name lines up with theirs', (tester) async {
+        await pump(tester, action: chat(() {}));
+        final glass = tester.getRect(find.byType(GlassBlur));
+        final button = tester.getRect(find.byIcon(Icons.auto_awesome));
+        expect(button.center.dx, moreOrLessEquals(glass.center.dx, epsilon: 1), reason: 'in the middle');
+        // The ring of glass light around the button: the widest box around its icon, inside the dock.
+        final circle = tester
+            .widgetList<DecoratedBox>(
+              find.ancestor(of: find.byIcon(Icons.auto_awesome), matching: find.byType(DecoratedBox)),
+            )
+            .map((box) => tester.getRect(find.byWidget(box)))
+            .where((rect) => rect.width < glass.width)
+            .reduce((a, b) => a.width > b.width ? a : b);
+        expect(circle.size, const Size.square(64));
+        expect(circle.top, lessThan(glass.top), reason: 'it rises above the dock');
+        expect(circle.top, moreOrLessEquals(glass.top - GlassDockNav.actionRise, epsilon: 0.5));
+        expect(circle.bottom, moreOrLessEquals(tester.getRect(find.byIcon(Icons.home)).center.dy + 20, epsilon: 0.5));
+        expect(tester.getRect(find.text('Chat Buddy')).top, tester.getRect(find.text('Home')).top);
+        expect(tester.getRect(find.text('Profile')).top, tester.getRect(find.text('Home')).top);
+      });
+
+      testWidgets('a tap on its rising part, above the glass, presses it', (tester) async {
+        var pressed = 0;
+        await pump(tester, action: chat(() => pressed++));
+        final glass = tester.getRect(find.byType(GlassBlur));
+        final button = tester.getRect(find.byIcon(Icons.auto_awesome));
+        await tester.tapAt(Offset(button.center.dx, glass.top - 6));
+        expect(pressed, 1);
+        await tester.tap(find.text('Chat Buddy'));
+        expect(pressed, 1, reason: 'its name is a caption, the round button is what is pressed');
+      });
+
+      testWidgets('it is a named button, outside the tabs, and the tabs count only themselves', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pump(tester, action: chat(() {}));
+        expect(
+          tester.getSemantics(find.byIcon(Icons.auto_awesome)),
+          isSemantics(label: 'Chat Buddy', isButton: true, hasTapAction: true, isFocusable: true),
+        );
+        expect(tester.getSemantics(find.text('Profile')), isSemantics(label: 'Profile', hint: 'Tab 2 of 2'));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        handle.dispose();
+      });
+
+      testWidgets('keyboard focus rings it in white on the accent', (tester) async {
+        FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+        addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
+        await pump(tester, action: chat(() {}));
+        Iterable<Color> ringColours() => tester
+            .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+            .map((box) => box.decoration)
+            .whereType<BoxDecoration>()
+            .where((d) => d.border is Border && (d.border! as Border).top.width == 2)
+            .map((d) => (d.border! as Border).top.color)
+            .where((colour) => colour != Colors.transparent);
+        final colours = <Color>{};
+        for (var i = 0; i < 3; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          colours.addAll(ringColours());
+        }
+        expect(colours, containsAll([AppColors.focusRing, Colors.white]));
+      });
+    });
+
+    testWidgets('lets taps through the fade above it, and pads a list clear of the dock, the action and the fade', (
+      tester,
+    ) async {
+      var tapped = 0;
+      late double bottomPadding;
+      await _pumpAccent(
         tester,
-      ) async {
+        AppAccent.teal,
+        Scaffold(
+          extendBody: true,
+          body: Builder(
+            builder: (context) {
+              bottomPadding = MediaQuery.paddingOf(context).bottom;
+              return GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => tapped++);
+            },
+          ),
+          bottomNavigationBar: GlassDockNav(
+            items: _items,
+            currentIndex: 0,
+            onSelected: _ignore,
+            action: DockAction(icon: Icons.auto_awesome, label: 'Chat Buddy', onPressed: () {}),
+          ),
+        ),
+      );
+      final dock = tester.getRect(find.byType(GlassDockNav));
+      final glass = tester.getRect(find.byType(GlassBlur));
+      expect(bottomPadding, dock.height);
+      expect(dock.top, lessThan(glass.top - GlassDockNav.actionRise - GlassDockNav.fadeHeight + 0.5));
+      await tester.tapAt(Offset(glass.left + 4, dock.top + 4));
+      // Beside the rising button.
+      await tester.tapAt(Offset(glass.left + 4, glass.top - 4));
+      expect(tapped, 2);
+    });
+
+    for (final accent in AppAccent.values) {
+      testWidgets('${accent.label}: the chosen tab and the action are readable', (tester) async {
         await pump(tester, accent: accent);
-        expect(contrast(Colors.white, accent.primary), greaterThanOrEqualTo(4.5), reason: 'label on the chosen pill');
-        expect(contrast(AppColors.inkSecondary, AppColors.surface), greaterThanOrEqualTo(4.5), reason: 'icons');
+        expect(contrast(accent.text, AppColors.surface), greaterThanOrEqualTo(4.5), reason: 'chosen name on glass');
+        expect(contrast(AppColors.inkSecondary, AppColors.surface), greaterThanOrEqualTo(4.5), reason: 'other tabs');
+        expect(contrast(Colors.white, accent.primary), greaterThanOrEqualTo(3), reason: 'icon on the action');
       });
     }
 
-    testWidgets('keyboard focus rings the tab: ink on an icon tab, white on the chosen pill', (tester) async {
-      FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
-      addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
-      await pump(tester);
-      Iterable<Color> ringColours() => tester
-          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
-          .map((box) => box.decoration)
-          .whereType<BoxDecoration>()
-          .where((d) => d.border is Border && (d.border! as Border).top.width == 2)
-          .map((d) => (d.border! as Border).top.color);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-      expect(ringColours(), [Colors.white], reason: 'the chosen pill is first in the tab order');
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-      expect(ringColours(), [AppColors.focusRing]);
-      expect(contrast(Colors.white, AppAccent.teal.primary), greaterThanOrEqualTo(3));
-      expect(contrast(AppColors.focusRing, AppColors.surface), greaterThanOrEqualTo(3));
-    });
-
     for (final scale in [1.0, 1.3, 2.0, 3.0]) {
-      testWidgets('at ${scale * 100}% text with five tabs on 320 px nothing is cut or breaks a word', (tester) async {
+      testWidgets('at ${scale * 100}% text with five tabs and an action on 320 px nothing is cut or breaks a word', (
+        tester,
+      ) async {
         await tester.pumpAppScaled(
-          const Scaffold(
-            bottomNavigationBar: GlassPillNav(items: _fiveItems, currentIndex: 1, onSelected: _ignore),
+          Scaffold(
+            bottomNavigationBar: GlassDockNav(
+              items: _fiveItems,
+              currentIndex: 1,
+              onSelected: _ignore,
+              action: DockAction(icon: Icons.auto_awesome, label: 'Chat Buddy', onPressed: () {}),
+            ),
           ),
           textScale: scale,
         );
         expect(tester.takeException(), isNull);
-        final label = find.text('Attendance');
-        if (label.evaluate().isNotEmpty) {
-          final text = tester.renderObject<RenderParagraph>(label);
-          final needed = text.getDryLayout(BoxConstraints(maxWidth: text.size.width)).height;
-          expect(text.size.height, greaterThanOrEqualTo(needed - 0.5), reason: 'the label is not cut off');
-          expect(text.size.height, lessThan(tester.textHeight('Attendance') + 1), reason: 'one line, no broken word');
-        }
-        final bar = tester.getRect(find.byType(GlassPillNav));
-        for (final icon in [
-          Icons.home_outlined,
-          Icons.school_outlined,
-          Icons.payments_outlined,
-          Icons.person_outline,
-        ]) {
+        expect(clippedParagraphs(tester), isEmpty);
+        final glass = tester.getRect(find.byType(GlassBlur));
+        for (final icon in [Icons.home_outlined, Icons.school_outlined, Icons.auto_awesome]) {
           final rect = tester.getRect(find.byIcon(icon));
-          expect(rect.left, greaterThanOrEqualTo(bar.left));
-          expect(rect.right, lessThanOrEqualTo(bar.right));
+          expect(rect.left, greaterThanOrEqualTo(glass.left));
+          expect(rect.right, lessThanOrEqualTo(glass.right));
         }
       });
     }
 
-    testWidgets('when the chosen label cannot fit beside the icon the pill keeps the icon and the name is spoken', (
+    testWidgets('when a name cannot fit its column the names go, and each tab is spoken and has a tooltip', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpAppScaled(
         const Scaffold(
-          bottomNavigationBar: GlassPillNav(items: _fiveItems, currentIndex: 1, onSelected: _ignore),
+          bottomNavigationBar: GlassDockNav(items: _fiveItems, currentIndex: 1, onSelected: _ignore),
         ),
         textScale: 3,
       );
       expect(find.text('Attendance'), findsNothing);
+      expect(find.text('Home'), findsNothing, reason: 'all names go together, so the tabs stay level');
       expect(
-        tester.getSemantics(find.byIcon(Icons.event_available_outlined)),
+        tester.getSemantics(find.byIcon(Icons.event_available)),
         isSemantics(label: 'Attendance', hint: 'Tab 2 of 5', isSelected: true),
       );
       expect(find.byTooltip('Attendance'), findsOneWidget, reason: 'long-press shows the name');
       handle.dispose();
     });
 
-    testWidgets('three tabs on a 320 px phone at the default size show the chosen label', (tester) async {
+    testWidgets('two tabs on a 320 px phone at the default size show their names', (tester) async {
       await tester.pumpAppScaled(
         const Scaffold(
-          bottomNavigationBar: GlassPillNav(
-            items: [
-              ..._items,
-              PillNavItem(icon: Icons.settings, label: 'Settings'),
-            ],
-            currentIndex: 0,
-            onSelected: _ignore,
-          ),
+          bottomNavigationBar: GlassDockNav(items: _items, currentIndex: 0, onSelected: _ignore),
         ),
       );
       expect(find.text('Home'), findsOneWidget);
-    });
-
-    testWidgets('with reduced motion the switch is immediate', (tester) async {
-      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
-        disableAnimations: true,
-      );
-      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      var current = 0;
-      late StateSetter setState;
-      await _pumpAccent(
-        tester,
-        AppAccent.teal,
-        Scaffold(
-          bottomNavigationBar: StatefulBuilder(
-            builder: (context, set) {
-              setState = set;
-              return GlassPillNav(
-                items: _items,
-                currentIndex: current,
-                onSelected: (i) => setState(() => current = i),
-              );
-            },
-          ),
-        ),
-      );
-      await tester.tap(find.byIcon(Icons.person_outline));
-      await tester.pump();
       expect(find.text('Profile'), findsOneWidget);
-      expect(find.byType(AnimatedSize), findsNothing);
-      expect(
-        tester.getSize(find.ancestor(of: find.text('Profile'), matching: find.byType(Material)).first).width,
-        greaterThan(100),
-      );
-      expect(tester.hasRunningAnimations, isFalse);
     });
 
     testWidgets('has two to five tabs', (tester) async {
       await tester.pumpApp(
         Scaffold(
-          bottomNavigationBar: GlassPillNav(items: _items.take(1).toList(), currentIndex: 0, onSelected: _ignore),
+          bottomNavigationBar: GlassDockNav(items: _items.take(1).toList(), currentIndex: 0, onSelected: _ignore),
         ),
       );
       expect(tester.takeException(), isAssertionError);
       await tester.pumpApp(
         Scaffold(
-          bottomNavigationBar: GlassPillNav(
+          bottomNavigationBar: GlassDockNav(
             items: [..._fiveItems, _fiveItems.first],
             currentIndex: 0,
             onSelected: _ignore,
@@ -953,7 +1059,7 @@ void main() {
                   secondaryLabel: 'Cancel',
                   onSecondary: () {},
                 ),
-                const GlassPillNav(items: _fiveItems, currentIndex: 1, onSelected: _ignore),
+                const GlassDockNav(items: _fiveItems, currentIndex: 1, onSelected: _ignore),
               ],
             ),
           ),
@@ -961,6 +1067,56 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         expect(clippedParagraphs(tester), isEmpty);
+      });
+    }
+  });
+
+  // Last in the file: loadAppFont keeps the real font for every test after it.
+  group("a parent's dock with the real font", () {
+    setUpAll(loadAppFont);
+
+    // Just before the names go: the chosen and the action's names are bold, which is wider than the regular weight.
+    for (final (width, scale, chosen) in [(320.0, 2.09, 0), (390.0, 2.695, 1), (390.0, 2.7, 0)]) {
+      testWidgets('on $width px at ${scale * 100}% text no bold name breaks mid-word (tab $chosen chosen)', (
+        tester,
+      ) async {
+        await tester.pumpAppScaled(
+          Scaffold(
+            bottomNavigationBar: GlassDockNav(
+              items: _items,
+              currentIndex: chosen,
+              onSelected: _ignore,
+              action: DockAction(icon: Icons.auto_awesome, label: 'Chat Buddy', onPressed: () {}),
+            ),
+          ),
+          textScale: scale,
+          size: Size(width, 900),
+        );
+        expect(tester.takeException(), isNull);
+        expect(clippedParagraphs(tester), isEmpty);
+      });
+    }
+
+    for (final scale in [1.0, 1.3, 2.0, 3.0]) {
+      testWidgets("at ${scale * 100}% text a parent's dock on 320 px grows to hold the action's name", (tester) async {
+        await tester.pumpAppScaled(
+          Scaffold(
+            bottomNavigationBar: GlassDockNav(
+              items: _items,
+              currentIndex: 0,
+              onSelected: _ignore,
+              action: DockAction(icon: Icons.auto_awesome, label: 'Chat Buddy', onPressed: () {}),
+            ),
+          ),
+          textScale: scale,
+        );
+        expect(tester.takeException(), isNull);
+        expect(clippedParagraphs(tester), isEmpty);
+        final name = find.text('Chat Buddy');
+        if (scale < 2) expect(name, findsOneWidget, reason: 'the names fit at this size');
+        if (name.evaluate().isNotEmpty) {
+          expect(tester.getRect(name).bottom, lessThanOrEqualTo(tester.getRect(find.byType(GlassBlur)).bottom));
+        }
       });
     }
   });
