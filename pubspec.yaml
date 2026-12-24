@@ -3,7 +3,7 @@ description: Bravynix ERP mobile app for Society Owners, Institution Admins, Tea
 publish_to: 'none'
 
 # versionName+versionCode. The API's version gate reads the name (API design 5.2).
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.13.5
