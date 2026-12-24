@@ -998,9 +998,16 @@ void main() {
     await start(
       tester,
       tokens: const AuthTokens(accessToken: 'a', refreshToken: 'r'),
-      reply: (_) async => errorReply(426, 'APP_UPDATE_REQUIRED'),
+      reply: (_) async => errorReply(
+        426,
+        'APP_UPDATE_REQUIRED',
+        extra: {
+          'data': {'storeUrl': 'https://downloads.example/bravynix-erp.apk', 'minimumVersion': '9.0.0'},
+        },
+      ),
     );
     expect(find.text('Update required'), findsOneWidget);
+    expect(find.text('Update'), findsOneWidget);
   });
 
   testWidgets('logging out returns to sign-in', (tester) async {

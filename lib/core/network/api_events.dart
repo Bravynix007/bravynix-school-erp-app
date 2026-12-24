@@ -11,7 +11,7 @@ class ApiEvents {
   /// A 401 that a refresh cannot fix: the app signs out locally and shows the reason.
   Stream<ApiFailure> get sessionEnded => _sessionEnded.stream;
 
-  /// A 426: the app is too old and must be updated from the store (API design 5.2).
+  /// A 426: the app is too old and must be updated (API design 5.2).
   Stream<ApiFailure> get updateRequired => _updateRequired.stream;
 
   void emitSessionEnded(ApiFailure failure) => _sessionEnded.add(failure);

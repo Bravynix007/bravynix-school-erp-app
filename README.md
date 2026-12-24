@@ -31,6 +31,8 @@ phone and the build prints a warning; a release bundle (`flutter build appbundle
 debug-signed store bundle is ever written. Neither the key nor its properties are ever committed.
 
 **Release builds**: `flutter build <apk|appbundle|ipa> --release --dart-define-from-file=config/prod.json`.
+Raise `version` in `pubspec.yaml` for every build you hand out: the console forces an update by that
+version name, and it cannot tell two builds with the same name apart.
 
 | Command                                         | What it does                                  |
 | ----------------------------------------------- | --------------------------------------------- |

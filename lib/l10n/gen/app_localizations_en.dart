@@ -191,8 +191,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateRequiredTitle => 'Update required';
 
   @override
-  String get updateRequiredBody =>
-      'This version of the app is no longer supported. Update it from the store to continue.';
+  String get updateRequiredBody => 'This version of the app is no longer supported. Update the app to continue.';
+
+  @override
+  String get updateRequiredAction => 'Update';
+
+  @override
+  String get updateRequiredOpenFailed => 'Could not open the download link.';
 
   @override
   String get homeTitle => 'Home';

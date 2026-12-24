@@ -79,7 +79,10 @@ class _AppViewState extends State<AppView> {
   @override
   void initState() {
     super.initState();
-    _updates = getIt<ApiEvents>().updateRequired.listen((_) => _router.go(AppRoutes.updateRequired));
+    _updates = getIt<ApiEvents>().updateRequired.listen((failure) {
+      final url = failure.details['storeUrl'];
+      _router.go(AppRoutes.updateRequired, extra: url is String ? url : null);
+    });
     _pushTokens = getIt<PushMessaging>().tokenRefreshes.listen((_) {
       if (_session.state is SessionAuthenticated) unawaited(getIt<PushRegistrar>().register());
     });

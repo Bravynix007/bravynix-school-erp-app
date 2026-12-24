@@ -544,7 +544,10 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
           ),
         ),
       ),
-      GoRoute(path: AppRoutes.updateRequired, builder: (_, _) => const UpdateRequiredPage()),
+      GoRoute(
+        path: AppRoutes.updateRequired,
+        builder: (_, state) => UpdateRequiredPage(downloadUrl: state.extra as String?),
+      ),
       if (!kReleaseMode) GoRoute(path: AppRoutes.gallery, builder: (_, _) => const ComponentGalleryPage()),
     ],
     debugLogDiagnostics: kDebugMode,

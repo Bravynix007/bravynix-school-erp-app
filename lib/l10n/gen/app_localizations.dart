@@ -388,8 +388,20 @@ abstract class AppLocalizations {
   /// No description provided for @updateRequiredBody.
   ///
   /// In en, this message translates to:
-  /// **'This version of the app is no longer supported. Update it from the store to continue.'**
+  /// **'This version of the app is no longer supported. Update the app to continue.'**
   String get updateRequiredBody;
+
+  /// No description provided for @updateRequiredAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateRequiredAction;
+
+  /// No description provided for @updateRequiredOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the download link.'**
+  String get updateRequiredOpenFailed;
 
   /// No description provided for @homeTitle.
   ///
