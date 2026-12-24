@@ -207,7 +207,7 @@ class _PdfPagesState extends State<PdfPages> {
       backgroundDecoration: const BoxDecoration(color: AppColors.surface),
       builders: PdfViewPinchBuilders<DefaultBuilderOptions>(
         options: const DefaultBuilderOptions(loaderSwitchDuration: Duration(milliseconds: 200)),
-        documentLoaderBuilder: (_) => const SizedBox.shrink(),
+        documentLoaderBuilder: (_) => const SkeletonBox(height: double.infinity),
         pageLoaderBuilder: (_) => const SkeletonBox(height: double.infinity),
         errorBuilder: (_, _) => widget.fallback,
       ),

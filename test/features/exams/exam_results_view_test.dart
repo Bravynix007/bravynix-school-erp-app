@@ -4,6 +4,7 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exam_result.dart';
 import 'package:bravynix_school_erp/features/exams/domain/results_repository.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_sections_bloc.dart';
@@ -322,10 +323,11 @@ void main() {
       verify(() => repository.preview('e1', 'sec2')).called(1);
     });
 
-    testWidgets('has no pill until the sections are read', (tester) async {
+    testWidgets('keeps the pill’s place until the sections are read', (tester) async {
       when(() => sections.state).thenReturn(const ListLoading<SectionChoice>());
       await pumpView(tester);
       expect(find.text('Section'), findsNothing);
+      expect(tester.widget<AppFilterBarSkeleton>(find.byType(AppFilterBarSkeleton)).pills, 1);
       expect(find.byKey(const Key('results.choose')), findsOneWidget);
     });
   });

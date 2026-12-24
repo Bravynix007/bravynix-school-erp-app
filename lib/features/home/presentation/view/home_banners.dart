@@ -1,7 +1,7 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
-import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
+import 'package:bravynix_school_erp/core/widgets/network_picture.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_overview.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -61,14 +61,7 @@ class _HomeBannersState extends State<HomeBanners> {
                   child: GestureDetector(
                     key: ValueKey('home.banner.${banner.id}'),
                     onTap: link == null ? null : () => _open(context, link),
-                    child: Image.network(
-                      banner.imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const ColoredBox(
-                        color: AppColors.sunken,
-                        child: Center(child: Icon(Icons.image_not_supported_outlined)),
-                      ),
-                    ),
+                    child: NetworkPicture(banner.imageUrl),
                   ),
                 );
               },

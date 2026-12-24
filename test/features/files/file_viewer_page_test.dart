@@ -53,7 +53,7 @@ void main() {
       verify(() => bloc.add(const FileViewerDownloadRequested())).called(1);
     });
 
-    testWidgets('pulses a page-shaped placeholder while the file is read, and says so', (tester) async {
+    testWidgets('shimmers a page-shaped placeholder while the file is read, and says so', (tester) async {
       final semantics = tester.ensureSemantics();
       await pump(tester, const FileViewerState());
       expect(find.byKey(const Key('fileViewer.loading')), findsOneWidget);

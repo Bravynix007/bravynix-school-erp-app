@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// The avatar of a student or a staff member, wherever one is listed (PRD 11.3): the photo the record holds as
 /// [photoFileId], fetched through FIL-03, or the first letter of [name] on the accent colour when there is no photo,
-/// when it cannot be opened, or when the picture does not load. While the address is fetched, a placeholder pulses in
+/// when it cannot be opened, or when the picture does not load. While the address is fetched, a placeholder shimmers in
 /// its place. It needs the [PhotoLinks] of the app above it. This is the one place a photo is shown from a file ID; a
 /// screen never fetches one itself.
 class UserAvatar extends StatelessWidget {

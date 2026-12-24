@@ -195,7 +195,8 @@ class _BarInset extends InheritedWidget {
   bool updateShouldNotify(_BarInset old) => old.height != height;
 }
 
-/// The Institution switcher in the home's bar: a pill with the school's logo and name, once the Institutions are read.
+/// The Institution switcher in the home's bar: a pill with the school's logo and name. Its place shimmers while the
+/// Institutions are read.
 class _InstitutionChip extends StatelessWidget {
   const new();
 
@@ -206,6 +207,13 @@ class _InstitutionChip extends StatelessWidget {
         institutions: institutions,
         selected: selected,
         chip: true,
+      ),
+      // It says nothing of its own: the cards' placeholders say that the home is loading.
+      InstitutionScopeLoading() => const Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ExcludeSemantics(
+          child: SkeletonBox(width: 180, height: AppSpacing.minTouchTarget, radius: AppRadius.full),
+        ),
       ),
       _ => const SizedBox.shrink(),
     },
@@ -241,7 +249,8 @@ class _InstitutionHome extends StatelessWidget {
             ),
           ],
         ),
-        _ => HomeBody(clock: clock),
+        InstitutionScopeLoading() => HomeBody(clock: clock, reading: true),
+        InstitutionScopeEmpty() => HomeBody(clock: clock),
       },
     );
   }
@@ -275,10 +284,20 @@ class _ChildHome extends StatelessWidget {
 /// The home of one scope: its cards are read in one call, and again when the person comes back from a screen they
 /// opened here, or pulls the page down. Without a [scope] there are no cards and the rest of the home shows.
 class HomeBody extends StatelessWidget {
-  const new({required this.clock, this.scope, this.lead = const [], this.feesOnly = false, super.key});
+  const new({
+    required this.clock,
+    this.scope,
+    this.reading = false,
+    this.lead = const [],
+    this.feesOnly = false,
+    super.key,
+  });
 
   final DateTime Function() clock;
   final HomeScope? scope;
+
+  /// The Institutions are still being read, so there is no scope yet: the cards' placeholders show.
+  final bool reading;
 
   /// What goes under the greeting: the Institution or child switcher, and its notices.
   final List<Widget> lead;
@@ -292,6 +311,7 @@ class HomeBody extends StatelessWidget {
         clock: clock,
         lead: lead,
         feesOnly: feesOnly,
+        state: reading ? const HomeLoading() : null,
         open: (location) async {
           await context.push<Object?>(location);
         },

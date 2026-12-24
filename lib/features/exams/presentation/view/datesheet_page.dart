@@ -166,9 +166,13 @@ class _SectionFilter extends StatelessWidget {
     context.watch<DatesheetBloc>();
     return BlocBuilder<DatesheetSectionsBloc, ListState<SectionChoice>>(
       builder: (context, state) {
+        const padding = EdgeInsets.fromLTRB(AppSpacing.screenMargin, AppSpacing.sm, AppSpacing.screenMargin, 0);
+        if (state is ListLoading<SectionChoice>) {
+          return const Padding(padding: padding, child: AppFilterBarSkeleton(pills: 1));
+        }
         if (state is! ListLoaded<SectionChoice> || state.items.isEmpty) return const SizedBox.shrink();
         return Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.screenMargin, AppSpacing.sm, AppSpacing.screenMargin, 0),
+          padding: padding,
           child: AppFilterBar(
             clearLabel: l10n.examsFilterClear,
             pillHint: l10n.examsFilterHint,

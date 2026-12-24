@@ -3,6 +3,7 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/bloc/list_bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_filter_bar.dart';
 import 'package:bravynix_school_erp/features/exams/domain/exam_paper.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_bloc.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/bloc/datesheet_publish_bloc.dart';
@@ -353,13 +354,16 @@ void main() {
       verify(() => papers.add(const DatesheetSectionChosen(null))).called(1);
     });
 
-    testWidgets('is not shown while the sections are not read, or when there are none', (tester) async {
+    testWidgets('keeps its place while the sections are read, and is left out when there are none', (tester) async {
       when(() => sections.state).thenReturn(const ListLoading<SectionChoice>());
       await pump(tester, const ListLoaded<ExamPaper>([mathsPaper]));
       expect(find.text('Section'), findsNothing);
+      expect(tester.widget<AppFilterBarSkeleton>(find.byType(AppFilterBarSkeleton)).pills, 1);
+      await tester.pumpWidget(const SizedBox());
       when(() => sections.state).thenReturn(const ListLoaded<SectionChoice>([]));
       await pump(tester, const ListLoaded<ExamPaper>([mathsPaper]));
       expect(find.text('Section'), findsNothing);
+      expect(find.byType(AppFilterBarSkeleton), findsNothing);
     });
   });
 
