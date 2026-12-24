@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/update_required/presentation/update_required_page.dart';
@@ -68,6 +69,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await show(tester, apk.toString(), textScale: 3);
+    final message = tester.getRect(find.textContaining('no longer supported'));
+    expect(message.left, greaterThanOrEqualTo(AppSpacing.screenMargin));
+    expect(message.right, lessThanOrEqualTo(320 - AppSpacing.screenMargin));
     await tester.ensureVisible(find.text('Update'));
     await tester.tap(find.text('Update'));
     await tester.pumpAndSettle();

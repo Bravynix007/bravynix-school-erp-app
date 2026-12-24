@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
@@ -30,12 +31,16 @@ class UpdateRequiredPage extends StatelessWidget {
       canPop: false,
       child: Scaffold(
         body: SafeArea(
-          child: StatePanel(
-            icon: Icons.system_update_outlined,
-            title: l10n.updateRequiredTitle,
-            message: l10n.updateRequiredBody,
-            actionLabel: canDownload ? l10n.updateRequiredAction : null,
-            onAction: canDownload ? () => _download(context, url) : null,
+          // The panel leaves the side margin to its page once the text is large.
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenMargin),
+            child: StatePanel(
+              icon: Icons.system_update_outlined,
+              title: l10n.updateRequiredTitle,
+              message: l10n.updateRequiredBody,
+              actionLabel: canDownload ? l10n.updateRequiredAction : null,
+              onAction: canDownload ? () => _download(context, url) : null,
+            ),
           ),
         ),
       ),
