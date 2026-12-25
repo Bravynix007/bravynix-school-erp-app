@@ -101,6 +101,7 @@ class AppButton extends StatelessWidget {
         (states) => states.contains(WidgetState.disabled) ? disabledFill : Colors.transparent,
       ),
       elevation: const WidgetStatePropertyAll(0),
+      overlayColor: look.overlay == null ? null : WidgetStatePropertyAll(look.overlay),
       backgroundBuilder: (context, states, child) => states.contains(WidgetState.disabled)
           ? child!
           : _SoftFill(

@@ -6,7 +6,14 @@ import 'package:flutter/material.dart';
 /// A filled button is a convex gradient of its colour. AppButton draws it, with the looks of [SoftButtonLooks].
 @immutable
 class SoftLook {
-  const new({required this.rest, required this.pressed, required this.raised, required this.pressedIn, this.restIn});
+  const new({
+    required this.rest,
+    required this.pressed,
+    required this.raised,
+    required this.pressedIn,
+    this.restIn,
+    this.overlay,
+  });
 
   /// A filled button of [tone] (the accent, or red for danger): [tone] at the top left, darker to the bottom right, and
   /// pressed the other way round. It is never lighter than [tone], so white text keeps the contrast the accents were
@@ -22,6 +29,7 @@ class SoftLook {
         light: Colors.white.withValues(alpha: 0.12),
         depth: 4,
       ),
+      overlay: Colors.black.withValues(alpha: 0.1),
     );
   }
 
@@ -60,6 +68,10 @@ class SoftLook {
 
   /// The shadow inside the edge at rest, for a button that is set into the card.
   final SoftInset? restIn;
+
+  /// The wash over the button while it is pressed, focused or hovered, in place of Material's: dark on a filled button,
+  /// so it goes darker as the board shows and white text keeps its contrast. Material's own when null.
+  final Color? overlay;
 
   static LinearGradient _diagonal(List<Color> colors) =>
       LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors);

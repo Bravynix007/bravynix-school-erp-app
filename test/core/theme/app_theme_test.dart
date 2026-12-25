@@ -124,10 +124,25 @@ void main() {
     for (final accent in AppAccent.values) {
       final looks = SoftButtonLooks.forAccent(accent);
       for (final look in [looks.primary, looks.danger]) {
-        for (final colour in [...(look.rest as LinearGradient).colors, ...(look.pressed as LinearGradient).colors]) {
+        for (final colour in (look.rest as LinearGradient).colors) {
           expect(contrast(Colors.white, colour), greaterThanOrEqualTo(4.5), reason: '${accent.label} $colour');
         }
+        // Held, focused or hovered, the dark overlay is over the fill.
+        for (final colour in [...(look.rest as LinearGradient).colors, ...(look.pressed as LinearGradient).colors]) {
+          final washed = Color.alphaBlend(look.overlay!, colour);
+          expect(contrast(Colors.white, washed), greaterThanOrEqualTo(4.5), reason: '${accent.label} $washed');
+          expect(washed.computeLuminance(), lessThan(colour.computeLuminance()), reason: 'darker while held');
+        }
       }
+    }
+  });
+
+  test('the white light stays inside the 8 px gap between two buttons', () {
+    final looks = SoftButtonLooks.forAccent(AppAccent.defaultAccent);
+    for (final look in [looks.primary, looks.danger, looks.secondary]) {
+      final light = look.raised.last;
+      expect(light.offset.dx.abs() + light.blurRadius, lessThanOrEqualTo(AppSpacing.xs));
+      expect(light.offset.dy.abs() + light.blurRadius, lessThanOrEqualTo(AppSpacing.xs));
     }
   });
 
