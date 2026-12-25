@@ -332,6 +332,25 @@ void main() {
       expect((shape! as OutlinedBorder).side, BorderSide.none);
     });
 
+    testWidgets('a filled button goes darker while pressed or focused, with the overlay of its soft look', (
+      tester,
+    ) async {
+      final looks = SoftButtonLooks.forAccent(AppAccent.teal);
+      for (final (variant, look) in [
+        (AppButtonVariant.primary, looks.primary),
+        (AppButtonVariant.danger, looks.danger),
+      ]) {
+        await tester.pumpApp(
+          Center(
+            child: AppButton(label: 'Go', variant: variant, onPressed: () {}),
+          ),
+        );
+        final overlay = tester.widget<FilledButton>(find.byType(FilledButton)).style!.overlayColor!;
+        expect(overlay.resolve({WidgetState.pressed}), look.overlay, reason: '$variant');
+        expect(overlay.resolve({WidgetState.focused}), look.overlay, reason: '$variant');
+      }
+    });
+
     testWidgets('follows the accent', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
