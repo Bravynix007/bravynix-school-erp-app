@@ -11,6 +11,9 @@ import 'package:flutter/material.dart';
 /// fills, the active tab and the focus ring. The plain app bar here is white.
 /// Neutrals and status colours stay fixed.
 abstract final class AppTheme {
+  /// The keyboard focus ring of buttons, chips and tiles.
+  static const focusSide = BorderSide(color: AppColors.focusRing, width: 2);
+
   static ThemeData light({AppAccent accent = AppAccent.defaultAccent}) {
     final scheme = ColorScheme(
       brightness: Brightness.light,
@@ -57,7 +60,6 @@ abstract final class AppTheme {
     ).apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
     final textTheme = base.copyWith(bodySmall: base.bodySmall?.copyWith(color: AppColors.inkSecondary));
 
-    const focusSide = BorderSide(color: AppColors.focusRing, width: 2);
     // A ring on keyboard focus; `rest` is the outline otherwise.
     WidgetStateProperty<BorderSide?> ringOr(BorderSide? rest) =>
         WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.focused) ? focusSide : rest);
@@ -109,7 +111,7 @@ abstract final class AppTheme {
                     ? focusSide
                     : states.contains(WidgetState.disabled)
                     ? const BorderSide(color: AppColors.border)
-                    : null,
+                    : BorderSide.none,
               ),
             ),
       ),

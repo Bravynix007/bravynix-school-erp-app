@@ -7,6 +7,8 @@ import 'package:bravynix_school_erp/core/theme/soft_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/contrast.dart';
+
 void main() {
   test('the default theme is teal in Plus Jakarta Sans', () {
     final theme = AppTheme.light();
@@ -97,20 +99,41 @@ void main() {
   test('the soft button looks follow the accent; danger stays red', () {
     for (final accent in AppAccent.values) {
       final looks = AppTheme.light(accent: accent).extension<SoftButtonLooks>()!;
-      expect((looks.primary.rest as LinearGradient).colors[1], accent.primary, reason: accent.label);
-      expect((looks.danger.rest as LinearGradient).colors[1], AppColors.error, reason: accent.label);
+      expect((looks.primary.rest as LinearGradient).colors.first, accent.primary, reason: accent.label);
+      expect((looks.danger.rest as LinearGradient).colors.first, AppColors.error, reason: accent.label);
       expect((looks.tonal.rest as LinearGradient).colors, [accent.tint, accent.tint], reason: accent.label);
       expect(looks.secondary.raised.first.color, accent.lift.withValues(alpha: 0.18), reason: accent.label);
       // Lit from the top left: a dark shadow below right, a white one above left.
-      expect(looks.primary.raised.map((s) => s.offset.dx.sign), [1, -1], reason: accent.label);
+      expect(looks.primary.raised.map((s) => (s.offset.dx.sign, s.offset.dy.sign)), [(1, 1), (-1, -1)]);
+      expect(looks.primary.raised.last.color, Colors.white.withValues(alpha: 0.9), reason: 'the light is white');
+      for (final look in [looks.primary, looks.danger, looks.secondary]) {
+        final rest = look.rest as LinearGradient;
+        expect((rest.begin, rest.end), (Alignment.topLeft, Alignment.bottomRight), reason: accent.label);
+        expect(
+          rest.colors.first.computeLuminance(),
+          greaterThan(rest.colors.last.computeLuminance()),
+          reason: 'lighter at the top left (${accent.label})',
+        );
+      }
       expect(looks.tonal.raised, isEmpty, reason: accent.label);
       expect(looks.tonal.restIn, isNotNull, reason: 'tonal is set into the card');
     }
   });
 
+  test('white text keeps 4.5:1 on every part of a filled button, at rest and pressed', () {
+    for (final accent in AppAccent.values) {
+      final looks = SoftButtonLooks.forAccent(accent);
+      for (final look in [looks.primary, looks.danger]) {
+        for (final colour in [...(look.rest as LinearGradient).colors, ...(look.pressed as LinearGradient).colors]) {
+          expect(contrast(Colors.white, colour), greaterThanOrEqualTo(4.5), reason: '${accent.label} $colour');
+        }
+      }
+    }
+  });
+
   test('a secondary button has an outline only while disabled, and the ring on focus', () {
     final side = AppTheme.light().outlinedButtonTheme.style!.side!;
-    expect(side.resolve({}), isNull);
+    expect(side.resolve({}), BorderSide.none);
     expect(side.resolve({WidgetState.disabled}), const BorderSide(color: AppColors.border));
     expect(side.resolve({WidgetState.focused}), const BorderSide(color: AppColors.focusRing, width: 2));
   });

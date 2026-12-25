@@ -1,21 +1,20 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
-import 'package:bravynix_school_erp/core/widgets/app_button.dart' show AppButton;
 import 'package:flutter/material.dart';
 
 /// The soft (neumorphic) look of a button, lit from the top left: at rest it rises out of what it sits on, with a
 /// dark shadow below right and a white one above left; held down, it presses in, with the shadows inside its edge.
-/// A filled button is a convex gradient of its colour. [AppButton] draws it, with the looks of [SoftButtonLooks].
+/// A filled button is a convex gradient of its colour. AppButton draws it, with the looks of [SoftButtonLooks].
 @immutable
 class SoftLook {
   const new({required this.rest, required this.pressed, required this.raised, required this.pressedIn, this.restIn});
 
-  /// A filled button of [tone] (the accent, or red for danger): light top left, darker bottom right, and pressed the
-  /// other way round.
+  /// A filled button of [tone] (the accent, or red for danger): [tone] at the top left, darker to the bottom right, and
+  /// pressed the other way round. It is never lighter than [tone], so white text keeps the contrast the accents were
+  /// chosen for (4.5:1).
   factory convex(Color tone) {
-    final light = Color.lerp(tone, Colors.white, 0.08)!;
     final dark = Color.lerp(tone, Colors.black, 0.18)!;
     return SoftLook(
-      rest: _diagonal([light, tone, dark]),
+      rest: _diagonal([tone, dark]),
       pressed: _diagonal([dark, tone]),
       raised: _raised(Color.lerp(tone, Colors.black, 0.5)!.withValues(alpha: 0.38), blur: 14),
       pressedIn: SoftInset(
@@ -65,9 +64,11 @@ class SoftLook {
   static LinearGradient _diagonal(List<Color> colors) =>
       LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors);
 
+  // The white light is small and close, so it stays inside the gap to a neighbouring button (8 px) and the edge of
+  // a card.
   static List<BoxShadow> _raised(Color dark, {required double blur}) => [
     BoxShadow(color: dark, blurRadius: blur, offset: const Offset(5, 6)),
-    BoxShadow(color: Colors.white.withValues(alpha: 0.9), blurRadius: blur - 2, offset: const Offset(-5, -5)),
+    BoxShadow(color: Colors.white.withValues(alpha: 0.9), blurRadius: 4, offset: const Offset(-2, -2)),
   ];
 }
 
@@ -79,6 +80,27 @@ class SoftInset {
   final Color dark;
   final Color light;
   final double depth;
+
+  /// The way between [a] and [b], `t` of the way; a missing one is the other with no colour.
+  static SoftInset? lerp(SoftInset? a, SoftInset? b, double t) {
+    if (a == null && b == null) return null;
+    final from = a ?? b!._clear;
+    final to = b ?? a!._clear;
+    return SoftInset(
+      dark: Color.lerp(from.dark, to.dark, t)!,
+      light: Color.lerp(from.light, to.light, t)!,
+      depth: from.depth + (to.depth - from.depth) * t,
+    );
+  }
+
+  SoftInset get _clear => SoftInset(dark: dark.withValues(alpha: 0), light: light.withValues(alpha: 0), depth: depth);
+
+  @override
+  bool operator ==(Object other) =>
+      other is SoftInset && other.dark == dark && other.light == light && other.depth == depth;
+
+  @override
+  int get hashCode => Object.hash(dark, light, depth);
 }
 
 /// The soft look of each button variant for one accent. Read it with [SoftButtonLooks.of]; the theme sets it.

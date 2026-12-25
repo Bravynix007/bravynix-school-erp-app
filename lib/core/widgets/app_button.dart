@@ -1,8 +1,10 @@
 import 'package:bravynix_school_erp/core/a11y/reduce_motion.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/theme/soft_look.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 enum AppButtonVariant { primary, secondary, tonal, text, danger }
@@ -101,7 +103,12 @@ class AppButton extends StatelessWidget {
       elevation: const WidgetStatePropertyAll(0),
       backgroundBuilder: (context, states, child) => states.contains(WidgetState.disabled)
           ? child!
-          : _SoftFill(look: look, pressed: states.contains(WidgetState.pressed), child: child!),
+          : _SoftFill(
+              look: look,
+              pressed: states.contains(WidgetState.pressed),
+              focused: states.contains(WidgetState.focused),
+              child: child!,
+            ),
     );
     final base = switch (variant) {
       AppButtonVariant.text => TextButton.styleFrom(minimumSize: minimumSize, textStyle: textStyle, padding: padding),
@@ -154,45 +161,89 @@ class AppButton extends StatelessWidget {
 }
 
 /// The soft fill behind an enabled button's label: [SoftLook.rest] with its two shadows, and [SoftLook.pressed] with
-/// the shadow inside the edge while a finger is on it. It takes the button's corners, which the theme sets.
+/// the shadow inside the edge while a finger is on it. The gradient is ink on the button's [Material], so the ripple
+/// of a tap shows over it; ink is clipped to the button's box, so the shadows are painted outside the shape by
+/// [_SoftEdgePainter] instead. The focus ring is drawn on top, as the button's own side would be under the fill. It
+/// takes the button's corners, which the theme sets.
 class _SoftFill extends StatelessWidget {
-  const new({required this.look, required this.pressed, required this.child});
+  const new({required this.look, required this.pressed, required this.focused, required this.child});
 
   final SoftLook look;
   final bool pressed;
+  final bool focused;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppRadius.card);
-    final inset = pressed ? look.pressedIn : look.restIn;
-    return AnimatedContainer(
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: pressed ? 1 : 0),
       duration: reduceMotion(context) ? Duration.zero : Duration(milliseconds: pressed ? 90 : 200),
       curve: Curves.easeOut,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: pressed ? look.pressed : look.rest,
-        boxShadow: pressed ? const [] : look.raised,
+      builder: (context, t, child) => Ink(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: switch (t) {
+            0 => look.rest,
+            1 => look.pressed,
+            _ => Gradient.lerp(look.rest, look.pressed, t),
+          },
+        ),
+        child: CustomPaint(
+          painter: _SoftEdgePainter(
+            radius: radius,
+            // The shadows fade as the button goes in (BoxShadow.lerp would shrink them but keep their colour).
+            raised: [
+              for (final shadow in look.raised)
+                if (t < 1) shadow.copyWith(color: shadow.color.withValues(alpha: shadow.color.a * (1 - t))),
+            ],
+            inset: SoftInset.lerp(look.restIn, look.pressedIn, t),
+          ),
+          child: child,
+        ),
       ),
-      child: CustomPaint(
-        painter: inset == null ? null : _InsetShadowPainter(inset, radius),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          border: focused ? const Border.fromBorderSide(AppTheme.focusSide) : null,
+        ),
         child: child,
       ),
     );
   }
 }
 
-/// Draws a [SoftInset] inside a rounded rectangle: each shadow is the blurred ring around the shape, moved in from
-/// its side and clipped to the shape.
-class _InsetShadowPainter extends CustomPainter {
-  const new(this.inset, this.radius);
+/// Draws the edges of a soft button of rounded rectangle shape: the [raised] shadows outside it only, so they never
+/// cover the fill or the ripple, and the [inset] inside it, each shadow being the blurred ring around the shape moved
+/// in from its side.
+class _SoftEdgePainter extends CustomPainter {
+  const new({required this.radius, required this.raised, this.inset});
 
-  final SoftInset inset;
   final BorderRadius radius;
+  final List<BoxShadow> raised;
+  final SoftInset? inset;
 
   @override
   void paint(Canvas canvas, Size size) {
     final shape = radius.toRRect(Offset.zero & size);
+    if (raised.isNotEmpty) {
+      final reach = raised.fold<double>(0, (most, shadow) => most + shadow.blurRadius + shadow.offset.distance);
+      canvas
+        ..save()
+        ..clipPath(
+          Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(shape.outerRect.inflate(reach))
+            ..addRRect(shape),
+        );
+      for (final shadow in raised) {
+        canvas.drawRRect(shape.shift(shadow.offset).inflate(shadow.spreadRadius), shadow.toPaint());
+      }
+      canvas.restore();
+    }
+    final inset = this.inset;
+    if (inset == null) return;
     canvas
       ..save()
       ..clipRRect(shape);
@@ -215,7 +266,8 @@ class _InsetShadowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_InsetShadowPainter old) => old.inset != inset || old.radius != radius;
+  bool shouldRepaint(_SoftEdgePainter old) =>
+      old.radius != radius || !listEquals(old.raised, raised) || old.inset != inset;
 }
 
 class _Label extends StatelessWidget {

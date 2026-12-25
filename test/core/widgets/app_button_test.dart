@@ -16,12 +16,11 @@ Color? _fill(WidgetTester tester, Finder button) {
   return tester.widget<Material>(material).color;
 }
 
-/// How many paths [button] draws: a shadow inside the edge is two (dark and light).
-int _paths(WidgetTester tester, Finder button) {
-  final canvas = TestRecordingCanvas();
-  tester.renderObject(button).paint(TestRecordingPaintingContext(canvas), Offset.zero);
-  return canvas.invocations.where((call) => call.invocation.memberName == #drawPath).length;
-}
+/// The raised shadows of [look], painted outside the button's shape (clipped to the ring around it).
+PaintPattern _raisedOn(SoftLook look) => paints
+  ..clipPath()
+  ..rrect(color: look.raised.first.color)
+  ..rrect(color: look.raised.last.color);
 
 void main() {
   group('AppButton', () {
@@ -155,7 +154,7 @@ void main() {
       void expectLook(Finder button, SoftLook look) {
         final fill = softFillOf(tester, button)!;
         expect(fill.gradient, look.rest);
-        expect(fill.boxShadow, look.raised);
+        if (look.raised.isNotEmpty) expect(button, _raisedOn(look), reason: 'the two shadows, outside the shape');
         // The button's own fill is clear, so the soft one shows.
         expect(_fill(tester, button), Colors.transparent);
       }
@@ -168,11 +167,28 @@ void main() {
       expectLook(find.widgetWithText(FilledButton, 'Tonal'), looks.tonal);
       expect(softFillOf(tester, find.widgetWithText(TextButton, 'Text')), isNull);
 
-      // Only tonal has a shadow inside its edge at rest: two more paths than a raised button.
+      // Only tonal has a shadow inside its edge at rest.
+      final setIn = looks.tonal.restIn!;
       expect(
-        _paths(tester, find.widgetWithText(FilledButton, 'Tonal')),
-        _paths(tester, find.widgetWithText(FilledButton, 'Primary')) + 2,
+        find.widgetWithText(FilledButton, 'Tonal'),
+        paints
+          // The first path is the button's own side, none here.
+          ..path()
+          ..path(color: setIn.dark)
+          ..path(color: setIn.light),
       );
+      expect(
+        find.widgetWithText(FilledButton, 'Primary'),
+        isNot(
+          paints
+            ..path()
+            ..path(color: looks.primary.pressedIn.dark),
+        ),
+      );
+      // Every fill has the card's rounded corners.
+      for (final fill in find.byType(Ink).evaluate()) {
+        expect(((fill.widget as Ink).decoration! as BoxDecoration).borderRadius, BorderRadius.circular(AppRadius.card));
+      }
     });
 
     testWidgets('a button presses in while held and rises again on release', (tester) async {
@@ -183,19 +199,25 @@ void main() {
       );
       final button = find.byType(FilledButton);
       final look = SoftButtonLooks.forAccent(AppAccent.teal).primary;
-      final atRest = _paths(tester, button);
       final gesture = await tester.startGesture(tester.getCenter(button));
       await tester.pumpAndSettle();
       final held = softFillOf(tester, button)!;
       expect(held.gradient, look.pressed);
-      expect(held.boxShadow, isEmpty);
-      expect(_paths(tester, button), atRest + 2, reason: 'the shadow inside the edge, dark and light');
+      expect(button, isNot(_raisedOn(look)), reason: 'no shadows outside while pressed');
+      expect(
+        button,
+        paints
+          ..path()
+          ..path(color: look.pressedIn.dark)
+          ..path(color: look.pressedIn.light),
+        reason: 'the shadow inside the edge',
+      );
 
       await gesture.up();
       await tester.pumpAndSettle();
       final rest = softFillOf(tester, button)!;
       expect(rest.gradient, look.rest);
-      expect(rest.boxShadow, look.raised);
+      expect(button, _raisedOn(look));
     });
 
     testWidgets('a disabled button is flat, each variant with its own look', (tester) async {
@@ -222,6 +244,92 @@ void main() {
           .widget<Material>(find.descendant(of: secondary, matching: find.byType(Material)).first)
           .shape;
       expect((shape! as OutlinedBorder).side, const BorderSide(color: AppColors.border));
+    });
+
+    testWidgets('a quick tap shows the ripple over the soft fill', (tester) async {
+      await tester.pumpApp(
+        Center(
+          child: AppButton(label: 'Go', onPressed: () {}),
+        ),
+      );
+      final button = find.byType(FilledButton);
+      expect(
+        button,
+        isNot(
+          paints
+            ..clipPath()
+            ..rect(),
+        ),
+        reason: 'no ripple before the tap',
+      );
+      final gesture = await tester.startGesture(tester.getCenter(button));
+      await tester.pump(const Duration(milliseconds: 30));
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 30));
+      // The gradient, then the ripple on top of it.
+      expect(
+        button,
+        paints
+          ..rrect()
+          ..clipPath()
+          ..rect(),
+      );
+    });
+
+    testWidgets('a focused button draws the ring over its fill, on every soft variant', (tester) async {
+      for (final variant in [
+        AppButtonVariant.primary,
+        AppButtonVariant.danger,
+        AppButtonVariant.secondary,
+        AppButtonVariant.tonal,
+      ]) {
+        await tester.pumpApp(
+          Center(
+            child: AppButton(key: ValueKey(variant), label: 'Go', variant: variant, autofocus: true, onPressed: () {}),
+          ),
+        );
+        await tester.pump();
+        final button = find.byKey(ValueKey(variant));
+        expect(
+          button,
+          paints
+            ..paragraph()
+            ..drrect(color: AppColors.focusRing),
+          reason: '$variant',
+        );
+      }
+    });
+
+    testWidgets('with Reduce motion the press shows at once', (tester) async {
+      await tester.pumpApp(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Center(
+            child: AppButton(label: 'Go', onPressed: () {}),
+          ),
+        ),
+      );
+      final button = find.byType(FilledButton);
+      await tester.startGesture(tester.getCenter(button));
+      await tester.pump();
+      await tester.pump();
+      final held = softFillOf(tester, button)!;
+      expect(held.gradient, SoftButtonLooks.forAccent(AppAccent.teal).primary.pressed);
+      final tween = tester.widget<TweenAnimationBuilder<double>>(
+        find.descendant(of: button, matching: find.byType(TweenAnimationBuilder<double>)),
+      );
+      expect(tween.duration, Duration.zero);
+    });
+
+    testWidgets('an enabled secondary button has no outline', (tester) async {
+      await tester.pumpApp(
+        Center(
+          child: AppButton(label: 'Go', variant: AppButtonVariant.secondary, onPressed: () {}),
+        ),
+      );
+      final button = find.byType(OutlinedButton);
+      final shape = tester.widget<Material>(find.descendant(of: button, matching: find.byType(Material)).first).shape;
+      expect((shape! as OutlinedBorder).side, BorderSide.none);
     });
 
     testWidgets('follows the accent', (tester) async {
