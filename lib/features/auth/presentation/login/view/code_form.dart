@@ -169,11 +169,11 @@ class _LockedPanel extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         InlineMessage.error(message),
         const SizedBox(height: AppSpacing.md),
-        FilledButton(
+        AppButton(
           key: const Key('login.startAgain'),
+          label: l10n.startAgain,
           autofocus: true,
           onPressed: onStartAgain,
-          child: Text(l10n.startAgain),
         ),
       ],
     );

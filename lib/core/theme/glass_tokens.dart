@@ -22,7 +22,7 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
 
   /// The tokens for [accent]: the lift shadow is a little of the accent in ink.
   factory forAccent(AppAccent accent) {
-    final lift = Color.lerp(AppColors.ink, accent.primary, 0.3)!;
+    final lift = accent.lift;
     final contact = BoxShadow(color: lift.withValues(alpha: 0.08), blurRadius: 2, offset: const Offset(0, 1));
     return GlassTokens(
       fillStart: AppColors.surface.withValues(alpha: 0.8),

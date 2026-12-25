@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
+import '../../helpers/soft_button.dart';
 
 /// The gallery has a loading button whose spinner never stops, so
 /// pumpAndSettle would never return.
@@ -58,12 +59,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    Color? buttonFill() {
-      final material = find
-          .descendant(of: find.widgetWithText(FilledButton, 'Save changes'), matching: find.byType(Material))
-          .first;
-      return tester.widget<Material>(material).color;
-    }
+    Color? buttonFill() => softToneOf(tester, find.widgetWithText(FilledButton, 'Save changes'));
 
     expect(buttonFill(), AppAccent.teal.primary);
     await tester.tap(find.text('Rose Pink'));

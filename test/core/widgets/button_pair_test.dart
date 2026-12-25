@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/app_font.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/soft_button.dart';
 
 void main() {
   Widget pair({
@@ -86,10 +87,7 @@ void main() {
 
   testWidgets('a danger primary is the red button', (tester) async {
     await tester.pumpAppScaled(pair(variant: AppButtonVariant.danger), size: const Size(360, 640));
-    final material = find
-        .descendant(of: find.widgetWithText(FilledButton, 'Save'), matching: find.byType(Material))
-        .first;
-    expect(tester.widget<Material>(material).color, AppColors.error);
+    expect(softToneOf(tester, find.widgetWithText(FilledButton, 'Save')), AppColors.error);
   });
 
   testWidgets('the primary taps, and waits while it loads', (tester) async {

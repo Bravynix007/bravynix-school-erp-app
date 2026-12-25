@@ -86,6 +86,9 @@ enum AppAccent {
   /// every theme colour feels like one family.
   Color get canvas => Color.lerp(AppColors.canvas, primary, 0.05)!;
 
+  /// The colour of a shadow under a card or a soft button: a little of [primary] in ink.
+  Color get lift => Color.lerp(AppColors.ink, primary, 0.3)!;
+
   /// A light wash of [primary] for selected rows and tonal buttons.
   Color get tint => Color.lerp(AppColors.surface, primary, 0.12)!;
 
