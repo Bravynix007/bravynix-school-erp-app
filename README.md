@@ -13,11 +13,10 @@ flutter pub get
 flutter run --dart-define-from-file=config/prod.json
 ```
 
-There is one build: it talks to the live API at
-`https://api-699410771389.asia-south1.run.app/v1` (`config/prod.json`), so every run, from VS Code too, uses
-the live server and its real data. That address is the API's Cloud Run address until the API has its own domain
-(API design 5.1); switch `config/prod.json` to that domain before the first store release, because the address is
-compiled into every installed app. Config values are compiled into the app: nothing secret goes in `config/`. A
+There is one build: it talks to the live API at `https://api.bravynix.com/v1` (`config/prod.json`), so every
+run, from VS Code too, uses the live server and its real data. The address is compiled into every installed app, so
+it is the API's own domain, never its Cloud Run address, which is closed to direct callers behind the load balancer.
+Config values are compiled into the app: nothing secret goes in `config/`. A
 build without the config file refuses to start, and so does one whose URL is not HTTPS.
 
 A debug build prints every API call to the device log with its real data, sign-in tokens and codes
