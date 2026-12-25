@@ -1,6 +1,7 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/theme/soft_look.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -8,10 +9,18 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
+import '../../helpers/soft_button.dart';
 
-Color? _fill(WidgetTester tester, Type button) {
-  final material = find.descendant(of: find.byType(button), matching: find.byType(Material)).first;
+Color? _fill(WidgetTester tester, Finder button) {
+  final material = find.descendant(of: button, matching: find.byType(Material)).first;
   return tester.widget<Material>(material).color;
+}
+
+/// How many paths [button] draws: a shadow inside the edge is two (dark and light).
+int _paths(WidgetTester tester, Finder button) {
+  final canvas = TestRecordingCanvas();
+  tester.renderObject(button).paint(TestRecordingPaintingContext(canvas), Offset.zero);
+  return canvas.invocations.where((call) => call.invocation.memberName == #drawPath).length;
 }
 
 void main() {
@@ -128,41 +137,9 @@ void main() {
       expect(tester.getSize(find.byType(FilledButton)).width, lessThan(200));
     });
 
-    testWidgets(
-      'only the primary button lifts on the accent: danger on red, tonal not at all, each with its own disabled look',
-      (
-        tester,
-      ) async {
-        Future<Material> pumpOne(AppButtonVariant variant, {required bool enabled}) async {
-          await tester.pumpApp(
-            Center(
-              child: AppButton(label: 'Go', variant: variant, onPressed: enabled ? () {} : null),
-            ),
-          );
-          return tester.widget<Material>(
-            find.descendant(of: find.widgetWithText(FilledButton, 'Go'), matching: find.byType(Material)).first,
-          );
-        }
-
-        const accent = AppAccent.teal;
-        final primary = await pumpOne(AppButtonVariant.primary, enabled: true);
-        expect((primary.elevation, primary.shadowColor), (4.0, accent.primary.withValues(alpha: 0.4)));
-        final primaryOff = await pumpOne(AppButtonVariant.primary, enabled: false);
-        expect((primaryOff.elevation, primaryOff.color), (0.0, Color.lerp(accent.primary, AppColors.surface, 0.6)));
-
-        final danger = await pumpOne(AppButtonVariant.danger, enabled: true);
-        expect((danger.elevation, danger.shadowColor), (4.0, AppColors.error.withValues(alpha: 0.4)));
-        final dangerOff = await pumpOne(AppButtonVariant.danger, enabled: false);
-        expect((dangerOff.elevation, dangerOff.color), (0.0, AppColors.sunken));
-
-        final tonal = await pumpOne(AppButtonVariant.tonal, enabled: true);
-        expect((tonal.elevation, tonal.color), (0.0, accent.tint));
-        final tonalOff = await pumpOne(AppButtonVariant.tonal, enabled: false);
-        expect((tonalOff.elevation, tonalOff.color), (0.0, AppColors.sunken));
-      },
-    );
-
-    testWidgets('each variant draws the button the designs show', (tester) async {
+    testWidgets('each variant draws its soft look: filled ones convex and raised, tonal set in, text flat', (
+      tester,
+    ) async {
       await tester.pumpApp(
         Column(
           children: [
@@ -174,18 +151,77 @@ void main() {
           ],
         ),
       );
-      Color? fillOf(String label) {
-        final material = find
-            .descendant(of: find.widgetWithText(FilledButton, label), matching: find.byType(Material))
-            .first;
-        return tester.widget<Material>(material).color;
+      final looks = SoftButtonLooks.forAccent(AppAccent.teal);
+      void expectLook(Finder button, SoftLook look) {
+        final fill = softFillOf(tester, button)!;
+        expect(fill.gradient, look.rest);
+        expect(fill.boxShadow, look.raised);
+        // The button's own fill is clear, so the soft one shows.
+        expect(_fill(tester, button), Colors.transparent);
       }
 
-      expect(fillOf('Primary'), AppAccent.teal.primary);
-      expect(fillOf('Danger'), AppColors.error);
-      expect(fillOf('Tonal'), AppAccent.teal.tint);
-      expect(find.widgetWithText(OutlinedButton, 'Secondary'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, 'Text'), findsOneWidget);
+      expectLook(find.widgetWithText(FilledButton, 'Primary'), looks.primary);
+      expect(softToneOf(tester, find.widgetWithText(FilledButton, 'Primary')), AppAccent.teal.primary);
+      expectLook(find.widgetWithText(FilledButton, 'Danger'), looks.danger);
+      expect(softToneOf(tester, find.widgetWithText(FilledButton, 'Danger')), AppColors.error);
+      expectLook(find.widgetWithText(OutlinedButton, 'Secondary'), looks.secondary);
+      expectLook(find.widgetWithText(FilledButton, 'Tonal'), looks.tonal);
+      expect(softFillOf(tester, find.widgetWithText(TextButton, 'Text')), isNull);
+
+      // Only tonal has a shadow inside its edge at rest: two more paths than a raised button.
+      expect(
+        _paths(tester, find.widgetWithText(FilledButton, 'Tonal')),
+        _paths(tester, find.widgetWithText(FilledButton, 'Primary')) + 2,
+      );
+    });
+
+    testWidgets('a button presses in while held and rises again on release', (tester) async {
+      await tester.pumpApp(
+        Center(
+          child: AppButton(label: 'Go', onPressed: () {}),
+        ),
+      );
+      final button = find.byType(FilledButton);
+      final look = SoftButtonLooks.forAccent(AppAccent.teal).primary;
+      final atRest = _paths(tester, button);
+      final gesture = await tester.startGesture(tester.getCenter(button));
+      await tester.pumpAndSettle();
+      final held = softFillOf(tester, button)!;
+      expect(held.gradient, look.pressed);
+      expect(held.boxShadow, isEmpty);
+      expect(_paths(tester, button), atRest + 2, reason: 'the shadow inside the edge, dark and light');
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      final rest = softFillOf(tester, button)!;
+      expect(rest.gradient, look.rest);
+      expect(rest.boxShadow, look.raised);
+    });
+
+    testWidgets('a disabled button is flat, each variant with its own look', (tester) async {
+      Future<Finder> pumpOne(AppButtonVariant variant, Type type) async {
+        await tester.pumpApp(
+          Center(
+            child: AppButton(label: 'Go', variant: variant, onPressed: null),
+          ),
+        );
+        final button = find.widgetWithText(type, 'Go');
+        expect(softFillOf(tester, button), isNull, reason: '$variant');
+        return button;
+      }
+
+      const accent = AppAccent.teal;
+      final primary = await pumpOne(AppButtonVariant.primary, FilledButton);
+      expect(_fill(tester, primary), Color.lerp(accent.primary, AppColors.surface, 0.6));
+      final danger = await pumpOne(AppButtonVariant.danger, FilledButton);
+      expect(_fill(tester, danger), AppColors.sunken);
+      final tonal = await pumpOne(AppButtonVariant.tonal, FilledButton);
+      expect(_fill(tester, tonal), AppColors.sunken);
+      final secondary = await pumpOne(AppButtonVariant.secondary, OutlinedButton);
+      final shape = tester
+          .widget<Material>(find.descendant(of: secondary, matching: find.byType(Material)).first)
+          .shape;
+      expect((shape! as OutlinedBorder).side, const BorderSide(color: AppColors.border));
     });
 
     testWidgets('follows the accent', (tester) async {
@@ -197,7 +233,7 @@ void main() {
           ),
         ),
       );
-      expect(_fill(tester, FilledButton), AppAccent.rosePink.primary);
+      expect(softToneOf(tester, find.byType(FilledButton)), AppAccent.rosePink.primary);
     });
 
     testWidgets('an icon sits beside the label', (tester) async {

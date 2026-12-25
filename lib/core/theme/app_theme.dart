@@ -3,6 +3,7 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/theme/glass_tokens.dart';
 import 'package:bravynix_school_erp/core/theme/halo_border.dart';
+import 'package:bravynix_school_erp/core/theme/soft_look.dart';
 import 'package:flutter/material.dart';
 
 /// Material 3 theme from the colour tokens. The `accent` is the
@@ -64,9 +65,6 @@ abstract final class AppTheme {
     // A pill at the usual heights. A label that wraps at a large text size makes a taller button, whose corners stay
     // this size: a stadium there would leave the words outside the fill.
     const buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)));
-    // The soft coloured lift under a filled button; none while it is disabled.
-    WidgetStateProperty<double> lift() =>
-        WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.disabled) ? 0 : 4);
     OutlineInputBorder fieldBorder(Color color, {double width = 1}) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.field),
       borderSide: BorderSide(color: color, width: width),
@@ -74,7 +72,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      extensions: [GlassTokens.forAccent(accent)],
+      extensions: [GlassTokens.forAccent(accent), SoftButtonLooks.forAccent(accent)],
       colorScheme: scheme,
       scaffoldBackgroundColor: accent.canvas,
       fontFamily: AppTextStyles.family,
@@ -92,19 +90,28 @@ abstract final class AppTheme {
           minimumSize: const Size.fromHeight(AppSizes.buttonLarge),
           shape: buttonShape,
           textStyle: textTheme.labelLarge,
-          shadowColor: accent.primary.withValues(alpha: 0.4),
           surfaceTintColor: Colors.transparent,
           disabledBackgroundColor: Color.lerp(accent.primary, AppColors.surface, 0.6),
           disabledForegroundColor: Colors.white,
-        ).copyWith(side: ringOr(null), elevation: lift()),
+        ).copyWith(side: ringOr(null)),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(AppSizes.buttonLarge),
-          shape: buttonShape,
-          textStyle: textTheme.labelLarge,
-          foregroundColor: AppColors.ink,
-        ).copyWith(side: ringOr(const BorderSide(color: AppColors.border))),
+        style:
+            OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(AppSizes.buttonLarge),
+              shape: buttonShape,
+              textStyle: textTheme.labelLarge,
+              foregroundColor: AppColors.ink,
+            ).copyWith(
+              // Raised out of the card by its soft look (AppButton), so it needs an outline only while disabled and flat.
+              side: WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.focused)
+                    ? focusSide
+                    : states.contains(WidgetState.disabled)
+                    ? const BorderSide(color: AppColors.border)
+                    : null,
+              ),
+            ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(

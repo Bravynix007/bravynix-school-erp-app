@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/app_font.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/soft_button.dart';
 
 final Finder _dragHandle = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_DragHandle');
 
@@ -220,10 +221,7 @@ void main() {
       await open(tester, destructive: true, tap: '');
       expect(find.text('Delete this class?'), findsOneWidget);
       expect(find.text('Its students stay.'), findsOneWidget);
-      final material = find
-          .descendant(of: find.widgetWithText(FilledButton, 'Delete'), matching: find.byType(Material))
-          .first;
-      expect(tester.widget<Material>(material).color, AppColors.error);
+      expect(softToneOf(tester, find.widgetWithText(FilledButton, 'Delete')), AppColors.error);
     });
   });
 

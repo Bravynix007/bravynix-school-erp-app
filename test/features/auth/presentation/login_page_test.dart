@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/bloc/login_bloc.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/login/view/login_page.dart';
@@ -272,7 +273,7 @@ void main() {
       expect(find.byKey(const Key('login.resend')), findsNothing);
       expect(find.byKey(const Key('login.verify')), findsNothing);
       final focused = FocusManager.instance.primaryFocus?.context;
-      expect(focused?.findAncestorWidgetOfExactType<FilledButton>()?.key, const Key('login.startAgain'));
+      expect(focused?.findAncestorWidgetOfExactType<AppButton>()?.key, const Key('login.startAgain'));
     });
 
     testWidgets('Start again returns to the email form', (tester) async {

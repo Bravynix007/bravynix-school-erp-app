@@ -1,5 +1,7 @@
+import 'package:bravynix_school_erp/core/a11y/reduce_motion.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/theme/soft_look.dart';
 import 'package:bravynix_school_erp/core/widgets/text_measure.dart';
 import 'package:flutter/material.dart';
 
@@ -16,7 +18,9 @@ enum AppButtonSize {
 }
 
 /// The one button. Variants follow the designs: primary (accent fill),
-/// secondary (outline), tonal (accent wash), text, and danger (red fill).
+/// secondary (white on the card), tonal (accent wash), text, and danger (red fill).
+/// All but text have the soft look ([SoftLook]): primary, danger and secondary
+/// rise out of the page and press in while held; tonal is set into it.
 /// Large buttons fill the width; medium and small hug their label. While
 /// `loading` the label is replaced by a spinner and taps do nothing, so a
 /// double tap cannot send twice. The hit area stays at least 48 px.
@@ -32,6 +36,7 @@ class AppButton extends StatelessWidget {
     this.expand,
     this.labelRoom,
     this.fitLabel = false,
+    this.autofocus = false,
     super.key,
   });
 
@@ -54,6 +59,8 @@ class AppButton extends StatelessWidget {
   /// The same for a button whose caller does not know its room: the button finds it with a [LayoutBuilder], so it
   /// cannot sit where a parent asks for intrinsic sizes.
   final bool fitLabel;
+
+  final bool autofocus;
 
   static const _iconSize = 20.0;
 
@@ -84,52 +91,131 @@ class AppButton extends StatelessWidget {
         ? Semantics(label: label, excludeSemantics: true, child: const _Spinner())
         : _Label(label: label, icon: icon, iconAlignment: iconAlignment, fill: fill, style: textStyle, room: room);
 
+    final looks = SoftButtonLooks.of(context);
+    // The soft fill is drawn behind the label, so the button's own fill is clear unless it is disabled; a disabled
+    // button is flat.
+    ButtonStyle soft(SoftLook look, {Color? disabledFill}) => ButtonStyle(
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled) ? disabledFill : Colors.transparent,
+      ),
+      elevation: const WidgetStatePropertyAll(0),
+      backgroundBuilder: (context, states, child) => states.contains(WidgetState.disabled)
+          ? child!
+          : _SoftFill(look: look, pressed: states.contains(WidgetState.pressed), child: child!),
+    );
+    final base = switch (variant) {
+      AppButtonVariant.text => TextButton.styleFrom(minimumSize: minimumSize, textStyle: textStyle, padding: padding),
+      _ => ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(minimumSize),
+        textStyle: WidgetStatePropertyAll(textStyle),
+        padding: WidgetStatePropertyAll(padding),
+      ),
+    };
+
     return switch (variant) {
       AppButtonVariant.primary => FilledButton(
         onPressed: callback,
-        style: FilledButton.styleFrom(minimumSize: minimumSize, textStyle: textStyle, padding: padding),
+        autofocus: autofocus,
+        style: base.merge(soft(looks.primary)),
         child: child,
       ),
       AppButtonVariant.danger => FilledButton(
         onPressed: callback,
-        style: FilledButton.styleFrom(
-          minimumSize: minimumSize,
-          textStyle: textStyle,
-          padding: padding,
-          backgroundColor: AppColors.error,
-          foregroundColor: Colors.white,
-          // The lift is the theme's; its glow is red here, as the button is.
-          shadowColor: AppColors.error.withValues(alpha: 0.4),
-          disabledBackgroundColor: AppColors.sunken,
-          disabledForegroundColor: AppColors.disabled,
-        ),
+        autofocus: autofocus,
+        style: base
+            .merge(soft(looks.danger, disabledFill: AppColors.sunken))
+            .merge(
+              FilledButton.styleFrom(
+                foregroundColor: Colors.white,
+                disabledForegroundColor: AppColors.disabled,
+              ),
+            ),
         child: child,
       ),
       AppButtonVariant.tonal => FilledButton.tonal(
         onPressed: callback,
-        // Flat: only the primary button lifts, and the washed-accent disabled look is the primary's too.
-        style: FilledButton.styleFrom(
-          minimumSize: minimumSize,
-          textStyle: textStyle,
-          padding: padding,
-          elevation: 0,
-          disabledBackgroundColor: AppColors.sunken,
-          disabledForegroundColor: AppColors.disabled,
-        ),
+        autofocus: autofocus,
+        // The washed-accent disabled look is the primary's; a disabled tonal button is sunken.
+        style: base
+            .merge(soft(looks.tonal, disabledFill: AppColors.sunken))
+            .merge(FilledButton.styleFrom(disabledForegroundColor: AppColors.disabled)),
         child: child,
       ),
       AppButtonVariant.secondary => OutlinedButton(
         onPressed: callback,
-        style: OutlinedButton.styleFrom(minimumSize: minimumSize, textStyle: textStyle, padding: padding),
+        autofocus: autofocus,
+        clipBehavior: Clip.none,
+        style: base.merge(soft(looks.secondary)),
         child: child,
       ),
-      AppButtonVariant.text => TextButton(
-        onPressed: callback,
-        style: TextButton.styleFrom(minimumSize: minimumSize, textStyle: textStyle, padding: padding),
-        child: child,
-      ),
+      AppButtonVariant.text => TextButton(onPressed: callback, autofocus: autofocus, style: base, child: child),
     };
   }
+}
+
+/// The soft fill behind an enabled button's label: [SoftLook.rest] with its two shadows, and [SoftLook.pressed] with
+/// the shadow inside the edge while a finger is on it. It takes the button's corners, which the theme sets.
+class _SoftFill extends StatelessWidget {
+  const new({required this.look, required this.pressed, required this.child});
+
+  final SoftLook look;
+  final bool pressed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.card);
+    final inset = pressed ? look.pressedIn : look.restIn;
+    return AnimatedContainer(
+      duration: reduceMotion(context) ? Duration.zero : Duration(milliseconds: pressed ? 90 : 200),
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: pressed ? look.pressed : look.rest,
+        boxShadow: pressed ? const [] : look.raised,
+      ),
+      child: CustomPaint(
+        painter: inset == null ? null : _InsetShadowPainter(inset, radius),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Draws a [SoftInset] inside a rounded rectangle: each shadow is the blurred ring around the shape, moved in from
+/// its side and clipped to the shape.
+class _InsetShadowPainter extends CustomPainter {
+  const new(this.inset, this.radius);
+
+  final SoftInset inset;
+  final BorderRadius radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shape = radius.toRRect(Offset.zero & size);
+    canvas
+      ..save()
+      ..clipRRect(shape);
+    void ring(Color color, Offset shift) {
+      final path = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(shape.outerRect.inflate(inset.depth * 4))
+        ..addRRect(shape.shift(shift));
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, inset.depth),
+      );
+    }
+
+    ring(inset.dark, Offset(inset.depth, inset.depth));
+    ring(inset.light, Offset(-inset.depth, -inset.depth));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_InsetShadowPainter old) => old.inset != inset || old.radius != radius;
 }
 
 class _Label extends StatelessWidget {

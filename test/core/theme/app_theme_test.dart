@@ -3,6 +3,7 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/theme/halo_border.dart';
+import 'package:bravynix_school_erp/core/theme/soft_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -93,12 +94,30 @@ void main() {
     expect(AppRadius.field, 18);
   });
 
-  test('a filled button lifts on a soft shadow of the accent, and lies flat while it is disabled', () {
+  test('the soft button looks follow the accent; danger stays red', () {
+    for (final accent in AppAccent.values) {
+      final looks = AppTheme.light(accent: accent).extension<SoftButtonLooks>()!;
+      expect((looks.primary.rest as LinearGradient).colors[1], accent.primary, reason: accent.label);
+      expect((looks.danger.rest as LinearGradient).colors[1], AppColors.error, reason: accent.label);
+      expect((looks.tonal.rest as LinearGradient).colors, [accent.tint, accent.tint], reason: accent.label);
+      expect(looks.secondary.raised.first.color, accent.lift.withValues(alpha: 0.18), reason: accent.label);
+      // Lit from the top left: a dark shadow below right, a white one above left.
+      expect(looks.primary.raised.map((s) => s.offset.dx.sign), [1, -1], reason: accent.label);
+      expect(looks.tonal.raised, isEmpty, reason: accent.label);
+      expect(looks.tonal.restIn, isNotNull, reason: 'tonal is set into the card');
+    }
+  });
+
+  test('a secondary button has an outline only while disabled, and the ring on focus', () {
+    final side = AppTheme.light().outlinedButtonTheme.style!.side!;
+    expect(side.resolve({}), isNull);
+    expect(side.resolve({WidgetState.disabled}), const BorderSide(color: AppColors.border));
+    expect(side.resolve({WidgetState.focused}), const BorderSide(color: AppColors.focusRing, width: 2));
+  });
+
+  test('a filled button lies flat on the theme, and is the accent washed out while disabled', () {
     for (final accent in AppAccent.values) {
       final style = AppTheme.light(accent: accent).filledButtonTheme.style!;
-      expect(style.elevation?.resolve({}), 4, reason: accent.label);
-      expect(style.elevation?.resolve({WidgetState.disabled}), 0, reason: accent.label);
-      expect(style.shadowColor?.resolve({}), accent.primary.withValues(alpha: 0.4), reason: accent.label);
       expect(style.surfaceTintColor?.resolve({}), Colors.transparent, reason: accent.label);
       // Disabled is the accent washed out, not grey: the same button, asleep.
       final wash = style.backgroundColor?.resolve({WidgetState.disabled});

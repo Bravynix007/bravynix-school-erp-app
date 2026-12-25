@@ -2,6 +2,7 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
+import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/ring_ink_well.dart';
 import 'package:bravynix_school_erp/core/widgets/status_chip.dart';
@@ -62,9 +63,10 @@ class RoleChooserView extends StatelessWidget {
                 children: [
                   AuthHeading(title: l10n.noRoleTitle, subtitle: l10n.noRoleBody),
                   const SizedBox(height: AppSpacing.lg),
-                  OutlinedButton(
+                  AppButton(
+                    label: l10n.logOut,
+                    variant: AppButtonVariant.secondary,
                     onPressed: () => context.read<SessionBloc>().add(const SessionLogoutRequested()),
-                    child: Text(l10n.logOut),
                   ),
                 ],
               )
