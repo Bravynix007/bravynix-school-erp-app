@@ -51,6 +51,8 @@ void main() {
         'baseAmount': '82500.00',
         'adjustmentAmount': '-2500.00',
         'adjustmentNote': null,
+        'receiptAvailable': true,
+        'paymentProofAvailable': false,
       }),
     );
     final read = await repository.due('a/b');
@@ -75,6 +77,21 @@ void main() {
     ]);
     expect(adapter.paths, ['/v1/platform-price-rates']);
     expect(adapter.requests.single.method, 'GET');
+  });
+
+  test('asks for a new link to a due’s receipt (BIL-04) and to the proof of its payment (BIL-05)', () async {
+    final (:repository, :adapter) = build(
+      () => okReply({
+        'previewUrl': 'https://store.test/see',
+        'downloadUrl': 'https://store.test/save',
+        'contentType': 'application/pdf',
+        'expiresAt': '2026-11-10T06:05:00Z',
+      }),
+    );
+    expect(await repository.receiptLink('a/b'), Uri.parse('https://store.test/save'));
+    expect(await repository.paymentProofLink('d1'), Uri.parse('https://store.test/save'));
+    expect(adapter.paths, ['/v1/platform-dues/a%2Fb/receipt', '/v1/platform-dues/d1/payment-proof']);
+    expect(adapter.requests.map((request) => request.method), ['GET', 'GET']);
   });
 
   test('turns a 403 and a 404 into an ApiFailure for the screen', () async {

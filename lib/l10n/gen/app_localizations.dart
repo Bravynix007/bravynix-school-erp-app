@@ -2077,6 +2077,24 @@ abstract class AppLocalizations {
   /// **'Reference'**
   String get duePaymentReference;
 
+  /// No description provided for @dueReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get dueReceipt;
+
+  /// No description provided for @duePaymentProof.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment proof'**
+  String get duePaymentProof;
+
+  /// No description provided for @dueFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'View or download'**
+  String get dueFileHint;
+
   /// No description provided for @dueCancelledNote.
   ///
   /// In en, this message translates to:
@@ -5040,6 +5058,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The link to this file ran out. Try again.'**
   String get errorFileLinkRefused;
+
+  /// No description provided for @errorFileNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is no longer available. Go back to see the latest.'**
+  String get errorFileNoLongerAvailable;
 
   /// No description provided for @fileView.
   ///

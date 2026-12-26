@@ -73,6 +73,7 @@ import 'package:bravynix_school_erp/features/notifications/domain/inbox_item.dar
 import 'package:bravynix_school_erp/features/notifications/presentation/view/inbox_page.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/view/notice_page.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/view/notification_settings_page.dart';
+import 'package:bravynix_school_erp/features/platform_dues/domain/platform_dues_repository.dart';
 import 'package:bravynix_school_erp/features/platform_dues/presentation/view/platform_due_page.dart';
 import 'package:bravynix_school_erp/features/platform_dues/presentation/view/platform_dues_page.dart';
 import 'package:bravynix_school_erp/features/profile/presentation/profile_page.dart';
@@ -237,6 +238,17 @@ ViewedFile storedFileOf(String id, Map<String, String> query) => ViewedFile(
 ViewedFile receiptFileOf(String id, {required String title}) =>
     ViewedFile(title: title, contentType: 'application/pdf', link: () => getIt<FeesRepository>().receiptLink(id));
 
+/// A platform due's receipt the viewer shows: always a PDF, read through BIL-04.
+ViewedFile dueReceiptFileOf(String id, {required String title}) => ViewedFile(
+  title: title,
+  contentType: 'application/pdf',
+  link: () => getIt<PlatformDuesRepository>().receiptLink(id),
+);
+
+/// The proof of a platform due's payment the viewer shows: a picture or a PDF, read through BIL-05.
+ViewedFile dueProofFileOf(String id, {required String title}) =>
+    ViewedFile(title: title, link: () => getIt<PlatformDuesRepository>().paymentProofLink(id));
+
 /// Re-runs the redirect whenever the session changes. GoRouter does not own
 /// its `refreshListenable`, so whoever creates this disposes it.
 class SessionChanges extends ChangeNotifier {
@@ -328,6 +340,18 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
       GoRoute(
         path: AppRoutes.platformDuePattern,
         builder: (_, state) => PlatformDuePage(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.platformDueReceiptPattern,
+        builder: (context, state) => FileViewerPage(
+          file: dueReceiptFileOf(state.pathParameters['id']!, title: AppLocalizations.of(context).dueReceipt),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.platformDueProofPattern,
+        builder: (context, state) => FileViewerPage(
+          file: dueProofFileOf(state.pathParameters['id']!, title: AppLocalizations.of(context).duePaymentProof),
+        ),
       ),
       GoRoute(path: AppRoutes.aiReports, builder: (_, _) => const AiReportsPage()),
       GoRoute(
