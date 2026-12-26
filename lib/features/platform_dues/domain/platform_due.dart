@@ -102,6 +102,8 @@ class PlatformDue extends PlatformDueLine {
     required this.ratePerStudentAmount,
     required this.baseAmount,
     required this.adjustmentAmount,
+    required this.receiptAvailable,
+    required this.paymentProofAvailable,
     super.dueDate,
     super.paidDate,
     super.paymentMode,
@@ -119,6 +121,12 @@ class PlatformDue extends PlatformDueLine {
   /// Why BravyNix adjusted the total; written for the Owners to read.
   final String? adjustmentNote;
 
+  /// Whether there is a receipt to open (BIL-04): the due is Paid and BravyNix has not taken the receipt back.
+  final bool receiptAvailable;
+
+  /// Whether there is a proof of the payment to open (BIL-05): BravyNix shows it to the school.
+  final bool paymentProofAvailable;
+
   @override
   List<Object?> get props => [
     ...super.props,
@@ -127,6 +135,8 @@ class PlatformDue extends PlatformDueLine {
     baseAmount,
     adjustmentAmount,
     adjustmentNote,
+    receiptAvailable,
+    paymentProofAvailable,
   ];
 }
 

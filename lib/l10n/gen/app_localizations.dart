@@ -2077,6 +2077,24 @@ abstract class AppLocalizations {
   /// **'Reference'**
   String get duePaymentReference;
 
+  /// No description provided for @dueReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get dueReceipt;
+
+  /// No description provided for @duePaymentProof.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment proof'**
+  String get duePaymentProof;
+
+  /// No description provided for @dueFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'View or download'**
+  String get dueFileHint;
+
   /// No description provided for @dueCancelledNote.
   ///
   /// In en, this message translates to:
@@ -5041,6 +5059,12 @@ abstract class AppLocalizations {
   /// **'The link to this file ran out. Try again.'**
   String get errorFileLinkRefused;
 
+  /// No description provided for @errorFileNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is no longer available. Go back to see the latest.'**
+  String get errorFileNoLongerAvailable;
+
   /// No description provided for @fileView.
   ///
   /// In en, this message translates to:
@@ -7270,7 +7294,7 @@ abstract class AppLocalizations {
   /// No description provided for @importSampleHint.
   ///
   /// In en, this message translates to:
-  /// **'Fill it in Excel or Google Sheets and save it as CSV. Keep the first row as it is.'**
+  /// **'Fill it in Excel or Google Sheets, replacing the example rows, and save it as CSV UTF-8. Keep the first row as it is.'**
   String get importSampleHint;
 
   /// No description provided for @importDownloadSample.

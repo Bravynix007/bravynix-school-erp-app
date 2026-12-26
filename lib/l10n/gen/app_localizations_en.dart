@@ -1244,6 +1244,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duePaymentReference => 'Reference';
 
   @override
+  String get dueReceipt => 'Receipt';
+
+  @override
+  String get duePaymentProof => 'Payment proof';
+
+  @override
+  String get dueFileHint => 'View or download';
+
+  @override
   String get dueCancelledNote => 'Cancelled by BravyNix. You do not owe this.';
 
   @override
@@ -2910,6 +2919,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorFileLinkRefused => 'The link to this file ran out. Try again.';
 
   @override
+  String get errorFileNoLongerAvailable => 'This file is no longer available. Go back to see the latest.';
+
+  @override
   String get fileView => 'View';
 
   @override
@@ -4180,7 +4192,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importSampleStep => 'Step 1. Get the sample file';
 
   @override
-  String get importSampleHint => 'Fill it in Excel or Google Sheets and save it as CSV. Keep the first row as it is.';
+  String get importSampleHint =>
+      'Fill it in Excel or Google Sheets, replacing the example rows, and save it as CSV UTF-8. Keep the first row as it is.';
 
   @override
   String get importDownloadSample => 'Download sample file';

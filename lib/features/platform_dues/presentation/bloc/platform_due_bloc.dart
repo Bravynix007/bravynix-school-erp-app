@@ -16,6 +16,12 @@ final class PlatformDueRequested extends PlatformDueEvent {
   const new();
 }
 
+/// The receipt or the proof was closed: the due is read again behind what is shown, so one that BravyNix has taken back
+/// since is no longer offered.
+final class PlatformDueRefreshed extends PlatformDueEvent {
+  const new();
+}
+
 sealed class PlatformDueState extends Equatable {
   const new();
 
@@ -49,6 +55,7 @@ class PlatformDueFailed extends PlatformDueState {
 class PlatformDueBloc extends Bloc<PlatformDueEvent, PlatformDueState> {
   new(this._dues, {required this.id}) : super(const PlatformDueLoading()) {
     on<PlatformDueRequested>(_onRequested);
+    on<PlatformDueRefreshed>(_onRefreshed);
   }
 
   final PlatformDuesRepository _dues;
@@ -60,6 +67,14 @@ class PlatformDueBloc extends Bloc<PlatformDueEvent, PlatformDueState> {
       emit(PlatformDueLoaded(await _dues.due(id)));
     } on ApiFailure catch (failure) {
       emit(PlatformDueFailed(failure));
+    }
+  }
+
+  Future<void> _onRefreshed(PlatformDueRefreshed event, Emitter<PlatformDueState> emit) async {
+    try {
+      emit(PlatformDueLoaded(await _dues.due(id)));
+    } on ApiFailure {
+      // What is shown stays: opening a file again says what is wrong with it.
     }
   }
 }
