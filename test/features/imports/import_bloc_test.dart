@@ -398,6 +398,20 @@ void main() {
   });
 
   group('after a check', () {
+    test('the add is a new attempt, under a key the check did not use', () async {
+      var runs = 0;
+      when(anyStart).thenAnswer((_) async => 'm${++runs}');
+      when(() => imports.status('m1')).thenAnswer((_) async => checkDone);
+      when(() => imports.status('m2')).thenAnswer((_) async => importDone);
+      final bloc = await filled();
+      bloc.add(const ImportCheckRequested());
+      await bloc.stream.firstWhere((state) => state is ImportFinished);
+      bloc.add(const ImportConfirmed());
+      await bloc.stream.firstWhere((state) => state is ImportFinished && !state.attempt.checkOnly);
+      expect(sent(), [('key-1', true), ('key-2', false)]);
+      await bloc.close();
+    });
+
     blocTest<ImportBloc, ImportState>(
       'adds the correct rows of the same file, under a new key',
       setUp: () {

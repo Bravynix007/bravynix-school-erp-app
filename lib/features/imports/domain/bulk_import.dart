@@ -97,9 +97,9 @@ class BulkImport extends Equatable {
   /// Why a failed import read no row (`CSV_HEADER_INVALID`, `CSV_TOO_LARGE`, `CSV_UNREADABLE`, `IMPORT_FAILED`).
   final String? errorCode;
 
-  /// The worker gave up part-way: the rows it added are kept, so only the rest is to be imported again. A check that
-  /// stopped saved nothing.
-  bool get stoppedPartWay => errorCode == stoppedCode && !checkOnly;
+  /// The worker gave up part-way through an import: the rows it added are kept, so only the rest is to be imported
+  /// again. Read for a run that adds, never for a check, which saves nothing.
+  bool get stoppedPartWay => errorCode == stoppedCode;
 
   /// The `errorCode` of an import the worker gave up on after it had read the file.
   static const stoppedCode = 'IMPORT_FAILED';

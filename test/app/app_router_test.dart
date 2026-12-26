@@ -9,6 +9,8 @@ import 'package:bravynix_school_erp/features/auth/presentation/session/session_b
 import 'package:bravynix_school_erp/features/events/presentation/view/event_form_page.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
+import 'package:bravynix_school_erp/features/imports/domain/bulk_import.dart';
+import 'package:bravynix_school_erp/features/imports/presentation/view/import_page.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_day.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_promote_page.dart';
 import 'package:bravynix_school_erp/features/time_slots/presentation/view/time_slot_form_page.dart';
@@ -225,10 +227,21 @@ void main() {
       return route.redirect!(_MockContext(), state);
     }
 
-    for (final (path, list) in [
-      (AppRoutes.studentImport, AppRoutes.students),
-      (AppRoutes.staffImport, AppRoutes.staff),
+    ImportPage pageFor(String path) {
+      final route = router.configuration.findMatch(Uri.parse(path)).matches.last.route as GoRoute;
+      final state = _MockRouterState();
+      when(() => state.extra).thenReturn('i1');
+      return route.builder!(_MockContext(), state) as ImportPage;
+    }
+
+    for (final (path, list, kind) in [
+      (AppRoutes.studentImport, AppRoutes.students, ImportKind.students),
+      (AppRoutes.staffImport, AppRoutes.staff, ImportKind.staff),
     ]) {
+      test('$path opens the ${kind.name} upload of the Institution handed over', () {
+        expect((pageFor(path).kind, pageFor(path).institutionId), (kind, 'i1'));
+      });
+
       test('$path is a route of its own', () {
         expect(match(path).pattern, path);
       });
