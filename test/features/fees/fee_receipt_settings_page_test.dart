@@ -101,7 +101,7 @@ void main() {
     await pump(tester);
     await tester.tap(find.byKey(const Key('feeReceipt.save')));
     await tester.pumpAndSettle();
-    expect(find.text('Saved. New receipts will show this.'), findsOneWidget);
+    expect(find.text('Saved. New receipts will follow this choice.'), findsOneWidget);
     verify(() => fees.saveReceiptSettings('i1', receiptSettings.choice, version: 2)).called(1);
   });
 }

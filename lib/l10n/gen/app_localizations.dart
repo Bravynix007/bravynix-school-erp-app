@@ -9082,7 +9082,7 @@ abstract class AppLocalizations {
   /// No description provided for @feeReceiptSaved.
   ///
   /// In en, this message translates to:
-  /// **'Saved. New receipts will show this.'**
+  /// **'Saved. New receipts will follow this choice.'**
   String get feeReceiptSaved;
 
   /// No description provided for @feeReceiptPreviewTitle.

@@ -159,10 +159,12 @@ class FeeReceiptSettingsBloc extends Bloc<FeeReceiptSettingsEvent, FeeReceiptSet
       final choice = _choiceOf(input, settings);
       final problems = FieldProblems();
       // Only a number typed here is checked: the school profile's own is the server's to judge.
-      if (input.showPhone && choice.phone != null && !_printedPhone.hasMatch(choice.phone!)) {
+      if (choice.phone != null && !_printedPhone.hasMatch(choice.phone!)) {
         problems.add('phone', 'INVALID_FORMAT');
       }
       if (problems.failure case final failure?) {
+        // Cleared first, so the same refusal is news again and the screen goes back to its field.
+        if (open.failure != null) emit(FeeReceiptSettingsOpen(settings));
         emit(FeeReceiptSettingsOpen(settings, failure: failure));
         return;
       }

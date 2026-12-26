@@ -1714,7 +1714,7 @@
   "errorFeeReceiptPhone": "Use 6 to 20 digits. Spaces, brackets, hyphens and a + at the start are fine.",
   "feeReceiptPreview": "Preview receipt",
   "feeReceiptSave": "Save",
-  "feeReceiptSaved": "Saved. New receipts will show this.",
+  "feeReceiptSaved": "Saved. New receipts will follow this choice.",
   "feeReceiptPreviewTitle": "Receipt preview",
   "feeReceiptPreviewNote": "A sample student and payment. No receipt is made.",
   "feeReceiptPreviewFailed": "This preview couldn't be shown on this phone.",

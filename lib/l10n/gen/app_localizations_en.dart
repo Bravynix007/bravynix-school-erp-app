@@ -5288,7 +5288,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feeReceiptSave => 'Save';
 
   @override
-  String get feeReceiptSaved => 'Saved. New receipts will show this.';
+  String get feeReceiptSaved => 'Saved. New receipts will follow this choice.';
 
   @override
   String get feeReceiptPreviewTitle => 'Receipt preview';

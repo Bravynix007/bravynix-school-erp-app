@@ -140,6 +140,20 @@ void main() {
     verify: (_) => verifyZeroInteractions(fees),
   );
 
+  blocTest<FeeReceiptSettingsBloc, FeeReceiptSettingsState>(
+    'the same refusal a second time is cleared first, so it is news to the screen again',
+    build: build,
+    seed: () => const FeeReceiptSettingsOpen(receiptSettings),
+    act: (bloc) => bloc
+      ..add(FeeReceiptSettingsSubmitted(_input(showPhone: true, phone: 'call us')))
+      ..add(FeeReceiptSettingsSubmitted(_input(showPhone: true, phone: 'call us'))),
+    expect: () => [
+      isA<FeeReceiptSettingsOpen>().having((s) => s.failure, 'failure', isNotNull),
+      const FeeReceiptSettingsOpen(receiptSettings),
+      isA<FeeReceiptSettingsOpen>().having((s) => s.failure, 'failure', isNotNull),
+    ],
+  );
+
   test('a line equal to the profile, or emptied, follows the profile', () async {
     final choice = await saved(_input(address: '  ${receiptProfile.address}  ', showPhone: true, phone: '  '));
 

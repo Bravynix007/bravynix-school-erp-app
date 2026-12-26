@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -5,6 +6,8 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
+import 'package:bravynix_school_erp/core/widgets/app_switch_tile.dart';
+import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:bravynix_school_erp/core/widgets/logo_avatar.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_receipt_settings.dart';
@@ -53,6 +56,26 @@ void main() {
       textScale: textScale,
       size: size,
     );
+  }
+
+  /// Shows the view over states the test adds as it goes.
+  Future<StreamController<FeeReceiptSettingsState>> pumpLive(
+    WidgetTester tester, {
+    double textScale = 1,
+    Size size = const Size(400, 1400),
+  }) async {
+    final states = StreamController<FeeReceiptSettingsState>();
+    addTearDown(states.close);
+    whenListen(bloc, states.stream, initialState: FeeReceiptSettingsOpen(_settings()));
+    await tester.pumpAppScaled(
+      BlocProvider<FeeReceiptSettingsBloc>.value(
+        value: bloc,
+        child: const FeeReceiptSettingsView(schoolName: 'Sri Vidya High School'),
+      ),
+      textScale: textScale,
+      size: size,
+    );
+    return states;
   }
 
   Finder inputOf(String key) => find.descendant(of: find.byKey(Key(key)), matching: find.byType(TextField));
@@ -164,8 +187,60 @@ void main() {
       expect(button(tester, busy).loading, isTrue);
       expect(button(tester, other).loading, isFalse);
       expect(button(tester, other).onPressed, isNull);
-      await tester.tap(find.byKey(const Key('feeReceipt.showLogo')));
-      verifyNever(() => bloc.add(any()));
+      for (final line in const ['showLogo', 'showAddress', 'showPhone']) {
+        expect(tester.widget<AppSwitchTile>(find.byKey(Key('feeReceipt.$line'))).onChanged, isNull, reason: line);
+      }
+      for (final line in const ['address', 'phone']) {
+        expect(tester.widget<AppTextField>(find.byKey(Key('feeReceipt.$line'))).enabled, isFalse, reason: line);
+      }
+    });
+  }
+
+  testWidgets('the address stops at 300 characters and the phone number at 20', (tester) async {
+    await pump(tester, FeeReceiptSettingsOpen(_settings()));
+    await tester.enterText(inputOf('feeReceipt.address'), 'a' * 301);
+    await tester.enterText(inputOf('feeReceipt.phone'), '1' * 21);
+    expect(textOf(tester, 'feeReceipt.address'), hasLength(300));
+    expect(textOf(tester, 'feeReceipt.phone'), hasLength(20));
+  });
+
+  testWidgets('a refusal leaves what was typed', (tester) async {
+    final states = await pumpLive(tester);
+    await tester.enterText(inputOf('feeReceipt.address'), 'Temple Road');
+
+    states.add(FeeReceiptSettingsOpen(_settings(), failure: _failure(500, 'INTERNAL')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('feeReceipt.error')), findsOneWidget);
+    expect(textOf(tester, 'feeReceipt.address'), 'Temple Road');
+  });
+
+  for (final field in const ['address', 'phone']) {
+    testWidgets('a refused $field out of view is brought back', (tester) async {
+      final states = await pumpLive(tester, textScale: 2, size: const Size(640, 360));
+      // Left at the far end from the field: below it for the address, above it for the phone number.
+      final list = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      list.jumpTo(field == 'address' ? list.maxScrollExtent : 0);
+      await tester.pump();
+      final shown = find.byKey(Key('feeReceipt.$field'));
+      final view = tester.getRect(find.byType(Scrollable).first);
+      expect(tester.getRect(shown).overlaps(view), isFalse);
+
+      states.add(
+        FeeReceiptSettingsOpen(
+          _settings(),
+          failure: _failure(
+            400,
+            'VALIDATION_FAILED',
+            fields: [FieldError(field: field, code: 'INVALID_VALUE', message: 'server words')],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Its head is in view, with room for the words under it.
+      expect(tester.getRect(shown).top, greaterThanOrEqualTo(view.top));
+      expect(tester.getRect(shown).top, lessThan(view.bottom - 48));
     });
   }
 
@@ -235,7 +310,7 @@ void main() {
       size: const Size(400, 1400),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Saved. New receipts will show this.'), findsOneWidget);
+    expect(find.text('Saved. New receipts will follow this choice.'), findsOneWidget);
     expect(textOf(tester, 'feeReceipt.address'), 'Temple Road');
   });
 

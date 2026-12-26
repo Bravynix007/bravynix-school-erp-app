@@ -113,6 +113,8 @@ class _Form extends StatefulWidget {
 class _FormState extends State<_Form> {
   final _address = TextEditingController();
   final _phone = TextEditingController();
+  final GlobalKey<State<StatefulWidget>> _addressField = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _phoneField = GlobalKey();
   late bool _showLogo;
   late bool _showAddress;
   late bool _showPhone;
@@ -128,6 +130,8 @@ class _FormState extends State<_Form> {
     super.didUpdateWidget(old);
     // A save answers with what is now stored.
     if (old.state.settings != widget.state.settings) _fill();
+    final failure = widget.state.failure;
+    if (failure != null && failure != old.state.failure) _showRefused(failure);
   }
 
   @override
@@ -144,6 +148,20 @@ class _FormState extends State<_Form> {
     _showPhone = choice.showPhone;
     _address.text = choice.address ?? profile.address ?? '';
     _phone.text = choice.phone ?? profile.phone ?? '';
+  }
+
+  /// Brings the first refused field into view: its words are under it, which may be far above the button pressed.
+  void _showRefused(ApiFailure failure) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final field = failure.fieldError('address') != null
+          ? _addressField
+          : failure.fieldError('phone') != null
+          ? _phoneField
+          : null;
+      // No context: the refusal names no field, or one that is switched off and said by the buttons.
+      final shown = field?.currentContext;
+      if (shown != null) Scrollable.ensureVisible(shown);
+    });
   }
 
   FeeReceiptInput get _input => FeeReceiptInput(
@@ -176,91 +194,101 @@ class _FormState extends State<_Form> {
     );
     ValueChanged<bool>? turn(ValueChanged<bool> set) => busy ? null : (on) => setState(() => set(on));
 
-    return ListView(
+    // Built whole, not as it scrolls, so a refused field out of view is there to be brought back.
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.screenMargin),
-      children: [
-        card(
-          toggle: AppSwitchTile(
-            key: const Key('feeReceipt.showLogo'),
-            title: l10n.feeReceiptLogo,
-            subtitle: l10n.feeReceiptLogoSubtitle,
-            value: _showLogo,
-            onChanged: turn((on) => _showLogo = on),
-          ),
-          below: _logo(context),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        card(
-          toggle: AppSwitchTile(
-            key: const Key('feeReceipt.showAddress'),
-            title: l10n.feeReceiptAddress,
-            value: _showAddress,
-            onChanged: turn((on) => _showAddress = on),
-          ),
-          below: !_showAddress
-              ? null
-              : AppTextField(
-                  key: const Key('feeReceipt.address'),
-                  label: l10n.feeReceiptAddressField,
-                  controller: _address,
-                  enabled: !busy,
-                  helper: profile.address == null ? l10n.feeReceiptNotInProfile : l10n.feeReceiptAddressFromProfile,
-                  error: failure == null ? null : feeReceiptFieldError(l10n, failure, 'address'),
-                  maxLines: 3,
-                  inputFormatters: [LengthLimitingTextInputFormatter(300)],
-                ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        card(
-          toggle: AppSwitchTile(
-            key: const Key('feeReceipt.showPhone'),
-            title: l10n.feeReceiptPhone,
-            value: _showPhone,
-            onChanged: turn((on) => _showPhone = on),
-          ),
-          below: !_showPhone
-              ? null
-              : AppTextField(
-                  key: const Key('feeReceipt.phone'),
-                  label: l10n.feeReceiptPhoneField,
-                  controller: _phone,
-                  enabled: !busy,
-                  helper: profile.phone == null ? l10n.feeReceiptNotInProfile : l10n.feeReceiptPhoneFromProfile,
-                  error: failure == null ? null : feeReceiptFieldError(l10n, failure, 'phone'),
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [LengthLimitingTextInputFormatter(20)],
-                  textInputAction: TextInputAction.done,
-                ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        if (failure != null && !onFields) ...[
-          // Someone else saved first, so the screen is read again before another Save can succeed (API design 8.2).
-          InlineMessage.error(
-            _errorText(l10n, failure),
-            key: const Key('feeReceipt.error'),
-            actionLabel: failure.code == 'VERSION_CONFLICT' ? l10n.institutionReload : null,
-            onAction: widget.onReload,
-            actionKey: const Key('feeReceipt.reload'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          card(
+            toggle: AppSwitchTile(
+              key: const Key('feeReceipt.showLogo'),
+              title: l10n.feeReceiptLogo,
+              subtitle: l10n.feeReceiptLogoSubtitle,
+              value: _showLogo,
+              onChanged: turn((on) => _showLogo = on),
+            ),
+            below: _logo(context),
           ),
           const SizedBox(height: AppSpacing.sm),
+          card(
+            toggle: AppSwitchTile(
+              key: const Key('feeReceipt.showAddress'),
+              title: l10n.feeReceiptAddress,
+              value: _showAddress,
+              onChanged: turn((on) => _showAddress = on),
+            ),
+            below: !_showAddress
+                ? null
+                : KeyedSubtree(
+                    key: _addressField,
+                    child: AppTextField(
+                      key: const Key('feeReceipt.address'),
+                      label: l10n.feeReceiptAddressField,
+                      controller: _address,
+                      enabled: !busy,
+                      helper: profile.address == null ? l10n.feeReceiptNotInProfile : l10n.feeReceiptAddressFromProfile,
+                      error: failure == null ? null : feeReceiptFieldError(l10n, failure, 'address'),
+                      maxLines: 3,
+                      inputFormatters: [LengthLimitingTextInputFormatter(300)],
+                    ),
+                  ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          card(
+            toggle: AppSwitchTile(
+              key: const Key('feeReceipt.showPhone'),
+              title: l10n.feeReceiptPhone,
+              value: _showPhone,
+              onChanged: turn((on) => _showPhone = on),
+            ),
+            below: !_showPhone
+                ? null
+                : KeyedSubtree(
+                    key: _phoneField,
+                    child: AppTextField(
+                      key: const Key('feeReceipt.phone'),
+                      label: l10n.feeReceiptPhoneField,
+                      controller: _phone,
+                      enabled: !busy,
+                      helper: profile.phone == null ? l10n.feeReceiptNotInProfile : l10n.feeReceiptPhoneFromProfile,
+                      error: failure == null ? null : feeReceiptFieldError(l10n, failure, 'phone'),
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: [LengthLimitingTextInputFormatter(20)],
+                      textInputAction: TextInputAction.done,
+                    ),
+                  ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (failure != null && !onFields) ...[
+            // Someone else saved first, so the screen is read again before another Save can succeed (API design 8.2).
+            InlineMessage.error(
+              _errorText(l10n, failure),
+              key: const Key('feeReceipt.error'),
+              actionLabel: failure.code == 'VERSION_CONFLICT' ? l10n.institutionReload : null,
+              onAction: widget.onReload,
+              actionKey: const Key('feeReceipt.reload'),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          AppButton(
+            key: const Key('feeReceipt.preview'),
+            label: l10n.feeReceiptPreview,
+            variant: AppButtonVariant.secondary,
+            loading: state.busy == FeeReceiptAction.previewing,
+            fitLabel: true,
+            onPressed: busy ? null : () => bloc.add(FeeReceiptPreviewRequested(_input)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AppButton(
+            key: const Key('feeReceipt.save'),
+            label: l10n.feeReceiptSave,
+            loading: state.busy == FeeReceiptAction.saving,
+            fitLabel: true,
+            onPressed: busy ? null : () => bloc.add(FeeReceiptSettingsSubmitted(_input)),
+          ),
         ],
-        AppButton(
-          key: const Key('feeReceipt.preview'),
-          label: l10n.feeReceiptPreview,
-          variant: AppButtonVariant.secondary,
-          loading: state.busy == FeeReceiptAction.previewing,
-          fitLabel: true,
-          onPressed: busy ? null : () => bloc.add(FeeReceiptPreviewRequested(_input)),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        AppButton(
-          key: const Key('feeReceipt.save'),
-          label: l10n.feeReceiptSave,
-          loading: state.busy == FeeReceiptAction.saving,
-          fitLabel: true,
-          onPressed: busy ? null : () => bloc.add(FeeReceiptSettingsSubmitted(_input)),
-        ),
-      ],
+      ),
     );
   }
 
