@@ -241,7 +241,7 @@ class _FiltersAndMenu extends StatelessWidget {
               AppMenuItem(
                 itemKey: const Key('students.import'),
                 icon: Icons.upload_file,
-                label: l10n.studentsImport,
+                label: l10n.importFromFile,
                 onSelected: () => unawaited(_openImport(context)),
               ),
             ],

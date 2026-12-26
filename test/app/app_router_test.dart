@@ -9,6 +9,8 @@ import 'package:bravynix_school_erp/features/auth/presentation/session/session_b
 import 'package:bravynix_school_erp/features/events/presentation/view/event_form_page.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
+import 'package:bravynix_school_erp/features/imports/domain/bulk_import.dart';
+import 'package:bravynix_school_erp/features/imports/presentation/view/import_page.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_day.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_promote_page.dart';
 import 'package:bravynix_school_erp/features/time_slots/presentation/view/time_slot_form_page.dart';
@@ -217,26 +219,39 @@ void main() {
     });
   });
 
-  group('the import screen', () {
-    FutureOr<String?> redirectOf(Object? extra) {
-      final route = router.configuration.findMatch(Uri.parse(AppRoutes.studentImport)).matches.last.route as GoRoute;
+  group('the import screens', () {
+    FutureOr<String?> redirectOf(String path, Object? extra) {
+      final route = router.configuration.findMatch(Uri.parse(path)).matches.last.route as GoRoute;
       final state = _MockRouterState();
       when(() => state.extra).thenReturn(extra);
       return route.redirect!(_MockContext(), state);
     }
 
-    test('is a route of its own', () {
-      expect(match(AppRoutes.studentImport).pattern, AppRoutes.studentImport);
-    });
+    ImportPage pageFor(String path) {
+      final route = router.configuration.findMatch(Uri.parse(path)).matches.last.route as GoRoute;
+      final state = _MockRouterState();
+      when(() => state.extra).thenReturn('i1');
+      return route.builder!(_MockContext(), state) as ImportPage;
+    }
 
-    test('sends a visit with no Institution from the list behind it back to the students', () async {
-      expect(await redirectOf(null), AppRoutes.students);
-      expect(await redirectOf(const StudentPromoteArgs.group('i1')), AppRoutes.students);
-    });
+    for (final (path, list, kind) in [
+      (AppRoutes.studentImport, AppRoutes.students, ImportKind.students),
+      (AppRoutes.staffImport, AppRoutes.staff, ImportKind.staff),
+    ]) {
+      test('$path opens the ${kind.name} upload of the Institution handed over', () {
+        expect((pageFor(path).kind, pageFor(path).institutionId), (kind, 'i1'));
+      });
 
-    test('stays when the list passes the Institution', () async {
-      expect(await redirectOf('i1'), isNull);
-    });
+      test('$path is a route of its own', () {
+        expect(match(path).pattern, path);
+      });
+
+      test('$path sends a visit with no Institution from the list behind it back to $list', () async {
+        expect(await redirectOf(path, null), list);
+        expect(await redirectOf(path, const StudentPromoteArgs.group('i1')), list);
+        expect(await redirectOf(path, 'i1'), isNull);
+      });
+    }
   });
 
   group('the own staff record screen', () {

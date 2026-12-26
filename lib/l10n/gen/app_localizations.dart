@@ -6187,6 +6187,12 @@ abstract class AppLocalizations {
   /// **'Choose a file'**
   String get filesChooseDocument;
 
+  /// No description provided for @filesChooseCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose CSV file'**
+  String get filesChooseCsv;
+
   /// No description provided for @filesChangeDocument.
   ///
   /// In en, this message translates to:
@@ -7237,70 +7243,214 @@ abstract class AppLocalizations {
   /// **'The student, class, year or section could not be found. It may have been deactivated.'**
   String get errorPromotionNotFound;
 
-  /// No description provided for @importTitle.
+  /// No description provided for @importStudentsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Import students'**
-  String get importTitle;
+  /// **'Upload students'**
+  String get importStudentsTitle;
 
-  /// No description provided for @studentsImport.
+  /// No description provided for @importStaffTitle.
   ///
   /// In en, this message translates to:
-  /// **'Import from a file'**
-  String get studentsImport;
+  /// **'Upload staff'**
+  String get importStaffTitle;
 
-  /// No description provided for @importIntro.
+  /// No description provided for @importFromFile.
   ///
   /// In en, this message translates to:
-  /// **'Add many students at once from a CSV file. Each row is one student with one guardian. Rows that cannot be added are skipped, and listed when the import is done.'**
-  String get importIntro;
+  /// **'Upload from a file'**
+  String get importFromFile;
 
-  /// No description provided for @importColumns.
+  /// No description provided for @importSampleStep.
   ///
   /// In en, this message translates to:
-  /// **'The first row of the file must be exactly these columns, in this order:'**
-  String get importColumns;
+  /// **'Step 1. Get the sample file'**
+  String get importSampleStep;
 
-  /// No description provided for @importShowSample.
+  /// No description provided for @importSampleHint.
   ///
   /// In en, this message translates to:
-  /// **'Show a sample file'**
-  String get importShowSample;
+  /// **'Fill it in Excel or Google Sheets and save it as CSV. Keep the first row as it is.'**
+  String get importSampleHint;
 
-  /// No description provided for @importSampleTitle.
+  /// No description provided for @importDownloadSample.
   ///
   /// In en, this message translates to:
-  /// **'Sample file'**
-  String get importSampleTitle;
+  /// **'Download sample file'**
+  String get importDownloadSample;
+
+  /// No description provided for @importSampleSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample file saved.'**
+  String get importSampleSaved;
+
+  /// No description provided for @importGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What goes in each column'**
+  String get importGuideTitle;
+
+  /// No description provided for @importRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get importRequired;
+
+  /// No description provided for @importOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get importOptional;
+
+  /// No description provided for @importColStudentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name, such as Asha Rao'**
+  String get importColStudentName;
+
+  /// No description provided for @importColRollNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'No two the same in a section'**
+  String get importColRollNumber;
+
+  /// No description provided for @importColClass.
+  ///
+  /// In en, this message translates to:
+  /// **'As named in your school, such as 5th'**
+  String get importColClass;
+
+  /// No description provided for @importColSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Such as A'**
+  String get importColSection;
+
+  /// No description provided for @importColGuardianName.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent or guardian'**
+  String get importColGuardianName;
+
+  /// No description provided for @importColGuardianPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'10 digits'**
+  String get importColGuardianPhone;
+
+  /// No description provided for @importColGuardianEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'The parent signs in with it'**
+  String get importColGuardianEmail;
+
+  /// No description provided for @importColStaffName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get importColStaffName;
+
+  /// No description provided for @importColEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'They sign in with it'**
+  String get importColEmail;
+
+  /// No description provided for @importColPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'10 digits'**
+  String get importColPhone;
+
+  /// No description provided for @importColCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Such as High School'**
+  String get importColCategory;
+
+  /// No description provided for @importColDesignation.
+  ///
+  /// In en, this message translates to:
+  /// **'Such as Teacher'**
+  String get importColDesignation;
+
+  /// No description provided for @importColEmployeeId.
+  ///
+  /// In en, this message translates to:
+  /// **'No two the same'**
+  String get importColEmployeeId;
+
+  /// No description provided for @importColGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Male, Female or Other'**
+  String get importColGender;
+
+  /// No description provided for @importColJoiningDate.
+  ///
+  /// In en, this message translates to:
+  /// **'DD-MM-YYYY'**
+  String get importColJoiningDate;
+
+  /// No description provided for @importColEmploymentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Full time, Part time, Visiting or Contract'**
+  String get importColEmploymentType;
+
+  /// No description provided for @importFileStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2. Choose your filled file'**
+  String get importFileStep;
 
   /// No description provided for @importYear.
   ///
   /// In en, this message translates to:
-  /// **'Add the students to the year'**
+  /// **'Academic year'**
   String get importYear;
 
-  /// No description provided for @importFile.
+  /// No description provided for @importCheck.
   ///
   /// In en, this message translates to:
-  /// **'The file'**
-  String get importFile;
+  /// **'Check file'**
+  String get importCheck;
 
-  /// No description provided for @importStart.
+  /// No description provided for @importNothingSaved.
   ///
   /// In en, this message translates to:
-  /// **'Start import'**
-  String get importStart;
+  /// **'Nothing is saved yet.'**
+  String get importNothingSaved;
 
-  /// No description provided for @importRunningTitle.
+  /// No description provided for @importFileNothingSaved.
   ///
   /// In en, this message translates to:
-  /// **'Importing students'**
-  String get importRunningTitle;
+  /// **'{file} · Nothing is saved yet.'**
+  String importFileNothingSaved(String file);
+
+  /// No description provided for @importCheckingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the file'**
+  String get importCheckingTitle;
+
+  /// No description provided for @importAddingStudentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding students'**
+  String get importAddingStudentsTitle;
+
+  /// No description provided for @importAddingStaffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding staff'**
+  String get importAddingStaffTitle;
 
   /// No description provided for @importWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for the import to start.'**
+  /// **'Waiting to start.'**
   String get importWaiting;
 
   /// No description provided for @importReading.
@@ -7309,11 +7459,23 @@ abstract class AppLocalizations {
   /// **'{done} of {total} rows done'**
   String importReading(int done, int total);
 
-  /// No description provided for @importLeave.
+  /// No description provided for @importCheckLeave.
   ///
   /// In en, this message translates to:
-  /// **'You can leave this screen. The import carries on, and the students appear in the list.'**
-  String get importLeave;
+  /// **'Nothing is saved while the file is checked. Stay here to see what the check finds.'**
+  String get importCheckLeave;
+
+  /// No description provided for @importStudentsLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave this screen. The upload carries on, and the students appear in the list.'**
+  String get importStudentsLeave;
+
+  /// No description provided for @importStaffLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave this screen. The upload carries on, and the staff appear in the list.'**
+  String get importStaffLeave;
 
   /// No description provided for @importCheckAgain.
   ///
@@ -7321,17 +7483,95 @@ abstract class AppLocalizations {
   /// **'Check again'**
   String get importCheckAgain;
 
+  /// No description provided for @importAllReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{ready, plural, =0{The file has no rows} =1{The 1 row is ready} other{All {ready} rows are ready}}'**
+  String importAllReady(int ready);
+
+  /// No description provided for @importSomeReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{ready, plural, =0{No row is ready} =1{1 row is ready} other{{ready} rows are ready}}, {mistakes, plural, =1{1 has a mistake} other{{mistakes} have mistakes}}'**
+  String importSomeReady(int ready, int mistakes);
+
+  /// No description provided for @importMistakeColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row} · {column}'**
+  String importMistakeColumn(int row, String column);
+
+  /// No description provided for @importMistakeRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}'**
+  String importMistakeRow(int row);
+
+  /// No description provided for @importInYourFile.
+  ///
+  /// In en, this message translates to:
+  /// **'In your file: {value}'**
+  String importInYourFile(String value);
+
+  /// No description provided for @importEmptyInFile.
+  ///
+  /// In en, this message translates to:
+  /// **'In your file: empty'**
+  String get importEmptyInFile;
+
+  /// No description provided for @importHowToFix.
+  ///
+  /// In en, this message translates to:
+  /// **'How to fix: {fix}'**
+  String importHowToFix(String fix);
+
+  /// No description provided for @importAddCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add the 1 correct row} other{Add the {count} correct rows}}'**
+  String importAddCorrect(int count);
+
+  /// No description provided for @importAddStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 student} other{Add {count} students}}'**
+  String importAddStudents(int count);
+
+  /// No description provided for @importAddStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 staff member} other{Add {count} staff}}'**
+  String importAddStaff(int count);
+
+  /// No description provided for @importChooseCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a corrected file'**
+  String get importChooseCorrected;
+
+  /// No description provided for @importChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file'**
+  String get importChooseAnother;
+
   /// No description provided for @importDoneTitle.
   ///
   /// In en, this message translates to:
-  /// **'Import finished'**
+  /// **'Upload finished'**
   String get importDoneTitle;
 
-  /// No description provided for @importDoneSummary.
+  /// No description provided for @importStudentsDone.
   ///
   /// In en, this message translates to:
-  /// **'{imported, plural, =1{1 student imported} other{{imported} students imported}}, {skipped, plural, =1{1 row skipped} other{{skipped} rows skipped}}'**
-  String importDoneSummary(int imported, int skipped);
+  /// **'{imported, plural, =1{1 student added} other{{imported} students added}}, {skipped, plural, =1{1 row skipped} other{{skipped} rows skipped}}'**
+  String importStudentsDone(int imported, int skipped);
+
+  /// No description provided for @importStaffDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{imported, plural, =1{1 staff member added} other{{imported} staff added}}, {skipped, plural, =1{1 row skipped} other{{skipped} rows skipped}}'**
+  String importStaffDone(int imported, int skipped);
 
   /// No description provided for @importOverCapacity.
   ///
@@ -7339,22 +7579,10 @@ abstract class AppLocalizations {
   /// **'Some sections now hold more students than their capacity.'**
   String get importOverCapacity;
 
-  /// No description provided for @importRowErrorsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Rows that were skipped'**
-  String get importRowErrorsTitle;
-
-  /// No description provided for @importRowError.
-  ///
-  /// In en, this message translates to:
-  /// **'Row {row}: {message}'**
-  String importRowError(int row, String message);
-
   /// No description provided for @importRowErrorsMore.
   ///
   /// In en, this message translates to:
-  /// **'Showing the first {shown} of {total} skipped rows.'**
+  /// **'Showing the first {shown} of {total} rows with mistakes.'**
   String importRowErrorsMore(int shown, int total);
 
   /// No description provided for @importDoneAction.
@@ -7363,34 +7591,52 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get importDoneAction;
 
+  /// No description provided for @importCheckFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be checked'**
+  String get importCheckFailedTitle;
+
   /// No description provided for @importFailedTitle.
   ///
   /// In en, this message translates to:
-  /// **'The import could not run'**
+  /// **'The upload could not run'**
   String get importFailedTitle;
 
   /// No description provided for @importStoppedTitle.
   ///
   /// In en, this message translates to:
-  /// **'The import stopped part-way'**
+  /// **'The upload stopped part-way'**
   String get importStoppedTitle;
 
-  /// No description provided for @importStoppedSummary.
+  /// No description provided for @importStudentsStopped.
   ///
   /// In en, this message translates to:
-  /// **'{imported, plural, =1{1 student was imported} other{{imported} students were imported}} and {skipped, plural, =1{1 row was skipped} other{{skipped} rows were skipped}} before it stopped. Import only the rows of the file that were not added, or you will get the same students skipped again.'**
-  String importStoppedSummary(int imported, int skipped);
+  /// **'{imported, plural, =1{1 student was added} other{{imported} students were added}} and {skipped, plural, =1{1 row was skipped} other{{skipped} rows were skipped}} before it stopped. Upload only the rows of the file that were not added.'**
+  String importStudentsStopped(int imported, int skipped);
+
+  /// No description provided for @importStaffStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'{imported, plural, =1{1 staff member was added} other{{imported} staff were added}} and {skipped, plural, =1{1 row was skipped} other{{skipped} rows were skipped}} before it stopped. Upload only the rows of the file that were not added.'**
+  String importStaffStopped(int imported, int skipped);
+
+  /// No description provided for @errorImportSampleNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The sample file could not be saved on this phone. Try again.'**
+  String get errorImportSampleNotSaved;
 
   /// No description provided for @errorImportHeaderInvalid.
   ///
   /// In en, this message translates to:
-  /// **'The first row of the file is not the columns above. Fix it and choose the file again.'**
+  /// **'The first row of the file is not the column names of the sample. Keep that row as it is, and choose the file again.'**
   String get errorImportHeaderInvalid;
 
   /// No description provided for @errorImportTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'The file has more than 5,000 students. Split it into parts and import them one after the other.'**
+  /// **'The file has more than 5,000 rows. Split it into parts and upload them one after the other.'**
   String get errorImportTooLarge;
 
   /// No description provided for @errorImportUnreadable.
@@ -7402,7 +7648,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorImportFailed.
   ///
   /// In en, this message translates to:
-  /// **'The import stopped because of a problem on our side. Check the students list, then try again.'**
+  /// **'Something went wrong on our side and nothing was saved. Try again.'**
   String get errorImportFailed;
 
   /// No description provided for @errorImportFileNotReady.
@@ -7414,13 +7660,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorImportAlreadyRunning.
   ///
   /// In en, this message translates to:
-  /// **'Another import of this school is still running. Try again when it has finished.'**
+  /// **'Another upload of this school is still running. Try again when it has finished.'**
   String get errorImportAlreadyRunning;
 
   /// No description provided for @errorImportNotFound.
   ///
   /// In en, this message translates to:
-  /// **'The file or the academic year could not be found.'**
+  /// **'What you chose could not be found. Go back and start again.'**
   String get errorImportNotFound;
 
   /// No description provided for @starSilver.
@@ -7504,7 +7750,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorImportRunGone.
   ///
   /// In en, this message translates to:
-  /// **'This import is no longer available. Imports are kept for 7 days. Check the students list for what was added.'**
+  /// **'This upload is no longer available. Uploads are kept for 7 days. Check the list for what was added.'**
   String get errorImportRunGone;
 
   /// No description provided for @attendanceTitle.
