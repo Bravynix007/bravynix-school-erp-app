@@ -1244,6 +1244,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duePaymentReference => 'Reference';
 
   @override
+  String get dueReceipt => 'Receipt';
+
+  @override
+  String get duePaymentProof => 'Payment proof';
+
+  @override
+  String get dueFileHint => 'View or download';
+
+  @override
   String get dueCancelledNote => 'Cancelled by BravyNix. You do not owe this.';
 
   @override
@@ -2908,6 +2917,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorFileLinkRefused => 'The link to this file ran out. Try again.';
+
+  @override
+  String get errorFileNoLongerAvailable => 'This file is no longer available. Go back to see the latest.';
 
   @override
   String get fileView => 'View';

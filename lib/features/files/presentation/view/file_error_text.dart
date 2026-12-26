@@ -25,10 +25,12 @@ String fileErrorText(AppLocalizations l10n, ApiFailure failure) => switch (failu
 };
 
 /// Copy for showing or downloading a stored file (FIL-03, FEE-15): 404 for a file the caller may not read or that is
-/// gone, 409 `FILE_NOT_READY` while a receipt's PDF is made, the store's refusal of a link that ran out, and the rest as
-/// everywhere else (403, a blocked child, offline).
+/// gone, 409 `FILE_NOT_READY` while a receipt's PDF is made, 409 `INVALID_STATE` for the receipt of a due that is no
+/// longer paid (BIL-04), the store's refusal of a link that ran out, and the rest as everywhere else (403, a blocked
+/// child, offline).
 String fileViewErrorText(AppLocalizations l10n, ApiFailure failure) => switch (failure.code) {
   'FILE_NOT_READY' => l10n.errorFileNotReady,
+  'INVALID_STATE' => l10n.errorFileNoLongerAvailable,
   FilesRepository.linkRefused => l10n.errorFileLinkRefused,
   _ => apiErrorText(l10n, failure, notFound: l10n.errorFileNotFound),
 };

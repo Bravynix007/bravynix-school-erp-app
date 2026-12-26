@@ -13,4 +13,10 @@ abstract class PlatformDuesRepository {
   /// BIL-03: the rate per student of each active Institution of the Society, today and from later dates. It answers
   /// while the Owners are blocked, like the dues.
   Future<List<InstitutionPriceRates>> priceRates();
+
+  /// BIL-04: a new five-minute link to the PDF receipt of a Paid due; 404 once BravyNix has taken it back.
+  Future<Uri> receiptLink(String id);
+
+  /// BIL-05: a new five-minute link to the proof of the payment; 404 unless BravyNix shows it to the school.
+  Future<Uri> paymentProofLink(String id);
 }

@@ -115,6 +115,7 @@ void main() {
         (_failure(403, 'FORBIDDEN'), "You don't have access to this."),
         (_failure(403, 'CHILD_ACCESS_BLOCKED'), null),
         (_failure(423, 'SECTION_BLOCKED'), null),
+        (_failure(409, 'INVALID_STATE'), 'This file is no longer available. Go back to see the latest.'),
       ]) {
         testWidgets('says ${failure.code} with no Try again, as it would answer the same', (tester) async {
           await pump(tester, FileViewerState(content: FileViewerFailed(failure)));
