@@ -158,7 +158,7 @@ class _Due extends StatelessWidget {
                     icon: Icons.receipt_long_outlined,
                     title: l10n.dueReceipt,
                     subtitle: l10n.dueFileHint,
-                    onTap: () => unawaited(context.push(AppRoutes.platformDueReceipt(due.id))),
+                    onTap: () => unawaited(_open(context, AppRoutes.platformDueReceipt(due.id))),
                   ),
                 if (due.paymentProofAvailable)
                   MenuListTile(
@@ -166,7 +166,7 @@ class _Due extends StatelessWidget {
                     icon: Icons.attach_file,
                     title: l10n.duePaymentProof,
                     subtitle: l10n.dueFileHint,
-                    onTap: () => unawaited(context.push(AppRoutes.platformDueProof(due.id))),
+                    onTap: () => unawaited(_open(context, AppRoutes.platformDueProof(due.id))),
                   ),
               ],
             ),
@@ -174,6 +174,12 @@ class _Due extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  /// Shows a file of the due, then reads the due again.
+  static Future<void> _open(BuildContext context, String location) async {
+    await context.push(location);
+    if (context.mounted) context.read<PlatformDueBloc>().add(const PlatformDueRefreshed());
   }
 
   static String _modeName(AppLocalizations l10n, PaymentMode mode) => switch (mode) {

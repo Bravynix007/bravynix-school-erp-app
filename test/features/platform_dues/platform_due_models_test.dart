@@ -36,18 +36,23 @@ void main() {
     expect(read, due());
   });
 
-  test('reads whether there is a receipt and a proof of the payment to open', () {
-    final read = PlatformDueModels.due({
+  test('reads whether there is a receipt and a proof of the payment to open, each on its own', () {
+    final json = {
       ...dueLineJson(),
       'studentCount': 1650,
       'ratePerStudentAmount': '50.00',
       'baseAmount': '82500.00',
       'adjustmentAmount': '-2500.00',
       'adjustmentNote': 'Festive discount',
-      'receiptAvailable': true,
-      'paymentProofAvailable': true,
-    });
-    expect(read, due(receiptAvailable: true, paymentProofAvailable: true));
+    };
+    final receiptOnly = PlatformDueModels.due({...json, 'receiptAvailable': true, 'paymentProofAvailable': false});
+    expect(receiptOnly, due(receiptAvailable: true));
+    expect(receiptOnly, isNot(due()));
+    final proofOnly = PlatformDueModels.due({...json, 'receiptAvailable': false, 'paymentProofAvailable': true});
+    expect(proofOnly, due(paymentProofAvailable: true));
+    expect(proofOnly, isNot(due()));
+    // A server from before the receipt sends neither.
+    expect(PlatformDueModels.due(json), due());
   });
 
   test('takes the link that saves the file from BIL-04 and BIL-05', () {

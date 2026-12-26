@@ -8,6 +8,7 @@ import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/events/presentation/view/event_form_page.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
+import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/platform_dues/domain/platform_dues_repository.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_day.dart';
@@ -15,12 +16,15 @@ import 'package:bravynix_school_erp/features/students/presentation/view/student_
 import 'package:bravynix_school_erp/features/time_slots/presentation/view/time_slot_form_page.dart';
 import 'package:bravynix_school_erp/features/timetable/presentation/view/entry_form_page.dart';
 import 'package:bravynix_school_erp/features/timetable/presentation/view/timetable_page.dart';
-import 'package:flutter/widgets.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../helpers/files.dart';
 import '../helpers/mocks.dart';
+import '../helpers/pump_app.dart';
 
 class _MockSessionBloc extends Mock implements SessionBloc;
 
@@ -119,6 +123,45 @@ void main() {
       expect([proof.title, proof.contentType], ['Payment proof', null]);
       expect(await proof.link(), proofLink);
     });
+
+    for (final (location, title) in [
+      (AppRoutes.platformDueReceipt('d1'), 'Receipt'),
+      (AppRoutes.platformDueProof('d1'), 'Payment proof'),
+    ]) {
+      testWidgets('shows $title of a platform due, from its own link', (tester) async {
+        final dues = MockPlatformDuesRepository();
+        final files = MockFilesRepository();
+        final link = Uri.parse('https://store.test/$title');
+        when(() => dues.receiptLink('d1')).thenAnswer((_) async => link);
+        when(() => dues.paymentProofLink('d1')).thenAnswer((_) async => link);
+        // Bytes the viewer does not draw, so no renderer is needed.
+        when(() => files.fetch(link, cancelToken: any(named: 'cancelToken'))).thenAnswer((_) async => csvFile.bytes);
+        getIt
+          ..registerSingleton<PlatformDuesRepository>(dues)
+          ..registerSingleton<FilesRepository>(files)
+          ..registerSingleton<FileOpening>(MockFileOpening());
+        addTearDown(getIt.reset);
+
+        router.go(location);
+        await tester.pumpWidget(
+          noPhotos(
+            MaterialApp.router(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(title), findsOneWidget);
+        final (asked, other) = title == 'Receipt'
+            ? (dues.receiptLink, dues.paymentProofLink)
+            : (dues.paymentProofLink, dues.receiptLink);
+        verify(() => asked('d1')).called(1);
+        verifyNever(() => other('d1'));
+      });
+    }
 
     test('reads a stored file and a receipt through a new link each time', () async {
       final files = MockFilesRepository();

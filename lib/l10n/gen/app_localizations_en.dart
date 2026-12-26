@@ -2919,6 +2919,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorFileLinkRefused => 'The link to this file ran out. Try again.';
 
   @override
+  String get errorFileNoLongerAvailable => 'This file is no longer available. Go back to see the latest.';
+
+  @override
   String get fileView => 'View';
 
   @override

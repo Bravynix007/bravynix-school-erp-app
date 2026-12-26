@@ -129,8 +129,11 @@ void main() {
       await tester.tap(find.text(row));
       await tester.pumpAndSettle();
       expect(find.text(opened), findsOneWidget);
+      verifyNever(() => bloc.add(const PlatformDueRefreshed()));
       router.pop();
       await tester.pumpAndSettle();
+      // Back on the due, it is read again.
+      verify(() => bloc.add(const PlatformDueRefreshed())).called(1);
     }
   });
 

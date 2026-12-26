@@ -5059,6 +5059,12 @@ abstract class AppLocalizations {
   /// **'The link to this file ran out. Try again.'**
   String get errorFileLinkRefused;
 
+  /// No description provided for @errorFileNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is no longer available. Go back to see the latest.'**
+  String get errorFileNoLongerAvailable;
+
   /// No description provided for @fileView.
   ///
   /// In en, this message translates to:

@@ -43,8 +43,9 @@ abstract final class PlatformDueModels {
       baseAmount: json['baseAmount'] as String,
       adjustmentAmount: json['adjustmentAmount'] as String,
       adjustmentNote: json['adjustmentNote'] as String?,
-      receiptAvailable: json['receiptAvailable'] as bool,
-      paymentProofAvailable: json['paymentProofAvailable'] as bool,
+      // A server from before the receipt sends neither: there is nothing to open.
+      receiptAvailable: json['receiptAvailable'] as bool? ?? false,
+      paymentProofAvailable: json['paymentProofAvailable'] as bool? ?? false,
     );
   }
 
