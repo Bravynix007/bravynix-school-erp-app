@@ -152,9 +152,14 @@ class FileViewerView extends StatelessWidget {
     );
   }
 
-  /// A file the caller may not open, or that is gone: trying again would answer the same.
-  static bool _final(ApiFailure failure) =>
-      const {'FORBIDDEN', 'NOT_FOUND', 'CHILD_ACCESS_BLOCKED', 'SECTION_BLOCKED'}.contains(failure.code);
+  /// A file the caller may not open, that is gone or that its record no longer gives: trying again would answer the same.
+  static bool _final(ApiFailure failure) => const {
+    'FORBIDDEN',
+    'NOT_FOUND',
+    'CHILD_ACCESS_BLOCKED',
+    'SECTION_BLOCKED',
+    'INVALID_STATE',
+  }.contains(failure.code);
 }
 
 /// A file the app does not draw, or one that would not draw: the phone may have an app that opens it.

@@ -141,6 +141,8 @@ abstract final class APIEndpoint {
 
   static const platformDues = 'platform-dues';
   static String platformDue(String platformDueId) => '$platformDues/${Uri.encodeComponent(platformDueId)}';
+  static String platformDueReceipt(String platformDueId) => '${platformDue(platformDueId)}/receipt';
+  static String platformDuePaymentProof(String platformDueId) => '${platformDue(platformDueId)}/payment-proof';
   static const platformPriceRates = 'platform-price-rates';
 
   static const promotions = 'promotions';

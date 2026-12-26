@@ -1,7 +1,7 @@
 import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/features/platform_dues/domain/platform_due.dart';
 
-/// JSON → domain for BIL-01, BIL-02 and BIL-03. Unknown fields are ignored, as /v1 only ever adds fields (API design 5.2).
+/// JSON → domain for BIL-01 to BIL-05. Unknown fields are ignored, as /v1 only ever adds fields (API design 5.2).
 abstract final class PlatformDueModels {
   static DueStatus _status(Map<String, dynamic> json) =>
       DueStatus.fromCode(json['dueStatus']) ?? (throw FormatException('Unknown due status ${json['dueStatus']}'));
@@ -43,8 +43,14 @@ abstract final class PlatformDueModels {
       baseAmount: json['baseAmount'] as String,
       adjustmentAmount: json['adjustmentAmount'] as String,
       adjustmentNote: json['adjustmentNote'] as String?,
+      // A server from before the receipt sends neither: there is nothing to open.
+      receiptAvailable: json['receiptAvailable'] as bool? ?? false,
+      paymentProofAvailable: json['paymentProofAvailable'] as bool? ?? false,
     );
   }
+
+  /// The link that saves a due's receipt or payment proof (BIL-04, BIL-05); the viewer reads the file through it too.
+  static Uri fileLink(Object? raw) => Uri.parse(jsonObject(raw)['downloadUrl'] as String);
 
   static PlatformDues dues(Object? raw) {
     final json = jsonObject(raw);

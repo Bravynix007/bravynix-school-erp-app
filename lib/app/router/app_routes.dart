@@ -60,6 +60,14 @@ abstract final class AppRoutes {
   static const platformDuePattern = '/platform-dues/:id';
   static String platformDue(String id) => '$platformDues/${Uri.encodeComponent(id)}';
 
+  /// A paid due's PDF receipt shown in the app (BIL-04).
+  static const platformDueReceiptPattern = '/platform-dues/:id/receipt';
+  static String platformDueReceipt(String id) => '${platformDue(id)}/receipt';
+
+  /// The proof of a due's payment shown in the app (BIL-05).
+  static const platformDueProofPattern = '/platform-dues/:id/payment-proof';
+  static String platformDueProof(String id) => '${platformDue(id)}/payment-proof';
+
   /// AI-05: the answers of the assistant that parents reported, for the Owner and the Admins. View only.
   static const aiReports = '/ai-reports';
 

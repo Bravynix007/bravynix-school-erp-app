@@ -34,6 +34,8 @@ PlatformDue due({
   String? paymentReference,
   String adjustmentAmount = '-2500.00',
   String? adjustmentNote = 'Festive discount',
+  bool receiptAvailable = false,
+  bool paymentProofAvailable = false,
 }) => PlatformDue(
   id: 'd1',
   invoiceNo: 'BNX/FY2026-27/0007',
@@ -51,6 +53,8 @@ PlatformDue due({
   baseAmount: '82500.00',
   adjustmentAmount: adjustmentAmount,
   adjustmentNote: adjustmentNote,
+  receiptAvailable: receiptAvailable,
+  paymentProofAvailable: paymentProofAvailable,
 );
 
 /// The JSON of BIL-01's line for [dueLine].

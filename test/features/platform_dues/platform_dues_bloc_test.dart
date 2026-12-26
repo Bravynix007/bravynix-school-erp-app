@@ -102,5 +102,24 @@ void main() {
         const PlatformDueFailed(ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: 'x')),
       ],
     );
+
+    blocTest<PlatformDueBloc, PlatformDueState>(
+      'reads the due again without a placeholder, so a receipt taken back is no longer offered',
+      build: () => PlatformDueBloc(repository, id: 'd1'),
+      seed: () => PlatformDueLoaded(due(receiptAvailable: true)),
+      setUp: () => when(() => repository.due('d1')).thenAnswer((_) async => due()),
+      act: (bloc) => bloc.add(const PlatformDueRefreshed()),
+      expect: () => [PlatformDueLoaded(due())],
+    );
+
+    blocTest<PlatformDueBloc, PlatformDueState>(
+      'keeps what is shown when reading again fails',
+      build: () => PlatformDueBloc(repository, id: 'd1'),
+      seed: () => PlatformDueLoaded(due(receiptAvailable: true)),
+      setUp: () => when(() => repository.due('d1')).thenThrow(const ApiFailure.network()),
+      act: (bloc) => bloc.add(const PlatformDueRefreshed()),
+      expect: () => const <PlatformDueState>[],
+      verify: (_) => verify(() => repository.due('d1')).called(1),
+    );
   });
 }

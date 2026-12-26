@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:bravynix_school_erp/app/di/injection.dart';
+import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/format/money.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
@@ -7,6 +10,7 @@ import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_top_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/key_value_row.dart';
+import 'package:bravynix_school_erp/core/widgets/menu_list_tile.dart';
 import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
@@ -20,7 +24,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// One due: what it is for, how the total was reached and, once paid, how it was paid (BIL-02). View only.
+/// One due: what it is for, how the total was reached and, once paid, how it was paid, with its receipt and the proof of
+/// the payment to open when there are any (BIL-02, BIL-04, BIL-05). View only.
 class PlatformDuePage extends StatelessWidget {
   const new({required this.id, super.key});
 
@@ -140,18 +145,41 @@ class _Due extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           AppCard(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (due.paidDate != null)
                   KeyValueRow(label: l10n.duePaidOnLabel, value: Formatters.schoolDate(due.paidDate!)),
                 if (due.paymentMode case final mode?) KeyValueRow(label: l10n.duePaidBy, value: _modeName(l10n, mode)),
                 if (due.paymentReference case final reference?)
                   KeyValueRow(label: l10n.duePaymentReference, value: reference, mono: true),
+                if (due.receiptAvailable)
+                  MenuListTile(
+                    key: const Key('platformDue.receipt'),
+                    icon: Icons.receipt_long_outlined,
+                    title: l10n.dueReceipt,
+                    subtitle: l10n.dueFileHint,
+                    onTap: () => unawaited(_open(context, AppRoutes.platformDueReceipt(due.id))),
+                  ),
+                if (due.paymentProofAvailable)
+                  MenuListTile(
+                    key: const Key('platformDue.paymentProof'),
+                    icon: Icons.attach_file,
+                    title: l10n.duePaymentProof,
+                    subtitle: l10n.dueFileHint,
+                    onTap: () => unawaited(_open(context, AppRoutes.platformDueProof(due.id))),
+                  ),
               ],
             ),
           ),
         ],
       ],
     );
+  }
+
+  /// Shows a file of the due, then reads the due again.
+  static Future<void> _open(BuildContext context, String location) async {
+    await context.push(location);
+    if (context.mounted) context.read<PlatformDueBloc>().add(const PlatformDueRefreshed());
   }
 
   static String _modeName(AppLocalizations l10n, PaymentMode mode) => switch (mode) {
