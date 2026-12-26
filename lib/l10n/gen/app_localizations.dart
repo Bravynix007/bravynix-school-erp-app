@@ -7294,7 +7294,7 @@ abstract class AppLocalizations {
   /// No description provided for @importSampleHint.
   ///
   /// In en, this message translates to:
-  /// **'Fill it in Excel or Google Sheets and save it as CSV. Keep the first row as it is.'**
+  /// **'Fill it in Excel or Google Sheets, replacing the example rows, and save it as CSV UTF-8. Keep the first row as it is.'**
   String get importSampleHint;
 
   /// No description provided for @importDownloadSample.

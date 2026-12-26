@@ -1378,7 +1378,7 @@
   "importStaffTitle": "Upload staff",
   "importFromFile": "Upload from a file",
   "importSampleStep": "Step 1. Get the sample file",
-  "importSampleHint": "Fill it in Excel or Google Sheets and save it as CSV. Keep the first row as it is.",
+  "importSampleHint": "Fill it in Excel or Google Sheets, replacing the example rows, and save it as CSV UTF-8. Keep the first row as it is.",
   "importDownloadSample": "Download sample file",
   "importSampleSaved": "Sample file saved.",
   "importGuideTitle": "What goes in each column",

@@ -4192,7 +4192,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importSampleStep => 'Step 1. Get the sample file';
 
   @override
-  String get importSampleHint => 'Fill it in Excel or Google Sheets and save it as CSV. Keep the first row as it is.';
+  String get importSampleHint =>
+      'Fill it in Excel or Google Sheets, replacing the example rows, and save it as CSV UTF-8. Keep the first row as it is.';
 
   @override
   String get importDownloadSample => 'Download sample file';
