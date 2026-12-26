@@ -1244,6 +1244,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duePaymentReference => 'Reference';
 
   @override
+  String get dueReceipt => 'Receipt';
+
+  @override
+  String get duePaymentProof => 'Payment proof';
+
+  @override
+  String get dueFileHint => 'View or download';
+
+  @override
   String get dueCancelledNote => 'Cancelled by BravyNix. You do not owe this.';
 
   @override

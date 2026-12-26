@@ -9,6 +9,7 @@ import 'package:bravynix_school_erp/features/auth/presentation/session/session_b
 import 'package:bravynix_school_erp/features/events/presentation/view/event_form_page.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
+import 'package:bravynix_school_erp/features/platform_dues/domain/platform_dues_repository.dart';
 import 'package:bravynix_school_erp/features/sections/domain/section_day.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_promote_page.dart';
 import 'package:bravynix_school_erp/features/time_slots/presentation/view/time_slot_form_page.dart';
@@ -87,6 +88,36 @@ void main() {
       expect(matched.pattern, AppRoutes.receiptPattern);
       expect(matched.parameters['id'], 'r/1');
       expect(Uri.parse(location).queryParameters, {'number': 'RCP/2026/0001'});
+    });
+
+    test('opens a platform due’s receipt and payment proof by the due’s ID', () {
+      for (final (location, pattern) in [
+        (AppRoutes.platformDueReceipt('d/1'), AppRoutes.platformDueReceiptPattern),
+        (AppRoutes.platformDueProof('d/1'), AppRoutes.platformDueProofPattern),
+      ]) {
+        final matched = match(location);
+        expect(matched.pattern, pattern, reason: location);
+        expect(matched.parameters['id'], 'd/1', reason: location);
+      }
+      expect(match(AppRoutes.platformDue('d1')).pattern, AppRoutes.platformDuePattern);
+    });
+
+    test('reads a platform due’s receipt as a PDF, and its proof as whatever it is', () async {
+      final dues = MockPlatformDuesRepository();
+      final receiptLink = Uri.parse('https://store.test/receipt');
+      final proofLink = Uri.parse('https://store.test/proof');
+      when(() => dues.receiptLink('d1')).thenAnswer((_) async => receiptLink);
+      when(() => dues.paymentProofLink('d1')).thenAnswer((_) async => proofLink);
+      getIt.registerSingleton<PlatformDuesRepository>(dues);
+      addTearDown(getIt.reset);
+
+      final receipt = dueReceiptFileOf('d1', title: 'Receipt');
+      expect([receipt.title, receipt.contentType], ['Receipt', 'application/pdf']);
+      expect(await receipt.link(), receiptLink);
+
+      final proof = dueProofFileOf('d1', title: 'Payment proof');
+      expect([proof.title, proof.contentType], ['Payment proof', null]);
+      expect(await proof.link(), proofLink);
     });
 
     test('reads a stored file and a receipt through a new link each time', () async {

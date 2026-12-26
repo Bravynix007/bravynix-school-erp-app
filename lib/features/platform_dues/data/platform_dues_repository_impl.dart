@@ -18,4 +18,12 @@ class PlatformDuesRepositoryImpl implements PlatformDuesRepository {
   @override
   Future<List<InstitutionPriceRates>> priceRates() =>
       _api.data(APIEndpoint.platformPriceRates, parse: PlatformDueModels.priceRates);
+
+  @override
+  Future<Uri> receiptLink(String id) =>
+      _api.data(APIEndpoint.platformDueReceipt(id), parse: PlatformDueModels.fileLink);
+
+  @override
+  Future<Uri> paymentProofLink(String id) =>
+      _api.data(APIEndpoint.platformDuePaymentProof(id), parse: PlatformDueModels.fileLink);
 }

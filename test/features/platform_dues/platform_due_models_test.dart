@@ -30,8 +30,32 @@ void main() {
       'baseAmount': '82500.00',
       'adjustmentAmount': '-2500.00',
       'adjustmentNote': 'Festive discount',
+      'receiptAvailable': false,
+      'paymentProofAvailable': false,
     });
     expect(read, due());
+  });
+
+  test('reads whether there is a receipt and a proof of the payment to open', () {
+    final read = PlatformDueModels.due({
+      ...dueLineJson(),
+      'studentCount': 1650,
+      'ratePerStudentAmount': '50.00',
+      'baseAmount': '82500.00',
+      'adjustmentAmount': '-2500.00',
+      'adjustmentNote': 'Festive discount',
+      'receiptAvailable': true,
+      'paymentProofAvailable': true,
+    });
+    expect(read, due(receiptAvailable: true, paymentProofAvailable: true));
+  });
+
+  test('takes the link that saves the file from BIL-04 and BIL-05', () {
+    expect(
+      PlatformDueModels.fileLink({'previewUrl': 'https://store.test/see', 'downloadUrl': 'https://store.test/save'}),
+      Uri.parse('https://store.test/save'),
+    );
+    expect(() => PlatformDueModels.fileLink(<String, Object?>{'previewUrl': 'x'}), throwsA(anything));
   });
 
   test('reads each Institution’s rate in force and its scheduled rates from BIL-03', () {
