@@ -14,15 +14,12 @@ class ImportMistakeCard extends StatelessWidget {
   static const _edgeWidth = 4.0;
 
   /// [sentence] with [part] of it, what the file holds, in bold, so it stands out from the words around it.
-  static TextSpan _withStrong(String sentence, String part) {
+  static TextSpan _withStrong(String sentence, String part, TextStyle? strong) {
     final at = sentence.lastIndexOf(part);
     return TextSpan(
       children: [
         TextSpan(text: sentence.substring(0, at)),
-        TextSpan(
-          text: part,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
+        TextSpan(text: part, style: strong),
         TextSpan(text: sentence.substring(at + part.length)),
       ],
     );
@@ -54,7 +51,14 @@ class ImportMistakeCard extends StatelessWidget {
                 if (column != null) ...[
                   const SizedBox(height: AppSpacing.xxs),
                   if (mistake.value case final value?)
-                    Text.rich(_withStrong(l10n.importInYourFile(value), value), style: text.bodyMedium)
+                    Text.rich(
+                      _withStrong(
+                        l10n.importInYourFile(value),
+                        value,
+                        text.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      style: text.bodyMedium,
+                    )
                   else
                     Text(l10n.importEmptyInFile, style: text.bodyMedium),
                 ],
