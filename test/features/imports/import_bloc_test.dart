@@ -230,6 +230,28 @@ void main() {
       ],
     );
 
+    test('can be asked for again after a check overtook it', () async {
+      final sample = Completer<String>();
+      when(() => imports.template(ImportKind.students)).thenAnswer((_) => sample.future);
+      final started = Completer<String>();
+      when(anyStart).thenAnswer((_) => started.future);
+      when(() => imports.status('m1')).thenAnswer((_) async => checkDone);
+      final bloc = await filled();
+      bloc.add(const ImportSampleRequested());
+      await bloc.stream.firstWhere((state) => state is ImportForm && state.sample == SampleStep.saving);
+      bloc.add(const ImportCheckRequested());
+      await bloc.stream.firstWhere((state) => state is ImportForm && state.starting);
+      started.complete('m1');
+      await bloc.stream.firstWhere((state) => state is ImportFinished);
+      // The sample arrives while the form is away.
+      sample.complete('Name\n');
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const ImportAnotherFileRequested());
+      final form = await bloc.stream.firstWhere((state) => state is ImportForm) as ImportForm;
+      expect(form.sample, SampleStep.idle);
+      await bloc.close();
+    });
+
     test('says when the phone would not save it', () async {
       picking.failure = const FilePickFailure(null);
       when(() => imports.template(ImportKind.students)).thenAnswer((_) async => 'Name\n');

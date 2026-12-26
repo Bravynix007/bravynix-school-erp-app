@@ -4490,8 +4490,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorImportUnreadable => 'The file could not be read. Save it as a CSV file in UTF-8 and choose it again.';
 
   @override
-  String get errorImportFailed =>
-      'The upload stopped because of a problem on our side. Check the list, then try again.';
+  String get errorImportFailed => 'Something went wrong on our side and nothing was saved. Try again.';
 
   @override
   String get errorImportFileNotReady => 'The file is not ready. Choose it again.';
@@ -4501,7 +4500,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another upload of this school is still running. Try again when it has finished.';
 
   @override
-  String get errorImportNotFound => 'The file or the academic year could not be found.';
+  String get errorImportNotFound => 'What you chose could not be found. Go back and start again.';
 
   @override
   String get starSilver => 'Silver';

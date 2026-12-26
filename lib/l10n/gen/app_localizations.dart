@@ -7648,7 +7648,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorImportFailed.
   ///
   /// In en, this message translates to:
-  /// **'The upload stopped because of a problem on our side. Check the list, then try again.'**
+  /// **'Something went wrong on our side and nothing was saved. Try again.'**
   String get errorImportFailed;
 
   /// No description provided for @errorImportFileNotReady.
@@ -7666,7 +7666,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorImportNotFound.
   ///
   /// In en, this message translates to:
-  /// **'The file or the academic year could not be found.'**
+  /// **'What you chose could not be found. Go back and start again.'**
   String get errorImportNotFound;
 
   /// No description provided for @starSilver.

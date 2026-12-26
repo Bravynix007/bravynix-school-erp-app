@@ -222,7 +222,7 @@ class _Form extends StatelessWidget {
               children: [
                 Semantics(header: true, child: Text(l10n.importFileStep, style: text.titleMedium)),
                 const SizedBox(height: AppSpacing.xs),
-                DocumentUploadField(picking: picking, csv: true),
+                DocumentUploadField(picking: picking, csv: true, enabled: !state.starting),
                 if (kind == ImportKind.students) ...[
                   const SizedBox(height: AppSpacing.md),
                   MasterDropdown(
@@ -232,7 +232,7 @@ class _Form extends StatelessWidget {
                     value: state.yearId,
                     required: true,
                     requiredLabel: l10n.fieldRequired,
-                    onChanged: (id) => bloc.add(ImportYearChosen(id)),
+                    onChanged: state.starting ? null : (id) => bloc.add(ImportYearChosen(id)),
                   ),
                 ],
               ],

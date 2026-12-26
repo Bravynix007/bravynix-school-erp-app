@@ -284,7 +284,11 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
   Future<void> _onCheckRequested(ImportCheckRequested event, Emitter<ImportState> emit) async {
     if (state case final ImportForm form when form.canCheck) {
       emit(form.copyWith(starting: true, failure: () => null));
-      final attempt = ImportAttempt(form: form.copyWith(failure: () => null), checkOnly: true);
+      // The form to come back to. A sample on its way is not part of it: its answer may arrive while the form is away.
+      final attempt = ImportAttempt(
+        form: form.copyWith(failure: () => null, sample: SampleStep.idle, sampleFailure: () => null),
+        checkOnly: true,
+      );
       await _start(
         attempt,
         emit,

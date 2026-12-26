@@ -12,6 +12,7 @@ import 'package:bravynix_school_erp/features/imports/domain/bulk_import.dart';
 import 'package:bravynix_school_erp/features/imports/presentation/bloc/import_bloc.dart';
 import 'package:bravynix_school_erp/features/imports/presentation/view/import_column_guide.dart';
 import 'package:bravynix_school_erp/features/imports/presentation/view/import_page.dart';
+import 'package:bravynix_school_erp/features/masters/presentation/view/master_dropdown.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -192,6 +193,16 @@ void main() {
       expect(tester.widget<AppButton>(button).loading, isTrue);
     });
 
+    testWidgets('keeps the file and the year as they are while the check is being sent', (tester) async {
+      when(() => upload.state).thenReturn(_done);
+      await pump(tester, _filled.copyWith(starting: true));
+      for (final key in ['document.pick', 'document.remove']) {
+        expect(tester.widget<AppButton>(find.byKey(Key(key))).onPressed, isNull, reason: key);
+      }
+      final year = tester.widget<MasterDropdown>(find.byKey(const Key('import.year')));
+      expect(year.onChanged, isNull);
+    });
+
     testWidgets('asks for the sample file', (tester) async {
       await pump(tester, _form);
       await tester.tap(find.byKey(const Key('import.sample')));
@@ -241,7 +252,7 @@ void main() {
       ),
       (422, 'FILE_NOT_READY', 'The file is not ready. Choose it again.'),
       (422, 'YEAR_NOT_ACTIVE', 'This academic year is not active.'),
-      (404, 'NOT_FOUND', 'The file or the academic year could not be found.'),
+      (404, 'NOT_FOUND', 'What you chose could not be found. Go back and start again.'),
     ]) {
       testWidgets('says why a check was refused with $code', (tester) async {
         await pump(tester, _filled.copyWith(failure: () => _failure(status, code)));
