@@ -3542,6 +3542,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesChooseDocument => 'Choose a file';
 
   @override
+  String get filesChooseCsv => 'Choose CSV file';
+
+  @override
   String get filesChangeDocument => 'Change file';
 
   @override
@@ -4165,38 +4168,111 @@ class AppLocalizationsEn extends AppLocalizations {
       'The student, class, year or section could not be found. It may have been deactivated.';
 
   @override
-  String get importTitle => 'Import students';
+  String get importStudentsTitle => 'Upload students';
 
   @override
-  String get studentsImport => 'Import from a file';
+  String get importStaffTitle => 'Upload staff';
 
   @override
-  String get importIntro =>
-      'Add many students at once from a CSV file. Each row is one student with one guardian. Rows that cannot be added are skipped, and listed when the import is done.';
+  String get importFromFile => 'Upload from a file';
 
   @override
-  String get importColumns => 'The first row of the file must be exactly these columns, in this order:';
+  String get importSampleStep => 'Step 1. Get the sample file';
 
   @override
-  String get importShowSample => 'Show a sample file';
+  String get importSampleHint => 'Fill it in Excel or Google Sheets and save it as CSV. Keep the first row as it is.';
 
   @override
-  String get importSampleTitle => 'Sample file';
+  String get importDownloadSample => 'Download sample file';
 
   @override
-  String get importYear => 'Add the students to the year';
+  String get importSampleSaved => 'Sample file saved.';
 
   @override
-  String get importFile => 'The file';
+  String get importGuideTitle => 'What goes in each column';
 
   @override
-  String get importStart => 'Start import';
+  String get importRequired => 'Required';
 
   @override
-  String get importRunningTitle => 'Importing students';
+  String get importOptional => 'Optional';
 
   @override
-  String get importWaiting => 'Waiting for the import to start.';
+  String get importColStudentName => 'Full name, such as Asha Rao';
+
+  @override
+  String get importColRollNumber => 'No two the same in a section';
+
+  @override
+  String get importColClass => 'As named in your school, such as 5th';
+
+  @override
+  String get importColSection => 'Such as A';
+
+  @override
+  String get importColGuardianName => 'Parent or guardian';
+
+  @override
+  String get importColGuardianPhone => '10 digits';
+
+  @override
+  String get importColGuardianEmail => 'The parent signs in with it';
+
+  @override
+  String get importColStaffName => 'Full name';
+
+  @override
+  String get importColEmail => 'They sign in with it';
+
+  @override
+  String get importColPhone => '10 digits';
+
+  @override
+  String get importColCategory => 'Such as High School';
+
+  @override
+  String get importColDesignation => 'Such as Teacher';
+
+  @override
+  String get importColEmployeeId => 'No two the same';
+
+  @override
+  String get importColGender => 'Male, Female or Other';
+
+  @override
+  String get importColJoiningDate => 'DD-MM-YYYY';
+
+  @override
+  String get importColEmploymentType => 'Full time, Part time, Visiting or Contract';
+
+  @override
+  String get importFileStep => 'Step 2. Choose your filled file';
+
+  @override
+  String get importYear => 'Academic year';
+
+  @override
+  String get importCheck => 'Check file';
+
+  @override
+  String get importNothingSaved => 'Nothing is saved yet.';
+
+  @override
+  String importFileNothingSaved(String file) {
+    return '$file · Nothing is saved yet.';
+  }
+
+  @override
+  String get importCheckingTitle => 'Checking the file';
+
+  @override
+  String get importAddingStudentsTitle => 'Adding students';
+
+  @override
+  String get importAddingStaffTitle => 'Adding staff';
+
+  @override
+  String get importWaiting => 'Waiting to start.';
 
   @override
   String importReading(int done, int total) {
@@ -4204,21 +4280,137 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importLeave => 'You can leave this screen. The import carries on, and the students appear in the list.';
+  String get importCheckLeave => 'Nothing is saved while the file is checked. Stay here to see what the check finds.';
+
+  @override
+  String get importStudentsLeave =>
+      'You can leave this screen. The upload carries on, and the students appear in the list.';
+
+  @override
+  String get importStaffLeave => 'You can leave this screen. The upload carries on, and the staff appear in the list.';
 
   @override
   String get importCheckAgain => 'Check again';
 
   @override
-  String get importDoneTitle => 'Import finished';
+  String importAllReady(int ready) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ready,
+      locale: localeName,
+      other: 'All $ready rows are ready',
+      one: 'The 1 row is ready',
+      zero: 'The file has no rows',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String importDoneSummary(int imported, int skipped) {
+  String importSomeReady(int ready, int mistakes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ready,
+      locale: localeName,
+      other: '$ready rows are ready',
+      one: '1 row is ready',
+      zero: 'No row is ready',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      mistakes,
+      locale: localeName,
+      other: '$mistakes have mistakes',
+      one: '1 has a mistake',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String importMistakeColumn(int row, String column) {
+    return 'Row $row · $column';
+  }
+
+  @override
+  String importMistakeRow(int row) {
+    return 'Row $row';
+  }
+
+  @override
+  String importInYourFile(String value) {
+    return 'In your file: $value';
+  }
+
+  @override
+  String get importEmptyInFile => 'In your file: empty';
+
+  @override
+  String importHowToFix(String fix) {
+    return 'How to fix: $fix';
+  }
+
+  @override
+  String importAddCorrect(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add the $count correct rows',
+      one: 'Add the 1 correct row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importAddStudents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count students',
+      one: 'Add 1 student',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importAddStaff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count staff',
+      one: 'Add 1 staff member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importChooseCorrected => 'Choose a corrected file';
+
+  @override
+  String get importChooseAnother => 'Choose another file';
+
+  @override
+  String get importDoneTitle => 'Upload finished';
+
+  @override
+  String importStudentsDone(int imported, int skipped) {
     String _temp0 = intl.Intl.pluralLogic(
       imported,
       locale: localeName,
-      other: '$imported students imported',
-      one: '1 student imported',
+      other: '$imported students added',
+      one: '1 student added',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped rows skipped',
+      one: '1 row skipped',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String importStaffDone(int imported, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      imported,
+      locale: localeName,
+      other: '$imported staff added',
+      one: '1 staff member added',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
@@ -4233,34 +4425,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importOverCapacity => 'Some sections now hold more students than their capacity.';
 
   @override
-  String get importRowErrorsTitle => 'Rows that were skipped';
-
-  @override
-  String importRowError(int row, String message) {
-    return 'Row $row: $message';
-  }
-
-  @override
   String importRowErrorsMore(int shown, int total) {
-    return 'Showing the first $shown of $total skipped rows.';
+    return 'Showing the first $shown of $total rows with mistakes.';
   }
 
   @override
   String get importDoneAction => 'Done';
 
   @override
-  String get importFailedTitle => 'The import could not run';
+  String get importCheckFailedTitle => 'The file could not be checked';
 
   @override
-  String get importStoppedTitle => 'The import stopped part-way';
+  String get importFailedTitle => 'The upload could not run';
 
   @override
-  String importStoppedSummary(int imported, int skipped) {
+  String get importStoppedTitle => 'The upload stopped part-way';
+
+  @override
+  String importStudentsStopped(int imported, int skipped) {
     String _temp0 = intl.Intl.pluralLogic(
       imported,
       locale: localeName,
-      other: '$imported students were imported',
-      one: '1 student was imported',
+      other: '$imported students were added',
+      one: '1 student was added',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
@@ -4268,30 +4455,50 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$skipped rows were skipped',
       one: '1 row was skipped',
     );
-    return '$_temp0 and $_temp1 before it stopped. Import only the rows of the file that were not added, or you will get the same students skipped again.';
+    return '$_temp0 and $_temp1 before it stopped. Upload only the rows of the file that were not added.';
   }
 
   @override
+  String importStaffStopped(int imported, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      imported,
+      locale: localeName,
+      other: '$imported staff were added',
+      one: '1 staff member was added',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped rows were skipped',
+      one: '1 row was skipped',
+    );
+    return '$_temp0 and $_temp1 before it stopped. Upload only the rows of the file that were not added.';
+  }
+
+  @override
+  String get errorImportSampleNotSaved => 'The sample file could not be saved on this phone. Try again.';
+
+  @override
   String get errorImportHeaderInvalid =>
-      'The first row of the file is not the columns above. Fix it and choose the file again.';
+      'The first row of the file is not the column names of the sample. Keep that row as it is, and choose the file again.';
 
   @override
   String get errorImportTooLarge =>
-      'The file has more than 5,000 students. Split it into parts and import them one after the other.';
+      'The file has more than 5,000 rows. Split it into parts and upload them one after the other.';
 
   @override
   String get errorImportUnreadable => 'The file could not be read. Save it as a CSV file in UTF-8 and choose it again.';
 
   @override
   String get errorImportFailed =>
-      'The import stopped because of a problem on our side. Check the students list, then try again.';
+      'The upload stopped because of a problem on our side. Check the list, then try again.';
 
   @override
   String get errorImportFileNotReady => 'The file is not ready. Choose it again.';
 
   @override
   String get errorImportAlreadyRunning =>
-      'Another import of this school is still running. Try again when it has finished.';
+      'Another upload of this school is still running. Try again when it has finished.';
 
   @override
   String get errorImportNotFound => 'The file or the academic year could not be found.';
@@ -4347,7 +4554,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorImportRunGone =>
-      'This import is no longer available. Imports are kept for 7 days. Check the students list for what was added.';
+      'This upload is no longer available. Uploads are kept for 7 days. Check the list for what was added.';
 
   @override
   String get attendanceTitle => 'Attendance';

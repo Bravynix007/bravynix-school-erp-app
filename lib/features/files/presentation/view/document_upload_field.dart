@@ -77,7 +77,11 @@ class _DocumentUploadFieldState extends State<DocumentUploadField> {
             const SizedBox(height: AppSpacing.xs),
             AppButton(
               key: const Key('document.pick'),
-              label: chosen == null ? l10n.filesChooseDocument : l10n.filesChangeDocument,
+              label: switch (chosen) {
+                null when widget.csv => l10n.filesChooseCsv,
+                null => l10n.filesChooseDocument,
+                _ => l10n.filesChangeDocument,
+              },
               variant: AppButtonVariant.secondary,
               icon: Icons.attach_file,
               onPressed: sending ? null : _choose,

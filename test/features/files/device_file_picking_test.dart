@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:bravynix_school_erp/features/files/data/device_file_picking.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_check.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
@@ -72,6 +74,27 @@ class _FakeFilePicker extends FilePickerPlatform with MockPlatformInterfaceMixin
   PlatformException? failure;
   FileType? type;
   List<String>? allowedExtensions;
+
+  /// Where a save ends up; null is the person backing out.
+  Uri? savedTo = Uri.parse('content://documents/1');
+  (String, String, String)? saved;
+
+  @override
+  Future<Uri?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    String mimeType = 'application/octet-stream',
+    String? dialogTitle,
+    String? initialDirectory,
+    void Function(FilePickerStatus)? onFileSaving,
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    if (failure != null) throw failure!;
+    saved = (fileName, utf8.decode(bytes), mimeType);
+    return savedTo;
+  }
 
   @override
   Future<PlatformFile?> pickFile({
@@ -240,6 +263,23 @@ void main() {
         const DeviceFilePicking().document(),
         throwsA(isA<FilePickFailure>().having((failure) => failure.source, 'source', isNull)),
       );
+    });
+  });
+
+  group('saving a CSV file', () {
+    test('hands the text to the phone as a CSV under its name', () async {
+      expect(await const DeviceFilePicking().saveCsv('staff-sample.csv', 'Name,Email\r\n'), isTrue);
+      expect(files.saved, ('staff-sample.csv', 'Name,Email\r\n', 'text/csv'));
+    });
+
+    test('is false when the person backs out', () async {
+      files.savedTo = null;
+      expect(await const DeviceFilePicking().saveCsv('a.csv', 'a'), isFalse);
+    });
+
+    test('says when the phone would not save', () async {
+      files.failure = PlatformException(code: 'unknown_path');
+      await expectLater(const DeviceFilePicking().saveCsv('a.csv', 'a'), throwsA(isA<FilePickFailure>()));
     });
   });
 }

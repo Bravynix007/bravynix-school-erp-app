@@ -62,6 +62,8 @@ import 'package:bravynix_school_erp/features/gallery/presentation/component_gall
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_band_form_page.dart';
 import 'package:bravynix_school_erp/features/grade_bands/presentation/view/grade_bands_page.dart';
 import 'package:bravynix_school_erp/features/home/presentation/view/home_page.dart';
+import 'package:bravynix_school_erp/features/imports/domain/bulk_import.dart';
+import 'package:bravynix_school_erp/features/imports/presentation/view/import_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_form_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institution_page.dart';
 import 'package:bravynix_school_erp/features/institutions/presentation/view/institutions_page.dart';
@@ -85,7 +87,6 @@ import 'package:bravynix_school_erp/features/staff/presentation/view/staff_own_p
 import 'package:bravynix_school_erp/features/staff/presentation/view/staff_page.dart';
 import 'package:bravynix_school_erp/features/staff/presentation/view/staff_profile_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_form_page.dart';
-import 'package:bravynix_school_erp/features/students/presentation/view/student_import_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_move_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_profile_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_promote_page.dart';
@@ -212,8 +213,11 @@ String? studentMoveRedirect(Object? extra) => extra is StudentMoveArgs ? null : 
 /// The promotion form needs who is promoted, which the list hands over.
 String? studentPromoteRedirect(Object? extra) => extra is StudentPromoteArgs ? null : AppRoutes.students;
 
-/// The import needs the Institution whose list it was opened from.
+/// An upload needs the Institution whose list it was opened from.
 String? studentImportRedirect(Object? extra) => extra is String ? null : AppRoutes.students;
+
+/// An upload needs the Institution whose list it was opened from.
+String? staffImportRedirect(Object? extra) => extra is String ? null : AppRoutes.staff;
 
 /// A teacher's own record needs the staff member of the role in use; without one it goes back to Profile.
 String? ownStaffRecordRedirect(SessionState session) => session.teacherStaffMemberId == null ? AppRoutes.profile : null;
@@ -476,6 +480,11 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
       ),
       GoRoute(path: AppRoutes.staff, builder: (_, _) => const StaffPage()),
       GoRoute(
+        path: AppRoutes.staffImport,
+        redirect: (_, state) => staffImportRedirect(state.extra),
+        builder: (_, state) => ImportPage(kind: ImportKind.staff, institutionId: state.extra! as String),
+      ),
+      GoRoute(
         path: AppRoutes.staffForm,
         redirect: (_, state) => staffFormRedirect(state.extra),
         builder: (_, state) => StaffFormPage(args: state.extra! as StaffFormArgs),
@@ -518,7 +527,7 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
       GoRoute(
         path: AppRoutes.studentImport,
         redirect: (_, state) => studentImportRedirect(state.extra),
-        builder: (_, state) => StudentImportPage(institutionId: state.extra! as String),
+        builder: (_, state) => ImportPage(kind: ImportKind.students, institutionId: state.extra! as String),
       ),
       GoRoute(
         path: AppRoutes.studentPattern,
