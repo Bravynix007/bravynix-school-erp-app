@@ -25,6 +25,7 @@ void main() {
     expect(find.text('Exams'), findsOneWidget);
     expect(find.text('Classes'), findsOneWidget);
     expect(find.text('Manage Fees'), findsOneWidget);
+    expect(find.text('Fee receipt'), findsOneWidget);
   });
 
   for (final (name, key, route) in [
@@ -38,6 +39,7 @@ void main() {
     ('Teachers / Staff', 'staff', AppRoutes.staff),
     ('Students', 'students', AppRoutes.students),
     ('Manage Fees', 'fees', AppRoutes.fees),
+    ('Fee receipt', 'feeReceipt', AppRoutes.feeReceipt),
   ]) {
     testWidgets('opens the $name', (tester) async {
       // Tall enough to show every tile without scrolling.

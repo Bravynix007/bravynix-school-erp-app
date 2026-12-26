@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_payment.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_receipt_settings.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 
 /// The tiles and one page of the student list of a class or section (FEE-06).
@@ -93,4 +96,18 @@ abstract class FeesRepository {
   /// FEE-14: cancels a receipt for [reason] (5 to 500 characters); the receipt stays in the history and the balance
   /// goes back up. Answers the receipt as it now is. 409 `ALREADY_CANCELLED`.
   Future<FeeReceipt> cancelReceipt(FeeReceipt receipt, {required String reason});
+
+  /// FEE-16: what the Institution's receipts show under its name, and what its profile holds to choose from.
+  Future<FeeReceiptSettings> receiptSettings(String institutionId);
+
+  /// FEE-17: saves [choice] over the settings read as [version]. 409 `VERSION_CONFLICT`; 400 on `address` (text a
+  /// receipt cannot print) and `phone`.
+  Future<FeeReceiptSettings> saveReceiptSettings(
+    String institutionId,
+    FeeReceiptChoice choice, {
+    required int version,
+  });
+
+  /// FEE-18: the PDF of a sample payment with [choice], saved or not. Writes nothing.
+  Future<Uint8List> previewReceipt(String institutionId, FeeReceiptChoice choice);
 }

@@ -39,15 +39,16 @@ class FileViewerPage extends StatelessWidget {
 /// Draws the pages of a PDF, or [fallback] when they will not open.
 typedef PdfPagesBuilder = Widget Function(Uint8List bytes, Widget fallback);
 
+/// [PdfPages] as a [PdfPagesBuilder], what a screen uses on a phone.
+Widget phonePdfPages(Uint8List bytes, Widget fallback) => PdfPages(bytes: bytes, fallback: fallback);
+
 class FileViewerView extends StatelessWidget {
-  const new({required this.title, this.pdfPages = _phonePdf, super.key});
+  const new({required this.title, this.pdfPages = phonePdfPages, super.key});
 
   final String title;
 
   /// The phone's own PDF renderer ([PdfPages]); a test gives its own, as no renderer runs in a test.
   final PdfPagesBuilder pdfPages;
-
-  static Widget _phonePdf(Uint8List bytes, Widget fallback) => PdfPages(bytes: bytes, fallback: fallback);
 
   @override
   Widget build(BuildContext context) {

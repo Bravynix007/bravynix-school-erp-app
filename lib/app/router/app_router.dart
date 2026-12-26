@@ -52,6 +52,8 @@ import 'package:bravynix_school_erp/features/exams/presentation/view/paper_form_
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_marks_page.dart';
 import 'package:bravynix_school_erp/features/exams/presentation/view/student_results_page.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fee_receipt_preview_page.dart';
+import 'package:bravynix_school_erp/features/fees/presentation/view/fee_receipt_settings_page.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fee_structure_form_page.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/fees_page.dart';
 import 'package:bravynix_school_erp/features/fees/presentation/view/student_fees_page.dart';
@@ -140,6 +142,9 @@ String? noticeRedirect(Object? extra) => extra is InboxItem ? null : AppRoutes.i
 /// The fees structure form needs the Institution, filter and structure Manage Fees passes as `extra`; opened any other
 /// way it goes back to Manage Fees.
 String? feeFormRedirect(Object? extra) => extra is FeeFormArgs ? null : AppRoutes.fees;
+
+/// The preview shows the PDF its screen passes as `extra`; opened any other way it goes back there.
+String? feeReceiptPreviewRedirect(Object? extra) => extra is Uint8List ? null : AppRoutes.feeReceipt;
 
 /// The exam form needs the Institution, exam and year the list passes as `extra`; opened any other way it goes back to
 /// the list.
@@ -414,6 +419,12 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         builder: (_, state) => GradeBandFormPage(args: state.extra! as GradeBandFormArgs),
       ),
       GoRoute(path: AppRoutes.fees, builder: (_, _) => const FeesPage()),
+      GoRoute(path: AppRoutes.feeReceipt, builder: (_, _) => const FeeReceiptSettingsPage()),
+      GoRoute(
+        path: AppRoutes.feeReceiptPreview,
+        redirect: (_, state) => feeReceiptPreviewRedirect(state.extra),
+        builder: (_, state) => FeeReceiptPreviewPage(pdf: state.extra! as Uint8List),
+      ),
       GoRoute(
         path: AppRoutes.feeForm,
         redirect: (_, state) => feeFormRedirect(state.extra),

@@ -8977,6 +8977,132 @@ abstract class AppLocalizations {
   /// **'Class-wise fee structures, and what each student has paid'**
   String get feesDetail;
 
+  /// No description provided for @feeReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee receipt'**
+  String get feeReceiptTitle;
+
+  /// No description provided for @feeReceiptDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo, address and phone number on fee receipts'**
+  String get feeReceiptDetail;
+
+  /// No description provided for @feeReceiptLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'School logo'**
+  String get feeReceiptLogo;
+
+  /// No description provided for @feeReceiptLogoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From the school profile'**
+  String get feeReceiptLogoSubtitle;
+
+  /// No description provided for @feeReceiptNoLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'The school profile has no logo. Add one there to print it.'**
+  String get feeReceiptNoLogo;
+
+  /// No description provided for @feeReceiptLogoNotPrintable.
+  ///
+  /// In en, this message translates to:
+  /// **'A receipt can\'t print this logo. Upload it as a JPG or PNG in the school profile.'**
+  String get feeReceiptLogoNotPrintable;
+
+  /// No description provided for @feeReceiptAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get feeReceiptAddress;
+
+  /// No description provided for @feeReceiptAddressField.
+  ///
+  /// In en, this message translates to:
+  /// **'Address on the receipt'**
+  String get feeReceiptAddressField;
+
+  /// No description provided for @feeReceiptAddressFromProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty uses the profile\'s address.'**
+  String get feeReceiptAddressFromProfile;
+
+  /// No description provided for @feeReceiptNotInProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'None in the profile. Type one here.'**
+  String get feeReceiptNotInProfile;
+
+  /// No description provided for @feeReceiptPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get feeReceiptPhone;
+
+  /// No description provided for @feeReceiptPhoneField.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone on the receipt'**
+  String get feeReceiptPhoneField;
+
+  /// No description provided for @feeReceiptPhoneFromProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty uses the profile\'s number.'**
+  String get feeReceiptPhoneFromProfile;
+
+  /// No description provided for @errorFeeReceiptAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'A receipt can\'t print some of these characters, such as emoji.'**
+  String get errorFeeReceiptAddress;
+
+  /// No description provided for @errorFeeReceiptPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 6 to 20 digits. Spaces, brackets, hyphens and a + at the start are fine.'**
+  String get errorFeeReceiptPhone;
+
+  /// No description provided for @feeReceiptPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview receipt'**
+  String get feeReceiptPreview;
+
+  /// No description provided for @feeReceiptSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get feeReceiptSave;
+
+  /// No description provided for @feeReceiptSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. New receipts will show this.'**
+  String get feeReceiptSaved;
+
+  /// No description provided for @feeReceiptPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt preview'**
+  String get feeReceiptPreviewTitle;
+
+  /// No description provided for @feeReceiptPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A sample student and payment. No receipt is made.'**
+  String get feeReceiptPreviewNote;
+
+  /// No description provided for @feeReceiptPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This preview couldn\'t be shown on this phone.'**
+  String get feeReceiptPreviewFailed;
+
   /// No description provided for @feesFilterYear.
   ///
   /// In en, this message translates to:

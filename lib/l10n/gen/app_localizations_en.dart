@@ -5236,6 +5236,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feesDetail => 'Class-wise fee structures, and what each student has paid';
 
   @override
+  String get feeReceiptTitle => 'Fee receipt';
+
+  @override
+  String get feeReceiptDetail => 'Logo, address and phone number on fee receipts';
+
+  @override
+  String get feeReceiptLogo => 'School logo';
+
+  @override
+  String get feeReceiptLogoSubtitle => 'From the school profile';
+
+  @override
+  String get feeReceiptNoLogo => 'The school profile has no logo. Add one there to print it.';
+
+  @override
+  String get feeReceiptLogoNotPrintable =>
+      'A receipt can\'t print this logo. Upload it as a JPG or PNG in the school profile.';
+
+  @override
+  String get feeReceiptAddress => 'Address';
+
+  @override
+  String get feeReceiptAddressField => 'Address on the receipt';
+
+  @override
+  String get feeReceiptAddressFromProfile => 'Empty uses the profile\'s address.';
+
+  @override
+  String get feeReceiptNotInProfile => 'None in the profile. Type one here.';
+
+  @override
+  String get feeReceiptPhone => 'Phone number';
+
+  @override
+  String get feeReceiptPhoneField => 'Phone on the receipt';
+
+  @override
+  String get feeReceiptPhoneFromProfile => 'Empty uses the profile\'s number.';
+
+  @override
+  String get errorFeeReceiptAddress => 'A receipt can\'t print some of these characters, such as emoji.';
+
+  @override
+  String get errorFeeReceiptPhone => 'Use 6 to 20 digits. Spaces, brackets, hyphens and a + at the start are fine.';
+
+  @override
+  String get feeReceiptPreview => 'Preview receipt';
+
+  @override
+  String get feeReceiptSave => 'Save';
+
+  @override
+  String get feeReceiptSaved => 'Saved. New receipts will show this.';
+
+  @override
+  String get feeReceiptPreviewTitle => 'Receipt preview';
+
+  @override
+  String get feeReceiptPreviewNote => 'A sample student and payment. No receipt is made.';
+
+  @override
+  String get feeReceiptPreviewFailed => 'This preview couldn\'t be shown on this phone.';
+
+  @override
   String get feesFilterYear => 'Academic year';
 
   @override
