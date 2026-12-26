@@ -26,6 +26,7 @@ import 'package:bravynix_school_erp/features/files/domain/file_opening.dart';
 import 'package:bravynix_school_erp/features/files/domain/files_repository.dart';
 import 'package:bravynix_school_erp/features/grade_bands/domain/grade_bands_repository.dart';
 import 'package:bravynix_school_erp/features/home/domain/home_repository.dart';
+import 'package:bravynix_school_erp/features/imports/domain/bulk_import.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
 import 'package:bravynix_school_erp/features/masters/domain/masters_repository.dart';
 import 'package:bravynix_school_erp/features/notes/domain/notes_repository.dart';
@@ -33,7 +34,6 @@ import 'package:bravynix_school_erp/features/notifications/domain/notifications_
 import 'package:bravynix_school_erp/features/platform_dues/domain/platform_dues_repository.dart';
 import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
 import 'package:bravynix_school_erp/features/staff/domain/staff_repository.dart';
-import 'package:bravynix_school_erp/features/students/domain/student_import.dart';
 import 'package:bravynix_school_erp/features/students/domain/students_repository.dart';
 import 'package:bravynix_school_erp/features/subjects/domain/subjects_repository.dart';
 import 'package:bravynix_school_erp/features/teaching_assignments/domain/teaching_assignments_repository.dart';
@@ -105,7 +105,7 @@ class MockSectionsRepository extends Mock implements SectionsRepository;
 
 class MockStaffRepository extends Mock implements StaffRepository;
 
-class MockStudentImportsRepository extends Mock implements StudentImportsRepository;
+class MockImportsRepository extends Mock implements ImportsRepository;
 
 class MockStudentsRepository extends Mock implements StudentsRepository;
 

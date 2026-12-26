@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' show log;
 import 'dart:io' show HttpHeaders, SocketException;
+import 'dart:typed_data';
 
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
 import 'package:bravynix_school_erp/core/network/api_events.dart';
@@ -110,6 +111,23 @@ class ApiClient {
       final body = response.data;
       if (body is! String) throw ApiFailure.unexpected(response.statusCode ?? 0, requestId: _requestId(response));
       return body;
+    } on Object catch (error, stackTrace) {
+      throw _asFailure(path, error, stackTrace, response);
+    }
+  }
+
+  /// A call whose answer is a file, not the envelope (the sample receipt of FEE-18). A refusal is still the envelope.
+  Future<Uint8List> bytes(String path, {required Object body}) async {
+    Response<Object?>? response;
+    try {
+      response = await _dio.post<Object?>(
+        path,
+        data: body,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final file = response.data;
+      if (file is! Uint8List) throw ApiFailure.unexpected(response.statusCode ?? 0, requestId: _requestId(response));
+      return file;
     } on Object catch (error, stackTrace) {
       throw _asFailure(path, error, stackTrace, response);
     }

@@ -39,6 +39,10 @@ FakeReply errorReply(
   headers: headers,
 );
 
+/// A file, as an endpoint outside the envelope answers one. The adapter sends a body of bytes as it is.
+FakeReply fileReply(List<int> bytes) =>
+    (status: 200, body: Uint8List.fromList(bytes), headers: const {'content-type': 'application/pdf'});
+
 /// A Dio adapter that answers from a handler and records every request.
 class FakeHttpAdapter implements HttpClientAdapter {
   new(this.handler);
@@ -56,14 +60,14 @@ class FakeHttpAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options);
     final reply = await handler(options);
-    return ResponseBody.fromString(
-      jsonEncode(reply.body),
-      reply.status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-        for (final entry in reply.headers.entries) entry.key: [entry.value],
-      },
-    );
+    final headers = {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+      for (final entry in reply.headers.entries) entry.key: [entry.value],
+    };
+    return switch (reply.body) {
+      final Uint8List bytes => ResponseBody.fromBytes(bytes, reply.status, headers: headers),
+      final body => ResponseBody.fromString(jsonEncode(body), reply.status, headers: headers),
+    };
   }
 
   @override

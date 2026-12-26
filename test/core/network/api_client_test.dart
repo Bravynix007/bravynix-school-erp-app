@@ -143,6 +143,23 @@ void main() {
         expect(printed(), contains('"code": "ROLE_FORBIDDEN"'));
       });
 
+      test('gives the length of a file, not its bytes', () async {
+        final api = clientWith(FakeHttpAdapter((_) async => fileReply([37, 80, 68, 70])));
+        await api.bytes('institutions/i1/fee-receipt/preview', body: const <String, Object?>{});
+
+        expect(printed(), contains('Response : <4 bytes>'));
+      });
+
+      test('prints the body of a refused file as its envelope', () async {
+        final api = clientWith(FakeHttpAdapter((_) async => errorReply(403, 'ROLE_FORBIDDEN')));
+        await expectLater(
+          api.bytes('institutions/i1/fee-receipt/preview', body: const <String, Object?>{}),
+          throwsA(isA<ApiFailure>()),
+        );
+
+        expect(printed(), contains('"code": "ROLE_FORBIDDEN"'));
+      });
+
       test('says why when there is no answer', () async {
         final api = clientWith(
           FakeHttpAdapter(

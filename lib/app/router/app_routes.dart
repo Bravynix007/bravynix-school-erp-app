@@ -145,6 +145,10 @@ abstract final class AppRoutes {
   static const fees = '/school-setup/fees';
   static const feeForm = '/school-setup/fees/form';
 
+  /// What the school's fee receipts show (FEE-16, FEE-17), and its preview (FEE-18), which takes the PDF as `extra`.
+  static const feeReceipt = '/school-setup/fee-receipt';
+  static const feeReceiptPreview = '/school-setup/fee-receipt/preview';
+
   /// A student's Fees tab for staff, which takes the student, their name and Institution as the route's `extra`, and a
   /// parent's, for the child shown at the top (FEE-07).
   static const studentFees = '/school-setup/students/fees';
@@ -222,6 +226,7 @@ abstract final class AppRoutes {
 
   /// Imports students from a CSV file (IMP-01 to IMP-03); takes the Institution's ID as the route's `extra`.
   static const studentImport = '/school-setup/students/import';
+  static const staffImport = '/school-setup/staff/import';
 
   /// One student's profile (STU-03). The `:id` pattern is for the router and comes after the form's and the move's own
   /// locations; [student] builds the location of one student.

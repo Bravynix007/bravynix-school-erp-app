@@ -156,7 +156,11 @@ void main() {
   });
 
   group('Add staff', () {
-    /// The list on a router that has the form's location, which closes with [result] (null: backed out).
+    /// The list on a router that has the form's location and the upload's, each closing with [result] (null: backed
+    /// out).
+    final uploads = <String>[];
+    setUp(uploads.clear);
+
     Future<List<StaffFormArgs>> pumpWithForm(
       WidgetTester tester,
       PagedListState<StaffListEntry> state, {
@@ -179,6 +183,15 @@ void main() {
               opened.add(routeState.extra! as StaffFormArgs);
               return Scaffold(
                 body: TextButton(onPressed: () => context.pop(result), child: const Text('close form')),
+              );
+            },
+          ),
+          GoRoute(
+            path: AppRoutes.staffImport,
+            builder: (context, routeState) {
+              uploads.add(routeState.extra! as String);
+              return Scaffold(
+                body: TextButton(onPressed: () => context.pop(result), child: const Text('close upload')),
               );
             },
           ),
@@ -229,6 +242,26 @@ void main() {
     testWidgets('waits while a deactivation goes', (tester) async {
       await pump(tester, const _Loaded([kavyaEntry], busyId: 'f1'));
       expect(tester.widget<ButtonStyleButton>(button('staff.add')).onPressed, isNull);
+      expect(tester.widget<ButtonStyleButton>(button('staff.import')).onPressed, isNull);
+    });
+
+    Future<void> uploadAndClose(WidgetTester tester, {required bool result}) async {
+      await pumpWithForm(tester, const _Loaded([kavyaEntry]), result: result);
+      await tester.tap(find.byKey(const Key('staff.import')));
+      await tester.pumpAndSettle();
+      expect(uploads, ['i1']);
+      await tester.tap(find.text('close upload'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opens the upload for this Institution, and reads the list again once one was started', (tester) async {
+      await uploadAndClose(tester, result: true);
+      verify(() => bloc.add(const PagedListRequested())).called(1);
+    });
+
+    testWidgets('leaves the list alone when the upload closed without starting', (tester) async {
+      await uploadAndClose(tester, result: false);
+      verifyNever(() => bloc.add(const PagedListRequested()));
     });
   });
 

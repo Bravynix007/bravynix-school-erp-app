@@ -108,11 +108,14 @@ abstract final class APIEndpoint {
   static const home = 'home';
 
   static const imports = 'imports';
-  static String studentImport(String importId) => '$imports/${Uri.encodeComponent(importId)}';
+  static String bulkImport(String importId) => '$imports/${Uri.encodeComponent(importId)}';
   static const importsTemplatesStudents = '$imports/templates/students';
+  static const importsTemplatesStaff = '$imports/templates/staff';
 
   static const institutions = 'institutions';
   static String institution(String institutionId) => '$institutions/${Uri.encodeComponent(institutionId)}';
+  static String institutionFeeReceipt(String institutionId) => '${institution(institutionId)}/fee-receipt';
+  static String institutionFeeReceiptPreview(String institutionId) => '${institutionFeeReceipt(institutionId)}/preview';
   static String institutionAdmins(String institutionId) => '${institution(institutionId)}/admins';
   static String institutionAdmin(String institutionId, String adminId) =>
       '${institutionAdmins(institutionId)}/${Uri.encodeComponent(adminId)}';

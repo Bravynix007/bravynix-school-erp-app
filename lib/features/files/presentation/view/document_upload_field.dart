@@ -14,9 +14,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// says what to do, and a way to send it again. The [FileUploadBloc] comes from the context, so the screen owns the
 /// upload, and tells its form of the file's ID once the server has checked it: this field only shows and asks.
 class DocumentUploadField extends StatefulWidget {
-  const new({required this.picking, this.csv = false, super.key});
+  const new({required this.picking, this.csv = false, this.enabled = true, super.key});
 
   final FilePicking picking;
+
+  /// False while the screen is sending the file that is chosen, so it cannot be changed under it.
+  final bool enabled;
 
   /// The file is a CSV, for an import, not a document.
   final bool csv;
@@ -77,10 +80,14 @@ class _DocumentUploadFieldState extends State<DocumentUploadField> {
             const SizedBox(height: AppSpacing.xs),
             AppButton(
               key: const Key('document.pick'),
-              label: chosen == null ? l10n.filesChooseDocument : l10n.filesChangeDocument,
+              label: switch (chosen) {
+                null when widget.csv => l10n.filesChooseCsv,
+                null => l10n.filesChooseDocument,
+                _ => l10n.filesChangeDocument,
+              },
               variant: AppButtonVariant.secondary,
               icon: Icons.attach_file,
-              onPressed: sending ? null : _choose,
+              onPressed: sending || !widget.enabled ? null : _choose,
             ),
             if (chosen != null) ...[
               const SizedBox(height: AppSpacing.xs),
@@ -88,7 +95,7 @@ class _DocumentUploadFieldState extends State<DocumentUploadField> {
                 key: const Key('document.remove'),
                 label: l10n.filesRemoveDocument,
                 variant: AppButtonVariant.text,
-                onPressed: sending ? null : () => bloc.add(const FileUploadCleared()),
+                onPressed: sending || !widget.enabled ? null : () => bloc.add(const FileUploadCleared()),
               ),
             ],
             if (state case FileUploadSending(:final sent)) ...[

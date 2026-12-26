@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:bravynix_school_erp/core/network/api_client.dart';
 import 'package:bravynix_school_erp/core/network/api_envelope.dart';
 import 'package:bravynix_school_erp/core/network/endpoints.dart';
@@ -6,6 +8,7 @@ import 'package:bravynix_school_erp/core/paging/items_page.dart';
 import 'package:bravynix_school_erp/features/fees/data/fee_models.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_payment.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_receipt_settings.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fees_repository.dart';
 
@@ -163,5 +166,27 @@ class FeesRepositoryImpl implements FeesRepository {
     method: HttpMethod.post,
     body: {'reason': reason.trim()},
     parse: FeeModels.paymentReceipt,
+  );
+
+  @override
+  Future<FeeReceiptSettings> receiptSettings(String institutionId) =>
+      _api.data(APIEndpoint.institutionFeeReceipt(institutionId), parse: FeeModels.receiptSettings);
+
+  @override
+  Future<FeeReceiptSettings> saveReceiptSettings(
+    String institutionId,
+    FeeReceiptChoice choice, {
+    required int version,
+  }) => _api.data(
+    APIEndpoint.institutionFeeReceipt(institutionId),
+    method: HttpMethod.put,
+    body: {...FeeModels.receiptChoiceBody(choice), 'version': version},
+    parse: FeeModels.receiptSettings,
+  );
+
+  @override
+  Future<Uint8List> previewReceipt(String institutionId, FeeReceiptChoice choice) => _api.bytes(
+    APIEndpoint.institutionFeeReceiptPreview(institutionId),
+    body: FeeModels.receiptChoiceBody(choice),
   );
 }
