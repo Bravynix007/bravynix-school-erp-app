@@ -27,6 +27,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
 
 import '../helpers/attendance.dart';
 import '../helpers/diary.dart';
@@ -76,6 +77,33 @@ class _FakePush implements PushMessaging {
   Future<bool> alertsRefused() async => false;
 }
 
+/// Preferences that fail for the language choice and work for everything else.
+base class _NoLanguageMemory extends InMemorySharedPreferencesAsync {
+  new() : super.empty();
+
+  static void _refuse(String key) {
+    if (key.startsWith('app.language')) throw PlatformException(code: 'unreadable');
+  }
+
+  @override
+  Future<String?> getString(String key, SharedPreferencesOptions options) {
+    _refuse(key);
+    return super.getString(key, options);
+  }
+
+  @override
+  Future<bool?> getBool(String key, SharedPreferencesOptions options) {
+    _refuse(key);
+    return super.getBool(key, options);
+  }
+
+  @override
+  Future<bool> setString(String key, String value, SharedPreferencesOptions options) {
+    _refuse(key);
+    return super.setString(key, value, options);
+  }
+}
+
 void main() {
   const config = AppConfig(apiBaseUrl: 'http://api.test/v1');
   const device = AppDevice(platform: DevicePlatform.android, appVersion: '0.1.0');
@@ -88,6 +116,7 @@ void main() {
     PhotoLinks? photoLinks,
     AppLanguage? language,
     String? rememberedLanguage,
+    SharedPreferencesAsyncPlatform? preferences,
   }) async {
     // Every home has the bell, which reads the unread count.
     final adapter = FakeHttpAdapter(
@@ -95,9 +124,8 @@ void main() {
           options.path == 'notifications/unread-count' ? Future.value(okReply({'count': 2})) : reply(options.path),
     );
     // The app keeps the child a parent chose in the preferences; here they stay in memory.
-    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
-      'app.language': ?rememberedLanguage,
-    });
+    SharedPreferencesAsyncPlatform.instance =
+        preferences ?? InMemorySharedPreferencesAsync.withData({'app.language': ?rememberedLanguage});
     await configureDependencies(
       config,
       device: device,
@@ -833,6 +861,14 @@ void main() {
       await signIn(tester);
       expect(saves(adapter), isEmpty);
       expect(language.value, 'en');
+    });
+
+    testWidgets('a phone that cannot read or keep the choice still starts, and follows the account', (tester) async {
+      final language = AppLanguage(initial: 'en', offered: offered);
+      await start(tester, reply: api(me('hi')), language: language, preferences: _NoLanguageMemory());
+      expect(find.text('Welcome back'), findsOneWidget);
+      await signIn(tester);
+      expect(language.value, 'hi');
     });
 
     testWidgets('a restored session follows an account in English, even on a Kannada phone', (tester) async {
