@@ -72,6 +72,19 @@ class FakeFilePicking implements FilePicking {
   int documents = 0;
   int csvs = 0;
 
+  /// What was saved, as (name, content).
+  final List<(String, String)> saved = [];
+
+  /// False is the person backing out of where to save.
+  bool saves = true;
+
+  @override
+  Future<bool> saveCsv(String name, String content) async {
+    if (failure != null) throw failure!;
+    if (saves) saved.add((name, content));
+    return saves;
+  }
+
   @override
   Future<ChosenFile?> photo(PhotoSource source) async {
     asked.add(source);

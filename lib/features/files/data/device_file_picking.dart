@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:bravynix_school_erp/features/files/domain/chosen_file.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_check.dart';
 import 'package:bravynix_school_erp/features/files/domain/file_picking.dart';
@@ -42,6 +44,15 @@ class DeviceFilePicking implements FilePicking {
 
   @override
   Future<ChosenFile?> csv() => _file(_csvExtensions);
+
+  @override
+  Future<bool> saveCsv(String name, String content) async {
+    try {
+      return await FilePicker.saveFile(fileName: name, bytes: utf8.encode(content), mimeType: 'text/csv') != null;
+    } on PlatformException {
+      throw const FilePickFailure(null);
+    }
+  }
 
   Future<ChosenFile?> _file(List<String> extensions) async {
     final PlatformFile? file;

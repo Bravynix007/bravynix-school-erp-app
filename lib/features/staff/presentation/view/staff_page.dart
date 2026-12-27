@@ -57,6 +57,14 @@ Future<void> _openAddForm(BuildContext context) async {
   if (saved ?? false) bloc.add(const PagedListRequested());
 }
 
+/// Opens the upload of staff from a file; staff that were added change the list, so it is read again when the screen
+/// closes with true.
+Future<void> _openImport(BuildContext context) async {
+  final bloc = context.read<StaffBloc>();
+  final started = await context.push<bool>(AppRoutes.staffImport, extra: bloc.institutionId);
+  if (started ?? false) bloc.add(const PagedListRequested());
+}
+
 /// The staff of one Institution, under the switcher: a search box over the pages read so far.
 class StaffView extends StatelessWidget {
   const new({super.key});
@@ -92,6 +100,13 @@ class StaffView extends StatelessWidget {
           icon: Icons.add,
           variant: AppButtonVariant.secondary,
           onPressed: idle ? () => _openAddForm(context) : null,
+        ),
+        AppButton(
+          key: const Key('staff.import'),
+          label: l10n.importFromFile,
+          icon: Icons.upload_file_outlined,
+          variant: AppButtonVariant.text,
+          onPressed: idle ? () => _openImport(context) : null,
         ),
         const SizedBox(height: AppSpacing.sm),
       ],

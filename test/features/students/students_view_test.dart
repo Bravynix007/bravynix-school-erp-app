@@ -176,7 +176,7 @@ void main() {
       expect(find.byKey(const Key('students.promoteClass')), findsOneWidget);
       expect(find.byKey(const Key('students.import')), findsOneWidget);
       expect(find.text('Promote a class'), findsOneWidget);
-      expect(find.text('Import from a file'), findsOneWidget);
+      expect(find.text('Upload from a file'), findsOneWidget);
     });
 
     testWidgets('is there on an empty list, so a new school can import its students', (tester) async {
