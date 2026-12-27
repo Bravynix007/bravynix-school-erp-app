@@ -318,10 +318,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get notificationCategoryAnnouncementDetail => 'మీ పాఠశాల పంపిన సందేశాలు';
 
   @override
-  String get notificationCategoryAiReport => 'AI రిపోర్టులు';
+  String get notificationCategoryAiReport => 'AI ఫిర్యాదులు';
 
   @override
-  String get notificationCategoryAiReportDetail => 'మీ పాఠశాలకు కొత్త AI రిపోర్ట్';
+  String get notificationCategoryAiReportDetail => 'మీ పాఠశాలకు కొత్త AI ఫిర్యాదు';
 
   @override
   String get notificationCategoryPlatformDue => 'ప్లాట్‌ఫారమ్ బకాయిలు';
@@ -343,7 +343,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get quickAccessTitle => 'త్వరిత ప్రవేశం';
+  String get quickAccessTitle => 'త్వరిత లింకులు';
 
   @override
   String get auditTitle => 'ఆడిట్';
@@ -2383,7 +2383,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get timetableBreak => 'విరామం';
 
   @override
-  String get errorTimetableNotAssigned => 'మీరు క్లాస్ టీచర్‌గా ఉన్న లేదా బోధించే సెక్షన్ టైమ్‌టేబుల్‌ను చూడవచ్చు.';
+  String get errorTimetableNotAssigned => 'మీరు తరగతి ఉపాధ్యాయులుగా ఉన్న లేదా బోధించే సెక్షన్ టైమ్‌టేబుల్‌ను చూడవచ్చు.';
 
   @override
   String get errorTimetableNotFound => 'ఈ టైమ్‌టేబుల్ కనబడలేదు.';
@@ -3378,11 +3378,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get errorAdminAccountState => 'వారి ఖాతా ప్రస్తుతం ఈ పాత్రను పొందలేదు.';
 
   @override
-  String get staffClassTeacherTitle => 'క్లాస్ టీచర్';
+  String get staffClassTeacherTitle => 'తరగతి ఉపాధ్యాయులు';
 
   @override
   String get staffClassTeacherHelper =>
-      'ఒక విద్యా సంవత్సరంలో వారు క్లాస్ టీచర్‌గా ఉండే సెక్షన్. ఒక సెక్షన్‌కు ఒక క్లాస్ టీచర్ ఉంటారు, ఒక ఉపాధ్యాయులు ఒక సెక్షన్‌కే క్లాస్ టీచర్.';
+      'ఒక విద్యా సంవత్సరంలో వారు తరగతి ఉపాధ్యాయులుగా ఉండే సెక్షన్. ఒక సెక్షన్‌కు ఒక తరగతి ఉపాధ్యాయులు ఉంటారు, ఒక ఉపాధ్యాయులు ఒక సెక్షన్‌కే తరగతి ఉపాధ్యాయులుగా ఉంటారు.';
 
   @override
   String get staffClassTeacherYear => 'విద్యా సంవత్సరం';
@@ -3397,13 +3397,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get staffClassTeacherNoYears => 'ముందు \"పాఠశాల సెటప్\"లో విద్యా సంవత్సరం జోడించండి.';
 
   @override
-  String get staffClassTeacherSave => 'క్లాస్ టీచర్‌ను సేవ్ చేయండి';
+  String get staffClassTeacherSave => 'తరగతి ఉపాధ్యాయులను సేవ్ చేయండి';
 
   @override
-  String get staffClassTeacherSaved => 'క్లాస్ టీచర్ సేవ్ అయ్యారు';
+  String get staffClassTeacherSaved => 'తరగతి ఉపాధ్యాయులు సేవ్ అయ్యారు';
 
   @override
-  String get errorClassTeacherTaken => 'ఈ సంవత్సరం ఈ సెక్షన్‌కు మరొకరు ఇప్పటికే క్లాస్ టీచర్.';
+  String get errorClassTeacherTaken => 'ఈ సంవత్సరం ఈ సెక్షన్‌కు మరొకరు ఇప్పటికే తరగతి ఉపాధ్యాయులుగా ఉన్నారు.';
 
   @override
   String get errorClassTeacherNotFound => 'సిబ్బంది, సంవత్సరం లేదా సెక్షన్ కనబడలేదు. దాన్ని నిష్క్రియం చేసి ఉండవచ్చు.';
@@ -3649,7 +3649,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get classroomTitle => 'నా విద్యార్థులు';
 
   @override
-  String get classroomDetail => 'మీరు క్లాస్ టీచర్‌గా ఉన్న లేదా బోధించే సెక్షన్ల విద్యార్థులు';
+  String get classroomDetail => 'మీరు తరగతి ఉపాధ్యాయులుగా ఉన్న లేదా బోధించే సెక్షన్ల విద్యార్థులు';
 
   @override
   String get classroomSearchHint => 'పేరు లేదా రోల్ నంబర్ వెతకండి';
@@ -3659,7 +3659,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get classroomEmptyMessage =>
-      'ఈ సంవత్సరం మీరు క్లాస్ టీచర్‌గా ఉన్న లేదా బోధించే సెక్షన్ల విద్యార్థులు ఇక్కడ కనబడతారు.';
+      'ఈ సంవత్సరం మీరు తరగతి ఉపాధ్యాయులుగా ఉన్న లేదా బోధించే సెక్షన్ల విద్యార్థులు ఇక్కడ కనబడతారు.';
 
   @override
   String get classroomNoMatchMessage => 'స్పెల్లింగ్ సరిచూడండి, లేదా రోల్ నంబర్‌తో వెతకండి.';
@@ -4346,7 +4346,7 @@ class AppLocalizationsTe extends AppLocalizations {
       mistakes,
       locale: localeName,
       other: '$mistakes వరుసల్లో తప్పులు ఉన్నాయి',
-      one: '$mistakes దానిలో తప్పు ఉంది',
+      one: '$mistakes వరుసలో తప్పు ఉంది',
     );
     return '$_temp0, $_temp1';
   }
@@ -4836,7 +4836,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get errorAttendanceCalendarNotAssigned =>
-      'మీరు క్లాస్ టీచర్‌గా ఉన్న లేదా బోధించే సెక్షన్ల విద్యార్థుల హాజరు చూడవచ్చు.';
+      'మీరు తరగతి ఉపాధ్యాయులుగా ఉన్న లేదా బోధించే సెక్షన్ల విద్యార్థుల హాజరు చూడవచ్చు.';
 
   @override
   String get errorAttendanceCalendarNotFound => 'ఈ విద్యార్థి కనబడలేదు.';
@@ -4917,11 +4917,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get diaryNoChildMessage => 'మీతో అనుసంధానమైన బిడ్డ, వారి డైరీతో ఇక్కడ కనబడతారు.';
 
   @override
-  String get errorDiaryNotAssigned => 'మీరు క్లాస్ టీచర్‌గా ఉన్న లేదా బోధించే సెక్షన్ డైరీని చదవవచ్చు.';
+  String get errorDiaryNotAssigned => 'మీరు తరగతి ఉపాధ్యాయులుగా ఉన్న లేదా బోధించే సెక్షన్ డైరీని చదవవచ్చు.';
 
   @override
   String get errorDiaryNotAssignedAdd =>
-      'మీరు ఒక సెక్షన్‌లో బోధించే సబ్జెక్టుకు, లేదా మీరు క్లాస్ టీచర్‌గా ఉన్న సెక్షన్‌లో ఏ సబ్జెక్టుకైనా డైరీ రాయవచ్చు.';
+      'మీరు ఒక సెక్షన్‌లో బోధించే సబ్జెక్టుకు, లేదా మీరు తరగతి ఉపాధ్యాయులుగా ఉన్న సెక్షన్‌లో ఏ సబ్జెక్టుకైనా డైరీ రాయవచ్చు.';
 
   @override
   String get errorDiaryNotAssignedChange => 'ఈ నమోదు రాసిన ఉపాధ్యాయులు, యజమాని లేదా అడ్మిన్ మాత్రమే దీన్ని మార్చగలరు.';

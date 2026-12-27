@@ -119,6 +119,26 @@ void main() {
     expect(clippedParagraphs(tester), isEmpty);
   });
 
+  testWidgets('a long legend name wraps on a small phone at a large text scale', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpAppScaled(
+      const Scaffold(
+        body: Padding(
+          padding: EdgeInsets.all(16),
+          child: CalendarLegend(
+            entries: [CalendarLegendEntry(label: 'Not marked by the class teacher yet: 12 days', fill: null)],
+          ),
+        ),
+      ),
+      textScale: 2,
+    );
+    expect(tester.takeException(), isNull);
+    expect(clippedParagraphs(tester), isEmpty);
+  });
+
   testWidgets('a legend names each colour, with a border round one that has none', (tester) async {
     await tester.pumpAppScaled(
       const Scaffold(

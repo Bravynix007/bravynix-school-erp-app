@@ -1536,7 +1536,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get examsEmptyMessage =>
-      'इस सत्र की परीक्षाएँ जोड़ें, जैसे Term 1। उनकी डेटशीट, अंक और परिणाम इन्हीं से बनते हैं।';
+      'इस सत्र की परीक्षाएँ जोड़ें (जैसे Term 1)। उनकी डेटशीट, अंक और परिणाम इन्हीं से बनते हैं।';
 
   @override
   String get examsFilterYear => 'शैक्षणिक सत्र';
@@ -1587,7 +1587,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String examYearNote(String year) {
-    return 'शैक्षणिक सत्र $year। परीक्षा के दिन इसके अंदर होने चाहिए।';
+    return 'परीक्षा के दिन शैक्षणिक सत्र $year के अंदर होने चाहिए।';
   }
 
   @override
@@ -2232,7 +2232,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get gradeBandDescription => 'वर्णन (वैकल्पिक)';
 
   @override
-  String get gradeBandDescriptionHelper => 'जैसे Good';
+  String get gradeBandDescriptionHelper => 'जैसे “अच्छा”';
 
   @override
   String get gradeBandSave => 'सेव करें';
@@ -2257,7 +2257,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get errorGradeBandNotFound => 'यह ग्रेड सीमा नहीं मिली। हो सकता है कि इसे निष्क्रिय कर दिया गया हो।';
 
   @override
-  String get errorNumberInvalid => 'कोई संख्या लिखें, जैसे 90 या 90.5।';
+  String get errorNumberInvalid => 'कोई संख्या लिखें (जैसे 90 या 90.5)।';
 
   @override
   String get timeSlotsTitle => 'पीरियड का समय';
@@ -2710,7 +2710,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String sectionsEmptyMessage(String name) {
-    return '$name के सेक्शन जोड़ें, जैसे A और B।';
+    return '$name के सेक्शन जोड़ें (जैसे A और B)।';
   }
 
   @override
@@ -5904,7 +5904,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String feesPaymentHint(String amount) {
-    return 'शेष $amount। रसीद को नंबर मिलता है और माता-पिता उसे डाउनलोड कर सकते हैं।';
+    return '$amount अभी शेष है। रसीद को नंबर मिलता है और माता-पिता उसे डाउनलोड कर सकते हैं।';
   }
 
   @override
@@ -5930,7 +5930,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String feesPaymentRecorded(String number) {
-    return 'भुगतान दर्ज हुआ। रसीद $number।';
+    return 'भुगतान दर्ज हुआ। रसीद $number बन गई है।';
   }
 
   @override
@@ -6391,7 +6391,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get adFieldOrder => 'दिखाने का क्रम';
 
   @override
-  String get adFieldOrderHelper => 'छोटे नंबर पहले आते हैं। 0 से 999।';
+  String get adFieldOrderHelper => 'छोटे नंबर पहले आते हैं। 0 से 999 तक।';
 
   @override
   String get adFieldPicture => 'बैनर की तस्वीर';

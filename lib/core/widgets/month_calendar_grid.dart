@@ -172,7 +172,8 @@ class CalendarLegend extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.xxs),
-              Text(entry.label, style: text.bodySmall),
+              // A long name in another language takes a second line rather than running off the screen.
+              Flexible(child: Text(entry.label, style: text.bodySmall)),
             ],
           ),
       ],
