@@ -86,7 +86,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ಪ್ರಯತ್ನಗಳು',
-      one: '1 ಪ್ರಯತ್ನ',
+      one: '$count ಪ್ರಯತ್ನ',
     );
     return 'ತಪ್ಪಾದ ಕೋಡ್. $_temp0 ಉಳಿದಿವೆ.';
   }
@@ -125,7 +125,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ನಿಮಿಷಗಳು',
-      one: '1 ನಿಮಿಷ',
+      one: '$count ನಿಮಿಷ',
     );
     return '$_temp0';
   }
@@ -136,7 +136,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ಗಂಟೆಗಳು',
-      one: '1 ಗಂಟೆ',
+      one: '$count ಗಂಟೆ',
     );
     return '$_temp0';
   }
@@ -499,7 +499,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ಒಂದು ವಾರದ ಹಿಂದಿಗಿಂತ $count ವಿದ್ಯಾರ್ಥಿಗಳು ಹೆಚ್ಚು',
-      one: 'ಒಂದು ವಾರದ ಹಿಂದಿಗಿಂತ 1 ವಿದ್ಯಾರ್ಥಿ ಹೆಚ್ಚು',
+      one: 'ಒಂದು ವಾರದ ಹಿಂದಿಗಿಂತ $count ವಿದ್ಯಾರ್ಥಿ ಹೆಚ್ಚು',
     );
     return '$_temp0';
   }
@@ -510,7 +510,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ಒಂದು ವಾರದ ಹಿಂದಿಗಿಂತ $count ವಿದ್ಯಾರ್ಥಿಗಳು ಕಡಿಮೆ',
-      one: 'ಒಂದು ವಾರದ ಹಿಂದಿಗಿಂತ 1 ವಿದ್ಯಾರ್ಥಿ ಕಡಿಮೆ',
+      one: 'ಒಂದು ವಾರದ ಹಿಂದಿಗಿಂತ $count ವಿದ್ಯಾರ್ಥಿ ಕಡಿಮೆ',
     );
     return '$_temp0';
   }
@@ -552,7 +552,7 @@ class AppLocalizationsKn extends AppLocalizations {
       points,
       locale: localeName,
       other: '▲ ಕಳೆದ ವಾರಕ್ಕಿಂತ $points ಅಂಕಗಳು',
-      one: '▲ ಕಳೆದ ವಾರಕ್ಕಿಂತ 1 ಅಂಕ',
+      one: '▲ ಕಳೆದ ವಾರಕ್ಕಿಂತ $points ಅಂಕ',
     );
     return '$_temp0';
   }
@@ -563,7 +563,7 @@ class AppLocalizationsKn extends AppLocalizations {
       points,
       locale: localeName,
       other: '▼ ಕಳೆದ ವಾರಕ್ಕಿಂತ $points ಅಂಕಗಳು',
-      one: '▼ ಕಳೆದ ವಾರಕ್ಕಿಂತ 1 ಅಂಕ',
+      one: '▼ ಕಳೆದ ವಾರಕ್ಕಿಂತ $points ಅಂಕ',
     );
     return '$_temp0';
   }
@@ -574,7 +574,7 @@ class AppLocalizationsKn extends AppLocalizations {
       points,
       locale: localeName,
       other: 'ಕಳೆದ ವಾರಕ್ಕಿಂತ $points ಅಂಕಗಳ ಏರಿಕೆ',
-      one: 'ಕಳೆದ ವಾರಕ್ಕಿಂತ 1 ಅಂಕ ಏರಿಕೆ',
+      one: 'ಕಳೆದ ವಾರಕ್ಕಿಂತ $points ಅಂಕ ಏರಿಕೆ',
     );
     return '$_temp0';
   }
@@ -585,7 +585,7 @@ class AppLocalizationsKn extends AppLocalizations {
       points,
       locale: localeName,
       other: 'ಕಳೆದ ವಾರಕ್ಕಿಂತ $points ಅಂಕಗಳ ಇಳಿಕೆ',
-      one: 'ಕಳೆದ ವಾರಕ್ಕಿಂತ 1 ಅಂಕ ಇಳಿಕೆ',
+      one: 'ಕಳೆದ ವಾರಕ್ಕಿಂತ $points ಅಂಕ ಇಳಿಕೆ',
     );
     return '$_temp0';
   }
@@ -718,7 +718,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿದ್ಯಾರ್ಥಿಗಳು',
-      one: '1 ವಿದ್ಯಾರ್ಥಿ',
+      one: '$count ವಿದ್ಯಾರ್ಥಿ',
     );
     return '$section · $_temp0';
   }
@@ -952,7 +952,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ತರಗತಿಗಳು',
-      one: '1 ತರಗತಿ',
+      one: '$count ತರಗತಿ',
     );
     return '$_temp0';
   }
@@ -983,6 +983,12 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get roleStudentParent => 'ಪೋಷಕರು / ವಿದ್ಯಾರ್ಥಿ';
+
+  @override
+  String get roleTeacher => 'ಶಿಕ್ಷಕರು';
+
+  @override
+  String get roleParent => 'ಪೋಷಕರು';
 
   @override
   String get roleBlocked => 'ನಿರ್ಬಂಧಿತ';
@@ -1231,7 +1237,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString ವಿದ್ಯಾರ್ಥಿಗಳು',
-      one: '1 ವಿದ್ಯಾರ್ಥಿ',
+      one: '$countString ವಿದ್ಯಾರ್ಥಿ',
     );
     return '$_temp0 × $rate';
   }
@@ -1804,7 +1810,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿದ್ಯಾರ್ಥಿಗಳು',
-      one: '1 ವಿದ್ಯಾರ್ಥಿ',
+      one: '$count ವಿದ್ಯಾರ್ಥಿ',
     );
     return '$_temp0, $absent ಗೈರು';
   }
@@ -1891,7 +1897,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ',
-      one: '1 ವಿದ್ಯಾರ್ಥಿಗೆ',
+      one: '$count ವಿದ್ಯಾರ್ಥಿಗೆ',
     );
     return 'ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಅಂಕ ನಮೂದಿಸಿ. $_temp0 ಇನ್ನೂ ಅಂಕ ಇಲ್ಲ.';
   }
@@ -1902,7 +1908,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ಅಂಕಗಳನ್ನು',
-      one: '1 ಅಂಕವನ್ನು',
+      one: '$count ಅಂಕವನ್ನು',
     );
     return '$_temp0 ಪರಿಶೀಲಿಸಬೇಕು. ಅವುಗಳನ್ನು ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ.';
   }
@@ -1979,7 +1985,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ಪತ್ರಿಕೆಗಳು',
-      one: '1 ಪತ್ರಿಕೆ',
+      one: '$count ಪತ್ರಿಕೆ',
     );
     return '$_temp0';
   }
@@ -2364,7 +2370,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ಅವಧಿಗಳು',
-      one: '1 ಅವಧಿ',
+      one: '$count ಅವಧಿ',
       zero: 'ಅವಧಿಗಳಿಲ್ಲ',
     );
     return '$_temp0';
@@ -2590,7 +2596,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ತರಗತಿಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
-      one: '1 ತರಗತಿ ಸೇರಿಸಲಾಗಿದೆ',
+      one: '$count ತರಗತಿ ಸೇರಿಸಲಾಗಿದೆ',
     );
     return '$_temp0';
   }
@@ -2601,7 +2607,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿಭಾಗಗಳು',
-      one: '1 ವಿಭಾಗ',
+      one: '$count ವಿಭಾಗ',
       zero: 'ವಿಭಾಗಗಳಿಲ್ಲ',
     );
     return '$_temp0';
@@ -2653,7 +2659,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ತರಗತಿಗಳನ್ನು ಸೇರಿಸಿ',
-      one: '1 ತರಗತಿ ಸೇರಿಸಿ',
+      one: '$count ತರಗತಿ ಸೇರಿಸಿ',
       zero: 'ತರಗತಿ ಸೇರಿಸಿ',
     );
     return '$_temp0';
@@ -4123,7 +4129,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು $target ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ',
-      one: '1 ವಿದ್ಯಾರ್ಥಿಯನ್ನು $target ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ',
+      one: '$count ವಿದ್ಯಾರ್ಥಿಯನ್ನು $target ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ',
       zero: 'ಯಾವ ವಿದ್ಯಾರ್ಥಿಯನ್ನೂ ಕಳುಹಿಸಿಲ್ಲ',
     );
     return '$_temp0';
@@ -4135,7 +4141,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿದ್ಯಾರ್ಥಿಗಳು ಅಂತಿಮ ತರಗತಿ ಪೂರ್ಣಗೊಳಿಸಿದ್ದಾರೆ',
-      one: '1 ವಿದ್ಯಾರ್ಥಿ ಅಂತಿಮ ತರಗತಿ ಪೂರ್ಣಗೊಳಿಸಿದ್ದಾರೆ',
+      one: '$count ವಿದ್ಯಾರ್ಥಿ ಅಂತಿಮ ತರಗತಿ ಪೂರ್ಣಗೊಳಿಸಿದ್ದಾರೆ',
       zero: 'ಯಾವ ವಿದ್ಯಾರ್ಥಿಯೂ ಅಂತಿಮ ತರಗತಿ ಪೂರ್ಣಗೊಳಿಸಿಲ್ಲ',
     );
     return '$_temp0';
@@ -4147,7 +4153,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿದ್ಯಾರ್ಥಿಗಳು ಈ ತರಗತಿ ಅಥವಾ ವಿಭಾಗದ ಸಕ್ರಿಯ ವಿದ್ಯಾರ್ಥಿಗಳಲ್ಲ, ಹಾಗಾಗಿ ಬಿಡಲಾಗಿದೆ.',
-      one: '1 ವಿದ್ಯಾರ್ಥಿ ಈ ತರಗತಿ ಅಥವಾ ವಿಭಾಗದ ಸಕ್ರಿಯ ವಿದ್ಯಾರ್ಥಿಯಲ್ಲ, ಹಾಗಾಗಿ ಬಿಡಲಾಗಿದೆ.',
+      one: '$count ವಿದ್ಯಾರ್ಥಿ ಈ ತರಗತಿ ಅಥವಾ ವಿಭಾಗದ ಸಕ್ರಿಯ ವಿದ್ಯಾರ್ಥಿಯಲ್ಲ, ಹಾಗಾಗಿ ಬಿಡಲಾಗಿದೆ.',
     );
     return '$_temp0';
   }
@@ -4158,7 +4164,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಹೊಸ ವರ್ಷದಲ್ಲಿ ಈಗಾಗಲೇ ಸ್ಥಾನವಿದೆ, ಅವರನ್ನು ಇರುವಲ್ಲೇ ಬಿಡಲಾಗಿದೆ.',
-      one: '1 ವಿದ್ಯಾರ್ಥಿಗೆ ಹೊಸ ವರ್ಷದಲ್ಲಿ ಈಗಾಗಲೇ ಸ್ಥಾನವಿದೆ, ಅವರನ್ನು ಇರುವಲ್ಲೇ ಬಿಡಲಾಗಿದೆ.',
+      one: '$count ವಿದ್ಯಾರ್ಥಿಗೆ ಹೊಸ ವರ್ಷದಲ್ಲಿ ಈಗಾಗಲೇ ಸ್ಥಾನವಿದೆ, ಅವರನ್ನು ಇರುವಲ್ಲೇ ಬಿಡಲಾಗಿದೆ.',
     );
     return '$_temp0';
   }
@@ -4315,7 +4321,7 @@ class AppLocalizationsKn extends AppLocalizations {
       ready,
       locale: localeName,
       other: 'ಎಲ್ಲಾ $ready ಸಾಲುಗಳು ಸಿದ್ಧವಾಗಿವೆ',
-      one: '1 ಸಾಲು ಸಿದ್ಧವಾಗಿದೆ',
+      one: '$ready ಸಾಲು ಸಿದ್ಧವಾಗಿದೆ',
       zero: 'ಫೈಲ್‌ನಲ್ಲಿ ಸಾಲುಗಳಿಲ್ಲ',
     );
     return '$_temp0';
@@ -4327,14 +4333,14 @@ class AppLocalizationsKn extends AppLocalizations {
       ready,
       locale: localeName,
       other: '$ready ಸಾಲುಗಳು ಸಿದ್ಧವಾಗಿವೆ',
-      one: '1 ಸಾಲು ಸಿದ್ಧವಾಗಿದೆ',
+      one: '$ready ಸಾಲು ಸಿದ್ಧವಾಗಿದೆ',
       zero: 'ಯಾವ ಸಾಲೂ ಸಿದ್ಧವಿಲ್ಲ',
     );
     String _temp1 = intl.Intl.pluralLogic(
       mistakes,
       locale: localeName,
       other: '$mistakes ರಲ್ಲಿ ತಪ್ಪುಗಳಿವೆ',
-      one: '1 ರಲ್ಲಿ ತಪ್ಪಿದೆ',
+      one: '$mistakes ರಲ್ಲಿ ತಪ್ಪಿದೆ',
     );
     return '$_temp0, $_temp1';
   }
@@ -4368,7 +4374,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ಸರಿಯಿರುವ $count ಸಾಲುಗಳನ್ನು ಸೇರಿಸಿ',
-      one: 'ಸರಿಯಿರುವ 1 ಸಾಲು ಸೇರಿಸಿ',
+      one: 'ಸರಿಯಿರುವ $count ಸಾಲು ಸೇರಿಸಿ',
     );
     return '$_temp0';
   }
@@ -4379,7 +4385,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ಸೇರಿಸಿ',
-      one: '1 ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಸೇರಿಸಿ',
+      one: '$count ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಸೇರಿಸಿ',
     );
     return '$_temp0';
   }
@@ -4390,7 +4396,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ಸಿಬ್ಬಂದಿಯನ್ನು ಸೇರಿಸಿ',
-      one: '1 ಸಿಬ್ಬಂದಿಯನ್ನು ಸೇರಿಸಿ',
+      one: '$count ಸಿಬ್ಬಂದಿಯನ್ನು ಸೇರಿಸಿ',
     );
     return '$_temp0';
   }
@@ -4410,13 +4416,13 @@ class AppLocalizationsKn extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
-      one: '1 ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
+      one: '$imported ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped ಸಾಲುಗಳನ್ನು ಬಿಡಲಾಗಿದೆ',
-      one: '1 ಸಾಲು ಬಿಡಲಾಗಿದೆ',
+      one: '$skipped ಸಾಲು ಬಿಡಲಾಗಿದೆ',
     );
     return '$_temp0, $_temp1';
   }
@@ -4427,13 +4433,13 @@ class AppLocalizationsKn extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported ಸಿಬ್ಬಂದಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
-      one: '1 ಸಿಬ್ಬಂದಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
+      one: '$imported ಸಿಬ್ಬಂದಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped ಸಾಲುಗಳನ್ನು ಬಿಡಲಾಗಿದೆ',
-      one: '1 ಸಾಲು ಬಿಡಲಾಗಿದೆ',
+      one: '$skipped ಸಾಲು ಬಿಡಲಾಗಿದೆ',
     );
     return '$_temp0, $_temp1';
   }
@@ -4464,13 +4470,13 @@ class AppLocalizationsKn extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
-      one: '1 ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
+      one: '$imported ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped ಸಾಲುಗಳನ್ನು ಬಿಡಲಾಗಿದೆ',
-      one: '1 ಸಾಲು ಬಿಡಲಾಗಿದೆ',
+      one: '$skipped ಸಾಲು ಬಿಡಲಾಗಿದೆ',
     );
     return 'ನಿಲ್ಲುವ ಮೊದಲು $_temp0 ಮತ್ತು $_temp1. ಫೈಲ್‌ನಲ್ಲಿ ಸೇರದ ಸಾಲುಗಳನ್ನು ಮಾತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.';
   }
@@ -4481,13 +4487,13 @@ class AppLocalizationsKn extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported ಸಿಬ್ಬಂದಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
-      one: '1 ಸಿಬ್ಬಂದಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
+      one: '$imported ಸಿಬ್ಬಂದಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped ಸಾಲುಗಳನ್ನು ಬಿಡಲಾಗಿದೆ',
-      one: '1 ಸಾಲು ಬಿಡಲಾಗಿದೆ',
+      one: '$skipped ಸಾಲು ಬಿಡಲಾಗಿದೆ',
     );
     return 'ನಿಲ್ಲುವ ಮೊದಲು $_temp0 ಮತ್ತು $_temp1. ಫೈಲ್‌ನಲ್ಲಿ ಸೇರದ ಸಾಲುಗಳನ್ನು ಮಾತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.';
   }
@@ -4537,7 +4543,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ಸ್ಟಾರ್‌ಗಳು',
-      one: '1 ಸ್ಟಾರ್',
+      one: '$count ಸ್ಟಾರ್',
       zero: 'ಇನ್ನೂ ಸ್ಟಾರ್‌ಗಳಿಲ್ಲ',
     );
     return '$_temp0';
@@ -4673,7 +4679,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿದ್ಯಾರ್ಥಿಗಳ ಹಾಜರಾತಿ ಸಲ್ಲಿಸಲಾಗಿದೆ',
-      one: '1 ವಿದ್ಯಾರ್ಥಿಯ ಹಾಜರಾತಿ ಸಲ್ಲಿಸಲಾಗಿದೆ',
+      one: '$count ವಿದ್ಯಾರ್ಥಿಯ ಹಾಜರಾತಿ ಸಲ್ಲಿಸಲಾಗಿದೆ',
       zero: 'ಹಾಜರಾತಿ ಸಲ್ಲಿಸಲಾಗಿದೆ',
     );
     return '$_temp0';
@@ -4769,7 +4775,7 @@ class AppLocalizationsKn extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days ದಿನಗಳು',
-      one: '1 ದಿನ',
+      one: '$days ದಿನ',
     );
     return '$status: $_temp0';
   }
@@ -5386,7 +5392,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿದ್ಯಾರ್ಥಿಗಳ ಬಾಕಿ ಇದೆ',
-      one: '1 ವಿದ್ಯಾರ್ಥಿಯ ಬಾಕಿ ಇದೆ',
+      one: '$count ವಿದ್ಯಾರ್ಥಿಯ ಬಾಕಿ ಇದೆ',
     );
     return '$_temp0';
   }
@@ -5401,7 +5407,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get feesStatusFilterPartial => 'ಭಾಗಶಃ';
 
   @override
-  String get feesStatusFilterDue => 'ಬಾಕಿ';
+  String get feesStatusFilterDue => 'ಪಾವತಿಸದ';
 
   @override
   String get feesStatusFilterNoneTitle => 'ಇಲ್ಲಿ ವಿದ್ಯಾರ್ಥಿಗಳಿಲ್ಲ';
@@ -5416,7 +5422,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ವಿದ್ಯಾರ್ಥಿಗಳು',
-      one: '1 ವಿದ್ಯಾರ್ಥಿ',
+      one: '$count ವಿದ್ಯಾರ್ಥಿ',
     );
     return '$_temp0';
   }
@@ -5586,7 +5592,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ಈ ರಚನೆಯಡಿ $count ವಿದ್ಯಾರ್ಥಿಗಳು ಪಾವತಿಸಿದ್ದಾರೆ.',
-      one: 'ಈ ರಚನೆಯಡಿ 1 ವಿದ್ಯಾರ್ಥಿ ಪಾವತಿಸಿದ್ದಾರೆ.',
+      one: 'ಈ ರಚನೆಯಡಿ $count ವಿದ್ಯಾರ್ಥಿ ಪಾವತಿಸಿದ್ದಾರೆ.',
     );
     return '$_temp0 ಉಳಿಸಿದರೆ ಅವರ ಶುಲ್ಕ ಮರು ಲೆಕ್ಕವಾಗುತ್ತದೆ; ಈಗಾಗಲೇ ನೀಡಿದ ರಸೀದಿಗಳು ಬದಲಾಗುವುದಿಲ್ಲ. ಆದರೂ ಉಳಿಸುವುದೇ?';
   }
@@ -6689,7 +6695,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ಜನರಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.',
-      one: '1 ವ್ಯಕ್ತಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.',
+      one: '$count ವ್ಯಕ್ತಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.',
       zero: 'ಕಳುಹಿಸಲಾಗಿದೆ, ಆದರೆ ತಿಳಿಸಲು ಯಾರೂ ಇರಲಿಲ್ಲ.',
     );
     return '$_temp0';
@@ -6736,7 +6742,7 @@ class AppLocalizationsKn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ಇಂದು $count ಪ್ರಶ್ನೆಗಳು ಉಳಿದಿವೆ',
-      one: 'ಇಂದು 1 ಪ್ರಶ್ನೆ ಉಳಿದಿದೆ',
+      one: 'ಇಂದು $count ಪ್ರಶ್ನೆ ಉಳಿದಿದೆ',
       zero: 'ಇಂದು ಪ್ರಶ್ನೆಗಳು ಉಳಿದಿಲ್ಲ',
     );
     return '$_temp0';

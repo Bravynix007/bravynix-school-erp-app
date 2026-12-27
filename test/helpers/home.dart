@@ -172,7 +172,6 @@ Map<String, Object?> parentHomeJson() => {
 final adminHome = HomeOverview(
   greeting: HomeGreeting(
     firstName: 'Asha',
-    roleName: 'Institution Admin',
     date: DateTime(2026, 12, 13),
     logoUrl: homeLogoUrl,
   ),
@@ -247,7 +246,7 @@ final diaryEntry = HomeDiaryEntry(
 );
 
 final teacherHome = HomeOverview(
-  greeting: HomeGreeting(firstName: 'Asha', roleName: 'Teacher', date: DateTime(2026, 12, 13)),
+  greeting: HomeGreeting(firstName: 'Asha', date: DateTime(2026, 12, 13)),
   upcomingEvents: const [],
   todayTimetable: const [
     lesson,
@@ -287,7 +286,7 @@ final teacherHome = HomeOverview(
 );
 
 final parentHome = HomeOverview(
-  greeting: HomeGreeting(firstName: 'Asha', roleName: 'Parent', date: DateTime(2026, 12, 13)),
+  greeting: HomeGreeting(firstName: 'Asha', date: DateTime(2026, 12, 13)),
   upcomingEvents: const [],
   todayTimetable: const [lesson],
   childAttendance: const HomeChildAttendance(

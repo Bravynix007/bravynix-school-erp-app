@@ -1,5 +1,6 @@
 import 'package:bravynix_school_erp/core/format/formatters.dart';
 import 'package:bravynix_school_erp/core/widgets/app_date_field.dart';
+import 'package:bravynix_school_erp/core/widgets/picker_text_scale.dart';
 import 'package:flutter/material.dart';
 
 /// Opens the calendar between [firstDay] and [lastDay], on [day] (`YYYY-MM-DD`) or, with none, on [initialDay] or
@@ -18,8 +19,7 @@ Future<String?> pickSchoolDay(
     initialDate: start.isBefore(firstDay) ? firstDay : (start.isAfter(lastDay) ? lastDay : start),
     firstDate: firstDay,
     lastDate: lastDay,
-    // The calendar's columns are fixed: above this size its numbers and weekday letters no longer fit them.
-    builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child!),
+    builder: (context, child) => withPickerTextScale(child!),
   );
   return picked == null ? null : Formatters.isoDay(picked);
 }

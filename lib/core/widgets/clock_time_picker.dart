@@ -1,4 +1,5 @@
 import 'package:bravynix_school_erp/core/format/formatters.dart';
+import 'package:bravynix_school_erp/core/widgets/picker_text_scale.dart';
 import 'package:flutter/material.dart';
 
 /// Opens the clock to choose a time of day, in the 24-hour form the API uses. [current] is `HH:MM`, or empty before
@@ -12,8 +13,10 @@ Future<String?> pickClockTime(BuildContext context, {required String current}) a
   final picked = await showTimePicker(
     context: context,
     initialTime: initial,
-    builder: (context, child) =>
-        MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!),
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      child: withPickerTextScale(child!),
+    ),
   );
   return picked == null ? null : Formatters.clockTime(picked.hour, picked.minute);
 }
