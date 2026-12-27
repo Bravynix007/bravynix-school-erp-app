@@ -9,3 +9,10 @@ String roleTitle(AppLocalizations l10n, RoleCode role) => switch (role) {
   RoleCode.teacherStaff => l10n.roleTeacherStaff,
   RoleCode.studentParent => l10n.roleStudentParent,
 };
+
+/// The role as the greeting on Home names it: the one person, so a teacher is not "Teacher / Staff" there.
+String greetingRoleTitle(AppLocalizations l10n, RoleCode role) => switch (role) {
+  RoleCode.teacherStaff => l10n.roleTeacher,
+  RoleCode.studentParent => l10n.roleParent,
+  _ => roleTitle(l10n, role),
+};

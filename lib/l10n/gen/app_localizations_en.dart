@@ -86,7 +86,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count attempts',
-      one: '1 attempt',
+      one: '$count attempt',
     );
     return 'Incorrect code. $_temp0 left.';
   }
@@ -125,7 +125,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count minutes',
-      one: '1 minute',
+      one: '$count minute',
     );
     return '$_temp0';
   }
@@ -136,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count hours',
-      one: '1 hour',
+      one: '$count hour',
     );
     return '$_temp0';
   }
@@ -499,7 +499,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count more students than a week ago',
-      one: '1 more student than a week ago',
+      one: '$count more student than a week ago',
     );
     return '$_temp0';
   }
@@ -510,7 +510,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fewer students than a week ago',
-      one: '1 fewer student than a week ago',
+      one: '$count fewer student than a week ago',
     );
     return '$_temp0';
   }
@@ -552,7 +552,7 @@ class AppLocalizationsEn extends AppLocalizations {
       points,
       locale: localeName,
       other: '▲ $points points vs last week',
-      one: '▲ 1 point vs last week',
+      one: '▲ $points point vs last week',
     );
     return '$_temp0';
   }
@@ -563,7 +563,7 @@ class AppLocalizationsEn extends AppLocalizations {
       points,
       locale: localeName,
       other: '▼ $points points vs last week',
-      one: '▼ 1 point vs last week',
+      one: '▼ $points point vs last week',
     );
     return '$_temp0';
   }
@@ -574,7 +574,7 @@ class AppLocalizationsEn extends AppLocalizations {
       points,
       locale: localeName,
       other: 'Up $points points from last week',
-      one: 'Up 1 point from last week',
+      one: 'Up $points point from last week',
     );
     return '$_temp0';
   }
@@ -585,7 +585,7 @@ class AppLocalizationsEn extends AppLocalizations {
       points,
       locale: localeName,
       other: 'Down $points points from last week',
-      one: 'Down 1 point from last week',
+      one: 'Down $points point from last week',
     );
     return '$_temp0';
   }
@@ -718,7 +718,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count students',
-      one: '1 student',
+      one: '$count student',
     );
     return '$section · $_temp0';
   }
@@ -952,7 +952,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count classes',
-      one: '1 class',
+      one: '$count class',
     );
     return '$_temp0';
   }
@@ -983,6 +983,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleStudentParent => 'Parent / Student';
+
+  @override
+  String get roleTeacher => 'Teacher';
+
+  @override
+  String get roleParent => 'Parent';
 
   @override
   String get roleBlocked => 'Blocked';
@@ -1229,7 +1235,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString students',
-      one: '1 student',
+      one: '$countString student',
     );
     return '$_temp0 × $rate';
   }
@@ -1800,7 +1806,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count students',
-      one: '1 student',
+      one: '$count student',
     );
     return '$_temp0, $absent absent';
   }
@@ -1887,7 +1893,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count students are',
-      one: '1 student is',
+      one: '$count student is',
     );
     return 'Please enter marks for all students. $_temp0 still without marks.';
   }
@@ -1898,7 +1904,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count marks need',
-      one: '1 mark needs',
+      one: '$count mark needs',
     );
     return '$_temp0 a look. They are shown below.';
   }
@@ -1975,7 +1981,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count papers',
-      one: '1 paper',
+      one: '$count paper',
     );
     return '$_temp0';
   }
@@ -2361,7 +2367,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count periods',
-      one: '1 period',
+      one: '$count period',
       zero: 'No periods',
     );
     return '$_temp0';
@@ -2587,7 +2593,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count classes added',
-      one: '1 class added',
+      one: '$count class added',
     );
     return '$_temp0';
   }
@@ -2598,7 +2604,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count sections',
-      one: '1 section',
+      one: '$count section',
       zero: 'No sections',
     );
     return '$_temp0';
@@ -2651,7 +2657,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Add $count classes',
-      one: 'Add 1 class',
+      one: 'Add $count class',
       zero: 'Add classes',
     );
     return '$_temp0';
@@ -4125,7 +4131,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count students promoted to $target',
-      one: '1 student promoted to $target',
+      one: '$count student promoted to $target',
       zero: 'No student was promoted',
     );
     return '$_temp0';
@@ -4137,7 +4143,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count students completed the final class',
-      one: '1 student completed the final class',
+      one: '$count student completed the final class',
       zero: 'No student completed the final class',
     );
     return '$_temp0';
@@ -4149,7 +4155,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count students are not active students of this class or section, and were left.',
-      one: '1 student is not an active student of this class or section, and was left.',
+      one: '$count student is not an active student of this class or section, and was left.',
     );
     return '$_temp0';
   }
@@ -4160,7 +4166,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count students already have a place in the new year, and were left where they are.',
-      one: '1 student already has a place in the new year, and was left where they are.',
+      one: '$count student already has a place in the new year, and was left where they are.',
     );
     return '$_temp0';
   }
@@ -4317,7 +4323,7 @@ class AppLocalizationsEn extends AppLocalizations {
       ready,
       locale: localeName,
       other: 'All $ready rows are ready',
-      one: 'The 1 row is ready',
+      one: 'The $ready row is ready',
       zero: 'The file has no rows',
     );
     return '$_temp0';
@@ -4329,14 +4335,14 @@ class AppLocalizationsEn extends AppLocalizations {
       ready,
       locale: localeName,
       other: '$ready rows are ready',
-      one: '1 row is ready',
+      one: '$ready row is ready',
       zero: 'No row is ready',
     );
     String _temp1 = intl.Intl.pluralLogic(
       mistakes,
       locale: localeName,
       other: '$mistakes have mistakes',
-      one: '1 has a mistake',
+      one: '$mistakes has a mistake',
     );
     return '$_temp0, $_temp1';
   }
@@ -4370,7 +4376,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Add the $count correct rows',
-      one: 'Add the 1 correct row',
+      one: 'Add the $count correct row',
     );
     return '$_temp0';
   }
@@ -4381,7 +4387,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Add $count students',
-      one: 'Add 1 student',
+      one: 'Add $count student',
     );
     return '$_temp0';
   }
@@ -4392,7 +4398,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Add $count staff',
-      one: 'Add 1 staff member',
+      one: 'Add $count staff member',
     );
     return '$_temp0';
   }
@@ -4412,13 +4418,13 @@ class AppLocalizationsEn extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported students added',
-      one: '1 student added',
+      one: '$imported student added',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped rows skipped',
-      one: '1 row skipped',
+      one: '$skipped row skipped',
     );
     return '$_temp0, $_temp1';
   }
@@ -4429,13 +4435,13 @@ class AppLocalizationsEn extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported staff added',
-      one: '1 staff member added',
+      one: '$imported staff member added',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped rows skipped',
-      one: '1 row skipped',
+      one: '$skipped row skipped',
     );
     return '$_temp0, $_temp1';
   }
@@ -4466,13 +4472,13 @@ class AppLocalizationsEn extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported students were added',
-      one: '1 student was added',
+      one: '$imported student was added',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped rows were skipped',
-      one: '1 row was skipped',
+      one: '$skipped row was skipped',
     );
     return '$_temp0 and $_temp1 before it stopped. Upload only the rows of the file that were not added.';
   }
@@ -4483,13 +4489,13 @@ class AppLocalizationsEn extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported staff were added',
-      one: '1 staff member was added',
+      one: '$imported staff member was added',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped rows were skipped',
-      one: '1 row was skipped',
+      one: '$skipped row was skipped',
     );
     return '$_temp0 and $_temp1 before it stopped. Upload only the rows of the file that were not added.';
   }
@@ -4539,7 +4545,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count stars',
-      one: '1 star',
+      one: '$count star',
       zero: 'No stars yet',
     );
     return '$_temp0';
@@ -4677,7 +4683,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Attendance submitted for $count students',
-      one: 'Attendance submitted for 1 student',
+      one: 'Attendance submitted for $count student',
       zero: 'Attendance submitted',
     );
     return '$_temp0';
@@ -4773,7 +4779,7 @@ class AppLocalizationsEn extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days days',
-      one: '1 day',
+      one: '$days day',
     );
     return '$status: $_temp0';
   }
@@ -5390,7 +5396,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count students owe',
-      one: '1 student owes',
+      one: '$count student owes',
     );
     return '$_temp0';
   }
@@ -5419,7 +5425,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count students',
-      one: '1 student',
+      one: '$count student',
     );
     return '$_temp0';
   }
@@ -5590,7 +5596,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count students have',
-      one: '1 student has',
+      one: '$count student has',
     );
     return '$_temp0 paid under this structure. Saving recalculates their fees; receipts already issued never change. Save anyway?';
   }
@@ -6693,7 +6699,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Sent to $count people.',
-      one: 'Sent to 1 person.',
+      one: 'Sent to $count person.',
       zero: 'Sent, but there was nobody to tell.',
     );
     return '$_temp0';
@@ -6740,7 +6746,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count questions left today',
-      one: '1 question left today',
+      one: '$count question left today',
       zero: 'No questions left today',
     );
     return '$_temp0';

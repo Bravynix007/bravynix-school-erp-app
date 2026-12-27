@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/core/widgets/glass_bar.dart';
 import 'package:bravynix_school_erp/core/widgets/inline_message.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
+import 'package:bravynix_school_erp/features/auth/presentation/role/role_titles.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/role/view/role_error_text.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/blocks/presentation/view/blocked_access_notice.dart';
@@ -410,7 +411,8 @@ class HomeLayout extends StatelessWidget {
           name: overview?.greeting?.firstName ?? person?.greetingName ?? '',
           now: clock(),
           date: overview?.greeting?.date,
-          roleName: overview?.greeting?.roleName,
+          // Named once the home is read. The server's name for the role is English only.
+          roleName: overview?.greeting == null || active == null ? null : greetingRoleTitle(l10n, active.role),
           roleDetail: switch (overview?.classAttendance) {
             final lead? when active?.role == RoleCode.teacherStaff => l10n.homeClassTeacher(
               '${lead.className} ${lead.sectionName}',

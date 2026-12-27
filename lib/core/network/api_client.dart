@@ -240,7 +240,7 @@ class ApiClient {
       case DioExceptionType.unknown:
         return inner is SocketException
             ? const ApiFailure.network()
-            : const ApiFailure(statusCode: 0, code: 'CLIENT_ERROR', message: 'Something went wrong');
+            : const ApiFailure(statusCode: 0, code: 'CLIENT_ERROR', message: '');
     }
   }
 }

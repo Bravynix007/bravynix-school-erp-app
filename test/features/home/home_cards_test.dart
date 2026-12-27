@@ -786,7 +786,7 @@ void main() {
     testWidgets('greets by the first name the cards carry, not the one the session holds', (tester) async {
       homeAnswers(
         HomeOverview(
-          greeting: HomeGreeting(firstName: 'Ananya', roleName: 'Institution Admin', date: DateTime(2026, 12, 13)),
+          greeting: HomeGreeting(firstName: 'Ananya', date: DateTime(2026, 12, 13)),
           actionRequired: adminHome.actionRequired,
           upcomingEvents: const [],
         ),
@@ -1057,6 +1057,14 @@ void main() {
       await pumpHome(tester, _teacher);
       expect(find.text('Teacher'), findsOneWidget);
       expect(find.textContaining('Class teacher'), findsNothing, reason: 'a teacher who leads no section');
+    });
+
+    testWidgets('names the role in the language of the app', (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('kn')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await pumpHome(tester, _teacher);
+      expect(find.text(lookupAppLocalizations(const Locale('kn')).roleTeacher), findsOneWidget);
+      expect(find.text('Teacher'), findsNothing);
     });
 
     testWidgets('Full week opens the timetable', (tester) async {
