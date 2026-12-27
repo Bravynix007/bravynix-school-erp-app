@@ -86,6 +86,7 @@ void main() {
     PushMessaging? push,
     PhotoLinks? photoLinks,
     AppLanguage? language,
+    String? rememberedLanguage,
   }) async {
     // Every home has the bell, which reads the unread count.
     final adapter = FakeHttpAdapter(
@@ -93,7 +94,9 @@ void main() {
           options.path == 'notifications/unread-count' ? Future.value(okReply({'count': 2})) : reply(options.path),
     );
     // The app keeps the child a parent chose in the preferences; here they stay in memory.
-    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
+      'app.language': ?rememberedLanguage,
+    });
     await configureDependencies(
       config,
       device: device,
@@ -798,6 +801,19 @@ void main() {
       expect(saves(adapter), isEmpty);
     });
 
+    testWidgets('the sign-in screen opens in the language the phone last showed', (tester) async {
+      final language = AppLanguage(initial: 'en', offered: offered);
+      await start(tester, reply: api(me('en')), language: language, rememberedLanguage: 'kn');
+      expect(language.value, 'kn');
+    });
+
+    testWidgets('a restored session follows an account in English, even on a Kannada phone', (tester) async {
+      final language = AppLanguage(initial: 'kn', offered: offered);
+      final adapter = await start(tester, tokens: tokens, reply: api(me('en')), language: language);
+      expect(language.value, 'en');
+      expect(saves(adapter), isEmpty);
+    });
+
     testWidgets('a fresh sign-in on a Kannada phone gives the account Kannada', (tester) async {
       final language = AppLanguage(initial: 'kn', offered: offered);
       final adapter = await start(tester, reply: api(me('en')), language: language);
@@ -824,7 +840,7 @@ void main() {
         tokens: tokens,
         reply: api(
           me(
-            'en',
+            'hi',
             contexts: [
               _owner('s1', name: 'North Trust'),
               _owner('s2', name: 'South Trust'),

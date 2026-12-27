@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/features/language/presentation/bloc/language_bloc.dart';
@@ -52,6 +54,41 @@ void main() {
       verify(() => repository.save('kn')).called(1);
       expect(bloc.state.language, 'kn');
       expect(find.text('ಕನ್ನಡ'), findsOneWidget);
+    });
+
+    testWidgets('spins while a choice is being saved, and opens no sheet meanwhile', (tester) async {
+      final saved = Completer<void>();
+      when(() => repository.save(any())).thenAnswer((_) => saved.future);
+      await pump(tester, const LanguageMenuTile());
+      await tester.tap(find.byKey(const Key('profile.language')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('language.option.kn')));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('profile.language')));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(const ValueKey('language.option.kn')), findsNothing);
+
+      saved.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('marks the language in use in the sheet', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, const LanguageMenuTile());
+      await tester.tap(find.byKey(const Key('profile.language')));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('language.option.en'))),
+        isSemantics(label: 'English', isChecked: true),
+      );
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('language.option.kn'))),
+        isSemantics(label: 'ಕನ್ನಡ', isChecked: false),
+      );
+      semantics.dispose();
     });
 
     testWidgets('saves nothing when the sheet is closed without a choice', (tester) async {
