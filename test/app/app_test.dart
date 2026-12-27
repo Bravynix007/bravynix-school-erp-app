@@ -854,15 +854,17 @@ void main() {
 
   group('notifications', () {
     const tokens = AuthTokens(accessToken: 'a', refreshToken: 'r');
-    Future<FakeReply> owner(String path) async => switch (path) {
-      'society/access-blocks' => okReply([]),
-      'notifications' => okReply([], meta: {'limit': 20, 'nextCursor': null, 'hasMore': false}),
-      'me/push-device' => okReply(null),
-      _ => okReply({
-        'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': 'kn'},
-        'contexts': [_owner('s1')],
-      }),
-    };
+    Future<FakeReply> Function(String path) ownerIn(String language) =>
+        (path) async => switch (path) {
+          'society/access-blocks' => okReply([]),
+          'notifications' => okReply([], meta: {'limit': 20, 'nextCursor': null, 'hasMore': false}),
+          'me/push-device' => okReply(null),
+          _ => okReply({
+            'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': language},
+            'contexts': [_owner('s1')],
+          }),
+        };
+    final owner = ownerIn('en');
 
     testWidgets('the bell shows the unread count, opens the inbox and reads the count again on the way back', (
       tester,
@@ -914,7 +916,7 @@ void main() {
       final adapter = await start(
         tester,
         tokens: tokens,
-        reply: owner,
+        reply: ownerIn('kn'),
         push: _FakePush('tok-1', refreshes.stream),
         language: AppLanguage(initial: 'en', offered: const {'en': 'English', 'kn': 'ಕನ್ನಡ'}),
       );

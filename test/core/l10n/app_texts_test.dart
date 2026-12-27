@@ -1,0 +1,89 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// The script each translated language is written in. A new language is added here.
+final _scripts = <String, RegExp>{'kn': RegExp('[\u0C80-\u0CFF]')};
+
+/// Names, codes and formats that are written in English letters in every language.
+const _keptInEnglish = [
+  'Bravynix ERP',
+  'Chat Buddy',
+  'WhatsApp',
+  'you@example.com',
+  'DD-MM-YYYY',
+  'GSTIN',
+  'IGCSE',
+  'CBSE',
+  'ICSE',
+  'UPI',
+  'IB',
+  'ID',
+];
+
+final _placeholder = RegExp(r'\{\w+\}');
+final _branching = RegExp(r'\{(\w+), (plural|select),');
+final _branch = RegExp(r'(=\d+|\b\w+)\{');
+
+Map<String, String> _texts(File file) {
+  final arb = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+  return {
+    for (final MapEntry(:key, :value) in arb.entries)
+      if (!key.startsWith('@')) key: value as String,
+  };
+}
+
+/// What a text is filled with and chooses between, however its words are ordered.
+List<String> _shape(String text) => [
+  for (final match in _placeholder.allMatches(text)) match[0]!,
+  for (final match in _branching.allMatches(text)) '${match[2]} ${match[1]}',
+  if (_branching.hasMatch(text))
+    for (final match in _branch.allMatches(text)) 'branch ${match[1]}',
+]..sort();
+
+bool _needsNoTranslation(String text) {
+  var rest = text.replaceAll(_placeholder, '');
+  for (final word in _keptInEnglish) {
+    rest = rest.replaceAll(word, '');
+  }
+  return !rest.contains(RegExp('[A-Za-z]'));
+}
+
+void main() {
+  const template = 'app_en.arb';
+  final english = _texts(File('lib/l10n/arb/$template'));
+  final translations = Directory('lib/l10n/arb')
+      .listSync()
+      .whereType<File>()
+      .where((file) => !file.path.endsWith(template));
+
+  for (final file in translations) {
+    final language = RegExp(r'app_(\w+)\.arb$').firstMatch(file.path)![1]!;
+
+    group('the $language texts', () {
+      final texts = _texts(file);
+
+      test('have every English text and no other', () {
+        expect(texts.keys.toSet(), english.keys.toSet());
+      });
+
+      test('are filled with the same facts and choose between the same cases', () {
+        final different = [
+          for (final MapEntry(:key, :value) in texts.entries)
+            if (_shape(value).join() != _shape(english[key] ?? '').join()) key,
+        ];
+        expect(different, isEmpty);
+      });
+
+      test('are written in the language, with no English left in place', () {
+        final script = _scripts[language]!;
+        final left = [
+          for (final MapEntry(:key, :value) in texts.entries)
+            if (!script.hasMatch(value) && !_needsNoTranslation(value)) key,
+        ];
+        expect(left, isEmpty);
+      });
+    });
+  }
+}
