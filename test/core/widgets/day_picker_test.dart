@@ -9,17 +9,19 @@ import '../../helpers/app_font.dart';
 import '../../helpers/clipped_text.dart';
 import '../../helpers/pump_app.dart';
 
-/// Kannada letters for the test, as a phone's own fonts would draw them.
-const _noto = 'NotoKannada';
+/// The Indian scripts' letters for the test, as a phone's own fonts would draw them.
+const _scripts = ['devanagari', 'kannada', 'telugu'];
 
-Future<void> _loadKannadaFont() async {
-  final bytes = File('test/fixtures/fonts/noto/NotoSans-kannada.ttf').readAsBytesSync();
-  await (FontLoader(_noto)..addFont(Future.value(ByteData.view(bytes.buffer)))).load();
+Future<void> _loadScriptFonts() async {
+  for (final script in _scripts) {
+    final bytes = File('test/fixtures/fonts/noto/NotoSans-$script.ttf').readAsBytesSync();
+    await (FontLoader(script)..addFont(Future.value(ByteData.view(bytes.buffer)))).load();
+  }
 }
 
-/// The app's theme with Kannada behind every style the calendar draws with.
-ThemeData _withKannada(ThemeData theme) {
-  const fallback = [_noto];
+/// The app's theme with those letters behind every style the calendar draws with.
+ThemeData _withScripts(ThemeData theme) {
+  const fallback = _scripts;
   final picker = theme.datePickerTheme;
   return theme.copyWith(
     textTheme: theme.textTheme.apply(fontFamilyFallback: fallback),
@@ -33,10 +35,10 @@ ThemeData _withKannada(ThemeData theme) {
 void main() {
   setUpAll(() async {
     await loadAppFont();
-    await _loadKannadaFont();
+    await _loadScriptFonts();
   });
 
-  for (final language in ['en', 'kn']) {
+  for (final language in ['en', 'hi', 'kn', 'te']) {
     for (final width in [320.0, 360.0]) {
       testWidgets('the calendar reads whole in "$language" on a $width px phone at double text', (tester) async {
         // The dialog opens above the whole app, so the language is the phone's and not one set around the button.
@@ -46,7 +48,7 @@ void main() {
           Scaffold(
             body: Builder(
               builder: (context) => Theme(
-                data: _withKannada(Theme.of(context)),
+                data: _withScripts(Theme.of(context)),
                 child: Builder(
                   builder: (context) => TextButton(
                     onPressed: () => pickSchoolDay(

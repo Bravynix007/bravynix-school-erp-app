@@ -3850,8 +3850,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get studentGuardianEmail => 'ఇమెయిల్';
 
   @override
-  String get studentGuardianEmailHelper =>
-      'ఇది వారి లాగిన్. ఇప్పటికే ఖాతా ఉన్న తల్లిదండ్రులు ఈ ఇమెయిల్‌తో అనుసంధానమవుతారు.';
+  String get studentGuardianEmailHelper => 'ఇది వారి లాగిన్. ఇప్పటికే ఖాతా ఉన్న తల్లిదండ్రులను ఈ ఇమెయిల్‌తో కలుపుతాం.';
 
   @override
   String get studentGuardianOccupation => 'వృత్తి';
@@ -6719,7 +6718,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String aiChatGreeting(String name) {
-    return 'హాయ్ $name! ఈ రోజు ఏం తెలుసుకోవాలనుకుంటున్నారు?';
+    return 'హాయ్ $name! ఈ రోజు మీరు ఏం తెలుసుకోవాలని అనుకుంటున్నారు?';
   }
 
   @override
