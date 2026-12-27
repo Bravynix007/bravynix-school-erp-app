@@ -69,8 +69,10 @@ void main() {
 
         expect(tester.takeException(), isNull);
         // The month above the days is the platform's own button, which ends a long month in an ellipsis.
-        final cut = clippedParagraphs(tester, within: find.byType(Dialog))
-            .where((found) => !found.startsWith('"November 2026"'));
+        final cut = clippedParagraphs(
+          tester,
+          within: find.byType(Dialog),
+        ).where((found) => !found.startsWith('"November 2026"'));
         expect(cut, isEmpty);
       });
     }
