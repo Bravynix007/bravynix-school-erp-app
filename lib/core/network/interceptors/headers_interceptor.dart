@@ -4,7 +4,7 @@ import 'package:uuid/uuid.dart';
 
 /// Headers every mobile call carries (API design 7.2, 5.2, 20):
 /// `X-App-Version` and `X-App-Platform` for the version gate, a client-made
-/// `X-Request-Id`, and `Accept-Language` for messages before login.
+/// `X-Request-Id`, and `Accept-Language`, the language of the API's messages.
 class HeadersInterceptor extends Interceptor {
   new({required this.device, required this.language, Uuid? uuid}) : _uuid = uuid ?? const Uuid();
 

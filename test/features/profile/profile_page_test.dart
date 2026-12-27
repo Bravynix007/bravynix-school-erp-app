@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/language.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/pump_app.dart';
 
@@ -30,6 +31,7 @@ void main() {
         providers: [
           BlocProvider<SessionBloc>.value(value: session),
           BlocProvider(create: (_) => AccentBloc(InMemoryAccentChoiceStore())),
+          BlocProvider(create: (_) => languageBloc()),
         ],
         child: const ProfilePage(),
       ),
@@ -155,6 +157,7 @@ void main() {
               providers: [
                 BlocProvider<SessionBloc>.value(value: session),
                 BlocProvider(create: (_) => AccentBloc(InMemoryAccentChoiceStore())),
+                BlocProvider(create: (_) => languageBloc()),
               ],
               child: const ProfilePage(),
             ),

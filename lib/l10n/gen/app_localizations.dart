@@ -97,6 +97,18 @@ abstract class AppLocalizations {
   /// **'Bravynix ERP'**
   String get appName;
 
+  /// No description provided for @languageName.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageName;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageTitle;
+
   /// No description provided for @authSplashTitle.
   ///
   /// In en, this message translates to:

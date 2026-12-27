@@ -1,6 +1,8 @@
 {
   "@@locale": "en",
   "appName": "Bravynix ERP",
+  "languageName": "English",
+  "languageTitle": "Language",
   "authSplashTitle": "Bravynix ERP",
   "authTagline": "Everything your school needs, in one place",
   "authEmailExample": "you@example.com",

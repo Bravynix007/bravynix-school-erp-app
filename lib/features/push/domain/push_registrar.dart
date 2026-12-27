@@ -5,13 +5,23 @@ import 'package:bravynix_school_erp/features/push/domain/push_messaging.dart';
 /// Registers this install's push token with the server once the person is signed in, and again when the token or the
 /// language changes. A refusal is not shown: alerts still reach the inbox, and the next sign-in tries again.
 class PushRegistrar {
-  const new(this._messaging, this._devices);
+  new(this._messaging, this._devices);
 
   final PushMessaging _messaging;
   final PushDeviceRepository _devices;
 
+  /// The registration under way. The next one waits for it, so the server is left with the latest token and language
+  /// and not with whichever call happened to arrive last.
+  Future<void> _last = Future<void>.value();
+
   /// Whether the server now has this install's token; false when the phone gave none or the server refused it.
-  Future<bool> register() async {
+  Future<bool> register() {
+    final registration = _last.then((_) => _register());
+    _last = registration.then((_) {}, onError: (Object _) {});
+    return registration;
+  }
+
+  Future<bool> _register() async {
     final token = await _messaging.token();
     if (token == null || token.isEmpty) return false;
     try {

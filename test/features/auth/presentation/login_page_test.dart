@@ -13,6 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/language.dart';
 import '../../../helpers/mocks.dart';
 import '../../../helpers/pump_app.dart';
 
@@ -33,7 +34,13 @@ void main() {
   Future<void> pumpLogin(WidgetTester tester) => tester.pumpApp(
     BlocProvider<SessionBloc>.value(
       value: session,
-      child: BlocProvider(create: (_) => LoginBloc(auth), child: const LoginView()),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => LoginBloc(auth)),
+          BlocProvider(create: (_) => languageBloc()),
+        ],
+        child: const LoginView(),
+      ),
     ),
   );
 

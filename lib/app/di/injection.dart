@@ -14,6 +14,7 @@ import 'package:bravynix_school_erp/core/storage/accent_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/child_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/institution_choice_store.dart';
+import 'package:bravynix_school_erp/core/storage/language_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/speaker_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
@@ -79,6 +80,8 @@ import 'package:bravynix_school_erp/features/imports/data/imports_repository_imp
 import 'package:bravynix_school_erp/features/imports/domain/bulk_import.dart';
 import 'package:bravynix_school_erp/features/institutions/data/institutions_repository_impl.dart';
 import 'package:bravynix_school_erp/features/institutions/domain/institutions_repository.dart';
+import 'package:bravynix_school_erp/features/language/data/language_repository_impl.dart';
+import 'package:bravynix_school_erp/features/language/domain/language_repository.dart';
 import 'package:bravynix_school_erp/features/masters/data/masters_repository_impl.dart';
 import 'package:bravynix_school_erp/features/masters/domain/masters_repository.dart';
 import 'package:bravynix_school_erp/features/notes/data/notes_repository_impl.dart';
@@ -114,7 +117,8 @@ import 'package:get_it/get_it.dart';
 final GetIt getIt = GetIt.instance;
 
 /// Registers app-wide services. Tests override [device], [tokens],
-/// [installMarker], [network], [httpAdapter] or [push] to run without a phone or a network.
+/// [installMarker], [network], [httpAdapter] or [push] to run without a phone or a network, and [appLanguage] to offer
+/// languages of their own.
 Future<void> configureDependencies(
   AppConfig config, {
   AppDevice? device,
@@ -123,9 +127,10 @@ Future<void> configureDependencies(
   NetworkStatus? network,
   HttpClientAdapter? httpAdapter,
   PushMessaging? push,
+  AppLanguage? appLanguage,
 }) async {
   await getIt.reset();
-  final language = AppLanguage();
+  final language = appLanguage ?? AppLanguage();
   final events = ApiEvents();
   final appDevice = device ?? await AppDevice.load();
   final tokenStorage = tokens ?? SecureTokenStorage();
@@ -214,6 +219,8 @@ Future<void> configureDependencies(
     ..registerLazySingleton<InstitutionChoiceStore>(PreferencesInstitutionChoiceStore.new)
     ..registerLazySingleton<ChildChoiceStore>(PreferencesChildChoiceStore.new)
     ..registerLazySingleton<AccentChoiceStore>(PreferencesAccentChoiceStore.new)
+    ..registerLazySingleton<LanguageChoiceStore>(PreferencesLanguageChoiceStore.new)
+    ..registerLazySingleton<LanguageRepository>(() => LanguageRepositoryImpl(api: getIt()))
     ..registerLazySingleton<MastersRepository>(() => MastersRepositoryImpl(api: getIt()))
     ..registerLazySingleton<PlatformDuesRepository>(() => PlatformDuesRepositoryImpl(api: getIt()))
     ..registerLazySingleton<AiReportsRepository>(() => AiReportsRepositoryImpl(api: getIt()));
