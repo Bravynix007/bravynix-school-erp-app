@@ -233,7 +233,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorOtpInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Incorrect code. {count, plural, =1{1 attempt} other{{count} attempts}} left.'**
+  /// **'Incorrect code. {count, plural, =1{{count} attempt} other{{count} attempts}} left.'**
   String errorOtpInvalid(int count);
 
   /// No description provided for @errorOtpInvalidNoCount.
@@ -287,13 +287,13 @@ abstract class AppLocalizations {
   /// No description provided for @durationMinutes.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  /// **'{count, plural, =1{{count} minute} other{{count} minutes}}'**
   String durationMinutes(int count);
 
   /// No description provided for @durationHours.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  /// **'{count, plural, =1{{count} hour} other{{count} hours}}'**
   String durationHours(int count);
 
   /// No description provided for @startAgain.
@@ -947,13 +947,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeStudentsMore.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 more student than a week ago} other{{count} more students than a week ago}}'**
+  /// **'{count, plural, =1{{count} more student than a week ago} other{{count} more students than a week ago}}'**
   String homeStudentsMore(int count);
 
   /// No description provided for @homeStudentsFewer.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 fewer student than a week ago} other{{count} fewer students than a week ago}}'**
+  /// **'{count, plural, =1{{count} fewer student than a week ago} other{{count} fewer students than a week ago}}'**
   String homeStudentsFewer(int count);
 
   /// No description provided for @homeStudentsTrendNote.
@@ -1001,25 +1001,25 @@ abstract class AppLocalizations {
   /// No description provided for @homeAttendanceUp.
   ///
   /// In en, this message translates to:
-  /// **'{points, plural, =1{▲ 1 point vs last week} other{▲ {points} points vs last week}}'**
+  /// **'{points, plural, =1{▲ {points} point vs last week} other{▲ {points} points vs last week}}'**
   String homeAttendanceUp(int points);
 
   /// No description provided for @homeAttendanceDown.
   ///
   /// In en, this message translates to:
-  /// **'{points, plural, =1{▼ 1 point vs last week} other{▼ {points} points vs last week}}'**
+  /// **'{points, plural, =1{▼ {points} point vs last week} other{▼ {points} points vs last week}}'**
   String homeAttendanceDown(int points);
 
   /// No description provided for @homeAttendanceUpSpoken.
   ///
   /// In en, this message translates to:
-  /// **'{points, plural, =1{Up 1 point from last week} other{Up {points} points from last week}}'**
+  /// **'{points, plural, =1{Up {points} point from last week} other{Up {points} points from last week}}'**
   String homeAttendanceUpSpoken(int points);
 
   /// No description provided for @homeAttendanceDownSpoken.
   ///
   /// In en, this message translates to:
-  /// **'{points, plural, =1{Down 1 point from last week} other{Down {points} points from last week}}'**
+  /// **'{points, plural, =1{Down {points} point from last week} other{Down {points} points from last week}}'**
   String homeAttendanceDownSpoken(int points);
 
   /// No description provided for @homeAttendanceSame.
@@ -1217,7 +1217,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeClassOverline.
   ///
   /// In en, this message translates to:
-  /// **'{section} · {count, plural, =1{1 student} other{{count} students}}'**
+  /// **'{section} · {count, plural, =1{{count} student} other{{count} students}}'**
   String homeClassOverline(String section, int count);
 
   /// No description provided for @homeClassAttendanceToday.
@@ -1589,7 +1589,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventHolidaySomeClasses.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 class} other{{count} classes}}'**
+  /// **'{count, plural, =1{{count} class} other{{count} classes}}'**
   String eventHolidaySomeClasses(int count);
 
   /// No description provided for @errorEventNotFound.
@@ -1645,6 +1645,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Parent / Student'**
   String get roleStudentParent;
+
+  /// No description provided for @roleTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get roleTeacher;
+
+  /// No description provided for @roleParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get roleParent;
 
   /// No description provided for @roleBlocked.
   ///
@@ -2057,7 +2069,7 @@ abstract class AppLocalizations {
   /// No description provided for @dueStudentsTimesRate.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 student} other{{count} students}} × {rate}'**
+  /// **'{count, plural, =1{{count} student} other{{count} students}} × {rate}'**
   String dueStudentsTimesRate(int count, String rate);
 
   /// No description provided for @dueAdjustment.
@@ -3113,7 +3125,7 @@ abstract class AppLocalizations {
   /// No description provided for @marksVerifyStudents.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 student} other{{count} students}}, {absent} absent'**
+  /// **'{count, plural, =1{{count} student} other{{count} students}}, {absent} absent'**
   String marksVerifyStudents(int count, int absent);
 
   /// No description provided for @marksVerifyEnteredBy.
@@ -3257,13 +3269,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorMarksIncomplete.
   ///
   /// In en, this message translates to:
-  /// **'Please enter marks for all students. {count, plural, =1{1 student is} other{{count} students are}} still without marks.'**
+  /// **'Please enter marks for all students. {count, plural, =1{{count} student is} other{{count} students are}} still without marks.'**
   String errorMarksIncomplete(int count);
 
   /// No description provided for @errorMarksCheck.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 mark needs} other{{count} marks need}} a look. They are shown below.'**
+  /// **'{count, plural, =1{{count} mark needs} other{{count} marks need}} a look. They are shown below.'**
   String errorMarksCheck(int count);
 
   /// No description provided for @errorMarksAboveMax.
@@ -3389,7 +3401,7 @@ abstract class AppLocalizations {
   /// No description provided for @datesheetDayCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 paper} other{{count} papers}}'**
+  /// **'{count, plural, =1{{count} paper} other{{count} papers}}'**
   String datesheetDayCount(int count);
 
   /// No description provided for @datesheetPublish.
@@ -4073,7 +4085,7 @@ abstract class AppLocalizations {
   /// No description provided for @timetableDayCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No periods} =1{1 period} other{{count} periods}}'**
+  /// **'{count, plural, =0{No periods} =1{{count} period} other{{count} periods}}'**
   String timetableDayCount(int count);
 
   /// No description provided for @timetableDayEmpty.
@@ -4481,13 +4493,13 @@ abstract class AppLocalizations {
   /// No description provided for @classesAdded.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 class added} other{{count} classes added}}'**
+  /// **'{count, plural, =1{{count} class added} other{{count} classes added}}'**
   String classesAdded(int count);
 
   /// No description provided for @classSections.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No sections} =1{1 section} other{{count} sections}}'**
+  /// **'{count, plural, =0{No sections} =1{{count} section} other{{count} sections}}'**
   String classSections(int count);
 
   /// No description provided for @classPredefined.
@@ -4571,7 +4583,7 @@ abstract class AppLocalizations {
   /// No description provided for @classBulkAdd.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Add classes} =1{Add 1 class} other{Add {count} classes}}'**
+  /// **'{count, plural, =0{Add classes} =1{Add {count} class} other{Add {count} classes}}'**
   String classBulkAdd(int count);
 
   /// No description provided for @errorClassDuplicate.
@@ -7223,25 +7235,25 @@ abstract class AppLocalizations {
   /// No description provided for @promotionDoneGroup.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No student was promoted} =1{1 student promoted to {target}} other{{count} students promoted to {target}}}'**
+  /// **'{count, plural, =0{No student was promoted} =1{{count} student promoted to {target}} other{{count} students promoted to {target}}}'**
   String promotionDoneGroup(int count, String target);
 
   /// No description provided for @promotionDoneCompleted.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No student completed the final class} =1{1 student completed the final class} other{{count} students completed the final class}}'**
+  /// **'{count, plural, =0{No student completed the final class} =1{{count} student completed the final class} other{{count} students completed the final class}}'**
   String promotionDoneCompleted(int count);
 
   /// No description provided for @promotionSkippedNotInSource.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 student is not an active student of this class or section, and was left.} other{{count} students are not active students of this class or section, and were left.}}'**
+  /// **'{count, plural, =1{{count} student is not an active student of this class or section, and was left.} other{{count} students are not active students of this class or section, and were left.}}'**
   String promotionSkippedNotInSource(int count);
 
   /// No description provided for @promotionSkippedAlreadyEnrolled.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 student already has a place in the new year, and was left where they are.} other{{count} students already have a place in the new year, and were left where they are.}}'**
+  /// **'{count, plural, =1{{count} student already has a place in the new year, and was left where they are.} other{{count} students already have a place in the new year, and were left where they are.}}'**
   String promotionSkippedAlreadyEnrolled(int count);
 
   /// No description provided for @errorPromotionYearNotAfter.
@@ -7523,13 +7535,13 @@ abstract class AppLocalizations {
   /// No description provided for @importAllReady.
   ///
   /// In en, this message translates to:
-  /// **'{ready, plural, =0{The file has no rows} =1{The 1 row is ready} other{All {ready} rows are ready}}'**
+  /// **'{ready, plural, =0{The file has no rows} =1{The {ready} row is ready} other{All {ready} rows are ready}}'**
   String importAllReady(int ready);
 
   /// No description provided for @importSomeReady.
   ///
   /// In en, this message translates to:
-  /// **'{ready, plural, =0{No row is ready} =1{1 row is ready} other{{ready} rows are ready}}, {mistakes, plural, =1{1 has a mistake} other{{mistakes} have mistakes}}'**
+  /// **'{ready, plural, =0{No row is ready} =1{{ready} row is ready} other{{ready} rows are ready}}, {mistakes, plural, =1{{mistakes} has a mistake} other{{mistakes} have mistakes}}'**
   String importSomeReady(int ready, int mistakes);
 
   /// No description provided for @importMistakeColumn.
@@ -7565,19 +7577,19 @@ abstract class AppLocalizations {
   /// No description provided for @importAddCorrect.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Add the 1 correct row} other{Add the {count} correct rows}}'**
+  /// **'{count, plural, =1{Add the {count} correct row} other{Add the {count} correct rows}}'**
   String importAddCorrect(int count);
 
   /// No description provided for @importAddStudents.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Add 1 student} other{Add {count} students}}'**
+  /// **'{count, plural, =1{Add {count} student} other{Add {count} students}}'**
   String importAddStudents(int count);
 
   /// No description provided for @importAddStaff.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Add 1 staff member} other{Add {count} staff}}'**
+  /// **'{count, plural, =1{Add {count} staff member} other{Add {count} staff}}'**
   String importAddStaff(int count);
 
   /// No description provided for @importChooseCorrected.
@@ -7601,13 +7613,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStudentsDone.
   ///
   /// In en, this message translates to:
-  /// **'{imported, plural, =1{1 student added} other{{imported} students added}}, {skipped, plural, =1{1 row skipped} other{{skipped} rows skipped}}'**
+  /// **'{imported, plural, =1{{imported} student added} other{{imported} students added}}, {skipped, plural, =1{{skipped} row skipped} other{{skipped} rows skipped}}'**
   String importStudentsDone(int imported, int skipped);
 
   /// No description provided for @importStaffDone.
   ///
   /// In en, this message translates to:
-  /// **'{imported, plural, =1{1 staff member added} other{{imported} staff added}}, {skipped, plural, =1{1 row skipped} other{{skipped} rows skipped}}'**
+  /// **'{imported, plural, =1{{imported} staff member added} other{{imported} staff added}}, {skipped, plural, =1{{skipped} row skipped} other{{skipped} rows skipped}}'**
   String importStaffDone(int imported, int skipped);
 
   /// No description provided for @importOverCapacity.
@@ -7649,13 +7661,13 @@ abstract class AppLocalizations {
   /// No description provided for @importStudentsStopped.
   ///
   /// In en, this message translates to:
-  /// **'{imported, plural, =1{1 student was added} other{{imported} students were added}} and {skipped, plural, =1{1 row was skipped} other{{skipped} rows were skipped}} before it stopped. Upload only the rows of the file that were not added.'**
+  /// **'{imported, plural, =1{{imported} student was added} other{{imported} students were added}} and {skipped, plural, =1{{skipped} row was skipped} other{{skipped} rows were skipped}} before it stopped. Upload only the rows of the file that were not added.'**
   String importStudentsStopped(int imported, int skipped);
 
   /// No description provided for @importStaffStopped.
   ///
   /// In en, this message translates to:
-  /// **'{imported, plural, =1{1 staff member was added} other{{imported} staff were added}} and {skipped, plural, =1{1 row was skipped} other{{skipped} rows were skipped}} before it stopped. Upload only the rows of the file that were not added.'**
+  /// **'{imported, plural, =1{{imported} staff member was added} other{{imported} staff were added}} and {skipped, plural, =1{{skipped} row was skipped} other{{skipped} rows were skipped}} before it stopped. Upload only the rows of the file that were not added.'**
   String importStaffStopped(int imported, int skipped);
 
   /// No description provided for @errorImportSampleNotSaved.
@@ -7733,7 +7745,7 @@ abstract class AppLocalizations {
   /// No description provided for @achievementsTotal.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No stars yet} =1{1 star} other{{count} stars}}'**
+  /// **'{count, plural, =0{No stars yet} =1{{count} star} other{{count} stars}}'**
   String achievementsTotal(int count);
 
   /// No description provided for @achievementsGiveTitle.
@@ -7967,7 +7979,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceSubmitted.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Attendance submitted} =1{Attendance submitted for 1 student} other{Attendance submitted for {count} students}}'**
+  /// **'{count, plural, =0{Attendance submitted} =1{Attendance submitted for {count} student} other{Attendance submitted for {count} students}}'**
   String attendanceSubmitted(int count);
 
   /// No description provided for @attendanceCorrected.
@@ -8129,7 +8141,7 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceCalendarLegend.
   ///
   /// In en, this message translates to:
-  /// **'{status}: {days, plural, =1{1 day} other{{days} days}}'**
+  /// **'{status}: {days, plural, =1{{days} day} other{{days} days}}'**
   String attendanceCalendarLegend(String status, int days);
 
   /// No description provided for @attendanceCalendarDay.
@@ -9269,7 +9281,7 @@ abstract class AppLocalizations {
   /// No description provided for @feesOwing.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 student owes} other{{count} students owe}}'**
+  /// **'{count, plural, =1{{count} student owes} other{{count} students owe}}'**
   String feesOwing(int count);
 
   /// No description provided for @feesStatusFilterAll.
@@ -9311,7 +9323,7 @@ abstract class AppLocalizations {
   /// No description provided for @feesStudentCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 student} other{{count} students}}'**
+  /// **'{count, plural, =1{{count} student} other{{count} students}}'**
   String feesStudentCount(int count);
 
   /// No description provided for @feesTilePending.
@@ -9611,7 +9623,7 @@ abstract class AppLocalizations {
   /// No description provided for @feesConfirmPaidMessage.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 student has} other{{count} students have}} paid under this structure. Saving recalculates their fees; receipts already issued never change. Save anyway?'**
+  /// **'{count, plural, =1{{count} student has} other{{count} students have}} paid under this structure. Saving recalculates their fees; receipts already issued never change. Save anyway?'**
   String feesConfirmPaidMessage(int count);
 
   /// No description provided for @feesConfirmPaidSave.
@@ -11609,7 +11621,7 @@ abstract class AppLocalizations {
   /// No description provided for @sendSent.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Sent, but there was nobody to tell.} =1{Sent to 1 person.} other{Sent to {count} people.}}'**
+  /// **'{count, plural, =0{Sent, but there was nobody to tell.} =1{Sent to {count} person.} other{Sent to {count} people.}}'**
   String sendSent(int count);
 
   /// No description provided for @errorAudienceNotAllowed.
@@ -11681,7 +11693,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiChatQuestionsLeft.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No questions left today} =1{1 question left today} other{{count} questions left today}}'**
+  /// **'{count, plural, =0{No questions left today} =1{{count} question left today} other{{count} questions left today}}'**
   String aiChatQuestionsLeft(int count);
 
   /// No description provided for @errorAiDisabled.

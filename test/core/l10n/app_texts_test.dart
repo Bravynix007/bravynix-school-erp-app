@@ -45,6 +45,20 @@ List<String> _shape(String text) => [
     for (final match in _branch.allMatches(text)) 'branch ${match[1]}',
 ]..sort();
 
+/// The `=1{...}` case of each counted text.
+Iterable<String> _singulars(String text) sync* {
+  for (final match in '=1{'.allMatches(text)) {
+    var end = match.end;
+    for (var depth = 1; depth > 0; end++) {
+      if (text[end] == '{') depth++;
+      if (text[end] == '}') depth--;
+    }
+    yield text.substring(match.end, end - 1);
+  }
+}
+
+final _digitOne = RegExp(r'(?<!\d)1(?!\d)');
+
 bool _needsNoTranslation(String text) {
   var rest = text.replaceAll(_placeholder, '');
   for (final word in _keptInEnglish) {
@@ -56,10 +70,18 @@ bool _needsNoTranslation(String text) {
 void main() {
   const template = 'app_en.arb';
   final english = _texts(File('lib/l10n/arb/$template'));
-  final translations = Directory('lib/l10n/arb')
-      .listSync()
-      .whereType<File>()
-      .where((file) => !file.path.endsWith(template));
+  final files = Directory('lib/l10n/arb').listSync().whereType<File>();
+  final translations = files.where((file) => !file.path.endsWith(template));
+
+  // Kannada and Hindi count nothing with the word for one, so their `=1` case answers for 0 too.
+  test('a counted text writes its count, never the digit 1', () {
+    final fixed = [
+      for (final file in files)
+        for (final MapEntry(:key, :value) in _texts(file).entries)
+          if (_singulars(value).any(_digitOne.hasMatch)) '${file.path}: $key',
+    ];
+    expect(fixed, isEmpty);
+  });
 
   // Names that are told apart only by their words, wherever they are shown together.
   for (final locale in AppLocalizations.supportedLocales) {
@@ -70,6 +92,12 @@ void main() {
       test('every day of the attendance calendar has its own name and letters', () {
         expectAllDifferent([for (final status in DayStatus.values) status.label(l10n)]);
         expectAllDifferent([for (final status in DayStatus.values) ?status.mark(l10n)]);
+      });
+
+      test('a count of nothing is said as 0', () {
+        expect(l10n.attendanceCalendarLegend('', 0), contains('0'));
+        expect(l10n.feesOwing(0), contains('0'));
+        expect(l10n.importStaffDone(2, 0), allOf(contains('2'), contains('0'), isNot(contains('1'))));
       });
 
       test('every action on a photo has its own name', () {

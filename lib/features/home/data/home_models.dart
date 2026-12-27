@@ -54,7 +54,6 @@ abstract final class HomeModels {
 
   static HomeGreeting _greeting(Map<String, dynamic> json) => HomeGreeting(
     firstName: json['firstName'] as String?,
-    roleName: json['roleName'] as String,
     date: _day(json['date']),
     logoUrl: json['logoUrl'] as String?,
   );

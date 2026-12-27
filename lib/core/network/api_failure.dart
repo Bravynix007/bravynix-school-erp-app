@@ -64,7 +64,7 @@ class ApiFailure extends Equatable implements Exception {
     : this(
         statusCode: statusCode,
         code: statusCode >= 500 ? 'INTERNAL_ERROR' : 'UNEXPECTED_RESPONSE',
-        message: 'Something went wrong',
+        message: '',
         requestId: requestId,
       );
 

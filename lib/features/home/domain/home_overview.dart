@@ -30,11 +30,10 @@ final class ChildHome extends HomeScope {
 
 /// The greeting header: the app adds "Good morning" and the like from the hour.
 class HomeGreeting extends Equatable {
-  const new({required this.roleName, required this.date, this.firstName, this.logoUrl});
+  const new({required this.date, this.firstName, this.logoUrl});
 
   /// Null for a person who gave no first name.
   final String? firstName;
-  final String roleName;
 
   /// Today in IST.
   final DateTime date;
@@ -44,7 +43,7 @@ class HomeGreeting extends Equatable {
   final String? logoUrl;
 
   @override
-  List<Object?> get props => [firstName, roleName, date, logoUrl];
+  List<Object?> get props => [firstName, date, logoUrl];
 }
 
 /// A picture of the carousel, and the address a tap on it opens.
