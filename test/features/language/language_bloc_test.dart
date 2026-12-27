@@ -245,6 +245,17 @@ void main() {
       verify: (_) => verifyNever(() => repository.save(any())),
     );
 
+    test('saves each change back and forth, comparing with what the account holds now', () async {
+      await run(const [LanguageRestored('en'), LanguageChosen('kn'), LanguageChosen('en')]);
+      verifyInOrder([() => repository.save('kn'), () => repository.save('en')]);
+    });
+
+    test('compares with the account signed in now, not the one before', () async {
+      await run(const [LanguageRestored('hi'), LanguageSignedIn('kn'), LanguageChosen('hi')]);
+      verify(() => repository.save('hi')).called(1);
+      verifyNoMoreInteractions(repository);
+    });
+
     test('saves English for an account whose language the app has no texts in', () async {
       await run(const [LanguageRestored('ta'), LanguageChosen('en')]);
       verify(() => repository.save('en')).called(1);

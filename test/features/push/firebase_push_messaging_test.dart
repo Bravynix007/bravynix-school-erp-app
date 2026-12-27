@@ -40,7 +40,7 @@ void main() {
   group('token', () {
     test('asks the person to allow alerts, then gives the token', () async {
       when(() => messaging.requestPermission()).thenAnswer((_) async => _settings(AuthorizationStatus.authorized));
-      when(messaging.getToken).thenAnswer((_) async => 'tok-1');
+      when(messaging.getToken).thenAnswer((_) => Future<String?>.value('tok-1'));
       expect(await build().token(), 'tok-1');
       verify(() => messaging.requestPermission()).called(1);
     });
@@ -52,6 +52,32 @@ void main() {
         verifyNever(messaging.getToken);
       });
     }
+
+    testWidgets('waits however long the person takes to answer the permission question', (tester) async {
+      final answer = Completer<NotificationSettings>();
+      when(() => messaging.requestPermission()).thenAnswer((_) => answer.future);
+      when(messaging.getToken).thenAnswer((_) => Future<String?>.value('tok-1'));
+      final tokens = <String?>[];
+      unawaited(build().token().then(tokens.add));
+      await tester.pump(const Duration(minutes: 5));
+      expect(tokens, isEmpty);
+
+      answer.complete(_settings(AuthorizationStatus.authorized));
+      await tester.pump();
+      expect(tokens, ['tok-1']);
+    });
+
+    testWidgets('gives no token when the push service never answers', (tester) async {
+      when(() => messaging.requestPermission()).thenAnswer((_) async => _settings(AuthorizationStatus.authorized));
+      when(messaging.getToken).thenAnswer((_) => Completer<String?>().future);
+      final tokens = <String?>[];
+      unawaited(build().token().then(tokens.add));
+      await tester.pump(const Duration(seconds: 29));
+      expect(tokens, isEmpty);
+
+      await tester.pump(const Duration(seconds: 2));
+      expect(tokens, [null]);
+    });
 
     test('gives no token while Apple has not given the phone its own', () async {
       when(() => messaging.requestPermission()).thenAnswer((_) async => _settings(AuthorizationStatus.authorized));
