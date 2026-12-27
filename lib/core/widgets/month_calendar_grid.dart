@@ -52,15 +52,19 @@ class MonthCalendarGrid extends StatelessWidget {
     return Column(
       children: [
         ExcludeSemantics(
+          // A letter of an Indian script is two marks wide, so at a large text size it shrinks to its column.
           child: Row(
             children: [
               for (var i = 0; i < DateTime.daysPerWeek; i++) ...[
                 if (i > 0) const SizedBox(width: _gap),
                 Expanded(
                   child: Center(
-                    child: Text(
-                      DateFormat.E(locale).format(monday.add(Duration(days: i))).characters.first,
-                      style: text.labelMedium?.copyWith(color: AppColors.inkSecondary),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        DateFormat.E(locale).format(monday.add(Duration(days: i))).characters.first,
+                        style: text.labelMedium?.copyWith(color: AppColors.inkSecondary),
+                      ),
                     ),
                   ),
                 ),

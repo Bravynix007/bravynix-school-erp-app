@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/core/widgets/day_bars.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/clipped_text.dart';
 import '../../helpers/contrast.dart';
 import '../../helpers/pump_app.dart';
 
@@ -26,6 +27,22 @@ void main() {
   );
 
   group('DayBars', () {
+    testWidgets('keeps a two-part day letter of an Indian language on one line in a narrow column', (tester) async {
+      await tester.pumpAppScaled(
+        chart(
+          shown: const [
+            DayBar(label: 'ಸೋ', reading: 'r', spoken: 's', fraction: 0.5),
+            DayBar(label: 'ಮಂ', reading: 'r', spoken: 's', fraction: 1),
+            DayBar(label: 'ಬು', reading: 'r', spoken: 's'),
+          ],
+          width: 114,
+        ),
+        textScale: 2,
+      );
+      await tester.pumpAndSettle();
+      expect(clippedParagraphs(tester), isEmpty);
+    });
+
     List<double> barHeights(WidgetTester tester) => [
       for (final box in find.byType(AnimatedContainer).evaluate())
         tester.getSize(find.byElementPredicate((e) => e == box)).height,

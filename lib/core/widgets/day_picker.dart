@@ -18,6 +18,8 @@ Future<String?> pickSchoolDay(
     initialDate: start.isBefore(firstDay) ? firstDay : (start.isAfter(lastDay) ? lastDay : start),
     firstDate: firstDay,
     lastDate: lastDay,
+    // The calendar's columns are fixed: above this size its numbers and weekday letters no longer fit them.
+    builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child!),
   );
   return picked == null ? null : Formatters.isoDay(picked);
 }
