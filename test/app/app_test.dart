@@ -19,6 +19,7 @@ import 'package:bravynix_school_erp/features/exams/presentation/view/marks_of_no
 import 'package:bravynix_school_erp/features/exams/presentation/view/marks_sheet_page.dart';
 import 'package:bravynix_school_erp/features/notifications/presentation/view/notification_bell_button.dart';
 import 'package:bravynix_school_erp/features/push/domain/push_messaging.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -805,6 +806,33 @@ void main() {
       final language = AppLanguage(initial: 'en', offered: offered);
       await start(tester, reply: api(me('en')), language: language, rememberedLanguage: 'kn');
       expect(language.value, 'kn');
+    });
+
+    testWidgets('with no internet, the app opens and asks in the language the phone last showed', (tester) async {
+      final adapter = await start(
+        tester,
+        tokens: tokens,
+        reply: (path) async => throw DioException.connectionError(
+          requestOptions: RequestOptions(path: path),
+          reason: 'offline',
+        ),
+        language: AppLanguage(initial: 'en'),
+        rememberedLanguage: 'kn',
+      );
+      final kannada = lookupAppLocalizations(const Locale('kn'));
+      expect(find.text(kannada.authRestoreTitle), findsOneWidget);
+      expect(find.text(kannada.retry), findsOneWidget);
+      expect(adapter.requests.first.headers['Accept-Language'], 'kn');
+    });
+
+    testWidgets('a sign-in on a phone someone else left in Kannada does not give an English account Kannada', (
+      tester,
+    ) async {
+      final language = AppLanguage(initial: 'en', offered: offered);
+      final adapter = await start(tester, reply: api(me('en')), language: language, rememberedLanguage: 'kn');
+      await signIn(tester);
+      expect(saves(adapter), isEmpty);
+      expect(language.value, 'en');
     });
 
     testWidgets('a restored session follows an account in English, even on a Kannada phone', (tester) async {

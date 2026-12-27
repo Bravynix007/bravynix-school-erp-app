@@ -58,8 +58,7 @@ class App extends StatelessWidget {
           // And the language: the sign-in screen offers it, and Profile once signed in.
           BlocProvider(
             create: (_) =>
-                LanguageBloc(getIt<AppLanguage>(), getIt<LanguageChoiceStore>(), getIt<LanguageRepository>())
-                  ..add(const LanguageStarted()),
+                LanguageBloc(getIt<AppLanguage>(), getIt<LanguageChoiceStore>(), getIt<LanguageRepository>()),
           ),
         ],
         child: const AppView(),
