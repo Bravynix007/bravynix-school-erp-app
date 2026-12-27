@@ -7,7 +7,10 @@ import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The script each translated language is written in. A new language is added here.
-final _scripts = <String, RegExp>{'kn': RegExp('[\u0C80-\u0CFF]')};
+final _scripts = <String, RegExp>{
+  'hi': RegExp('[\u0900-\u097F]'),
+  'kn': RegExp('[\u0C80-\u0CFF]'),
+};
 
 /// Names, codes and formats that are written in English letters in every language.
 const _keptInEnglish = [
