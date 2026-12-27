@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 final _scripts = <String, RegExp>{
   'hi': RegExp('[\u0900-\u097F]'),
   'kn': RegExp('[\u0C80-\u0CFF]'),
+  'te': RegExp('[\u0C00-\u0C7F]'),
 };
 
 /// Names, codes and formats that are written in English letters in every language.
