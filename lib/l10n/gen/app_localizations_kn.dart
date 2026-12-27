@@ -291,7 +291,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get notificationCategoryExam => 'ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ ಮತ್ತು ಫಲಿತಾಂಶಗಳು';
 
   @override
-  String get notificationCategoryExamDetail => 'ವೇಳಾಪಟ್ಟಿಗಳು, ಅವುಗಳ ಬದಲಾವಣೆಗಳು ಮತ್ತು ಪ್ರಕಟವಾದ ಫಲಿತಾಂಶಗಳು';
+  String get notificationCategoryExamDetail => 'ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿಗಳು, ಅವುಗಳ ಬದಲಾವಣೆಗಳು ಮತ್ತು ಪ್ರಕಟವಾದ ಫಲಿತಾಂಶಗಳು';
 
   @override
   String get notificationCategoryFees => 'ಶುಲ್ಕ';
@@ -758,7 +758,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String homeAttendanceHoliday(String title) {
-    return 'ರಜೆ: $title';
+    return 'ರಜಾ ದಿನ: $title';
   }
 
   @override
@@ -1531,7 +1531,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get examsEmptyMessage =>
-      'ಈ ಶೈಕ್ಷಣಿಕ ವರ್ಷದ ಪರೀಕ್ಷೆಗಳನ್ನು ಸೇರಿಸಿ, ಉದಾಹರಣೆಗೆ ಟರ್ಮ್ 1. ಅವುಗಳಿಂದಲೇ ವೇಳಾಪಟ್ಟಿ, ಅಂಕಗಳು ಮತ್ತು ಫಲಿತಾಂಶಗಳು ಸಿದ್ಧವಾಗುತ್ತವೆ.';
+      'ಈ ಶೈಕ್ಷಣಿಕ ವರ್ಷದ ಪರೀಕ್ಷೆಗಳನ್ನು ಸೇರಿಸಿ, ಉದಾಹರಣೆಗೆ ಟರ್ಮ್ 1. ಅವುಗಳಿಂದಲೇ ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ, ಅಂಕಗಳು ಮತ್ತು ಫಲಿತಾಂಶಗಳು ಸಿದ್ಧವಾಗುತ್ತವೆ.';
 
   @override
   String get examsFilterYear => 'ಶೈಕ್ಷಣಿಕ ವರ್ಷ';
@@ -1578,7 +1578,7 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get examDatesheetPublished => 'ವೇಳಾಪಟ್ಟಿ ಪ್ರಕಟವಾಗಿದೆ';
+  String get examDatesheetPublished => 'ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ ಪ್ರಕಟವಾಗಿದೆ';
 
   @override
   String examYearNote(String year) {
@@ -1644,7 +1644,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get errorExamNotFound => 'ಈ ಪರೀಕ್ಷೆ ಸಿಗಲಿಲ್ಲ. ಅದನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿರಬಹುದು.';
 
   @override
-  String get examDatesheet => 'ವೇಳಾಪಟ್ಟಿ';
+  String get examDatesheet => 'ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ';
 
   @override
   String get datesheetTitle => 'ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ';
@@ -1659,7 +1659,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get datesheetEmptyMessage =>
-      'ಈ ಪರೀಕ್ಷೆಯ ಪ್ರಶ್ನೆಪತ್ರಿಕೆಗಳನ್ನು ವಿಭಾಗವಾರು ಸೇರಿಸಿ. ಸಿದ್ಧವಾದಾಗ ವೇಳಾಪಟ್ಟಿ ಪ್ರಕಟಿಸಿ, ಆಗ ಪೋಷಕರು ಮತ್ತು ಶಿಕ್ಷಕರು ಓದಬಹುದು.';
+      'ಈ ಪರೀಕ್ಷೆಯ ಪ್ರಶ್ನೆಪತ್ರಿಕೆಗಳನ್ನು ವಿಭಾಗವಾರು ಸೇರಿಸಿ. ಸಿದ್ಧವಾದಾಗ ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ ಪ್ರಕಟಿಸಿ, ಆಗ ಪೋಷಕರು ಮತ್ತು ಶಿಕ್ಷಕರು ಓದಬಹುದು.';
 
   @override
   String get datesheetNoMatchTitle => 'ಈ ವಿಭಾಗಕ್ಕೆ ಪ್ರಶ್ನೆಪತ್ರಿಕೆಗಳಿಲ್ಲ';
@@ -1957,7 +1957,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get childExamFilter => 'ಪರೀಕ್ಷೆ';
 
   @override
-  String get childDatesheetNotOutTitle => 'ವೇಳಾಪಟ್ಟಿ ಇನ್ನೂ ಬಂದಿಲ್ಲ';
+  String get childDatesheetNotOutTitle => 'ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ ಇನ್ನೂ ಬಂದಿಲ್ಲ';
 
   @override
   String get childDatesheetNotOutMessage => 'ಶಾಲೆ ಪ್ರಕಟಿಸಿದಾಗ ನಿಮಗೆ ತಿಳಿಸಲಾಗುತ್ತದೆ.';
@@ -1966,7 +1966,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get childDatesheetNoPapersTitle => 'ಈ ತರಗತಿಗೆ ಪತ್ರಿಕೆಗಳಿಲ್ಲ';
 
   @override
-  String get childDatesheetNoPapersMessage => 'ವೇಳಾಪಟ್ಟಿ ಬಂದಿದೆ, ಆದರೆ ಈ ಮಗುವಿನ ತರಗತಿಗೆ ಪತ್ರಿಕೆ ಇಲ್ಲ.';
+  String get childDatesheetNoPapersMessage => 'ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ ಬಂದಿದೆ, ಆದರೆ ಈ ಮಗುವಿನ ತರಗತಿಗೆ ಪತ್ರಿಕೆ ಇಲ್ಲ.';
 
   @override
   String datesheetDayDate(String day, String date) {
@@ -1985,14 +1985,14 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get datesheetPublish => 'ವೇಳಾಪಟ್ಟಿ ಪ್ರಕಟಿಸಿ';
+  String get datesheetPublish => 'ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ ಪ್ರಕಟಿಸಿ';
 
   @override
-  String get datesheetPublishTitle => 'ವೇಳಾಪಟ್ಟಿ ಪ್ರಕಟಿಸುವುದೇ?';
+  String get datesheetPublishTitle => 'ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ ಪ್ರಕಟಿಸುವುದೇ?';
 
   @override
   String get datesheetPublishMessage =>
-      'ಪೋಷಕರು ಮತ್ತು ಶಿಕ್ಷಕರಿಗೆ ತಿಳಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಅಂದಿನಿಂದ ಪೋಷಕರು ಓದಬಹುದು. ವೇಳಾಪಟ್ಟಿ ಒಮ್ಮೆ ಮಾತ್ರ ಪ್ರಕಟವಾಗುತ್ತದೆ; ನಂತರ ಪತ್ರಿಕೆ ಬದಲಾದರೆ ತಾನಾಗಿಯೇ ತಿಳಿಸಲಾಗುತ್ತದೆ.';
+      'ಪೋಷಕರು ಮತ್ತು ಶಿಕ್ಷಕರಿಗೆ ತಿಳಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಅಂದಿನಿಂದ ಪೋಷಕರು ಓದಬಹುದು. ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ ಒಮ್ಮೆ ಮಾತ್ರ ಪ್ರಕಟವಾಗುತ್ತದೆ; ನಂತರ ಪತ್ರಿಕೆ ಬದಲಾದರೆ ತಾನಾಗಿಯೇ ತಿಳಿಸಲಾಗುತ್ತದೆ.';
 
   @override
   String get paperAdd => 'ಪತ್ರಿಕೆ ಸೇರಿಸಿ';
@@ -2016,7 +2016,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get paperRemoveMessage =>
-      'ಅದು ವೇಳಾಪಟ್ಟಿಯಿಂದ ಹೋಗುತ್ತದೆ, ಮತ್ತು ಅದರ ವಿಭಾಗ, ಸಮಯ ಹಾಗೂ ಕೊಠಡಿ ಮತ್ತೆ ಖಾಲಿಯಾಗುತ್ತವೆ. ಅಂಕಗಳನ್ನು ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಿದ ಅಥವಾ ಪರಿಶೀಲಿಸಿದ ಪತ್ರಿಕೆಯನ್ನು ತೆಗೆಯಲಾಗದು.';
+      'ಅದು ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿಯಿಂದ ಹೋಗುತ್ತದೆ, ಮತ್ತು ಅದರ ವಿಭಾಗ, ಸಮಯ ಹಾಗೂ ಕೊಠಡಿ ಮತ್ತೆ ಖಾಲಿಯಾಗುತ್ತವೆ. ಅಂಕಗಳನ್ನು ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಿದ ಅಥವಾ ಪರಿಶೀಲಿಸಿದ ಪತ್ರಿಕೆಯನ್ನು ತೆಗೆಯಲಾಗದು.';
 
   @override
   String get paperRemoved => 'ಪತ್ರಿಕೆ ತೆಗೆಯಲಾಗಿದೆ';
@@ -2140,10 +2140,10 @@ class AppLocalizationsKn extends AppLocalizations {
   String get errorPaperDayOutside => 'ಪರೀಕ್ಷೆ ನಡೆಯುವ ದಿನವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.';
 
   @override
-  String get errorDatesheetEmpty => 'ವೇಳಾಪಟ್ಟಿ ಪ್ರಕಟಿಸುವ ಮೊದಲು ಕನಿಷ್ಠ ಒಂದು ಪತ್ರಿಕೆ ಸೇರಿಸಿ.';
+  String get errorDatesheetEmpty => 'ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ ಪ್ರಕಟಿಸುವ ಮೊದಲು ಕನಿಷ್ಠ ಒಂದು ಪತ್ರಿಕೆ ಸೇರಿಸಿ.';
 
   @override
-  String get errorDatesheetPublished => 'ಈ ವೇಳಾಪಟ್ಟಿ ಈಗಾಗಲೇ ಪ್ರಕಟವಾಗಿದೆ.';
+  String get errorDatesheetPublished => 'ಈ ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ ಈಗಾಗಲೇ ಪ್ರಕಟವಾಗಿದೆ.';
 
   @override
   String get gradeBandsTitle => 'ಶ್ರೇಣಿ ಪಟ್ಟಿಗಳು';
@@ -2831,7 +2831,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get filesPhotoSourceTitle => 'ಫೋಟೋ ಸೇರಿಸಿ';
 
   @override
-  String get filesTakePhoto => 'ಫೋಟೋ ತೆಗೆಯಿರಿ';
+  String get filesTakePhoto => 'ಫೋಟೋ ಕ್ಲಿಕ್ಕಿಸಿ';
 
   @override
   String get filesChooseFromGallery => 'ಗ್ಯಾಲರಿಯಿಂದ ಆಯ್ಕೆ ಮಾಡಿ';
@@ -3733,7 +3733,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get studentsDeactivateMessage =>
-      'ಅವರ ಪೋಷಕರಿಗೆ ಈ ಮಗುವಿನ ಪ್ರವೇಶ ತಪ್ಪುತ್ತದೆ, ಮತ್ತು ತರಗತಿ ನಿಯೋಜನೆ ಇಂದು ಮುಗಿಯುತ್ತದೆ. ಯಾವುದೂ ಅಳಿಯುವುದಿಲ್ಲ. ಏಕೆ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸುತ್ತಿದ್ದೀರಿ?';
+      'ಅವರ ಪಾಲಕರಿಗೆ ಈ ಮಗುವಿನ ಪ್ರವೇಶ ತಪ್ಪುತ್ತದೆ, ಮತ್ತು ತರಗತಿ ನಿಯೋಜನೆ ಇಂದು ಮುಗಿಯುತ್ತದೆ. ಯಾವುದೂ ಅಳಿಯುವುದಿಲ್ಲ. ಏಕೆ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸುತ್ತಿದ್ದೀರಿ?';
 
   @override
   String get studentsReasonLeft => 'ಸಂಸ್ಥೆ ಬಿಟ್ಟಿದ್ದಾರೆ';
@@ -3784,7 +3784,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get studentContactEmail => 'ವಿದ್ಯಾರ್ಥಿಯ ಇಮೇಲ್';
 
   @override
-  String get studentContactEmailHelper => 'ಇದು ಲಾಗಿನ್ ಅಲ್ಲ. ಪೋಷಕರು ತಮ್ಮ ಸ್ವಂತ ಇಮೇಲ್‌ನಿಂದ ಸೈನ್ ಇನ್ ಮಾಡುತ್ತಾರೆ.';
+  String get studentContactEmailHelper => 'ಇದು ಲಾಗಿನ್ ಅಲ್ಲ. ಪಾಲಕರು ತಮ್ಮ ಸ್ವಂತ ಇಮೇಲ್‌ನಿಂದ ಸೈನ್ ಇನ್ ಮಾಡುತ್ತಾರೆ.';
 
   @override
   String get studentFormPlacement => 'ತರಗತಿ ಮತ್ತು ವಿಭಾಗ';
@@ -4655,11 +4655,11 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String attendanceHoliday(String title) {
-    return 'ರಜೆ: $title';
+    return 'ರಜಾ ದಿನ: $title';
   }
 
   @override
-  String get attendanceHolidayUntitled => 'ರಜೆ';
+  String get attendanceHolidayUntitled => 'ರಜಾ ದಿನ';
 
   @override
   String get attendanceViewOnly => 'ನಿಮ್ಮ ಸ್ವಂತ ಸಂಸ್ಥೆಯಲ್ಲಿ ಮಾತ್ರ ನೀವು ಹಾಜರಾತಿ ಹಾಕಬಹುದು.';
@@ -4752,7 +4752,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get attendanceCalendarPartial => 'ಭಾಗಶಃ ಹಾಜರು';
 
   @override
-  String get attendanceCalendarHolidayShort => 'ರ';
+  String get attendanceCalendarHolidayShort => 'ರದಿ';
 
   @override
   String get attendanceCalendarNotMarked => 'ಗುರುತಿಸಿಲ್ಲ';
@@ -5107,7 +5107,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get studentMarksLockedNote => 'ಪರಿಶೀಲಿಸಿ ಲಾಕ್ ಮಾಡಲಾಗಿದೆ, ಹಾಗಾಗಿ ಇದರ ಅಂಕಗಳನ್ನು ಇಲ್ಲಿ ಬದಲಿಸಲಾಗದು.';
 
   @override
-  String get resultsNoPapersMessage => 'ಮೊದಲು ವೇಳಾಪಟ್ಟಿಯಲ್ಲಿ ಪತ್ರಿಕೆಗಳನ್ನು ಸೇರಿಸಿ, ನಂತರ ಫಲಿತಾಂಶಕ್ಕೆ ಬನ್ನಿ.';
+  String get resultsNoPapersMessage => 'ಮೊದಲು ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿಯಲ್ಲಿ ಪತ್ರಿಕೆಗಳನ್ನು ಸೇರಿಸಿ, ನಂತರ ಫಲಿತಾಂಶಕ್ಕೆ ಬನ್ನಿ.';
 
   @override
   String resultsSummary(int passed, int total) {
@@ -5148,7 +5148,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get resultsBlockerNoPapers =>
-      'ಈ ಪರೀಕ್ಷೆಯಲ್ಲಿ ಈ ವಿಭಾಗಕ್ಕೆ ಪತ್ರಿಕೆ ಇಲ್ಲ. ಮೊದಲು ವೇಳಾಪಟ್ಟಿಯಲ್ಲಿ ಪತ್ರಿಕೆಗಳನ್ನು ಸೇರಿಸಿ.';
+      'ಈ ಪರೀಕ್ಷೆಯಲ್ಲಿ ಈ ವಿಭಾಗಕ್ಕೆ ಪತ್ರಿಕೆ ಇಲ್ಲ. ಮೊದಲು ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿಯಲ್ಲಿ ಪತ್ರಿಕೆಗಳನ್ನು ಸೇರಿಸಿ.';
 
   @override
   String get resultsBlockerNoGradeBands =>

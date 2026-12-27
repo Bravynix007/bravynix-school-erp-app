@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:bravynix_school_erp/features/attendance/domain/attendance_calendar.dart';
+import 'package:bravynix_school_erp/features/attendance/presentation/view/attendance_calendar_style.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The script each translated language is written in. A new language is added here.
@@ -57,6 +60,29 @@ void main() {
       .listSync()
       .whereType<File>()
       .where((file) => !file.path.endsWith(template));
+
+  // Names that are told apart only by their words, wherever they are shown together.
+  for (final locale in AppLocalizations.supportedLocales) {
+    group('in ${locale.languageCode}', () {
+      final l10n = lookupAppLocalizations(locale);
+      void expectAllDifferent(Iterable<String> texts) => expect(texts.toSet(), hasLength(texts.length));
+
+      test('every day of the attendance calendar has its own name and letters', () {
+        expectAllDifferent([for (final status in DayStatus.values) status.label(l10n)]);
+        expectAllDifferent([for (final status in DayStatus.values) ?status.mark(l10n)]);
+      });
+
+      test('every action on a photo has its own name', () {
+        expectAllDifferent([
+          l10n.filesAddPhoto,
+          l10n.filesChangePhoto,
+          l10n.filesRemovePhoto,
+          l10n.filesTakePhoto,
+          l10n.filesChooseFromGallery,
+        ]);
+      });
+    });
+  }
 
   for (final file in translations) {
     final language = RegExp(r'app_(\w+)\.arb$').firstMatch(file.path)![1]!;
