@@ -105,6 +105,21 @@ void main() {
       expect(await registrar.register(), isTrue);
     });
 
+    testWidgets('gives up on a phone that never answers, and goes on with the next one', (tester) async {
+      var calls = 0;
+      when(messaging.token).thenAnswer((_) => ++calls == 1 ? Completer<String?>().future : Future.value('tok-1'));
+      when(() => devices.register('tok-1')).thenAnswer((_) async {});
+      final registrar = PushRegistrar(messaging, devices);
+      final outcomes = <bool>[];
+      unawaited(registrar.register().then(outcomes.add));
+      unawaited(registrar.register().then(outcomes.add));
+      await tester.pump(const Duration(seconds: 29));
+      expect(outcomes, isEmpty);
+
+      await tester.pump(const Duration(seconds: 2));
+      expect(outcomes, [false, true]);
+    });
+
     test('a refusal is not shown: the next sign-in tries again', () async {
       when(messaging.token).thenAnswer((_) async => 'tok-1');
       when(() => devices.register(any())).thenThrow(const ApiFailure.network());

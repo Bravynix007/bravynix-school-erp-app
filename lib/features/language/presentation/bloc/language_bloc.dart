@@ -78,73 +78,91 @@ final class LanguageState extends Equatable {
 }
 
 /// The app's language, above the router: the sign-in screen and Profile choose it, and the account keeps it.
+///
+/// Events are handled one at a time, in the order they happen: a choice made while an earlier one is still being saved
+/// waits for it, so the screens, the account and the phone's memory all end on the last one. [LanguageStarted] is added
+/// when the bloc is made, so the memory is read before anything newer is heard.
 class LanguageBloc extends Bloc<LanguageEvent, LanguageState> {
   new(this._language, this._choice, this._repository)
     : super(LanguageState(language: _language.value, offered: _language.offered)) {
-    on<LanguageStarted>(_onStarted);
-    on<LanguagePicked>(_onPicked);
-    on<LanguageSignedIn>(_onSignedIn);
-    on<LanguageRestored>(_onRestored);
-    on<LanguageChosen>(_onChosen);
+    on<LanguageEvent>(
+      (event, emit) => switch (event) {
+        LanguageStarted() => _onStarted(emit),
+        LanguagePicked(:final language) => _onPicked(language, emit),
+        LanguageSignedIn(:final account) => _onSignedIn(account, emit),
+        LanguageRestored(:final account) => _onRestored(account, emit),
+        LanguageChosen(:final language) => _onChosen(language, emit),
+      },
+      transformer: (events, handle) => events.asyncExpand(handle),
+    );
   }
 
   final AppLanguage _language;
   final LanguageChoiceStore _choice;
   final LanguageRepository _repository;
 
+  /// What the account of the signed-in person holds, which is not what the screens show where a save failed or the
+  /// app has no texts in it.
+  String? _account;
+
   /// Picked on the sign-in screen since the last sign-in, so it is what the person wants their account to hold.
   bool _picked = false;
 
-  /// Something newer than the phone's memory has spoken, which must not be undone by it.
-  bool _decided = false;
-
-  Future<void> _onStarted(LanguageStarted event, Emitter<LanguageState> emit) async {
+  Future<void> _onStarted(Emitter<LanguageState> emit) async {
     final remembered = await _choice.read();
-    if (remembered == null || _decided) return;
+    if (remembered == null) return;
     _language.use(remembered);
     emit(_shown());
   }
 
-  Future<void> _onPicked(LanguagePicked event, Emitter<LanguageState> emit) async {
+  Future<void> _onPicked(String language, Emitter<LanguageState> emit) async {
     _picked = true;
-    await _show(event.language, emit);
+    await _show(language, emit);
   }
 
-  Future<void> _onSignedIn(LanguageSignedIn event, Emitter<LanguageState> emit) async {
-    _decided = true;
+  Future<void> _onSignedIn(String account, Emitter<LanguageState> emit) async {
+    _account = account;
     final shown = _language.value;
     // An account nobody has chosen a language for holds English. It takes what the person saw while signing in, as it
     // takes a language they picked there; otherwise the account's own choice stands.
-    final keepShown = shown != event.account && (_picked || event.account == 'en');
+    final keepShown = shown != account && (_picked || account == 'en');
     _picked = false;
     if (!keepShown) {
-      await _show(event.account, emit);
+      await _show(account, emit);
       return;
     }
     try {
-      await _repository.save(shown);
-      await _choice.write(shown);
+      await _save(shown, emit);
     } on ApiFailure {
       // The app stays in the language on screen; the next start follows the account.
-    }
-  }
-
-  Future<void> _onRestored(LanguageRestored event, Emitter<LanguageState> emit) async {
-    _decided = true;
-    await _show(event.account, emit);
-  }
-
-  Future<void> _onChosen(LanguageChosen event, Emitter<LanguageState> emit) async {
-    if (state.saving || event.language == _language.value) return;
-    _decided = true;
-    emit(LanguageState(language: _language.value, offered: _language.offered, saving: true));
-    try {
-      await _repository.save(event.language);
-    } on ApiFailure catch (failure) {
-      emit(LanguageState(language: _language.value, offered: _language.offered, failure: failure));
+      emit(_shown());
       return;
     }
-    await _show(event.language, emit);
+    await _show(shown, emit);
+  }
+
+  Future<void> _onRestored(String account, Emitter<LanguageState> emit) async {
+    _account = account;
+    await _show(account, emit);
+  }
+
+  Future<void> _onChosen(String language, Emitter<LanguageState> emit) async {
+    if (language != _account) {
+      try {
+        await _save(language, emit);
+      } on ApiFailure catch (failure) {
+        emit(LanguageState(language: _language.value, offered: _language.offered, failure: failure));
+        return;
+      }
+    }
+    await _show(language, emit);
+  }
+
+  /// Saves [language] to the account, with the screens told that it is under way. Throws `ApiFailure`.
+  Future<void> _save(String language, Emitter<LanguageState> emit) async {
+    emit(LanguageState(language: _language.value, offered: _language.offered, saving: true));
+    await _repository.save(language);
+    _account = language;
   }
 
   /// Shows [language], or English where the app has no texts in it, and remembers one it has.
