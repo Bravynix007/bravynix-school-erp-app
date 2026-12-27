@@ -6,7 +6,7 @@ import 'package:bravynix_school_erp/core/network/interceptors/api_console_interc
 import 'package:bravynix_school_erp/core/network/interceptors/auth_interceptor.dart';
 import 'package:bravynix_school_erp/core/network/interceptors/headers_interceptor.dart';
 import 'package:bravynix_school_erp/core/network/interceptors/offline_interceptor.dart';
-import 'package:bravynix_school_erp/core/network/interceptors/stream_error_interceptor.dart';
+import 'package:bravynix_school_erp/core/network/interceptors/refusal_body_interceptor.dart';
 import 'package:bravynix_school_erp/core/network/network_status.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:dio/dio.dart';
@@ -36,8 +36,8 @@ ApiClient createApiClient({
   final common = [
     if (network != null) OfflineInterceptor(network),
     headers,
-    StreamErrorInterceptor(),
-    // After the stream one, so a refused stream is logged with its envelope.
+    RefusalBodyInterceptor(),
+    // After the one that reads refusals, so a refused stream or file is logged with its envelope.
     if (kDebugMode) ApiConsoleInterceptor(),
   ];
 

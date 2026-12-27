@@ -1,10 +1,43 @@
 import 'package:bravynix_school_erp/core/network/json_shape.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_account.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_payment.dart';
+import 'package:bravynix_school_erp/features/fees/domain/fee_receipt_settings.dart';
 import 'package:bravynix_school_erp/features/fees/domain/fee_structure.dart';
 
 /// JSON → domain for FEE-01 to FEE-06. Unknown fields are ignored, as /v1 only ever adds fields (API design 5.2).
 abstract final class FeeModels {
+  /// FEE-16 and FEE-17.
+  static FeeReceiptSettings receiptSettings(Object? raw) {
+    final json = jsonObject(raw);
+    final profile = jsonObject(json['profile']);
+    return FeeReceiptSettings(
+      version: (json['version'] as num).toInt(),
+      choice: FeeReceiptChoice(
+        showLogo: json['showLogo'] as bool,
+        showAddress: json['showAddress'] as bool,
+        address: json['address'] as String?,
+        showPhone: json['showPhone'] as bool,
+        phone: json['phone'] as String?,
+      ),
+      profile: FeeReceiptProfile(
+        address: profile['address'] as String?,
+        phone: profile['phone'] as String?,
+        logoUrl: profile['logoUrl'] as String?,
+        logoPrintable: profile['logoPrintable'] as bool,
+      ),
+    );
+  }
+
+  /// The body of FEE-18, and of FEE-17 with the version added. A null address or phone number is sent as null, which
+  /// follows the school profile.
+  static Map<String, Object?> receiptChoiceBody(FeeReceiptChoice choice) => {
+    'showLogo': choice.showLogo,
+    'showAddress': choice.showAddress,
+    'address': choice.address,
+    'showPhone': choice.showPhone,
+    'phone': choice.phone,
+  };
+
   static FeeCategory category(Object? raw) {
     final json = jsonObject(raw);
     return FeeCategory(

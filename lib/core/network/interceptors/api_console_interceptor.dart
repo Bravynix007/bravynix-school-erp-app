@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:bravynix_school_erp/core/utils/print_colored.dart';
 import 'package:dio/dio.dart';
@@ -41,6 +42,7 @@ class ApiConsoleInterceptor extends Interceptor {
   static String _text(Object? body, {bool reveal = false}) => switch (body) {
     String() => body,
     ResponseBody() => '<stream>',
+    Uint8List() => '<${body.length} bytes>',
     _ => _json.convert(_withoutAadhaar(body, reveal: reveal)),
   };
 

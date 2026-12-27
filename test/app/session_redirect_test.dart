@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:bravynix_school_erp/app/router/app_router.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/features/academic_years/presentation/view/academic_year_form_page.dart';
@@ -86,6 +88,12 @@ void main() {
     expect(studentAttendanceRedirect(const StudentAttendanceArgs(studentId: 's1', name: 'Asha Rao')), isNull);
     expect(studentAttendanceRedirect(null), AppRoutes.home);
     expect(studentAttendanceRedirect('s1'), AppRoutes.home);
+  });
+
+  test('the fee receipt preview needs the PDF its screen passes', () {
+    expect(feeReceiptPreviewRedirect(Uint8List(0)), isNull);
+    expect(feeReceiptPreviewRedirect(null), AppRoutes.feeReceipt);
+    expect(feeReceiptPreviewRedirect('pdf'), AppRoutes.feeReceipt);
   });
 
   test('the class forms open only with what the list passes, else back to the list', () {
