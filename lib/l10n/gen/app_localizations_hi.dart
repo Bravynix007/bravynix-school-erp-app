@@ -86,7 +86,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count कोशिशें बाकी हैं',
-      one: '1 कोशिश बाकी है',
+      one: '$count कोशिश बाकी है',
     );
     return 'गलत कोड। $_temp0।';
   }
@@ -125,7 +125,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count मिनट',
-      one: '1 मिनट',
+      one: '$count मिनट',
     );
     return '$_temp0';
   }
@@ -136,7 +136,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count घंटे',
-      one: '1 घंटे',
+      one: '$count घंटे',
     );
     return '$_temp0';
   }
@@ -171,7 +171,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get sessionEndedExpired => 'आपका सत्र खत्म हो गया। फिर से साइन इन करें।';
+  String get sessionEndedExpired => 'आपका सेशन खत्म हो गया। फिर से साइन इन करें।';
 
   @override
   String get sessionEndedBlocked => 'यह खाता ब्लॉक है।';
@@ -187,7 +187,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sessionEndedEmailChanged => 'इस खाते का ईमेल बदल दिया गया है। नए पते से साइन इन करें।';
 
   @override
-  String get sessionEndedGeneric => 'आपका सत्र खत्म हो गया है। फिर से साइन इन करें।';
+  String get sessionEndedGeneric => 'आपका सेशन खत्म हो गया है। फिर से साइन इन करें।';
 
   @override
   String get signOutIncomplete =>
@@ -499,7 +499,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'एक हफ़्ता पहले से $count विद्यार्थी ज़्यादा',
-      one: 'एक हफ़्ता पहले से 1 विद्यार्थी ज़्यादा',
+      one: 'एक हफ़्ता पहले से $count विद्यार्थी ज़्यादा',
     );
     return '$_temp0';
   }
@@ -510,7 +510,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'एक हफ़्ता पहले से $count विद्यार्थी कम',
-      one: 'एक हफ़्ता पहले से 1 विद्यार्थी कम',
+      one: 'एक हफ़्ता पहले से $count विद्यार्थी कम',
     );
     return '$_temp0';
   }
@@ -552,7 +552,7 @@ class AppLocalizationsHi extends AppLocalizations {
       points,
       locale: localeName,
       other: '▲ पिछले हफ़्ते से $points अंक',
-      one: '▲ पिछले हफ़्ते से 1 अंक',
+      one: '▲ पिछले हफ़्ते से $points अंक',
     );
     return '$_temp0';
   }
@@ -563,7 +563,7 @@ class AppLocalizationsHi extends AppLocalizations {
       points,
       locale: localeName,
       other: '▼ पिछले हफ़्ते से $points अंक',
-      one: '▼ पिछले हफ़्ते से 1 अंक',
+      one: '▼ पिछले हफ़्ते से $points अंक',
     );
     return '$_temp0';
   }
@@ -574,7 +574,7 @@ class AppLocalizationsHi extends AppLocalizations {
       points,
       locale: localeName,
       other: 'पिछले हफ़्ते से $points अंक ऊपर',
-      one: 'पिछले हफ़्ते से 1 अंक ऊपर',
+      one: 'पिछले हफ़्ते से $points अंक ऊपर',
     );
     return '$_temp0';
   }
@@ -585,7 +585,7 @@ class AppLocalizationsHi extends AppLocalizations {
       points,
       locale: localeName,
       other: 'पिछले हफ़्ते से $points अंक नीचे',
-      one: 'पिछले हफ़्ते से 1 अंक नीचे',
+      one: 'पिछले हफ़्ते से $points अंक नीचे',
     );
     return '$_temp0';
   }
@@ -718,7 +718,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थी',
-      one: '1 विद्यार्थी',
+      one: '$count विद्यार्थी',
     );
     return '$section · $_temp0';
   }
@@ -952,7 +952,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count कक्षाएँ',
-      one: '1 कक्षा',
+      one: '$count कक्षा',
     );
     return '$_temp0';
   }
@@ -983,6 +983,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get roleStudentParent => 'माता-पिता / विद्यार्थी';
+
+  @override
+  String get roleTeacher => 'शिक्षक';
+
+  @override
+  String get roleParent => 'माता-पिता';
 
   @override
   String get roleBlocked => 'ब्लॉक';
@@ -1230,7 +1236,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString विद्यार्थी',
-      one: '1 विद्यार्थी',
+      one: '$countString विद्यार्थी',
     );
     return '$_temp0 × $rate';
   }
@@ -1804,7 +1810,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थी',
-      one: '1 विद्यार्थी',
+      one: '$count विद्यार्थी',
     );
     return '$_temp0, $absent अनुपस्थित';
   }
@@ -1891,7 +1897,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थियों के अंक अभी बाकी हैं',
-      one: '1 विद्यार्थी के अंक अभी बाकी हैं',
+      one: '$count विद्यार्थी के अंक अभी बाकी हैं',
     );
     return 'कृपया सभी विद्यार्थियों के अंक भरें। $_temp0।';
   }
@@ -1902,7 +1908,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count अंकों को',
-      one: '1 अंक को',
+      one: '$count अंक को',
     );
     return '$_temp0 दोबारा देखना होगा। वे नीचे दिखाए गए हैं।';
   }
@@ -1979,7 +1985,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count पेपर',
-      one: '1 पेपर',
+      one: '$count पेपर',
     );
     return '$_temp0';
   }
@@ -2363,7 +2369,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count पीरियड',
-      one: '1 पीरियड',
+      one: '$count पीरियड',
       zero: 'कोई पीरियड नहीं',
     );
     return '$_temp0';
@@ -2593,7 +2599,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count कक्षाएँ जोड़ी गईं',
-      one: '1 कक्षा जोड़ी गई',
+      one: '$count कक्षा जोड़ी गई',
     );
     return '$_temp0';
   }
@@ -2604,7 +2610,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count सेक्शन',
-      one: '1 सेक्शन',
+      one: '$count सेक्शन',
       zero: 'कोई सेक्शन नहीं',
     );
     return '$_temp0';
@@ -2657,7 +2663,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count कक्षाएँ जोड़ें',
-      one: '1 कक्षा जोड़ें',
+      one: '$count कक्षा जोड़ें',
       zero: 'कक्षाएँ जोड़ें',
     );
     return '$_temp0';
@@ -4131,7 +4137,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थियों को $target में भेजा गया',
-      one: '1 विद्यार्थी को $target में भेजा गया',
+      one: '$count विद्यार्थी को $target में भेजा गया',
       zero: 'किसी विद्यार्थी को नहीं भेजा गया',
     );
     return '$_temp0';
@@ -4143,7 +4149,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थियों ने आख़िरी कक्षा पूरी की',
-      one: '1 विद्यार्थी ने आख़िरी कक्षा पूरी की',
+      one: '$count विद्यार्थी ने आख़िरी कक्षा पूरी की',
       zero: 'किसी विद्यार्थी ने आख़िरी कक्षा पूरी नहीं की',
     );
     return '$_temp0';
@@ -4155,7 +4161,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थी इस कक्षा या सेक्शन के सक्रिय विद्यार्थी नहीं हैं, इसलिए छोड़ दिए गए।',
-      one: '1 विद्यार्थी इस कक्षा या सेक्शन का सक्रिय विद्यार्थी नहीं है, इसलिए छोड़ दिया गया।',
+      one: '$count विद्यार्थी इस कक्षा या सेक्शन का सक्रिय विद्यार्थी नहीं है, इसलिए छोड़ दिया गया।',
     );
     return '$_temp0';
   }
@@ -4166,7 +4172,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थियों की नए सत्र में पहले से जगह है, इसलिए उन्हें वहीं रहने दिया गया।',
-      one: '1 विद्यार्थी की नए सत्र में पहले से जगह है, इसलिए उसे वहीं रहने दिया गया।',
+      one: '$count विद्यार्थी की नए सत्र में पहले से जगह है, इसलिए उसे वहीं रहने दिया गया।',
     );
     return '$_temp0';
   }
@@ -4322,7 +4328,7 @@ class AppLocalizationsHi extends AppLocalizations {
       ready,
       locale: localeName,
       other: 'सभी $ready पंक्तियाँ तैयार हैं',
-      one: '1 पंक्ति तैयार है',
+      one: '$ready पंक्ति तैयार है',
       zero: 'फ़ाइल में कोई पंक्ति नहीं है',
     );
     return '$_temp0';
@@ -4334,14 +4340,14 @@ class AppLocalizationsHi extends AppLocalizations {
       ready,
       locale: localeName,
       other: '$ready पंक्तियाँ तैयार हैं',
-      one: '1 पंक्ति तैयार है',
+      one: '$ready पंक्ति तैयार है',
       zero: 'कोई पंक्ति तैयार नहीं',
     );
     String _temp1 = intl.Intl.pluralLogic(
       mistakes,
       locale: localeName,
       other: '$mistakes में गलतियाँ हैं',
-      one: '1 में गलती है',
+      one: '$mistakes में गलती है',
     );
     return '$_temp0, $_temp1';
   }
@@ -4375,7 +4381,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count सही पंक्तियाँ जोड़ें',
-      one: '1 सही पंक्ति जोड़ें',
+      one: '$count सही पंक्ति जोड़ें',
     );
     return '$_temp0';
   }
@@ -4386,7 +4392,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थी जोड़ें',
-      one: '1 विद्यार्थी जोड़ें',
+      one: '$count विद्यार्थी जोड़ें',
     );
     return '$_temp0';
   }
@@ -4397,7 +4403,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count स्टाफ़ जोड़ें',
-      one: '1 स्टाफ़ सदस्य जोड़ें',
+      one: '$count स्टाफ़ सदस्य जोड़ें',
     );
     return '$_temp0';
   }
@@ -4417,13 +4423,13 @@ class AppLocalizationsHi extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported विद्यार्थी जोड़े गए',
-      one: '1 विद्यार्थी जोड़ा गया',
+      one: '$imported विद्यार्थी जोड़ा गया',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped पंक्तियाँ छोड़ी गईं',
-      one: '1 पंक्ति छोड़ी गई',
+      one: '$skipped पंक्ति छोड़ी गई',
     );
     return '$_temp0, $_temp1';
   }
@@ -4434,13 +4440,13 @@ class AppLocalizationsHi extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported स्टाफ़ जोड़े गए',
-      one: '1 स्टाफ़ सदस्य जोड़ा गया',
+      one: '$imported स्टाफ़ सदस्य जोड़ा गया',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped पंक्तियाँ छोड़ी गईं',
-      one: '1 पंक्ति छोड़ी गई',
+      one: '$skipped पंक्ति छोड़ी गई',
     );
     return '$_temp0, $_temp1';
   }
@@ -4471,13 +4477,13 @@ class AppLocalizationsHi extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported विद्यार्थी जोड़े गए',
-      one: '1 विद्यार्थी जोड़ा गया',
+      one: '$imported विद्यार्थी जोड़ा गया',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped पंक्तियाँ छोड़ी गईं',
-      one: '1 पंक्ति छोड़ी गई',
+      one: '$skipped पंक्ति छोड़ी गई',
     );
     return 'रुकने से पहले $_temp0 और $_temp1। फ़ाइल की सिर्फ़ वे पंक्तियाँ अपलोड करें जो नहीं जुड़ीं।';
   }
@@ -4488,13 +4494,13 @@ class AppLocalizationsHi extends AppLocalizations {
       imported,
       locale: localeName,
       other: '$imported स्टाफ़ जोड़े गए',
-      one: '1 स्टाफ़ सदस्य जोड़ा गया',
+      one: '$imported स्टाफ़ सदस्य जोड़ा गया',
     );
     String _temp1 = intl.Intl.pluralLogic(
       skipped,
       locale: localeName,
       other: '$skipped पंक्तियाँ छोड़ी गईं',
-      one: '1 पंक्ति छोड़ी गई',
+      one: '$skipped पंक्ति छोड़ी गई',
     );
     return 'रुकने से पहले $_temp0 और $_temp1। फ़ाइल की सिर्फ़ वे पंक्तियाँ अपलोड करें जो नहीं जुड़ीं।';
   }
@@ -4544,7 +4550,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count सितारे',
-      one: '1 सितारा',
+      one: '$count सितारा',
       zero: 'अभी कोई सितारा नहीं',
     );
     return '$_temp0';
@@ -4681,7 +4687,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थियों की हाज़िरी जमा हो गई',
-      one: '1 विद्यार्थी की हाज़िरी जमा हो गई',
+      one: '$count विद्यार्थी की हाज़िरी जमा हो गई',
       zero: 'हाज़िरी जमा हो गई',
     );
     return '$_temp0';
@@ -4777,7 +4783,7 @@ class AppLocalizationsHi extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days दिन',
-      one: '1 दिन',
+      one: '$days दिन',
     );
     return '$status: $_temp0';
   }
@@ -5396,7 +5402,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थियों पर बकाया',
-      one: '1 विद्यार्थी पर बकाया',
+      one: '$count विद्यार्थी पर बकाया',
     );
     return '$_temp0';
   }
@@ -5411,7 +5417,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get feesStatusFilterPartial => 'आंशिक';
 
   @override
-  String get feesStatusFilterDue => 'बकाया';
+  String get feesStatusFilterDue => 'बिना भुगतान';
 
   @override
   String get feesStatusFilterNoneTitle => 'यहाँ कोई विद्यार्थी नहीं';
@@ -5426,7 +5432,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थी',
-      one: '1 विद्यार्थी',
+      one: '$count विद्यार्थी',
     );
     return '$_temp0';
   }
@@ -5596,7 +5602,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count विद्यार्थियों ने',
-      one: '1 विद्यार्थी ने',
+      one: '$count विद्यार्थी ने',
     );
     return '$_temp0 इस ढाँचे के तहत भुगतान किया है। सेव करने पर उनकी फ़ीस फिर से गिनी जाएगी; जारी हो चुकी रसीदें कभी नहीं बदलतीं। फिर भी सेव करें?';
   }
@@ -6697,7 +6703,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count लोगों को भेजा गया।',
-      one: '1 व्यक्ति को भेजा गया।',
+      one: '$count व्यक्ति को भेजा गया।',
       zero: 'भेज दिया गया, पर बताने के लिए कोई नहीं था।',
     );
     return '$_temp0';
@@ -6744,7 +6750,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'आज $count सवाल बाकी हैं',
-      one: 'आज 1 सवाल बाकी है',
+      one: 'आज $count सवाल बाकी है',
       zero: 'आज कोई सवाल बाकी नहीं',
     );
     return '$_temp0';
