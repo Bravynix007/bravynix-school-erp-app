@@ -79,6 +79,11 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: accent.canvas,
       fontFamily: AppTextStyles.family,
       textTheme: textTheme,
+      // Smaller than Material's own: the chosen day and the weekday letters of an Indian script fit a small phone.
+      datePickerTheme: DatePickerThemeData(
+        headerHeadlineStyle: textTheme.headlineMedium,
+        weekdayStyle: textTheme.bodyMedium,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.ink,

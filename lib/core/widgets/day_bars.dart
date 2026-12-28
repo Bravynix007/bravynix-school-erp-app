@@ -157,7 +157,11 @@ class _DayBarsState extends State<DayBars> {
             children: [
               for (final bar in widget.bars)
                 Expanded(
-                  child: Text(bar.label, textAlign: TextAlign.center, style: theme.textTheme.labelMedium),
+                  // One letter, which shrinks to its column before it breaks: an Indian script's is two marks wide.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(bar.label, style: theme.textTheme.labelMedium),
+                  ),
                 ),
             ],
           ),

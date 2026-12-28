@@ -94,6 +94,31 @@ void main() {
     }
   });
 
+  testWidgets('keeps a two-part weekday letter of an Indian language on one line, however large the text', (
+    tester,
+  ) async {
+    await tester.pumpAppScaled(
+      Scaffold(
+        body: Builder(
+          builder: (context) => Localizations.override(
+            context: context,
+            locale: const Locale('kn'),
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: MonthCalendarGrid(month: DateTime(2026, 11), cellOf: cell, onDay: (_) {}),
+              ),
+            ),
+          ),
+        ),
+      ),
+      textScale: 2,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(clippedParagraphs(tester), isEmpty);
+  });
+
   testWidgets('a legend names each colour, with a border round one that has none', (tester) async {
     await tester.pumpAppScaled(
       const Scaffold(

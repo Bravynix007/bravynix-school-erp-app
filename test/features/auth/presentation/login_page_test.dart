@@ -8,7 +8,9 @@ import 'package:bravynix_school_erp/features/auth/presentation/login/bloc/login_
 import 'package:bravynix_school_erp/features/auth/presentation/login/view/login_page.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/widgets/auth_scaffold.dart';
+import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -325,6 +327,31 @@ void main() {
       find.text("You're signed out, but this phone couldn't forget your sign-in. Sign in and log out again to finish."),
       findsOneWidget,
     );
+  });
+
+  testWidgets('keeps the whole name of the code field at double text, however long the language makes it', (
+    tester,
+  ) async {
+    when(() => auth.requestOtp(any())).thenAnswer(
+      (_) async => const OtpRequested(resendAfter: Duration(seconds: 60), expiresIn: Duration(minutes: 10)),
+    );
+    tester.platformDispatcher
+      ..localesTestValue = const [Locale('kn')]
+      ..textScaleFactorTestValue = 2;
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    addTearDown(tester.view.reset);
+    await pumpLogin(tester);
+    await tester.enterText(find.byKey(const Key('login.email')), 'asha.rao@example.com');
+    await tester.ensureVisible(find.byKey(const Key('login.sendCode')));
+    await tester.tap(find.byKey(const Key('login.sendCode')));
+    await tester.pumpAndSettle();
+
+    final name = lookupAppLocalizations(const Locale('kn')).codeLabel;
+    expect(tester.renderObject<RenderParagraph>(find.text(name)).didExceedMaxLines, isFalse);
+    expect(tester.getSemantics(find.byKey(const Key('login.code'))).label, contains(name));
   });
 
   testWidgets('is usable with a large text scale', (tester) async {

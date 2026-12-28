@@ -1,6 +1,7 @@
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
+import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -78,9 +79,19 @@ class _CodeEntryState extends State<CodeEntry> {
       builder: (context, constraints) {
         final cellWidth = (constraints.maxWidth - gap * (CodeEntry.length - 1)) / CodeEntry.length;
         if (cellWidth < AppSpacing.xxl || digitScale >= 1.4) {
-          return _field(
-            style: digitStyle,
-            decoration: InputDecoration(labelText: widget.label),
+          // The name stands above the field here too: a label inside it is cut where the language makes it long.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FieldLabel(label: widget.label),
+              const SizedBox(height: AppSpacing.xxs),
+              MergeSemantics(
+                child: Semantics(
+                  label: widget.label,
+                  child: _field(style: digitStyle, decoration: const InputDecoration()),
+                ),
+              ),
+            ],
           );
         }
         final measure = TextPainter(
