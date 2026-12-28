@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/features/auth/presentation/login/view/code_f
 import 'package:bravynix_school_erp/features/auth/presentation/login/view/email_form.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/widgets/auth_scaffold.dart';
+import 'package:bravynix_school_erp/features/language/presentation/language_choice.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -45,6 +46,7 @@ class LoginView extends StatelessWidget {
             if (!didPop) context.read<LoginBloc>().add(const LoginEmailReset());
           },
           child: AuthScaffold(
+            action: const LanguageButton(),
             onBack: state.step == LoginStep.code ? () => context.read<LoginBloc>().add(const LoginEmailReset()) : null,
             backTooltip: l10n.useDifferentEmail,
             backEnabled: !state.isSubmitting,

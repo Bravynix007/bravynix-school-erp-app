@@ -13,6 +13,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Bravynix ERP';
 
   @override
+  String get languageName => 'English';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
   String get authSplashTitle => 'Bravynix ERP';
 
   @override

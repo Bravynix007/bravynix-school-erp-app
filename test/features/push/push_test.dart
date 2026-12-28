@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bravynix_school_erp/app/config/app_config.dart';
 import 'package:bravynix_school_erp/core/device/app_device.dart';
 import 'package:bravynix_school_erp/core/network/api_events.dart';
@@ -68,6 +70,39 @@ void main() {
       when(messaging.token).thenAnswer((_) async => '');
       expect(await PushRegistrar(messaging, devices).register(), isFalse);
       verifyNever(() => devices.register(any()));
+    });
+
+    test('sends one registration at a time, so the server keeps what was asked last', () async {
+      final sent = <String>[];
+      final first = Completer<void>();
+      when(messaging.token).thenAnswer((_) async => 'tok-1');
+      when(() => devices.register(any())).thenAnswer((_) {
+        sent.add('call ${sent.length + 1}');
+        return sent.length == 1 ? first.future : Future<void>.value();
+      });
+      final registrar = PushRegistrar(messaging, devices);
+      final one = registrar.register();
+      final two = registrar.register();
+      await pumpEventQueue();
+      expect(sent, ['call 1']);
+
+      first.complete();
+      expect(await one, isTrue);
+      expect(await two, isTrue);
+      expect(sent, ['call 1', 'call 2']);
+    });
+
+    test('goes on registering after one that failed for a reason of the phone’s own', () async {
+      var calls = 0;
+      when(messaging.token).thenAnswer((_) async {
+        calls++;
+        if (calls == 1) throw StateError('no token service');
+        return 'tok-1';
+      });
+      when(() => devices.register('tok-1')).thenAnswer((_) async {});
+      final registrar = PushRegistrar(messaging, devices);
+      await expectLater(registrar.register(), throwsStateError);
+      expect(await registrar.register(), isTrue);
     });
 
     test('a refusal is not shown: the next sign-in tries again', () async {

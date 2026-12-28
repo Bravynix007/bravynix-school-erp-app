@@ -19,6 +19,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../helpers/language.dart';
 import '../helpers/mocks.dart';
 
 class _MockSessionBloc extends MockBloc<SessionEvent, SessionState> implements SessionBloc;
@@ -121,7 +122,14 @@ void main() {
         when(() => auth.requestOtp(any())).thenAnswer(
           (_) async => const OtpRequested(resendAfter: Duration(seconds: 60), expiresIn: Duration(minutes: 10)),
         );
-        await pump(tester, BlocProvider(create: (_) => LoginBloc(auth), child: const LoginView()), scale);
+        final login = MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => LoginBloc(auth)),
+            BlocProvider(create: (_) => languageBloc()),
+          ],
+          child: const LoginView(),
+        );
+        await pump(tester, login, scale);
         expect(tester.takeException(), isNull);
         await tester.enterText(find.byKey(const Key('login.email')), 'asha.rao@example.com');
         await tester.ensureVisible(find.byKey(const Key('login.sendCode')));

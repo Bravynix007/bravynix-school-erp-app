@@ -10,12 +10,15 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/storage/accent_choice_store.dart';
 import 'package:bravynix_school_erp/core/storage/child_choice_store.dart';
+import 'package:bravynix_school_erp/core/storage/language_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_repository.dart';
 import 'package:bravynix_school_erp/features/auth/presentation/session/session_bloc.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
+import 'package:bravynix_school_erp/features/language/domain/language_repository.dart';
+import 'package:bravynix_school_erp/features/language/presentation/bloc/language_bloc.dart';
 import 'package:bravynix_school_erp/features/push/domain/push_messaging.dart';
 import 'package:bravynix_school_erp/features/push/domain/push_registrar.dart';
 import 'package:bravynix_school_erp/features/theme/presentation/bloc/accent_bloc.dart';
@@ -24,6 +27,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
+String _accountLanguage(SessionState state) => (state as SessionAuthenticated).session.person.preferredLanguage;
 
 /// The children a parent guards in the role they are acting in; none for any other role or when signed out.
 List<LinkedChild> _childrenOf(SessionState state) =>
@@ -50,6 +55,12 @@ class App extends StatelessWidget {
           BlocProvider(create: (_) => ActiveChildBloc(getIt<ChildChoiceStore>())),
           // Above the router too: the accent colour is the theme of every screen, signed in or not.
           BlocProvider(create: (_) => AccentBloc(getIt<AccentChoiceStore>())..add(const AccentStarted())),
+          // And the language: the sign-in screen offers it, and Profile once signed in.
+          BlocProvider(
+            create: (_) =>
+                LanguageBloc(getIt<AppLanguage>(), getIt<LanguageChoiceStore>(), getIt<LanguageRepository>())
+                  ..add(const LanguageStarted()),
+          ),
         ],
         child: const AppView(),
       ),
@@ -66,6 +77,7 @@ class AppView extends StatefulWidget {
 
 class _AppViewState extends State<AppView> {
   late final SessionBloc _session = context.read<SessionBloc>();
+  final AppLanguage _language = getIt<AppLanguage>();
   late final SessionChanges _sessionChanges = SessionChanges(_session.stream);
   late final GoRouter _router = createRouter(_session, changes: _sessionChanges);
   late final StreamSubscription<ApiFailure> _updates;
@@ -83,11 +95,15 @@ class _AppViewState extends State<AppView> {
       final url = failure.details['storeUrl'];
       _router.go(AppRoutes.updateRequired, extra: url is String ? url : null);
     });
-    _pushTokens = getIt<PushMessaging>().tokenRefreshes.listen((_) {
-      if (_session.state is SessionAuthenticated) unawaited(getIt<PushRegistrar>().register());
-    });
+    _pushTokens = getIt<PushMessaging>().tokenRefreshes.listen((_) => _registerForAlerts());
+    // Alerts are pushed in the language the phone registered with.
+    _language.addListener(_registerForAlerts);
     _pushTaps = getIt<PushMessaging>().screenTaps.listen(_openScreen);
     unawaited(getIt<PushMessaging>().launchScreen().then((screen) => screen == null ? null : _openScreen(screen)));
+  }
+
+  void _registerForAlerts() {
+    if (_session.state is SessionAuthenticated) unawaited(getIt<PushRegistrar>().register());
   }
 
   void _openScreen(String screen) {
@@ -121,6 +137,7 @@ class _AppViewState extends State<AppView> {
     unawaited(_updates.cancel());
     unawaited(_pushTokens.cancel());
     unawaited(_pushTaps.cancel());
+    _language.removeListener(_registerForAlerts);
     _router.dispose();
     _sessionChanges.dispose();
     super.dispose();
@@ -130,16 +147,23 @@ class _AppViewState extends State<AppView> {
   Widget build(BuildContext context) {
     return MultiBlocListener(
       listeners: [
+        // The app follows the account's language once signed in (PRD 11.3), and a fresh sign-in may give the account
+        // the language the person signed in with.
         BlocListener<SessionBloc, SessionState>(
-          listenWhen: (previous, current) => current is SessionAuthenticated,
-          // Messages from the API follow the person's language once signed in (PRD 11.3).
-          listener: (context, state) =>
-              getIt<AppLanguage>().use((state as SessionAuthenticated).session.person.preferredLanguage),
+          listenWhen: (previous, current) => previous is SessionUnauthenticated && current is SessionAuthenticated,
+          listener: (context, state) => context.read<LanguageBloc>().add(LanguageSignedIn(_accountLanguage(state))),
+        ),
+        BlocListener<SessionBloc, SessionState>(
+          listenWhen: (previous, current) =>
+              previous is! SessionUnauthenticated &&
+              previous is! SessionAuthenticated &&
+              current is SessionAuthenticated,
+          listener: (context, state) => context.read<LanguageBloc>().add(LanguageRestored(_accountLanguage(state))),
         ),
         BlocListener<SessionBloc, SessionState>(
           listenWhen: (previous, current) => current is SessionAuthenticated,
           // Alerts need this install's push token on the server, before a role is chosen too (ME-04).
-          listener: (context, state) => unawaited(getIt<PushRegistrar>().register()),
+          listener: (context, state) => _registerForAlerts(),
         ),
         BlocListener<SessionBloc, SessionState>(
           // Only with a role at work: before one is chosen every route leads back to the role chooser.
@@ -158,7 +182,7 @@ class _AppViewState extends State<AppView> {
         ),
       ],
       child: ValueListenableBuilder<String>(
-        valueListenable: getIt<AppLanguage>(),
+        valueListenable: _language,
         builder: (context, language, _) => MaterialApp.router(
           onGenerateTitle: (context) => AppLocalizations.of(context).appName,
           theme: AppTheme.light(accent: context.watch<AccentBloc>().state.accent),

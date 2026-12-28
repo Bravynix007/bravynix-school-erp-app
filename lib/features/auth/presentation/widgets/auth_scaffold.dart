@@ -10,13 +10,16 @@ import 'package:flutter/services.dart';
 /// The page of the sign-in steps and the role choice: the aurora behind, the logo tile (or a back button) at the top
 /// and the content under it, in one column that scrolls when the keyboard or a large text takes the room.
 class AuthScaffold extends StatelessWidget {
-  const new({required this.child, this.onBack, this.backTooltip, this.backEnabled = true, super.key})
+  const new({required this.child, this.onBack, this.backTooltip, this.backEnabled = true, this.action, super.key})
     : assert(onBack == null || backTooltip != null, 'The back button needs a tooltip: it is its spoken name');
 
   /// The widest the column is: a phone's width, kept on a wider screen.
   static const double maxWidth = 480;
 
   final Widget child;
+
+  /// At the top, across from the logo or the back button: the language of the sign-in screen.
+  final Widget? action;
   final VoidCallback? onBack;
   final String? backTooltip;
 
@@ -46,11 +49,17 @@ class AuthScaffold extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: onBack == null
-                            ? const AuthLogoTile()
-                            : GlassBackButton(onPressed: backEnabled ? onBack : null, tooltip: backTooltip!),
+                      Row(
+                        children: [
+                          if (onBack == null)
+                            const AuthLogoTile()
+                          else
+                            GlassBackButton(onPressed: backEnabled ? onBack : null, tooltip: backTooltip!),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Align(alignment: AlignmentDirectional.centerEnd, child: action),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       child,

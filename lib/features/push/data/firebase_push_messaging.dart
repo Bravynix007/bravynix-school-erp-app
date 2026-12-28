@@ -28,6 +28,10 @@ class FirebasePushMessaging implements PushMessaging {
     }
   }
 
+  /// How long the push service is given to hand over the token, so one that never answers does not hold up the
+  /// registrations that wait behind it. The person's answer to the permission question is waited for without limit.
+  static const _tokenWait = Duration(seconds: 30);
+
   final FirebaseMessaging _messaging;
   final Stream<RemoteMessage> _opened;
 
@@ -37,7 +41,7 @@ class FirebasePushMessaging implements PushMessaging {
       final settings = await _messaging.requestPermission();
       if (_refused(settings)) return null;
       // ignore: deprecated_member_use, the registration token the server sends to (see the class comment).
-      return await _messaging.getToken();
+      return await _messaging.getToken().timeout(_tokenWait, onTimeout: () => null);
     } on FirebaseException catch (error) {
       // iOS has no token until Apple has given the phone its own (no APNs key, or a simulator).
       log('No push token', name: 'push', error: error.code);

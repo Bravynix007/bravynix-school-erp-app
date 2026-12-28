@@ -7,6 +7,7 @@ import 'package:bravynix_school_erp/app/router/app_routes.dart';
 import 'package:bravynix_school_erp/core/device/app_device.dart';
 import 'package:bravynix_school_erp/core/device/device_phone_settings.dart';
 import 'package:bravynix_school_erp/core/device/phone_settings.dart';
+import 'package:bravynix_school_erp/core/l10n/app_language.dart';
 import 'package:bravynix_school_erp/core/photos/photo_links.dart';
 import 'package:bravynix_school_erp/core/storage/install_marker.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
@@ -84,6 +85,8 @@ void main() {
     AuthTokens? tokens,
     PushMessaging? push,
     PhotoLinks? photoLinks,
+    AppLanguage? language,
+    String? rememberedLanguage,
   }) async {
     // Every home has the bell, which reads the unread count.
     final adapter = FakeHttpAdapter(
@@ -91,7 +94,9 @@ void main() {
           options.path == 'notifications/unread-count' ? Future.value(okReply({'count': 2})) : reply(options.path),
     );
     // The app keeps the child a parent chose in the preferences; here they stay in memory.
-    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
+      'app.language': ?rememberedLanguage,
+    });
     await configureDependencies(
       config,
       device: device,
@@ -99,6 +104,7 @@ void main() {
       installMarker: InMemoryInstallMarker(started: true),
       network: FakeNetworkStatus(),
       httpAdapter: adapter,
+      appLanguage: language,
     );
     if (push != null) {
       getIt
@@ -739,6 +745,129 @@ void main() {
     });
   });
 
+  group('the language', () {
+    const tokens = AuthTokens(accessToken: 'a', refreshToken: 'r');
+    const offered = {'en': 'English', 'kn': 'ಕನ್ನಡ', 'hi': 'हिन्दी'};
+    Map<String, Object?> me(String language, {List<Object?>? contexts}) => {
+      'person': {'id': 'p1', 'email': 'asha.rao@example.com', 'firstName': 'Asha', 'preferredLanguage': language},
+      'contexts': contexts ?? [_owner('s1')],
+    };
+    Future<FakeReply> Function(String) api(Map<String, Object?> session) =>
+        (path) async => switch (path) {
+          'society/access-blocks' || 'institutions' => okReply([]),
+          'me/push-device' => okReply(null),
+          'auth/context' => okReply({'accessToken': 'a2', 'activeContext': _owner('s2')}),
+          'auth/otp' => okReply({'resendAfterSeconds': 60, 'expiresInSeconds': 600}),
+          'auth/otp/verify' => okReply({
+            'accessToken': 'a',
+            'accessTokenExpiresAt': '2026-10-23T04:25:00.000Z',
+            'refreshToken': 'r',
+            'session': {'id': 'x1', 'activeContext': null},
+            ...session,
+          }),
+          _ => okReply(session),
+        };
+    Iterable<RequestOptions> saves(FakeHttpAdapter adapter) =>
+        adapter.requests.where((request) => request.uri.path == '/v1/me' && request.method == 'PATCH');
+    Object? registeredIn(FakeHttpAdapter adapter) =>
+        bodyOf(adapter.requests.lastWhere((request) => request.uri.path == '/v1/me/push-device'))['language'];
+
+    Future<void> signIn(WidgetTester tester) async {
+      await tester.enterText(find.byKey(const Key('login.email')), 'asha.rao@example.com');
+      await tester.tap(find.byKey(const Key('login.sendCode')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('login.code')), '482017');
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(WidgetTester tester, Key opener, String code) async {
+      await tester.tap(find.byKey(opener));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('language.option.$code')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a restored session is shown, asked for and alerted in the account’s language', (tester) async {
+      final language = AppLanguage(initial: 'en', offered: offered);
+      final adapter = await start(
+        tester,
+        tokens: tokens,
+        reply: api(me('kn')),
+        push: const _FakePush('tok-1', Stream.empty()),
+        language: language,
+      );
+      expect(language.value, 'kn');
+      expect(registeredIn(adapter), 'kn');
+      expect(saves(adapter), isEmpty);
+    });
+
+    testWidgets('the sign-in screen opens in the language the phone last showed', (tester) async {
+      final language = AppLanguage(initial: 'en', offered: offered);
+      await start(tester, reply: api(me('en')), language: language, rememberedLanguage: 'kn');
+      expect(language.value, 'kn');
+    });
+
+    testWidgets('a restored session follows an account in English, even on a Kannada phone', (tester) async {
+      final language = AppLanguage(initial: 'kn', offered: offered);
+      final adapter = await start(tester, tokens: tokens, reply: api(me('en')), language: language);
+      expect(language.value, 'en');
+      expect(saves(adapter), isEmpty);
+    });
+
+    testWidgets('a fresh sign-in on a Kannada phone gives the account Kannada', (tester) async {
+      final language = AppLanguage(initial: 'kn', offered: offered);
+      final adapter = await start(tester, reply: api(me('en')), language: language);
+      await signIn(tester);
+      expect(saves(adapter).single.data, {'preferredLanguage': 'kn'});
+      expect(language.value, 'kn');
+    });
+
+    testWidgets('a fresh sign-in takes the language picked on the sign-in screen', (tester) async {
+      final language = AppLanguage(initial: 'en', offered: offered);
+      final adapter = await start(tester, reply: api(me('kn')), language: language);
+      await choose(tester, const Key('login.language'), 'hi');
+      await signIn(tester);
+      expect(saves(adapter).single.data, {'preferredLanguage': 'hi'});
+      expect(language.value, 'hi');
+    });
+
+    testWidgets('a language chosen on Profile is saved, used from then on, and kept through a change of role', (
+      tester,
+    ) async {
+      final language = AppLanguage(initial: 'en', offered: offered);
+      final adapter = await start(
+        tester,
+        tokens: tokens,
+        reply: api(
+          me(
+            'hi',
+            contexts: [
+              _owner('s1', name: 'North Trust'),
+              _owner('s2', name: 'South Trust'),
+            ],
+          ),
+        ),
+        push: const _FakePush('tok-1', Stream.empty()),
+        language: language,
+      );
+      await tester.tap(find.text('North Trust'));
+      await tester.pumpAndSettle();
+      await openProfileTab(tester);
+      await choose(tester, const Key('profile.language'), 'kn');
+
+      expect(saves(adapter).single.data, {'preferredLanguage': 'kn'});
+      expect(registeredIn(adapter), 'kn');
+
+      await tester.ensureVisible(find.byKey(const Key('profile.switchRole')));
+      await tester.tap(find.byKey(const Key('profile.switchRole')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('South Trust'));
+      await tester.pumpAndSettle();
+      expect(language.value, 'kn');
+      expect(adapter.requests.last.headers['Accept-Language'], 'kn');
+    });
+  });
+
   group('notifications', () {
     const tokens = AuthTokens(accessToken: 'a', refreshToken: 'r');
     Future<FakeReply> owner(String path) async => switch (path) {
@@ -798,20 +927,27 @@ void main() {
     testWidgets('signing in registers the phone’s push token, and a new token is registered again', (tester) async {
       final refreshes = StreamController<String>();
       addTearDown(refreshes.close);
-      final adapter = await start(tester, tokens: tokens, reply: owner, push: _FakePush('tok-1', refreshes.stream));
+      final adapter = await start(
+        tester,
+        tokens: tokens,
+        reply: owner,
+        push: _FakePush('tok-1', refreshes.stream),
+        language: AppLanguage(initial: 'en', offered: const {'en': 'English', 'kn': 'ಕನ್ನಡ'}),
+      );
       Iterable<Object?> registered() => adapter.requests
           .where((request) => request.uri.path == '/v1/me/push-device')
           .map((request) => bodyOf(request)['fcmToken']);
       // The language is the person's, which the app took on at sign-in.
       expect(
-        adapter.requests.firstWhere((request) => request.uri.path == '/v1/me/push-device').data,
+        adapter.requests.lastWhere((request) => request.uri.path == '/v1/me/push-device').data,
         containsPair('language', 'kn'),
       );
-      expect(registered(), ['tok-1']);
+      expect(registered(), everyElement('tok-1'));
 
+      final before = registered().length;
       refreshes.add('tok-2');
       await tester.pumpAndSettle();
-      expect(registered(), ['tok-1', 'tok-1']);
+      expect(registered(), hasLength(before + 1));
     });
 
     testWidgets('a new token while signed out is not registered: there is no one to register it for', (tester) async {
