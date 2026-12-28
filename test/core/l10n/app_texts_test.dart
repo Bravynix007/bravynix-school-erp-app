@@ -7,7 +7,11 @@ import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The script each translated language is written in. A new language is added here.
-final _scripts = <String, RegExp>{'kn': RegExp('[\u0C80-\u0CFF]')};
+final _scripts = <String, RegExp>{
+  'hi': RegExp('[\u0900-\u097F]'),
+  'kn': RegExp('[\u0C80-\u0CFF]'),
+  'te': RegExp('[\u0C00-\u0C7F]'),
+};
 
 /// Names, codes and formats that are written in English letters in every language.
 const _keptInEnglish = [
@@ -59,12 +63,17 @@ Iterable<String> _singulars(String text) sync* {
 
 final _digitOne = RegExp(r'(?<!\d)1(?!\d)');
 
+/// The Hindi full stop looks like a 1: straight after a number it reads as one more digit.
+final _stopAfterNumber = RegExp(r'(\d|\{\w+\}\}*)।');
+
+final _letter = RegExp(r'\p{L}', unicode: true);
+
 bool _needsNoTranslation(String text) {
   var rest = text.replaceAll(_placeholder, '');
   for (final word in _keptInEnglish) {
     rest = rest.replaceAll(word, '');
   }
-  return !rest.contains(RegExp('[A-Za-z]'));
+  return !rest.contains(_letter);
 }
 
 void main() {
@@ -128,6 +137,14 @@ void main() {
             if (_shape(value).join() != _shape(english[key] ?? '').join()) key,
         ];
         expect(different, isEmpty);
+      });
+
+      test('never put a full stop where it reads as one more digit', () {
+        final read = [
+          for (final MapEntry(:key, :value) in texts.entries)
+            if (_stopAfterNumber.hasMatch(value)) key,
+        ];
+        expect(read, isEmpty);
       });
 
       test('are written in the language, with no English left in place', () {

@@ -389,6 +389,16 @@ void main() {
       );
     });
 
+    test('a failure of the app itself carries no words of its own, so each screen says its own', () async {
+      final adapter = FakeHttpAdapter((_) async => throw StateError('broken'));
+      await expectLater(
+        clientWith(adapter).data('me', parse: asMap),
+        throwsA(
+          isA<ApiFailure>().having((f) => f.code, 'code', 'CLIENT_ERROR').having((f) => f.message, 'message', isEmpty),
+        ),
+      );
+    });
+
     test('a half-formed error body is still an ApiFailure (re-review R-A4)', () async {
       final adapter = FakeHttpAdapter(
         (options) async => switch (options.path) {

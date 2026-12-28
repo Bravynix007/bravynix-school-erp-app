@@ -1059,6 +1059,21 @@ void main() {
       expect(find.textContaining('Class teacher'), findsNothing, reason: 'a teacher who leads no section');
     });
 
+    testWidgets('does not name the role before the home is read', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final read = Completer<HomeOverview>();
+      when(() => home.overview(any())).thenAnswer((_) => read.future);
+      await pumpHome(tester, _teacher);
+      expect(find.text('Teacher'), findsNothing);
+
+      read.complete(teacherHome);
+      await tester.pumpAndSettle();
+      expect(find.text('Teacher'), findsOneWidget);
+    });
+
     testWidgets('names the role in the language of the app', (tester) async {
       tester.platformDispatcher.localesTestValue = const [Locale('kn')];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);

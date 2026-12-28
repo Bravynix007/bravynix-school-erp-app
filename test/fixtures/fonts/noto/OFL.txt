@@ -1,9 +1,10 @@
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tamil)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/kannada)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/telugu)
 
-NotoSans-devanagari.ttf, NotoSans-tamil.ttf and NotoSans-kannada.ttf are the
-weight-400 subsets from the @fontsource/noto-sans-* 5.3.0 packages, converted
+NotoSans-devanagari.ttf, NotoSans-tamil.ttf, NotoSans-kannada.ttf and
+NotoSans-telugu.ttf are the weight-400 subsets from the @fontsource/noto-sans-* 5.3.0 packages, converted
 from woff2. They are used by test/qa only and are not bundled in the app.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
