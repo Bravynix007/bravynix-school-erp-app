@@ -16,11 +16,23 @@ void main() {
     expect(await preferences.getString('app.language'), 'kn');
   });
 
+  test('remembers a pick until the next write that is not one', () async {
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    final store = PreferencesLanguageChoiceStore();
+    expect(await store.picked(), isFalse);
+    await store.write('kn', picked: true);
+    expect(await PreferencesLanguageChoiceStore().picked(), isTrue);
+    await store.write('kn');
+    expect(await store.picked(), isFalse);
+  });
+
   test('the in-memory store remembers the last language written', () async {
     final store = InMemoryLanguageChoiceStore();
     expect(await store.read(), isNull);
-    await store.write('hi');
+    await store.write('hi', picked: true);
+    expect(await store.picked(), isTrue);
     await store.write('kn');
     expect(await store.read(), 'kn');
+    expect(await store.picked(), isFalse);
   });
 }

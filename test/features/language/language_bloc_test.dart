@@ -14,22 +14,6 @@ class _MockRepository extends Mock implements LanguageRepository;
 const _offered = {'en': 'English', 'kn': 'ಕನ್ನಡ', 'hi': 'हिन्दी'};
 const _offline = ApiFailure.offline();
 
-/// A phone whose memory answers only when told to.
-class _SlowStore extends InMemoryLanguageChoiceStore {
-  new([super._language]);
-
-  final _answered = Completer<void>();
-
-  void answer() => _answered.complete();
-
-  @override
-  Future<String?> read() async {
-    final held = await super.read();
-    await _answered.future;
-    return held;
-  }
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -64,50 +48,11 @@ void main() {
     expect(bloc.state.offersChoice, isTrue);
   });
 
-  test('opens in the language shown last', () async {
-    choice = InMemoryLanguageChoiceStore('kn');
-    final bloc = await run(const [LanguageStarted()]);
-    expect(bloc.state.language, 'kn');
-    expect(language.value, 'kn');
-  });
-
-  group('while the phone’s memory is still being read', () {
-    late _SlowStore slow;
-
-    setUp(() => slow = _SlowStore('kn'));
-
-    /// The bloc as the app makes it, with [event] heard before the memory has answered.
-    Future<LanguageBloc> during(LanguageEvent event) async {
-      choice = slow;
-      final bloc = build()
-        ..add(const LanguageStarted())
-        ..add(event);
-      addTearDown(bloc.close);
-      await pumpEventQueue();
-      slow.answer();
-      await pumpEventQueue();
-      return bloc;
-    }
-
-    test('a language picked keeps its place, and is what the account is given', () async {
-      final bloc = await during(const LanguagePicked('hi'));
-      bloc.add(const LanguageSignedIn('en'));
-      await pumpEventQueue();
-      expect(bloc.state.language, 'hi');
-      verify(() => repository.save('hi')).called(1);
-    });
-
-    test('an account’s language is not undone by the one remembered', () async {
-      final bloc = await during(const LanguageRestored('hi'));
-      expect(bloc.state.language, 'hi');
-      expect(await choice.read(), 'hi');
-    });
-  });
-
   test('shows and remembers a language picked on the sign-in screen, saving nothing yet', () async {
     final bloc = await run(const [LanguagePicked('kn')]);
     expect(bloc.state.language, 'kn');
     expect(await choice.read(), 'kn');
+    expect(await choice.picked(), isTrue);
     verifyNever(() => repository.save(any()));
   });
 
@@ -118,6 +63,37 @@ void main() {
       verify(() => repository.save('kn')).called(1);
       expect(bloc.state.language, 'kn');
       expect(await choice.read(), 'kn');
+    });
+
+    test('does not give an English account the language someone else left on the phone', () async {
+      choice = InMemoryLanguageChoiceStore('kn');
+      language.use('kn');
+      final bloc = await run(const [LanguageSignedIn('en')]);
+      verifyNever(() => repository.save(any()));
+      expect(bloc.state.language, 'en');
+      expect(await choice.read(), 'en');
+    });
+
+    test('gives the account a language picked before the app was closed', () async {
+      await run(const [LanguagePicked('kn')]);
+      // The next start of the app, in the language remembered.
+      final bloc = await run(const [LanguageSignedIn('en')]);
+      verify(() => repository.save('kn')).called(1);
+      expect(bloc.state.language, 'kn');
+      expect(await choice.picked(), isFalse);
+    });
+
+    test('does not pass a pick that could not be saved to the next person', () async {
+      when(() => repository.save(any())).thenThrow(_offline);
+      final bloc = await run(const [LanguagePicked('kn'), LanguageSignedIn('en')]);
+      verify(() => repository.save('kn')).called(1);
+      expect(await choice.picked(), isFalse);
+
+      bloc.add(const LanguageSignedIn('en'));
+      await pumpEventQueue();
+
+      verifyNoMoreInteractions(repository);
+      expect(bloc.state.language, 'en');
     });
 
     test('follows the language an account has chosen', () async {

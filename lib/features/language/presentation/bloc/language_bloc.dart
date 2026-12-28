@@ -12,11 +12,6 @@ sealed class LanguageEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// The app opened: show the language shown last.
-final class LanguageStarted extends LanguageEvent {
-  const new();
-}
-
 /// Chosen on the sign-in screen, before there is an account to save it to.
 final class LanguagePicked extends LanguageEvent {
   const new(this.language);
@@ -80,15 +75,13 @@ final class LanguageState extends Equatable {
 /// The app's language, above the router: the sign-in screen and Profile choose it, and the account keeps it.
 ///
 /// Events are handled one at a time, in the order they happen: a choice made while an earlier one is still being saved
-/// waits for it, so the screens, the account and the phone's memory all end on the last one. [LanguageStarted] is added
-/// when the bloc is made, so the memory is read before anything newer is heard.
+/// waits for it, so the screens, the account and the phone's memory all end on the last one.
 class LanguageBloc extends Bloc<LanguageEvent, LanguageState> {
   new(this._language, this._choice, this._repository)
     : super(LanguageState(language: _language.value, offered: _language.offered)) {
     on<LanguageEvent>(
       (event, emit) => switch (event) {
-        LanguageStarted() => _onStarted(emit),
-        LanguagePicked(:final language) => _onPicked(language, emit),
+        LanguagePicked(:final language) => _show(language, emit, picked: true),
         LanguageSignedIn(:final account) => _onSignedIn(account, emit),
         LanguageRestored(:final account) => _onRestored(account, emit),
         LanguageChosen(:final language) => _onChosen(language, emit),
@@ -105,28 +98,16 @@ class LanguageBloc extends Bloc<LanguageEvent, LanguageState> {
   /// app has no texts in it.
   String? _account;
 
-  /// Picked on the sign-in screen since the last sign-in, so it is what the person wants their account to hold.
-  bool _picked = false;
-
-  Future<void> _onStarted(Emitter<LanguageState> emit) async {
-    final remembered = await _choice.read();
-    if (remembered == null) return;
-    _language.use(remembered);
-    emit(_shown());
-  }
-
-  Future<void> _onPicked(String language, Emitter<LanguageState> emit) async {
-    _picked = true;
-    await _show(language, emit);
-  }
-
   Future<void> _onSignedIn(String account, Emitter<LanguageState> emit) async {
     _account = account;
     final shown = _language.value;
-    // An account nobody has chosen a language for holds English. It takes what the person saw while signing in, as it
-    // takes a language they picked there; otherwise the account's own choice stands.
-    final keepShown = shown != account && (_picked || account == 'en');
-    _picked = false;
+    final picked = await _choice.picked();
+    // The account takes the language the person picked on the sign-in screen. Failing that, only one holding English,
+    // which nobody has chosen for, takes the language shown, and only from a phone that remembers no choice and so
+    // shows its own: a remembered one may be another person's.
+    final keepShown = shown != account && (picked || (account == 'en' && await _choice.read() == null));
+    // This sign-in answers the pick, whether or not the account can be told.
+    if (picked) await _choice.write(shown);
     if (!keepShown) {
       await _show(account, emit);
       return;
@@ -166,10 +147,10 @@ class LanguageBloc extends Bloc<LanguageEvent, LanguageState> {
   }
 
   /// Shows [language], or English where the app has no texts in it, and remembers one it has.
-  Future<void> _show(String language, Emitter<LanguageState> emit) async {
+  Future<void> _show(String language, Emitter<LanguageState> emit, {bool picked = false}) async {
     _language.use(language);
     emit(_shown());
-    if (_language.value == language) await _choice.write(language);
+    if (_language.value == language) await _choice.write(language, picked: picked);
   }
 
   LanguageState _shown() => LanguageState(language: _language.value, offered: _language.offered);

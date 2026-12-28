@@ -131,6 +131,10 @@ Future<void> configureDependencies(
 }) async {
   await getIt.reset();
   final language = appLanguage ?? AppLanguage();
+  // The language shown last, read before the first frame, so the splash and the first call are already in it.
+  final languageChoice = PreferencesLanguageChoiceStore();
+  final remembered = await languageChoice.read();
+  if (remembered != null) language.use(remembered);
   final events = ApiEvents();
   final appDevice = device ?? await AppDevice.load();
   final tokenStorage = tokens ?? SecureTokenStorage();
@@ -219,7 +223,7 @@ Future<void> configureDependencies(
     ..registerLazySingleton<InstitutionChoiceStore>(PreferencesInstitutionChoiceStore.new)
     ..registerLazySingleton<ChildChoiceStore>(PreferencesChildChoiceStore.new)
     ..registerLazySingleton<AccentChoiceStore>(PreferencesAccentChoiceStore.new)
-    ..registerLazySingleton<LanguageChoiceStore>(PreferencesLanguageChoiceStore.new)
+    ..registerSingleton<LanguageChoiceStore>(languageChoice)
     ..registerLazySingleton<LanguageRepository>(() => LanguageRepositoryImpl(api: getIt()))
     ..registerLazySingleton<MastersRepository>(() => MastersRepositoryImpl(api: getIt()))
     ..registerLazySingleton<PlatformDuesRepository>(() => PlatformDuesRepositoryImpl(api: getIt()))

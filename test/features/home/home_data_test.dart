@@ -38,7 +38,6 @@ void main() {
         overview.greeting,
         HomeGreeting(
           firstName: 'Asha',
-          roleName: 'Institution Admin',
           date: DateTime(2026, 12, 13),
           logoUrl: homeLogoUrl,
         ),

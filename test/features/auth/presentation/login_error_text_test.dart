@@ -14,8 +14,13 @@ void main() {
     );
   });
 
-  test('a half-formed gateway answer reads as a generic error', () {
-    expect(loginErrorText(l10n, const ApiFailure.unexpected(400)), 'Something went wrong');
+  test('an answer from another server reads as a generic error in the app’s language', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final words = lookupAppLocalizations(locale);
+      for (final status in [400, 403, 502]) {
+        expect(loginErrorText(words, ApiFailure.unexpected(status)), words.errorGeneric);
+      }
+    }
   });
 
   String lock(String code, Duration? retryAfter) =>

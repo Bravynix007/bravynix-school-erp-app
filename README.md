@@ -124,8 +124,10 @@ move to `core/`.
   constructors (get_it is read only in `app/di`, the router and page `BlocProvider`s). Time comes
   from an injectable clock where it matters.
 - **Every string is in `lib/l10n/arb/app_en.arb`.** Seven languages are supported (en, hi, kn,
-  ml, mr, ta, te); translations are added per module once reviewed. Layouts must survive 40%
-  longer labels and large text sizes.
+  ml, mr, ta, te). A translation is `app_<code>.arb` beside it and is added whole: the app offers
+  every language it has a file for, and `test/core/l10n/app_texts_test.dart` fails on a text that
+  is missing or left in English. A new English text needs its translations in the same change.
+  Layouts must survive 40% longer labels and large text sizes.
 - **Money is a decimal string** from the API, formatted without `double`. Dates are DD-MM-YYYY,
   times 24 h in IST.
 - **No passwords anywhere.** Login is email plus a 6-digit code.

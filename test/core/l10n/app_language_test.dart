@@ -7,7 +7,7 @@ void main() {
   const two = {'en': 'English', 'kn': 'ಕನ್ನಡ'};
 
   test('offers the languages the app has texts in, each by the name it gives itself', () {
-    expect(AppLanguage().offered, {'en': 'English'});
+    expect(AppLanguage().offered, {'en': 'English', 'kn': 'ಕನ್ನಡ'});
   });
 
   test('starts in the given language when the app offers it, else in English', () {

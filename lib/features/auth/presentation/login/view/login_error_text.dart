@@ -4,7 +4,8 @@ import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 
 /// Copy for each login error code (API design 6.2, 10.1, 10.2). Unknown codes
-/// fall back to the server's message, which is already in the user's language.
+/// fall back to the server's message, which is already in the user's language; a failure with none, such as an answer
+/// that is not the server's, reads in the app's words.
 String loginErrorText(AppLocalizations l10n, ApiFailure failure) {
   switch (failure.code) {
     case 'OTP_INVALID':
