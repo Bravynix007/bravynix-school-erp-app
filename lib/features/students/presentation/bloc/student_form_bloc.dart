@@ -13,10 +13,10 @@ import 'package:bravynix_school_erp/features/students/domain/student_draft.dart'
 import 'package:bravynix_school_erp/features/students/domain/student_prefill.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_profile.dart';
 import 'package:bravynix_school_erp/features/students/domain/students_repository.dart';
+import 'package:bravynix_school_erp/features/students/presentation/bloc/guardian_entry.dart';
 import 'package:equatable/equatable.dart';
 
-/// PRD 7.6: a student has one to five parents or guardians (the API refuses more).
-const maxGuardians = 5;
+export 'package:bravynix_school_erp/features/students/presentation/bloc/guardian_entry.dart';
 
 /// The text fields of the form, as typed. An empty one is read as not set.
 class StudentTexts extends Equatable {
@@ -69,64 +69,6 @@ class StudentTexts extends Equatable {
     aadhaar,
     birthCertificate,
   ];
-}
-
-/// The text of one guardian, as typed.
-class GuardianTexts extends Equatable {
-  const new({
-    this.firstName = '',
-    this.lastName = '',
-    this.countryCode = '',
-    this.number = '',
-    this.alternatePhone = '',
-    this.email = '',
-    this.occupation = '',
-  });
-
-  final String firstName;
-  final String lastName;
-  final String countryCode;
-  final String number;
-  final String alternatePhone;
-  final String email;
-  final String occupation;
-
-  @override
-  List<Object?> get props => [firstName, lastName, countryCode, number, alternatePhone, email, occupation];
-}
-
-/// One guardian of the form. [id] names the row for as long as the form is open: the first row takes 0 and a row added
-/// later takes the next number, so a row keeps its place on the screen when another is removed.
-class GuardianEntry extends Equatable {
-  const new(
-    this.id,
-    this.texts, {
-    this.relation,
-    this.isPrimary = false,
-    this.isEmergencyContact = false,
-  });
-
-  final int id;
-  final GuardianTexts texts;
-  final GuardianRelation? relation;
-  final bool isPrimary;
-  final bool isEmergencyContact;
-
-  GuardianEntry copyWith({
-    GuardianTexts? texts,
-    GuardianRelation? Function()? relation,
-    bool? isPrimary,
-    bool? isEmergencyContact,
-  }) => GuardianEntry(
-    id,
-    texts ?? this.texts,
-    relation: relation == null ? this.relation : relation(),
-    isPrimary: isPrimary ?? this.isPrimary,
-    isEmergencyContact: isEmergencyContact ?? this.isEmergencyContact,
-  );
-
-  @override
-  List<Object?> get props => [id, texts, relation, isPrimary, isEmergencyContact];
 }
 
 sealed class StudentFormEvent extends Equatable {
@@ -537,7 +479,7 @@ class StudentFormBloc extends Bloc<StudentFormEvent, StudentFormState> {
   static List<GuardianEntry> _guardianRows(StudentPrefill? prefill) {
     final parents = prefill?.guardians ?? const <GuardianPrefill>[];
     if (parents.isEmpty) {
-      return const [GuardianEntry(0, GuardianTexts(countryCode: Phone.indiaDialCode), isPrimary: true)];
+      return const [GuardianEntry.blank(0, isPrimary: true)];
     }
     final hasPrimary = parents.any((parent) => parent.isPrimary);
     return [
@@ -569,10 +511,7 @@ class StudentFormBloc extends Bloc<StudentFormEvent, StudentFormState> {
     if (!ready.canAddGuardian) return;
     emit(
       ready.copyWith(
-        guardians: [
-          ...ready.guardians,
-          GuardianEntry(ready.nextRowId, const GuardianTexts(countryCode: Phone.indiaDialCode)),
-        ],
+        guardians: [...ready.guardians, GuardianEntry.blank(ready.nextRowId)],
         nextRowId: ready.nextRowId + 1,
       ),
     );
@@ -640,7 +579,7 @@ class StudentFormBloc extends Bloc<StudentFormEvent, StudentFormState> {
             sectionId: ready.sectionId!,
             rollNumber: event.texts.rollNumber.trim(),
           ),
-          guardians: [for (final entry in ready.guardians) _guardianDraft(entry)],
+          guardians: [for (final entry in ready.guardians) entry.draft],
           identity: IdentityDraft(
             aadhaarNumber: Aadhaar.typed(event.texts.aadhaar),
             birthCertificateNumber: TypedText.text(event.texts.birthCertificate),
@@ -671,10 +610,7 @@ class StudentFormBloc extends Bloc<StudentFormEvent, StudentFormState> {
       ..requireChoice('enrolment.sectionId', ready.sectionId)
       ..requireText('enrolment.rollNumber', texts.rollNumber);
     for (final (position, entry) in ready.guardians.indexed) {
-      problems
-        ..requireText('guardians[$position].firstName', entry.texts.firstName)
-        ..requireChoice('guardians[$position].relation', entry.relation)
-        ..requireText('guardians[$position].phone.number', entry.texts.number);
+      entry.require(problems, prefix: 'guardians[$position].');
     }
     if (TypedText.text(texts.aadhaar) != null && Aadhaar.typed(texts.aadhaar) == null) {
       problems.add('identity.aadhaarNumber', 'INVALID_AADHAAR');
@@ -703,17 +639,5 @@ class StudentFormBloc extends Bloc<StudentFormEvent, StudentFormState> {
       stateId: place.stateId,
       cityId: place.cityId,
     ),
-  );
-
-  GuardianDraft _guardianDraft(GuardianEntry entry) => GuardianDraft(
-    firstName: entry.texts.firstName.trim(),
-    lastName: TypedText.text(entry.texts.lastName),
-    relation: entry.relation,
-    phone: Phone.typedOrBlank(entry.texts.countryCode, entry.texts.number),
-    alternatePhone: TypedText.digits(entry.texts.alternatePhone),
-    email: TypedText.text(entry.texts.email),
-    occupation: TypedText.text(entry.texts.occupation),
-    isPrimary: entry.isPrimary,
-    isEmergencyContact: entry.isEmergencyContact,
   );
 }

@@ -3863,6 +3863,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentAddGuardian => 'Add guardian';
 
   @override
+  String get guardianEditTitle => 'Edit guardian';
+
+  @override
+  String get guardianEdit => 'Edit';
+
+  @override
+  String get guardianRemove => 'Remove';
+
+  @override
+  String get guardianNoLogin => 'No email yet, so they cannot sign in to the app.';
+
+  @override
+  String get guardianKeepPrimary => 'To remove the primary guardian, first make another guardian the primary.';
+
+  @override
+  String guardianRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get guardianRemoveMessage =>
+      'They will no longer be a guardian of this student, and will lose access to them in the app.';
+
+  @override
+  String guardianRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String guardianAdded(String name) {
+    return '$name added';
+  }
+
+  @override
+  String get guardianLoginChangeTitle => 'Change their login email?';
+
+  @override
+  String guardianLoginChangeMessage(String email) {
+    return 'From now on $email is their sign-in for this student. The old address no longer is, and is told by email.';
+  }
+
+  @override
+  String get guardianLoginChangeConfirm => 'Change email';
+
+  @override
+  String get guardianLoginRemoveTitle => 'Remove their login?';
+
+  @override
+  String get guardianLoginRemoveMessage =>
+      'They will no longer be able to sign in for this student. Their address is told by email.';
+
+  @override
+  String get guardianLoginRemoveConfirm => 'Remove login';
+
+  @override
+  String get errorGuardianAlready => 'This person is already a guardian of this student.';
+
+  @override
+  String get errorGuardianLimit => 'A student can have at most five guardians.';
+
+  @override
+  String get errorGuardianIsPrimary => 'This is the primary guardian. Make another guardian the primary first.';
+
+  @override
+  String get errorGuardianLast => 'A student must keep at least one guardian.';
+
+  @override
+  String get errorGuardianBlocked => 'This email belongs to a blocked account, so it can\'t be a parent\'s login.';
+
+  @override
+  String get errorGuardianInactive => 'This email belongs to an inactive account, so it can\'t be a parent\'s login.';
+
+  @override
+  String get errorGuardianEmailInUse => 'This email was taken a moment ago. Try again.';
+
+  @override
+  String get errorGuardianNotFound => 'This guardian or student is no longer available.';
+
+  @override
   String get studentFormIdentity => 'Identity';
 
   @override

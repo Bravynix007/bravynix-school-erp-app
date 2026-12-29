@@ -3869,6 +3869,84 @@ class AppLocalizationsHi extends AppLocalizations {
   String get studentAddGuardian => 'अभिभावक जोड़ें';
 
   @override
+  String get guardianEditTitle => 'अभिभावक बदलें';
+
+  @override
+  String get guardianEdit => 'बदलें';
+
+  @override
+  String get guardianRemove => 'हटाएँ';
+
+  @override
+  String get guardianNoLogin => 'अभी ईमेल नहीं है, इसलिए वे ऐप में साइन इन नहीं कर सकते।';
+
+  @override
+  String get guardianKeepPrimary => 'मुख्य अभिभावक को हटाने से पहले किसी दूसरे अभिभावक को मुख्य बनाएँ।';
+
+  @override
+  String guardianRemoveTitle(String name) {
+    return '$name को हटाएँ?';
+  }
+
+  @override
+  String get guardianRemoveMessage => 'वे इस विद्यार्थी के अभिभावक नहीं रहेंगे और ऐप में इन्हें नहीं देख पाएँगे।';
+
+  @override
+  String guardianRemoved(String name) {
+    return '$name को हटा दिया गया';
+  }
+
+  @override
+  String guardianAdded(String name) {
+    return '$name को जोड़ दिया गया';
+  }
+
+  @override
+  String get guardianLoginChangeTitle => 'उनका लॉगिन ईमेल बदलें?';
+
+  @override
+  String guardianLoginChangeMessage(String email) {
+    return 'अब से इस विद्यार्थी के लिए वे $email से साइन इन करेंगे। पुराने पते से नहीं होगा, और उसे ईमेल से बता दिया जाएगा।';
+  }
+
+  @override
+  String get guardianLoginChangeConfirm => 'ईमेल बदलें';
+
+  @override
+  String get guardianLoginRemoveTitle => 'उनका लॉगिन हटाएँ?';
+
+  @override
+  String get guardianLoginRemoveMessage =>
+      'वे इस विद्यार्थी के लिए साइन इन नहीं कर पाएँगे। उनके पते पर ईमेल से बता दिया जाएगा।';
+
+  @override
+  String get guardianLoginRemoveConfirm => 'लॉगिन हटाएँ';
+
+  @override
+  String get errorGuardianAlready => 'यह व्यक्ति पहले से इस विद्यार्थी के अभिभावक हैं।';
+
+  @override
+  String get errorGuardianLimit => 'एक विद्यार्थी के ज़्यादा से ज़्यादा पाँच अभिभावक हो सकते हैं।';
+
+  @override
+  String get errorGuardianIsPrimary => 'ये मुख्य अभिभावक हैं। पहले किसी दूसरे अभिभावक को मुख्य बनाएँ।';
+
+  @override
+  String get errorGuardianLast => 'विद्यार्थी का कम से कम एक अभिभावक रहना ज़रूरी है।';
+
+  @override
+  String get errorGuardianBlocked => 'यह ईमेल ब्लॉक किए गए खाते का है, इसलिए माता-पिता का लॉगिन नहीं हो सकता।';
+
+  @override
+  String get errorGuardianInactive => 'यह ईमेल निष्क्रिय खाते का है, इसलिए माता-पिता का लॉगिन नहीं हो सकता।';
+
+  @override
+  String get errorGuardianEmailInUse => 'यह ईमेल अभी-अभी ले लिया गया। फिर कोशिश करें।';
+
+  @override
+  String get errorGuardianNotFound => 'यह अभिभावक या विद्यार्थी अब उपलब्ध नहीं है।';
+
+  @override
   String get studentFormIdentity => 'पहचान';
 
   @override

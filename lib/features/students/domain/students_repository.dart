@@ -97,6 +97,21 @@ abstract class StudentsRepository {
     String? rollNumber,
   });
 
+  /// GDN-02: adds [guardian] to the student; one with `isPrimary` takes the mark from the primary there. 409
+  /// `ALREADY_GUARDIAN`, `ROLE_CONFLICT`, `ACCOUNT_BLOCKED`, `INVALID_STATE` and `EMAIL_IN_USE` (the email); 422
+  /// `GUARDIAN_LIMIT_REACHED` for a sixth; 400 `VALIDATION_FAILED` naming `email` for a primary without one; 404 for a
+  /// student deactivated meanwhile.
+  Future<void> addGuardian(String studentId, GuardianDraft guardian);
+
+  /// GDN-03: changes a guardian to what [guardian] holds; a field it leaves empty is cleared, and an email left empty
+  /// takes the login away. [version] is the one that was read. The errors of [addGuardian] but the limit, and 409
+  /// `VERSION_CONFLICT`; 404 for a guardian removed, or a student deactivated, meanwhile.
+  Future<void> updateGuardian(String guardianId, int version, GuardianDraft guardian);
+
+  /// GDN-04: removes a guardian, who loses the child at once. 422 `PRIMARY_GUARDIAN_REQUIRED` for the primary and
+  /// `LAST_GUARDIAN` for the only one; 404 for one removed meanwhile.
+  Future<void> removeGuardian(String guardianId);
+
   /// STU-02: adds a student to [institutionId] with the first placement ([enrolment]), one to five [guardians] with
   /// exactly one primary, and the [identity] numbers when given. The answer carries the warnings of the write. 409
   /// `ADMISSION_NO_TAKEN`, `ROLL_NUMBER_TAKEN`, `AADHAAR_DUPLICATE_IN_INSTITUTION`, `ROLE_CONFLICT` and

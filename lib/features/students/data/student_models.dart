@@ -62,6 +62,7 @@ abstract final class StudentModels {
       occupation: json['occupation'] as String?,
       isPrimary: json['isPrimary'] as bool,
       isEmergencyContact: json['isEmergencyContact'] as bool,
+      version: (json['version'] as num).toInt(),
     );
   }
 
@@ -121,7 +122,7 @@ abstract final class StudentModels {
       'sectionId': enrolment.sectionId,
       'rollNumber': enrolment.rollNumber,
     },
-    'guardians': [for (final guardian in guardians) _guardian(guardian)],
+    'guardians': [for (final guardian in guardians) guardianBody(guardian)],
     if (!identity.isEmpty)
       'identity': {
         if (identity.aadhaarNumber != null) 'aadhaarNumber': identity.aadhaarNumber,
@@ -180,15 +181,25 @@ abstract final class StudentModels {
     };
   }
 
-  static Map<String, Object?> _guardian(GuardianDraft guardian) => {
-    'firstName': guardian.firstName,
-    'phone': guardian.phone.toJson(),
-    'isPrimary': guardian.isPrimary,
-    'isEmergencyContact': guardian.isEmergencyContact,
-    if (guardian.relation != null) 'relation': guardian.relation!.code,
-    if (guardian.lastName != null) 'lastName': guardian.lastName,
-    if (guardian.alternatePhone != null) 'alternatePhone': guardian.alternatePhone,
-    if (guardian.email != null) 'email': guardian.email,
-    if (guardian.occupation != null) 'occupation': guardian.occupation,
-  };
+  /// One guardian: a row of STU-02 and the body of GDN-02, where what is empty is left out; or, with [version], the
+  /// changes of GDN-03, where a field left empty is cleared and the primary mark is sent only to give it (another
+  /// guardian takes it away).
+  static Map<String, Object?> guardianBody(GuardianDraft guardian, {int? version}) {
+    final edit = version != null;
+    return {
+      'version': ?version,
+      'firstName': guardian.firstName,
+      'phone': guardian.phone.toJson(),
+      if (!edit || guardian.isPrimary) 'isPrimary': guardian.isPrimary,
+      'isEmergencyContact': guardian.isEmergencyContact,
+      'relation': ?guardian.relation?.code,
+      for (final entry in {
+        'lastName': guardian.lastName,
+        'alternatePhone': guardian.alternatePhone,
+        'email': guardian.email,
+        'occupation': guardian.occupation,
+      }.entries)
+        if (edit || entry.value != null) entry.key: entry.value,
+    };
+  }
 }

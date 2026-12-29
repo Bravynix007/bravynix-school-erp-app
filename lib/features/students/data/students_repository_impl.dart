@@ -170,6 +170,26 @@ class StudentsRepositoryImpl implements StudentsRepository {
   }
 
   @override
+  Future<void> addGuardian(String studentId, GuardianDraft guardian) => _api.data(
+    APIEndpoint.studentGuardians(studentId),
+    method: HttpMethod.post,
+    body: StudentModels.guardianBody(guardian),
+    parse: (_) {},
+  );
+
+  @override
+  Future<void> updateGuardian(String guardianId, int version, GuardianDraft guardian) => _api.data(
+    APIEndpoint.guardian(guardianId),
+    method: HttpMethod.patch,
+    body: StudentModels.guardianBody(guardian, version: version),
+    parse: (_) {},
+  );
+
+  @override
+  Future<void> removeGuardian(String guardianId) =>
+      _api.data(APIEndpoint.guardian(guardianId), method: HttpMethod.delete, parse: (_) {});
+
+  @override
   Future<StudentSaved> create(
     String institutionId,
     StudentDraft draft, {

@@ -179,6 +179,8 @@ abstract final class APIEndpoint {
   static String studentBlock(String studentId) => '${student(studentId)}/block';
   static String studentClass(String studentId) => '${student(studentId)}/class';
   static String studentFeeAccount(String studentId) => '${student(studentId)}/fee-account';
+  static String studentGuardians(String studentId) => '${student(studentId)}/guardians';
+  static String guardian(String guardianId) => 'guardians/${Uri.encodeComponent(guardianId)}';
   static String studentIdentity(String studentId) => '${student(studentId)}/identity';
   static String studentIdentityReveal(String studentId) => '${studentIdentity(studentId)}/reveal';
   static String studentPlacement(String studentId) => '${student(studentId)}/placement';

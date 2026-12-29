@@ -219,6 +219,16 @@ void main() {
   });
 
   group('adding', () {
+    testWidgets('the email is marked as required for the primary guardian only', (tester) async {
+      Finder star(int row) => find.descendant(
+        of: find.byKey(Key('studentForm.guardian.$row.email')),
+        matching: find.textContaining('*'),
+      );
+      await pump(tester, _filled);
+      expect(star(0), findsOneWidget);
+      expect(star(3), findsNothing);
+    });
+
     testWidgets('an empty form: the dial code starts as India and one guardian is offered', (tester) async {
       await pump(tester, _empty);
       expect(find.text('Add student'), findsOneWidget);

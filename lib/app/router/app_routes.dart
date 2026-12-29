@@ -215,6 +215,9 @@ abstract final class AppRoutes {
   static const students = '/school-setup/students';
   static const studentForm = '/school-setup/students/form';
 
+  /// Adds a guardian to a student, or edits one (GDN-02, GDN-03); takes who as the route's `extra`.
+  static const studentGuardian = '/school-setup/students/guardian';
+
   /// Admission Follow Up → Manage Admissions (ADM-01), and the form that adds an enquiry or changes one, which takes the
   /// Institution and the enquiry as the route's `extra`.
   static const admissions = '/admissions';

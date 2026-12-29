@@ -17,7 +17,7 @@ List<ImportColumn> importColumns(AppLocalizations l10n, ImportKind kind) => swit
     (name: 'Section', required: true, help: l10n.importColSection),
     (name: 'GuardianName', required: true, help: l10n.importColGuardianName),
     (name: 'GuardianPhone', required: true, help: l10n.importColGuardianPhone),
-    (name: 'GuardianEmail', required: false, help: l10n.importColGuardianEmail),
+    (name: 'GuardianEmail', required: true, help: l10n.importColGuardianEmail),
   ],
   ImportKind.staff => [
     (name: 'Name', required: true, help: l10n.importColStaffName),

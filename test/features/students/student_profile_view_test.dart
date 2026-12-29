@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/core/model/phone.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/theme/app_theme.dart';
+import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/features/announcements/presentation/bloc/send_notification_bloc.dart'
     show NotifyTarget;
 import 'package:bravynix_school_erp/features/fees/presentation/view/student_fees_tile.dart';
@@ -16,6 +17,7 @@ import 'package:bravynix_school_erp/features/students/data/student_models.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_profile.dart';
 import 'package:bravynix_school_erp/features/students/domain/students_repository.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/student_profile_bloc.dart';
+import 'package:bravynix_school_erp/features/students/presentation/view/guardian_form_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_form_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_profile_page.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
@@ -68,7 +70,7 @@ void main() {
     WidgetTester tester,
     StudentProfileState state, {
     double textScale = 1,
-    Size size = const Size(400, 2400),
+    Size size = const Size(400, 3000),
   }) {
     when(() => bloc.state).thenReturn(state);
     return tester.pumpAppScaled(
@@ -373,6 +375,179 @@ void main() {
     });
   });
 
+  group('Guardians', () {
+    const edit = Key('studentProfile.guardian.g1.edit');
+    const add = Key('studentProfile.addGuardian');
+    Finder card(String id) => find.byKey(ValueKey('studentProfile.guardian.$id'));
+    Finder inCard(String id, Finder matching) => find.descendant(of: card(id), matching: matching);
+    const removeMini = Key('studentProfile.guardian.g2.remove');
+
+    /// Asha's profile with [count] guardians: the first is her primary.
+    StudentProfileState withGuardians(int count) => StudentProfileLoaded(
+      StudentProfile(
+        StudentModels.record({
+          ...studentJson(),
+          'guardians': [
+            for (var i = 0; i < count; i++)
+              {
+                'id': 'g$i',
+                'firstName': 'Guardian $i',
+                'phone': {'countryCode': '91', 'number': '987650000$i'},
+                'email': 'guardian$i@example.com',
+                'isPrimary': i == 0,
+                'isEmergencyContact': false,
+                'version': 1,
+              },
+          ],
+        }),
+      ),
+    );
+
+    testWidgets('each can be edited, and only one who is not the primary can be removed', (tester) async {
+      await pump(tester, const StudentProfileLoaded(_ashaProfile));
+      expect(find.byKey(edit), findsOneWidget);
+      expect(find.byKey(const Key('studentProfile.guardian.g2.edit')), findsOneWidget);
+      expect(find.byKey(const Key('studentProfile.guardian.g1.remove')), findsNothing);
+      expect(find.byKey(removeMini), findsOneWidget);
+      expect(find.byKey(add), findsOneWidget);
+    });
+
+    testWidgets('says who cannot sign in yet, and how the primary is changed', (tester) async {
+      await pump(tester, const StudentProfileLoaded(_ashaProfile));
+      const noLogin = 'No email yet, so they cannot sign in to the app.';
+      const keep = 'To remove the primary guardian, first make another guardian the primary.';
+      expect(inCard('g2', find.text(noLogin)), findsOneWidget);
+      expect(inCard('g1', find.text(noLogin)), findsNothing);
+      expect(inCard('g1', find.text(keep)), findsOneWidget);
+      expect(inCard('g2', find.text(keep)), findsNothing);
+    });
+
+    testWidgets('says nothing about another primary to the only guardian', (tester) async {
+      await pump(tester, withGuardians(1));
+      expect(find.textContaining('first make another guardian'), findsNothing);
+    });
+
+    testWidgets('are only shown for a deactivated student', (tester) async {
+      await pump(tester, const StudentProfileLoaded(StudentProfile(balaRecord)));
+      expect(card('g3'), findsOneWidget);
+      expect(find.byKey(const Key('studentProfile.guardian.g3.edit')), findsNothing);
+      expect(find.byKey(add), findsNothing);
+      expect(find.textContaining('cannot sign in'), findsNothing);
+    });
+
+    testWidgets('a sixth cannot be added, and the profile says why', (tester) async {
+      await pump(tester, withGuardians(4), size: const Size(400, 6000));
+      expect(tester.widget<AppButton>(find.byKey(add)).onPressed, isNotNull);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, withGuardians(5), size: const Size(400, 6000));
+      expect(tester.widget<AppButton>(find.byKey(add)).onPressed, isNull);
+      expect(find.text('A student can have at most five guardians.'), findsOneWidget);
+    });
+
+    Future<void> remove(WidgetTester tester, {bool confirm = true}) async {
+      await tester.tap(find.byKey(removeMini));
+      await tester.pumpAndSettle();
+      expect(find.text('Remove Mini?'), findsOneWidget);
+      await tester.tap(
+        find.descendant(of: find.byType(Dialog), matching: find.text(confirm ? 'Remove' : 'Cancel')),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a removal is asked first, then made, said, and the profile read again', (tester) async {
+      when(() => students.removeGuardian('g2')).thenAnswer((_) async {});
+      await pump(tester, const StudentProfileLoaded(_ashaProfile));
+      await remove(tester, confirm: false);
+      verifyNever(() => students.removeGuardian(any()));
+
+      await remove(tester);
+      verify(() => students.removeGuardian('g2')).called(1);
+      expect(find.text('Mini removed'), findsOneWidget);
+      verify(() => bloc.add(const StudentProfileRequested())).called(1);
+    });
+
+    for (final (status, code, words, reads) in [
+      (422, 'PRIMARY_GUARDIAN_REQUIRED', 'This is the primary guardian. Make another guardian the primary first.', 1),
+      (404, 'NOT_FOUND', 'This guardian or student is no longer available.', 1),
+      (403, 'FORBIDDEN', "You don't have access to this.", 0),
+    ]) {
+      testWidgets('a removal refused with $code says so', (tester) async {
+        when(() => students.removeGuardian('g2')).thenThrow(_failure(status, code));
+        await pump(tester, const StudentProfileLoaded(_ashaProfile));
+        await remove(tester);
+        expect(find.text(words), findsOneWidget);
+        if (reads == 0) {
+          verifyNever(() => bloc.add(const StudentProfileRequested()));
+        } else {
+          verify(() => bloc.add(const StudentProfileRequested())).called(reads);
+        }
+      });
+    }
+
+    /// The profile on a router that has the guardian form's location, which closes with [result] (null: backed out).
+    Future<List<GuardianFormArgs>> pumpWithForm(WidgetTester tester, {bool? result}) async {
+      tester.view
+        ..physicalSize = const Size(400, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      when(() => bloc.state).thenReturn(const StudentProfileLoaded(_ashaProfile));
+      final opened = <GuardianFormArgs>[];
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider<StudentProfileBloc>.value(value: bloc, child: const StudentProfileView()),
+          ),
+          GoRoute(
+            path: AppRoutes.studentGuardian,
+            builder: (context, routeState) {
+              opened.add(routeState.extra! as GuardianFormArgs);
+              return Scaffold(
+                body: TextButton(onPressed: () => context.pop(result), child: const Text('close form')),
+              );
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        noPhotos(
+          MaterialApp.router(
+            theme: AppTheme.light(),
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      return opened;
+    }
+
+    testWidgets('Edit and Add open the form for this student, and a save reads the profile again', (tester) async {
+      final opened = await pumpWithForm(tester, result: true);
+      for (final button in [edit, add]) {
+        await tester.tap(find.byKey(button));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('close form'));
+        await tester.pumpAndSettle();
+      }
+      expect(opened.map((args) => [args.studentId, args.guardianId]), [
+        ['p1', 'g1'],
+        ['p1', null],
+      ]);
+      verify(() => bloc.add(const StudentProfileRequested())).called(2);
+    });
+
+    testWidgets('leaves the profile as it is when the form is backed out of', (tester) async {
+      await pumpWithForm(tester);
+      await tester.tap(find.byKey(edit));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('close form'));
+      await tester.pumpAndSettle();
+      verifyNever(() => bloc.add(any()));
+    });
+  });
+
   group('Notify', () {
     testWidgets('writes to this student once the profile is read', (tester) async {
       when(() => bloc.state).thenReturn(const StudentProfileLoaded(_ashaProfile));
@@ -417,5 +592,17 @@ void main() {
     // At 3x a 13 px line is 39 px: more than one line of it is taller than a shrunk one.
     expect(tester.getSize(line).height, greaterThan(2 * 39));
     expect(clippedParagraphs(tester, unbreakable: 100), isEmpty);
+  });
+
+  testWidgets('the guardian cards and their buttons fit at 200% text on a 320 px phone', (tester) async {
+    await loadAppFont();
+    await pump(tester, const StudentProfileLoaded(_ashaProfile), textScale: 2, size: const Size(320, 8000));
+    expect(tester.takeException(), isNull);
+    for (final id in ['g1', 'g2']) {
+      expect(
+        clippedParagraphs(tester, within: find.byKey(ValueKey('studentProfile.guardian.$id')), unbreakable: 320 - 64),
+        isEmpty,
+      );
+    }
   });
 }
