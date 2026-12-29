@@ -131,6 +131,15 @@ void main() {
     verify(
       () => bloc.add(const GuardianFormEdited(GuardianTexts(firstName: 'Meena', countryCode: '91'))),
     ).called(1);
+    await tester.enterText(field('guardianForm.lastName'), 'Rao');
+    await tester.enterText(field('guardianForm.occupation'), 'Doctor');
+    verify(
+      () => bloc.add(
+        const GuardianFormEdited(
+          GuardianTexts(firstName: 'Meena', lastName: 'Rao', countryCode: '91', occupation: 'Doctor'),
+        ),
+      ),
+    ).called(1);
     await tester.tap(find.byKey(const Key('guardianForm.relation')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mother').last);
@@ -251,6 +260,52 @@ void main() {
     closing: const [(409, 'VERSION_CONFLICT'), (404, 'NOT_FOUND'), (422, 'GUARDIAN_LIMIT_REACHED')],
     staying: const [(409, 'ALREADY_GUARDIAN')],
   );
+
+  group('leaving after the guardian was read again, or could not be', () {
+    final arrow = ('the arrow in the top bar', (WidgetTester tester) => tester.tap(find.byTooltip('Back')));
+    final back = ('the system back', (WidgetTester tester) => tester.binding.handlePopRoute());
+    final cancel = ('Cancel', (WidgetTester tester) => tester.tap(find.text('Cancel')));
+    final cases = <(String, GuardianFormState, List<(String, Future<void> Function(WidgetTester))>, bool)>[
+      (
+        'a reload that worked',
+        GuardianFormReady(GuardianEntry.of(_anil), existing: _anil, outdated: true),
+        [cancel, arrow, back],
+        true,
+      ),
+      ('a guardian who is gone', GuardianFormFailed(_failure(404, 'NOT_FOUND')), [arrow, back], true),
+      (
+        'a reload that failed',
+        const GuardianFormFailed(ApiFailure.network(), outdated: true),
+        [arrow, back],
+        true,
+      ),
+      ('a first read that failed', const GuardianFormFailed(ApiFailure.network()), [arrow, back], false),
+    ];
+    for (final (after, state, exits, reads) in cases) {
+      for (final (name, exit) in exits) {
+        testWidgets('$name after $after ${reads ? 'closes with true' : 'leaves the profile alone'}', (tester) async {
+          when(() => bloc.state).thenReturn(state);
+          final closedWith = await leaveForm(
+            tester,
+            () => BlocProvider<GuardianFormBloc>.value(value: bloc, child: const GuardianFormView()),
+            () => exit(tester),
+          );
+          expect(closedWith ?? false, reads);
+        });
+      }
+    }
+  });
+
+  testWidgets('says a new guardian was added', (tester) async {
+    when(() => bloc.guardianId).thenReturn(null);
+    whenListen(bloc, Stream<GuardianFormState>.value(const GuardianFormSaved('Lata Rao')), initialState: _adding);
+    await leaveForm(
+      tester,
+      () => BlocProvider<GuardianFormBloc>.value(value: bloc, child: const GuardianFormView()),
+      () async {},
+    );
+    expect(find.text('Lata Rao added'), findsOneWidget);
+  });
 
   testWidgets('the page reads the guardian, saves, says so and closes with true', (tester) async {
     final students = MockStudentsRepository();

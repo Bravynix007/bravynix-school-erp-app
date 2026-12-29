@@ -71,38 +71,37 @@ class GuardianFormView extends StatelessWidget {
           context.pop(true);
         }
       },
-      builder: (context, state) => switch (state) {
-        // A read of another version builds new fields, so no typed text outlives the record it was typed on.
-        GuardianFormReady() => _Form(key: ValueKey(state.existing?.version), state: state, title: title),
-        GuardianFormFailed(:final failure) when failure.refused => StudentFrame(
-          title: title,
-          child: StatePanel.forbidden(
-            key: const Key('guardianForm.forbidden'),
-            title: guardianErrorText(l10n, failure),
+      builder: (context, state) => StaleCopyGuard(
+        stale: state.stale,
+        child: switch (state) {
+          // A read of another version builds new fields, so no typed text outlives the record it was typed on.
+          GuardianFormReady() => _Form(key: ValueKey(state.existing?.version), state: state, title: title),
+          GuardianFormFailed(:final failure) when failure.refused => StudentFrame(
+            title: title,
+            child: StatePanel.forbidden(
+              key: const Key('guardianForm.forbidden'),
+              title: guardianErrorText(l10n, failure),
+            ),
           ),
-        ),
-        // Removed meanwhile, or the student deactivated: the profile behind reads again.
-        GuardianFormFailed(:final failure) when failure.code == 'NOT_FOUND' => StaleCopyGuard(
-          stale: true,
-          child: StudentFrame(
+          GuardianFormFailed(:final failure) when failure.code == 'NOT_FOUND' => StudentFrame(
             title: title,
             child: StatePanel.empty(key: const Key('guardianForm.notFound'), title: guardianErrorText(l10n, failure)),
           ),
-        ),
-        GuardianFormFailed(:final failure) => StudentFrame(
-          title: title,
-          child: StatePanel.error(
-            key: const Key('guardianForm.failed'),
-            title: guardianErrorText(l10n, failure),
-            actionLabel: l10n.retry,
-            onAction: () => context.read<GuardianFormBloc>().add(const GuardianFormStarted()),
+          GuardianFormFailed(:final failure) => StudentFrame(
+            title: title,
+            child: StatePanel.error(
+              key: const Key('guardianForm.failed'),
+              title: guardianErrorText(l10n, failure),
+              actionLabel: l10n.retry,
+              onAction: () => context.read<GuardianFormBloc>().add(const GuardianFormStarted()),
+            ),
           ),
-        ),
-        GuardianFormLoading() || GuardianFormSaved() => StudentFrame(
-          title: title,
-          child: SkeletonCards(semanticLabel: l10n.loading, heights: const [280]),
-        ),
-      },
+          GuardianFormLoading() || GuardianFormSaved() => StudentFrame(
+            title: title,
+            child: SkeletonCards(semanticLabel: l10n.loading, heights: const [280]),
+          ),
+        },
+      ),
     );
   }
 }
@@ -142,54 +141,49 @@ class _Form extends StatelessWidget {
     final banner = failure != null && !failure.namesOnly(guardianFields.toSet())
         ? guardianErrorText(l10n, failure)
         : null;
-    return StaleCopyGuard(
-      // The record is not as the screen behind shows it (changed or removed meanwhile, or the list full), so it reads
-      // again.
-      stale: state.outdated || (failure != null && (failure.outdatesCopy || failure.code == 'GUARDIAN_LIMIT_REACHED')),
-      child: Scaffold(
-        body: Column(
-          children: [
-            AppTopBar(title: title, onBack: () => Navigator.maybePop(context), backTooltip: l10n.back),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(AppSpacing.screenMargin),
-                children: [
-                  AppCard(
-                    child: GuardianFields(
-                      entry: state.entry,
-                      keyPrefix: 'guardianForm',
-                      errorOf: (field) => failure == null ? null : failureFieldText(l10n, failure, field),
-                      onTextsChanged: (texts) => bloc.add(GuardianFormEdited(texts)),
-                      onRelationChosen: (relation) => bloc.add(GuardianFormRelationChosen(relation)),
-                      // The primary mark is taken away only by giving it to another guardian.
-                      onPrimaryChanged: state.existing?.isPrimary ?? false
-                          ? null
-                          : (value) => bloc.add(GuardianFormPrimaryChosen(isPrimary: value)),
-                      onEmergencyChanged: (value) => bloc.add(GuardianFormEmergencyChosen(isEmergencyContact: value)),
-                    ),
+    return Scaffold(
+      body: Column(
+        children: [
+          AppTopBar(title: title, onBack: () => Navigator.maybePop(context), backTooltip: l10n.back),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.screenMargin),
+              children: [
+                AppCard(
+                  child: GuardianFields(
+                    entry: state.entry,
+                    keyPrefix: 'guardianForm',
+                    errorOf: (field) => failure == null ? null : failureFieldText(l10n, failure, field),
+                    onTextsChanged: (texts) => bloc.add(GuardianFormEdited(texts)),
+                    onRelationChosen: (relation) => bloc.add(GuardianFormRelationChosen(relation)),
+                    // The primary mark is taken away only by giving it to another guardian.
+                    onPrimaryChanged: state.existing?.isPrimary ?? false
+                        ? null
+                        : (value) => bloc.add(GuardianFormPrimaryChosen(isPrimary: value)),
+                    onEmergencyChanged: (value) => bloc.add(GuardianFormEmergencyChosen(isEmergencyContact: value)),
                   ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        bottomNavigationBar: StickyBottomActions(
-          primaryLabel: l10n.formSave,
-          primaryLoading: state.saving,
-          onPrimary: state.saving ? null : () => unawaited(_save(context)),
-          secondaryLabel: l10n.cancel,
-          onSecondary: () => Navigator.maybePop(context),
-          notice: banner == null
-              ? null
-              : InlineMessage.error(
-                  banner,
-                  key: const Key('guardianForm.error'),
-                  // Someone else saved first, so the guardian is read again before another Save can succeed.
-                  actionLabel: failure?.code == 'VERSION_CONFLICT' ? l10n.institutionReload : null,
-                  onAction: failure?.code == 'VERSION_CONFLICT' ? () => bloc.add(const GuardianFormStarted()) : null,
-                  actionKey: const Key('guardianForm.reload'),
                 ),
-        ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: StickyBottomActions(
+        primaryLabel: l10n.formSave,
+        primaryLoading: state.saving,
+        onPrimary: state.saving ? null : () => unawaited(_save(context)),
+        secondaryLabel: l10n.cancel,
+        onSecondary: () => Navigator.maybePop(context),
+        notice: banner == null
+            ? null
+            : InlineMessage.error(
+                banner,
+                key: const Key('guardianForm.error'),
+                // Someone else saved first, so the guardian is read again before another Save can succeed.
+                actionLabel: failure?.code == 'VERSION_CONFLICT' ? l10n.institutionReload : null,
+                onAction: failure?.code == 'VERSION_CONFLICT' ? () => bloc.add(const GuardianFormStarted()) : null,
+                actionKey: const Key('guardianForm.reload'),
+              ),
       ),
     );
   }

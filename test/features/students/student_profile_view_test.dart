@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/app/router/app_routes.dart';
@@ -483,6 +485,34 @@ void main() {
         }
       });
     }
+
+    testWidgets('while a removal is out, nothing else is offered, and its own card shows it', (tester) async {
+      final answer = Completer<void>();
+      when(() => students.removeGuardian('g1')).thenAnswer((_) => answer.future);
+      await pump(tester, withGuardians(3), size: const Size(400, 6000));
+      AppButton button(String key) => tester.widget<AppButton>(find.byKey(Key(key)));
+      await tester.tap(find.byKey(const Key('studentProfile.guardian.g1.remove')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Remove')));
+      // The spinner never settles.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      for (final key in [
+        'studentProfile.guardian.g0.edit',
+        'studentProfile.guardian.g1.edit',
+        'studentProfile.guardian.g1.remove',
+        'studentProfile.guardian.g2.remove',
+        'studentProfile.addGuardian',
+      ]) {
+        expect(button(key).onPressed, isNull, reason: key);
+      }
+      expect(button('studentProfile.guardian.g1.remove').loading, isTrue);
+      expect(button('studentProfile.guardian.g2.remove').loading, isFalse);
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(button('studentProfile.guardian.g2.remove').onPressed, isNotNull);
+    });
 
     /// The profile on a router that has the guardian form's location, which closes with [result] (null: backed out).
     Future<List<GuardianFormArgs>> pumpWithForm(WidgetTester tester, {bool? result}) async {

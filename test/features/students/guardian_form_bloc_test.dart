@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/model/phone.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
+import 'package:bravynix_school_erp/features/students/data/student_models.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_draft.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_profile.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/guardian_entry.dart';
@@ -183,12 +184,69 @@ void main() {
       expect: () => [const GuardianFormLoading(), const GuardianFormFailed(ApiFailure.network())],
     );
 
-    test('saves with the version that was read, and does not add a guardian', () async {
+    test('saved unchanged, sends every field as read, and does not add a guardian', () async {
       final bloc = await opened('g1');
       await send(bloc, [const GuardianFormSubmitted()]);
-      verify(() => students.updateGuardian('g1', 1, GuardianEntry.of(_anil).draft)).called(1);
+      const asRead = GuardianDraft(
+        firstName: 'Anil',
+        lastName: 'Rao',
+        relation: GuardianRelation.father,
+        phone: Phone(countryCode: '91', number: '9876511111'),
+        alternatePhone: '9876522222',
+        email: 'anil.rao@example.com',
+        occupation: 'Engineer',
+        isPrimary: true,
+        isEmergencyContact: true,
+      );
+      verify(() => students.updateGuardian('g1', 1, asRead)).called(1);
       verifyNever(() => students.addGuardian(any(), any()));
       expect(bloc.state, const GuardianFormSaved('Anil Rao'));
+    });
+
+    test('saves with the version that was read', () async {
+      final record = StudentModels.record({
+        ...studentJson(),
+        'guardians': [
+          {
+            'id': 'g1',
+            'firstName': 'Anil',
+            'relation': 1,
+            'phone': {'countryCode': '91', 'number': '9876511111'},
+            'email': 'anil.rao@example.com',
+            'isPrimary': true,
+            'isEmergencyContact': false,
+            'version': 7,
+          },
+        ],
+      });
+      when(() => students.student('p1')).thenAnswer((_) async => record);
+      final bloc = await opened('g1');
+      await send(bloc, [const GuardianFormSubmitted()]);
+      verify(() => students.updateGuardian('g1', 7, any())).called(1);
+    });
+
+    test('keeps what is typed while a save is out, and drops the old refusal when saved again', () async {
+      final answer = Completer<void>();
+      when(() => students.updateGuardian(any(), any(), any())).thenAnswer((_) => answer.future);
+      final bloc = await opened('g1');
+      const later = GuardianTexts(firstName: 'Anil', countryCode: '91', number: '9876511111', email: 'a@example.com');
+      await send(bloc, [const GuardianFormSubmitted(), const GuardianFormEdited(later)]);
+      answer.completeError(_failure(409, 'ALREADY_GUARDIAN'));
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        [ready(bloc).saving, ready(bloc).failure!.code, ready(bloc).entry.texts],
+        [
+          false,
+          'ALREADY_GUARDIAN',
+          later,
+        ],
+      );
+
+      final second = Completer<void>();
+      when(() => students.updateGuardian(any(), any(), any())).thenAnswer((_) => second.future);
+      await send(bloc, [const GuardianFormSubmitted()]);
+      expect([ready(bloc).saving, ready(bloc).failure], [true, null]);
+      second.complete();
     });
 
     test('keeps the primary from being saved without an email', () async {
@@ -241,6 +299,20 @@ void main() {
       await send(bloc, [const GuardianFormStarted()]);
       expect([ready(bloc).outdated, ready(bloc).failure], [true, null]);
       verify(() => students.student('p1')).called(2);
+    });
+
+    test('still knows the profile is old when that read fails, and after Try again works', () async {
+      final bloc = await opened('g1');
+      when(() => students.student('p1')).thenThrow(const ApiFailure.network());
+      final states = <GuardianFormState>[];
+      final watching = bloc.stream.listen(states.add);
+      addTearDown(watching.cancel);
+      await send(bloc, [const GuardianFormStarted()]);
+      expect(bloc.state, isA<GuardianFormFailed>());
+      when(() => students.student('p1')).thenAnswer((_) async => ashaRecord);
+      await send(bloc, [const GuardianFormStarted()]);
+      expect(bloc.state, isA<GuardianFormReady>());
+      expect(states.map((state) => state.stale), [true, true, true, true]);
     });
   });
 }

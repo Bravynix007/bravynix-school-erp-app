@@ -61,28 +61,39 @@ final class GuardianFormSubmitted extends GuardianFormEvent {
 }
 
 sealed class GuardianFormState extends Equatable {
-  const new();
+  const new({this.outdated = false});
+
+  /// The guardian was read again because the record had changed. It stays so until the form closes, whether or not that
+  /// read worked.
+  final bool outdated;
+
+  /// The screen behind holds an old copy, so it reads again when the form closes.
+  bool get stale => outdated;
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [outdated];
 }
 
 class GuardianFormLoading extends GuardianFormState {
-  const new();
+  const new({super.outdated});
 }
 
 /// The guardian to be edited could not be read; a 404 is one removed, or a student deactivated, meanwhile.
 class GuardianFormFailed extends GuardianFormState {
-  const new(this.failure);
+  const new(this.failure, {super.outdated});
 
   final ApiFailure failure;
 
+  /// Not found: removed, or the student deactivated, since the screen behind read them.
   @override
-  List<Object?> get props => [failure];
+  bool get stale => outdated || failure.code == 'NOT_FOUND';
+
+  @override
+  List<Object?> get props => [failure, outdated];
 }
 
 class GuardianFormReady extends GuardianFormState {
-  const new(this.entry, {this.existing, this.saving = false, this.outdated = false, this.failure});
+  const new(this.entry, {this.existing, this.saving = false, this.failure, super.outdated});
 
   /// What the form holds.
   final GuardianEntry entry;
@@ -91,11 +102,14 @@ class GuardianFormReady extends GuardianFormState {
   final Guardian? existing;
   final bool saving;
 
-  /// The form was read again because the record had changed, so the screen behind holds an old copy.
-  final bool outdated;
-
   /// The last save.
   final ApiFailure? failure;
+
+  /// Also after a save refused because the record is not as the screen behind shows it: changed or removed meanwhile,
+  /// or the list full.
+  @override
+  bool get stale =>
+      outdated || (failure != null && (failure!.outdatesCopy || failure!.code == 'GUARDIAN_LIMIT_REACHED'));
 
   /// What the form marks as required and has not been given; null when it can be saved.
   ApiFailure? get problems {
@@ -168,19 +182,23 @@ class GuardianFormBloc extends Bloc<GuardianFormEvent, GuardianFormState> {
       emit(const GuardianFormReady(GuardianEntry.blank(0)));
       return;
     }
-    final outdated = state is GuardianFormReady;
-    emit(const GuardianFormLoading());
+    // Started on a form already read is Reload.
+    final outdated = state.outdated || state is GuardianFormReady;
+    emit(GuardianFormLoading(outdated: outdated));
     try {
       final student = await _students.student(studentId);
       // A deactivated student's guardians are not edited (GDN-03 is 404).
       final guardian = student.isActive ? student.guardians.where((guardian) => guardian.id == id).firstOrNull : null;
       emit(
         guardian == null
-            ? const GuardianFormFailed(ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: ''))
+            ? GuardianFormFailed(
+                const ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: ''),
+                outdated: outdated,
+              )
             : GuardianFormReady(GuardianEntry.of(guardian), existing: guardian, outdated: outdated),
       );
     } on ApiFailure catch (failure) {
-      emit(GuardianFormFailed(failure));
+      emit(GuardianFormFailed(failure, outdated: outdated));
     }
   }
 

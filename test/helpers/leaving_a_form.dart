@@ -20,42 +20,9 @@ void leavingAFormTests({
   List<(String, String)> closingFields = const [],
 }) {
   group('leaving the form', () {
-    Future<bool?> leave(WidgetTester tester, ApiFailure? failure, Future<void> Function() exit) async {
+    Future<bool?> leave(WidgetTester tester, ApiFailure? failure, Future<void> Function() exit) {
       setFailure(failure);
-      bool? closedWith;
-      var closed = false;
-      final router = GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, _) => Scaffold(
-              body: TextButton(
-                onPressed: () async {
-                  closedWith = await context.push<bool>('/form');
-                  closed = true;
-                },
-                child: const Text('open'),
-              ),
-            ),
-          ),
-          GoRoute(path: '/form', builder: (_, _) => form()),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        MaterialApp.router(
-          theme: AppTheme.light(),
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-        ),
-      );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      await exit();
-      await tester.pumpAndSettle();
-      expect(closed, isTrue, reason: 'the form closed');
-      return closedWith;
+      return leaveForm(tester, form, exit);
     }
 
     if (backToList != null) {
@@ -115,4 +82,42 @@ void leavingAFormTests({
       });
     }
   });
+}
+
+/// Opens [form] from a list, leaves it by [exit], and returns what it closed with.
+Future<bool?> leaveForm(WidgetTester tester, Widget Function() form, Future<void> Function() exit) async {
+  bool? closedWith;
+  var closed = false;
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, _) => Scaffold(
+          body: TextButton(
+            onPressed: () async {
+              closedWith = await context.push<bool>('/form');
+              closed = true;
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ),
+      GoRoute(path: '/form', builder: (_, _) => form()),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    MaterialApp.router(
+      theme: AppTheme.light(),
+      routerConfig: router,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+  await exit();
+  await tester.pumpAndSettle();
+  expect(closed, isTrue, reason: 'the form closed');
+  return closedWith;
 }
