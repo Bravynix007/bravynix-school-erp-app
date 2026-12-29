@@ -94,9 +94,9 @@ class _Editable extends StatelessWidget {
             dismissLabel: l10n.dismiss,
           );
         }
-        // Removed, or refused because the guardians are not as shown: the profile reads again.
-        if (state is GuardianRemovalDone ||
-            (state is GuardianRemovalRefused && (state.failure.outdatesCopy || state.failure.statusCode == 422))) {
+        // The profile reads again however a removal ends: one that was not confirmed can have gone through, and a refusal
+        // can mean the guardians are not as shown.
+        if (state is GuardianRemovalDone || state is GuardianRemovalRefused) {
           context.read<StudentProfileBloc>().add(const StudentProfileRequested());
         }
       },

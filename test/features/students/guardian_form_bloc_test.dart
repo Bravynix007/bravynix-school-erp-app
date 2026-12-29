@@ -128,6 +128,30 @@ void main() {
       verify(() => students.addGuardian(any(), any())).called(2);
     });
 
+    for (final (name, refusal) in [
+      ('a lost answer', const ApiFailure.network()),
+      ('a server error', _failure(500, 'INTERNAL_ERROR')),
+      ('a guardian someone else added', _failure(409, 'ALREADY_GUARDIAN')),
+    ]) {
+      test('knows the profile may be old after $name', () async {
+        when(() => students.addGuardian(any(), any())).thenThrow(refusal);
+        final bloc = await opened();
+        await send(bloc, [
+          const GuardianFormEdited(_typed),
+          const GuardianFormRelationChosen(GuardianRelation.mother),
+          const GuardianFormSubmitted(),
+        ]);
+        expect([ready(bloc).failure, ready(bloc).stale], [refusal, true]);
+      });
+    }
+
+    test('a form refused before it is sent leaves the profile as it is', () async {
+      final bloc = await opened();
+      await send(bloc, [const GuardianFormSubmitted()]);
+      expect([ready(bloc).failure!.code, ready(bloc).stale], [ApiFailure.validationFailed, false]);
+      verifyNever(() => students.addGuardian(any(), any()));
+    });
+
     test('does not save a second time while a save is out', () async {
       final answer = Completer<void>();
       when(() => students.addGuardian(any(), any())).thenAnswer((_) => answer.future);
@@ -299,6 +323,31 @@ void main() {
       await send(bloc, [const GuardianFormStarted()]);
       expect([ready(bloc).outdated, ready(bloc).failure], [true, null]);
       verify(() => students.student('p1')).called(2);
+    });
+
+    test('knows the profile may be old after a save that got no answer', () async {
+      when(() => students.updateGuardian(any(), any(), any())).thenThrow(const ApiFailure.network());
+      final bloc = await opened('g1');
+      await send(bloc, [const GuardianFormSubmitted()]);
+      expect(ready(bloc).stale, isTrue);
+    });
+
+    test('keeps that knowledge through a later refusal of another kind', () async {
+      when(() => students.updateGuardian(any(), any(), any())).thenThrow(_failure(409, 'VERSION_CONFLICT'));
+      final bloc = await opened('g1');
+      await send(bloc, [const GuardianFormSubmitted()]);
+      when(() => students.updateGuardian(any(), any(), any())).thenThrow(_failure(409, 'ALREADY_GUARDIAN'));
+      await send(bloc, [const GuardianFormSubmitted()]);
+      expect([ready(bloc).failure!.code, ready(bloc).stale], ['ALREADY_GUARDIAN', true]);
+    });
+
+    test('keeps that knowledge while the guardian read again is typed into', () async {
+      when(() => students.updateGuardian(any(), any(), any())).thenThrow(_failure(409, 'VERSION_CONFLICT'));
+      final bloc = await opened('g1');
+      await send(bloc, [const GuardianFormSubmitted()]);
+      await send(bloc, [const GuardianFormStarted()]);
+      await send(bloc, [const GuardianFormEdited(_typed)]);
+      expect([ready(bloc).entry.texts, ready(bloc).stale], [_typed, true]);
     });
 
     test('still knows the profile is old when that read fails, and after Try again works', () async {

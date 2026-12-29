@@ -468,21 +468,20 @@ void main() {
       verify(() => bloc.add(const StudentProfileRequested())).called(1);
     });
 
-    for (final (status, code, words, reads) in [
-      (422, 'PRIMARY_GUARDIAN_REQUIRED', 'This is the primary guardian. Make another guardian the primary first.', 1),
-      (404, 'NOT_FOUND', 'This guardian or student is no longer available.', 1),
-      (403, 'FORBIDDEN', "You don't have access to this.", 0),
+    for (final (status, code, words) in [
+      (422, 'PRIMARY_GUARDIAN_REQUIRED', 'This is the primary guardian. Make another guardian the primary first.'),
+      (404, 'NOT_FOUND', 'This guardian or student is no longer available.'),
+      (403, 'FORBIDDEN', "You don't have access to this."),
+      // A removal that got no answer, or failed in the server, can have gone through.
+      (500, 'INTERNAL_ERROR', 'server words'),
+      (0, ApiFailure.networkError, "Can't reach the server. Check your connection and try again."),
     ]) {
-      testWidgets('a removal refused with $code says so', (tester) async {
+      testWidgets('a removal refused with $code says so, and the profile is read again', (tester) async {
         when(() => students.removeGuardian('g2')).thenThrow(_failure(status, code));
         await pump(tester, const StudentProfileLoaded(_ashaProfile));
         await remove(tester);
         expect(find.text(words), findsOneWidget);
-        if (reads == 0) {
-          verifyNever(() => bloc.add(const StudentProfileRequested()));
-        } else {
-          verify(() => bloc.add(const StudentProfileRequested())).called(reads);
-        }
+        verify(() => bloc.add(const StudentProfileRequested())).called(1);
       });
     }
 

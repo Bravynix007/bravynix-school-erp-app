@@ -63,8 +63,8 @@ final class GuardianFormSubmitted extends GuardianFormEvent {
 sealed class GuardianFormState extends Equatable {
   const new({this.outdated = false});
 
-  /// The guardian was read again because the record had changed. It stays so until the form closes, whether or not that
-  /// read worked.
+  /// The record may no longer be as the screen behind shows it: the guardian was read again because it had changed, or a
+  /// save was sent and not confirmed. It stays so until the form closes.
   final bool outdated;
 
   /// The screen behind holds an old copy, so it reads again when the form closes.
@@ -105,12 +105,6 @@ class GuardianFormReady extends GuardianFormState {
   /// The last save.
   final ApiFailure? failure;
 
-  /// Also after a save refused because the record is not as the screen behind shows it: changed or removed meanwhile,
-  /// or the list full.
-  @override
-  bool get stale =>
-      outdated || (failure != null && (failure!.outdatesCopy || failure!.code == 'GUARDIAN_LIMIT_REACHED'));
-
   /// What the form marks as required and has not been given; null when it can be saved.
   ApiFailure? get problems {
     final problems = FieldProblems();
@@ -125,12 +119,12 @@ class GuardianFormReady extends GuardianFormState {
     return now != null && entry.texts.email.trim().toLowerCase() != now.toLowerCase();
   }
 
-  GuardianFormReady copyWith({GuardianEntry? entry, bool? saving, ApiFailure? Function()? failure}) =>
+  GuardianFormReady copyWith({GuardianEntry? entry, bool? saving, bool? outdated, ApiFailure? Function()? failure}) =>
       GuardianFormReady(
         entry ?? this.entry,
         existing: existing,
         saving: saving ?? this.saving,
-        outdated: outdated,
+        outdated: outdated ?? this.outdated,
         failure: failure == null ? this.failure : failure(),
       );
 
@@ -221,8 +215,11 @@ class GuardianFormBloc extends Bloc<GuardianFormEvent, GuardianFormState> {
       }
       emit(GuardianFormSaved([draft.firstName, ?draft.lastName].join(' ')));
     } on ApiFailure catch (failure) {
-      // The fields can be changed while the save is out; keep what the form holds now.
-      if (state case final GuardianFormReady now) emit(now.copyWith(saving: false, failure: () => failure));
+      // The fields can be changed while the save is out; keep what the form holds now. A save that was sent can have
+      // gone through although its answer was lost, and a refusal can mean that someone else changed the guardians.
+      if (state case final GuardianFormReady now) {
+        emit(now.copyWith(saving: false, outdated: true, failure: () => failure));
+      }
     }
   }
 }

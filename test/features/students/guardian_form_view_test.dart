@@ -254,18 +254,24 @@ void main() {
     });
   });
 
-  leavingAFormTests(
-    setFailure: (failure) => when(() => bloc.state).thenReturn(_editing.copyWith(failure: () => failure)),
-    form: () => BlocProvider<GuardianFormBloc>.value(value: bloc, child: const GuardianFormView()),
-    closing: const [(409, 'VERSION_CONFLICT'), (404, 'NOT_FOUND'), (422, 'GUARDIAN_LIMIT_REACHED')],
-    staying: const [(409, 'ALREADY_GUARDIAN')],
-  );
-
-  group('leaving after the guardian was read again, or could not be', () {
+  group('leaving the form', () {
     final arrow = ('the arrow in the top bar', (WidgetTester tester) => tester.tap(find.byTooltip('Back')));
     final back = ('the system back', (WidgetTester tester) => tester.binding.handlePopRoute());
     final cancel = ('Cancel', (WidgetTester tester) => tester.tap(find.text('Cancel')));
     final cases = <(String, GuardianFormState, List<(String, Future<void> Function(WidgetTester))>, bool)>[
+      ('no save', _editing, [cancel, arrow, back], false),
+      (
+        'a form refused before it was sent',
+        _editing.copyWith(failure: () => const ApiFailure.invalid([])),
+        [cancel, arrow, back],
+        false,
+      ),
+      (
+        'a save that was sent and not confirmed',
+        _editing.copyWith(outdated: true, failure: () => const ApiFailure.network()),
+        [cancel, arrow, back],
+        true,
+      ),
       (
         'a reload that worked',
         GuardianFormReady(GuardianEntry.of(_anil), existing: _anil, outdated: true),
