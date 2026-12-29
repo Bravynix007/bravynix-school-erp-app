@@ -8,7 +8,6 @@ import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
 import 'package:bravynix_school_erp/core/widgets/app_card.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
-import 'package:bravynix_school_erp/core/widgets/app_tag.dart';
 import 'package:bravynix_school_erp/core/widgets/key_value_row.dart';
 import 'package:bravynix_school_erp/core/widgets/section_header.dart';
 import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
@@ -34,15 +33,16 @@ import 'package:bravynix_school_erp/features/people/presentation/view/profile_ph
 import 'package:bravynix_school_erp/features/sections/domain/sections_repository.dart';
 import 'package:bravynix_school_erp/features/students/domain/student_profile.dart';
 import 'package:bravynix_school_erp/features/students/domain/students_repository.dart';
+import 'package:bravynix_school_erp/features/students/presentation/bloc/guardian_removal_bloc.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/student_deactivation_bloc.dart';
 import 'package:bravynix_school_erp/features/students/presentation/bloc/student_profile_bloc.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_access_section.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_error_text.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_form_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_frame.dart';
+import 'package:bravynix_school_erp/features/students/presentation/view/student_guardians_section.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_identity_section.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_manage_section.dart';
-import 'package:bravynix_school_erp/features/students/presentation/view/student_names.dart';
 import 'package:bravynix_school_erp/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -150,6 +150,8 @@ class StudentProfileView extends StatelessWidget {
                 BlocProvider(
                   create: (_) => StudentDeactivationBloc(getIt<StudentsRepository>(), profile.record.id),
                 ),
+              if (profile.record.isActive)
+                BlocProvider(create: (_) => GuardianRemovalBloc(getIt<StudentsRepository>())),
               if (profile.record.isActive)
                 BlocProvider(
                   create: (_) => FileUploadBloc(
@@ -269,57 +271,12 @@ class _Details extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        SectionHeader(title: l10n.studentFormGuardians),
-        const SizedBox(height: AppSpacing.xs),
-        for (final guardian in record.guardians) ...[
-          _GuardianCard(guardian: guardian),
-          const SizedBox(height: AppSpacing.xs),
-        ],
+        StudentGuardiansSection(record: record),
         const SizedBox(height: AppSpacing.xs),
         // A deactivated student's access is not changed (STU-06 is 404).
         if (record.isActive) ...[const StudentAccessSection(), StudentManageSection(profile: profile)],
         StudentIdentitySection(record: record),
       ],
-    );
-  }
-}
-
-class _GuardianCard extends StatelessWidget {
-  const new({required this.guardian});
-
-  final Guardian guardian;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final relation = guardian.relation;
-    return AppCard(
-      key: ValueKey('studentProfile.guardian.${guardian.id}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(guardian.fullName, style: text.titleMedium),
-          if (relation != null) Text(relationName(l10n, relation), style: text.bodySmall),
-          const SizedBox(height: AppSpacing.xxs),
-          KeyValueRow(label: l10n.personMobile, value: guardian.phone.display),
-          if (guardian.alternatePhone case final number?) KeyValueRow(label: l10n.personAlternateNumber, value: number),
-          if (guardian.email case final email?) KeyValueRow(label: l10n.studentGuardianEmail, value: email),
-          if (guardian.occupation case final occupation?)
-            KeyValueRow(label: l10n.studentGuardianOccupation, value: occupation),
-          if (guardian.isPrimary || guardian.isEmergencyContact) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xxs,
-              children: [
-                if (guardian.isPrimary) AppTag(l10n.studentGuardianPrimary),
-                if (guardian.isEmergencyContact) AppTag(l10n.studentGuardianEmergency),
-              ],
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

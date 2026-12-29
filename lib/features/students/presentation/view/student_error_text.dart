@@ -86,3 +86,19 @@ String _attendanceTakenText(AppLocalizations l10n, ApiFailure failure) {
       ? l10n.errorStudentMoveAttendanceTaken(Formatters.schoolDate(day))
       : l10n.errorStudentMoveAttendanceTakenNoDay;
 }
+
+/// Copy for GDN-02 to GDN-04 (API design 6.6, 9.6): 409 ALREADY_GUARDIAN, ROLE_CONFLICT, ACCOUNT_BLOCKED, INVALID_STATE
+/// (an inactive account's email) and EMAIL_IN_USE; 422 GUARDIAN_LIMIT_REACHED, PRIMARY_GUARDIAN_REQUIRED (removing the
+/// primary) and LAST_GUARDIAN; and 404 for a guardian removed, or a student deactivated, meanwhile. The rest reads as
+/// everywhere else, VERSION_CONFLICT among it.
+String guardianErrorText(AppLocalizations l10n, ApiFailure failure) => switch (failure.code) {
+  'ALREADY_GUARDIAN' => l10n.errorGuardianAlready,
+  'GUARDIAN_LIMIT_REACHED' => l10n.errorGuardianLimit,
+  'PRIMARY_GUARDIAN_REQUIRED' => l10n.errorGuardianIsPrimary,
+  'LAST_GUARDIAN' => l10n.errorGuardianLast,
+  'ROLE_CONFLICT' => l10n.errorGuardianRoleConflict,
+  'ACCOUNT_BLOCKED' => l10n.errorGuardianBlocked,
+  'INVALID_STATE' => l10n.errorGuardianInactive,
+  'EMAIL_IN_USE' => l10n.errorGuardianEmailInUse,
+  _ => apiErrorText(l10n, failure, notFound: l10n.errorGuardianNotFound),
+};

@@ -127,4 +127,32 @@ void main() {
     expect(expected.values.toSet(), hasLength(expected.length));
     expect(promotionErrorText(l10n, _code('NOT_FOUND', status: 404)), l10n.errorPromotionNotFound);
   });
+
+  testWidgets('guardianErrorText has its own words for the codes of a guardian', (tester) async {
+    late AppLocalizations l10n;
+    await tester.pumpApp(
+      Builder(
+        builder: (context) {
+          l10n = AppLocalizations.of(context);
+          return const SizedBox();
+        },
+      ),
+    );
+    final expected = {
+      'ALREADY_GUARDIAN': l10n.errorGuardianAlready,
+      'GUARDIAN_LIMIT_REACHED': l10n.errorGuardianLimit,
+      'PRIMARY_GUARDIAN_REQUIRED': l10n.errorGuardianIsPrimary,
+      'LAST_GUARDIAN': l10n.errorGuardianLast,
+      'ROLE_CONFLICT': l10n.errorGuardianRoleConflict,
+      'ACCOUNT_BLOCKED': l10n.errorGuardianBlocked,
+      'INVALID_STATE': l10n.errorGuardianInactive,
+      'EMAIL_IN_USE': l10n.errorGuardianEmailInUse,
+    };
+    for (final MapEntry(:key, :value) in expected.entries) {
+      expect(guardianErrorText(l10n, _code(key)), value, reason: key);
+    }
+    expect(expected.values.toSet(), hasLength(expected.length));
+    expect(guardianErrorText(l10n, _code('NOT_FOUND', status: 404)), l10n.errorGuardianNotFound);
+    expect(guardianErrorText(l10n, _code('VERSION_CONFLICT', status: 409)), l10n.errorVersionConflict);
+  });
 }

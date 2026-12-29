@@ -3863,6 +3863,84 @@ class AppLocalizationsKn extends AppLocalizations {
   String get studentAddGuardian => 'ಪಾಲಕರನ್ನು ಸೇರಿಸಿ';
 
   @override
+  String get guardianEditTitle => 'ಪಾಲಕರ ವಿವರ ತಿದ್ದಿ';
+
+  @override
+  String get guardianEdit => 'ತಿದ್ದಿ';
+
+  @override
+  String get guardianRemove => 'ತೆಗೆಯಿರಿ';
+
+  @override
+  String get guardianNoLogin => 'ಇನ್ನೂ ಇಮೇಲ್ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಅವರು ಆ್ಯಪ್‌ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಲಾಗದು.';
+
+  @override
+  String get guardianKeepPrimary => 'ಮುಖ್ಯ ಪಾಲಕರನ್ನು ತೆಗೆಯಲು, ಮೊದಲು ಇನ್ನೊಬ್ಬ ಪಾಲಕರನ್ನು ಮುಖ್ಯರನ್ನಾಗಿ ಮಾಡಿ.';
+
+  @override
+  String guardianRemoveTitle(String name) {
+    return '$name ಅವರನ್ನು ತೆಗೆಯಬೇಕೇ?';
+  }
+
+  @override
+  String get guardianRemoveMessage => 'ಅವರು ಇನ್ನು ಈ ವಿದ್ಯಾರ್ಥಿಯ ಪಾಲಕರಾಗಿರುವುದಿಲ್ಲ, ಮತ್ತು ಆ್ಯಪ್‌ನಲ್ಲಿ ಇವರನ್ನು ನೋಡಲಾಗದು.';
+
+  @override
+  String guardianRemoved(String name) {
+    return '$name ಅವರನ್ನು ತೆಗೆಯಲಾಗಿದೆ';
+  }
+
+  @override
+  String guardianAdded(String name) {
+    return '$name ಅವರನ್ನು ಸೇರಿಸಲಾಗಿದೆ';
+  }
+
+  @override
+  String get guardianLoginChangeTitle => 'ಅವರ ಲಾಗಿನ್ ಇಮೇಲ್ ಬದಲಿಸಬೇಕೇ?';
+
+  @override
+  String guardianLoginChangeMessage(String email) {
+    return 'ಇನ್ನು ಮುಂದೆ ಈ ವಿದ್ಯಾರ್ಥಿಗಾಗಿ ಅವರು $email ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡುತ್ತಾರೆ. ಹಳೆಯ ವಿಳಾಸದಿಂದ ಆಗದು, ಮತ್ತು ಅದಕ್ಕೆ ಇಮೇಲ್ ಮೂಲಕ ತಿಳಿಸಲಾಗುತ್ತದೆ.';
+  }
+
+  @override
+  String get guardianLoginChangeConfirm => 'ಇಮೇಲ್ ಬದಲಿಸಿ';
+
+  @override
+  String get guardianLoginRemoveTitle => 'ಅವರ ಲಾಗಿನ್ ತೆಗೆಯಬೇಕೇ?';
+
+  @override
+  String get guardianLoginRemoveMessage =>
+      'ಅವರು ಇನ್ನು ಈ ವಿದ್ಯಾರ್ಥಿಗಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲಾಗದು. ಅವರ ವಿಳಾಸಕ್ಕೆ ಇಮೇಲ್ ಮೂಲಕ ತಿಳಿಸಲಾಗುತ್ತದೆ.';
+
+  @override
+  String get guardianLoginRemoveConfirm => 'ಲಾಗಿನ್ ತೆಗೆಯಿರಿ';
+
+  @override
+  String get errorGuardianAlready => 'ಈ ವ್ಯಕ್ತಿ ಈಗಾಗಲೇ ಈ ವಿದ್ಯಾರ್ಥಿಯ ಪಾಲಕರಾಗಿದ್ದಾರೆ.';
+
+  @override
+  String get errorGuardianLimit => 'ಒಬ್ಬ ವಿದ್ಯಾರ್ಥಿಗೆ ಗರಿಷ್ಠ ಐದು ಪಾಲಕರು ಇರಬಹುದು.';
+
+  @override
+  String get errorGuardianIsPrimary => 'ಇವರು ಮುಖ್ಯ ಪಾಲಕರು. ಮೊದಲು ಇನ್ನೊಬ್ಬ ಪಾಲಕರನ್ನು ಮುಖ್ಯರನ್ನಾಗಿ ಮಾಡಿ.';
+
+  @override
+  String get errorGuardianLast => 'ವಿದ್ಯಾರ್ಥಿಗೆ ಕನಿಷ್ಠ ಒಬ್ಬ ಪಾಲಕರು ಇರಲೇಬೇಕು.';
+
+  @override
+  String get errorGuardianBlocked => 'ಈ ಇಮೇಲ್ ನಿರ್ಬಂಧಿಸಿದ ಖಾತೆಗೆ ಸೇರಿದೆ, ಆದ್ದರಿಂದ ಪೋಷಕರ ಲಾಗಿನ್ ಆಗಲಾಗದು.';
+
+  @override
+  String get errorGuardianInactive => 'ಈ ಇಮೇಲ್ ನಿಷ್ಕ್ರಿಯ ಖಾತೆಗೆ ಸೇರಿದೆ, ಆದ್ದರಿಂದ ಪೋಷಕರ ಲಾಗಿನ್ ಆಗಲಾಗದು.';
+
+  @override
+  String get errorGuardianEmailInUse => 'ಈ ಇಮೇಲ್ ಅನ್ನು ಇದೀಗಷ್ಟೇ ಬಳಸಲಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get errorGuardianNotFound => 'ಈ ಪಾಲಕರು ಅಥವಾ ವಿದ್ಯಾರ್ಥಿ ಇನ್ನು ಲಭ್ಯವಿಲ್ಲ.';
+
+  @override
   String get studentFormIdentity => 'ಗುರುತು';
 
   @override

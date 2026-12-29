@@ -81,6 +81,7 @@ void main() {
             'phone': {'countryCode': '91', 'number': '9876544444'},
             'isPrimary': true,
             'isEmergencyContact': false,
+            'version': 1,
           },
         ],
         'identity': {'aadhaarMasked': null, 'birthCertificateNumber': null},
@@ -757,6 +758,89 @@ void main() {
         repository.correctClass('p1', classId: 'k2', sectionId: 'e3'),
         throwsA(isA<ApiFailure>().having((f) => f.code, 'code', 'TARGET_CLASS_BELOW_SOURCE')),
       );
+    });
+  });
+
+  group('GDN-02 to GDN-04', () {
+    const phone = Phone(countryCode: '91', number: '9845012345');
+    const bare = GuardianDraft(
+      firstName: 'Ravi',
+      relation: GuardianRelation.father,
+      phone: phone,
+      isPrimary: false,
+      isEmergencyContact: false,
+    );
+    const primary = GuardianDraft(
+      firstName: 'Ravi',
+      lastName: 'Menon',
+      relation: GuardianRelation.father,
+      phone: phone,
+      alternatePhone: '9845099999',
+      email: 'ravi@example.com',
+      occupation: 'Engineer',
+      isPrimary: true,
+      isEmergencyContact: true,
+    );
+    const sent = {
+      'firstName': 'Ravi',
+      'phone': {'countryCode': '91', 'number': '9845012345'},
+      'isEmergencyContact': false,
+      'relation': 1,
+    };
+
+    test('adds with POST to the student, what is empty left out', () async {
+      final (:repository, :adapter) = build(() => okReply({'id': 'g9'}, status: 201));
+      await repository.addGuardian('a/b', bare);
+      final request = adapter.requests.single;
+      expect([request.method, request.uri.path], ['POST', '/v1/students/a%2Fb/guardians']);
+      expect(bodyOf(request), {...sent, 'isPrimary': false});
+    });
+
+    test('edits with PATCH and the version, clearing what is empty, and takes no primary mark away', () async {
+      final (:repository, :adapter) = build(() => okReply({'id': 'g1'}));
+      await repository.updateGuardian('g/1', 3, bare);
+      final request = adapter.requests.single;
+      expect([request.method, request.uri.path], ['PATCH', '/v1/guardians/g%2F1']);
+      expect(bodyOf(request), {
+        ...sent,
+        'version': 3,
+        'lastName': null,
+        'alternatePhone': null,
+        'email': null,
+        'occupation': null,
+      });
+    });
+
+    test('sends everything that is set, and the primary mark when it is given', () async {
+      final (:repository, :adapter) = build(() => okReply({'id': 'g1'}));
+      await repository.updateGuardian('g1', 1, primary);
+      expect(bodyOf(adapter.requests.single), {
+        'version': 1,
+        'firstName': 'Ravi',
+        'lastName': 'Menon',
+        'relation': 1,
+        'phone': {'countryCode': '91', 'number': '9845012345'},
+        'alternatePhone': '9845099999',
+        'email': 'ravi@example.com',
+        'occupation': 'Engineer',
+        'isPrimary': true,
+        'isEmergencyContact': true,
+      });
+    });
+
+    test('removes with DELETE', () async {
+      final (:repository, :adapter) = build(() => okReply({'id': 'g2'}));
+      await repository.removeGuardian('g/2');
+      final request = adapter.requests.single;
+      expect([request.method, request.uri.path], ['DELETE', '/v1/guardians/g%2F2']);
+    });
+
+    test('throw the failure the API gives', () async {
+      final (:repository, adapter: _) = build(() => errorReply(422, 'LAST_GUARDIAN'));
+      final refused = throwsA(isA<ApiFailure>().having((f) => f.code, 'code', 'LAST_GUARDIAN'));
+      await expectLater(repository.addGuardian('p1', bare), refused);
+      await expectLater(repository.updateGuardian('g1', 1, bare), refused);
+      await expectLater(repository.removeGuardian('g1'), refused);
     });
   });
 }

@@ -6778,6 +6778,144 @@ abstract class AppLocalizations {
   /// **'Add guardian'**
   String get studentAddGuardian;
 
+  /// No description provided for @guardianEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit guardian'**
+  String get guardianEditTitle;
+
+  /// No description provided for @guardianEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get guardianEdit;
+
+  /// No description provided for @guardianRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get guardianRemove;
+
+  /// No description provided for @guardianNoLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'No email yet, so they cannot sign in to the app.'**
+  String get guardianNoLogin;
+
+  /// No description provided for @guardianKeepPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'To remove the primary guardian, first make another guardian the primary.'**
+  String get guardianKeepPrimary;
+
+  /// No description provided for @guardianRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String guardianRemoveTitle(String name);
+
+  /// No description provided for @guardianRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'They will no longer be a guardian of this student, and will lose access to them in the app.'**
+  String get guardianRemoveMessage;
+
+  /// No description provided for @guardianRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed'**
+  String guardianRemoved(String name);
+
+  /// No description provided for @guardianAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String guardianAdded(String name);
+
+  /// No description provided for @guardianLoginChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change their login email?'**
+  String get guardianLoginChangeTitle;
+
+  /// No description provided for @guardianLoginChangeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'From now on {email} is their sign-in for this student. The old address no longer is, and is told by email.'**
+  String guardianLoginChangeMessage(String email);
+
+  /// No description provided for @guardianLoginChangeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get guardianLoginChangeConfirm;
+
+  /// No description provided for @guardianLoginRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove their login?'**
+  String get guardianLoginRemoveTitle;
+
+  /// No description provided for @guardianLoginRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'They will no longer be able to sign in for this student. Their address is told by email.'**
+  String get guardianLoginRemoveMessage;
+
+  /// No description provided for @guardianLoginRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove login'**
+  String get guardianLoginRemoveConfirm;
+
+  /// No description provided for @errorGuardianAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'This person is already a guardian of this student.'**
+  String get errorGuardianAlready;
+
+  /// No description provided for @errorGuardianLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'A student can have at most five guardians.'**
+  String get errorGuardianLimit;
+
+  /// No description provided for @errorGuardianIsPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the primary guardian. Make another guardian the primary first.'**
+  String get errorGuardianIsPrimary;
+
+  /// No description provided for @errorGuardianLast.
+  ///
+  /// In en, this message translates to:
+  /// **'A student must keep at least one guardian.'**
+  String get errorGuardianLast;
+
+  /// No description provided for @errorGuardianBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This email belongs to a blocked account, so it can\'t be a parent\'s login.'**
+  String get errorGuardianBlocked;
+
+  /// No description provided for @errorGuardianInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This email belongs to an inactive account, so it can\'t be a parent\'s login.'**
+  String get errorGuardianInactive;
+
+  /// No description provided for @errorGuardianEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This email was taken a moment ago. Try again.'**
+  String get errorGuardianEmailInUse;
+
+  /// No description provided for @errorGuardianNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This guardian or student is no longer available.'**
+  String get errorGuardianNotFound;
+
   /// No description provided for @studentFormIdentity.
   ///
   /// In en, this message translates to:

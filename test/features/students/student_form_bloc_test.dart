@@ -29,8 +29,8 @@ const _conflict = ApiFailure(statusCode: 409, code: 'VERSION_CONFLICT', message:
 
 const _india = PlaceChoice(countryId: 'k1', stateId: 's1', cityId: 'y1');
 
-GuardianTexts _texts({String first = 'Ravi', String number = '9845012345'}) =>
-    GuardianTexts(firstName: first, countryCode: '91', number: number);
+GuardianTexts _texts({String first = 'Ravi', String number = '9845012345', String email = ''}) =>
+    GuardianTexts(firstName: first, countryCode: '91', number: number, email: email);
 
 void main() {
   late MockStudentsRepository students;
@@ -244,7 +244,7 @@ void main() {
         ..add(const StudentPhotoChosen('f1'))
         ..add(const StudentClassChosen('k1'))
         ..add(const StudentSectionChosen('e1'))
-        ..add(StudentGuardianEdited(0, _texts()))
+        ..add(StudentGuardianEdited(0, _texts(email: 'ravi@example.com')))
         ..add(const StudentGuardianRelationChosen(0, GuardianRelation.father));
       await Future<void>.delayed(Duration.zero);
       return bloc;
@@ -319,6 +319,7 @@ void main() {
           firstName: 'Ravi',
           relation: GuardianRelation.father,
           phone: Phone(countryCode: '91', number: '9845012345'),
+          email: 'ravi@example.com',
           isPrimary: true,
           isEmergencyContact: false,
         ),
@@ -384,6 +385,7 @@ void main() {
         ['guardians[0].firstName', 'REQUIRED'],
         ['guardians[0].relation', 'REQUIRED'],
         ['guardians[0].phone.number', 'REQUIRED'],
+        ['guardians[0].email', 'REQUIRED'],
         ['guardians[1].firstName', 'REQUIRED'],
         ['guardians[1].relation', 'REQUIRED'],
       ]);

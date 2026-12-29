@@ -130,6 +130,7 @@ const ashaRecord = StudentRecord(
       occupation: 'Engineer',
       isPrimary: true,
       isEmergencyContact: true,
+      version: 1,
     ),
     Guardian(
       id: 'g2',
@@ -137,6 +138,7 @@ const ashaRecord = StudentRecord(
       phone: Phone(countryCode: '91', number: '9876533333'),
       isPrimary: false,
       isEmergencyContact: false,
+      version: 1,
     ),
   ],
   identity: StudentIdentity(aadhaarMasked: 'XXXX XXXX 1234', birthCertificateNumber: 'BC-2018-77'),
@@ -159,6 +161,7 @@ const balaRecord = StudentRecord(
       phone: Phone(countryCode: '91', number: '9876544444'),
       isPrimary: true,
       isEmergencyContact: false,
+      version: 1,
     ),
   ],
   identity: StudentIdentity(),

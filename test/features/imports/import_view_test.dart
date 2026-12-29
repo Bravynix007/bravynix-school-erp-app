@@ -132,8 +132,8 @@ void main() {
     for (final (kind, required, optional) in [
       (
         ImportKind.students,
-        ['Name', 'RollNumber', 'Class', 'Section', 'GuardianName', 'GuardianPhone'],
-        ['GuardianEmail'],
+        ['Name', 'RollNumber', 'Class', 'Section', 'GuardianName', 'GuardianPhone', 'GuardianEmail'],
+        <String>[],
       ),
       (
         ImportKind.staff,

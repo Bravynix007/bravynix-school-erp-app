@@ -11,6 +11,7 @@ import 'package:bravynix_school_erp/features/classes/presentation/view/class_for
 import 'package:bravynix_school_erp/features/sections/presentation/view/section_form_page.dart';
 import 'package:bravynix_school_erp/features/sections/presentation/view/sections_page.dart';
 import 'package:bravynix_school_erp/features/staff/presentation/view/staff_form_page.dart';
+import 'package:bravynix_school_erp/features/students/presentation/view/guardian_form_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_form_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_move_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_promote_page.dart';
@@ -130,6 +131,13 @@ void main() {
     expect(studentFormRedirect(const StudentFormArgs.add('i1')), isNull);
     expect(studentFormRedirect(null), AppRoutes.students);
     expect(studentFormRedirect('i1'), AppRoutes.students);
+  });
+
+  test('the guardian form opens only with what the profile passes, else back to the list', () {
+    expect(guardianFormRedirect(const GuardianFormArgs.add('p1')), isNull);
+    expect(guardianFormRedirect(const GuardianFormArgs.edit('p1', 'g1')), isNull);
+    expect(guardianFormRedirect(null), AppRoutes.students);
+    expect(guardianFormRedirect('p1'), AppRoutes.students);
   });
 
   test('the move form opens only with the student the list passes, else back to the list', () {

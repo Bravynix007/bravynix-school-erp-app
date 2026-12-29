@@ -89,6 +89,7 @@ import 'package:bravynix_school_erp/features/staff/presentation/view/staff_form_
 import 'package:bravynix_school_erp/features/staff/presentation/view/staff_own_profile_page.dart';
 import 'package:bravynix_school_erp/features/staff/presentation/view/staff_page.dart';
 import 'package:bravynix_school_erp/features/staff/presentation/view/staff_profile_page.dart';
+import 'package:bravynix_school_erp/features/students/presentation/view/guardian_form_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_form_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_move_page.dart';
 import 'package:bravynix_school_erp/features/students/presentation/view/student_profile_page.dart';
@@ -199,6 +200,9 @@ String? subjectFormRedirect(Object? extra) => extra is SubjectFormArgs ? null : 
 
 /// The student form needs the Institution the screen behind it hands over.
 String? studentFormRedirect(Object? extra) => extra is StudentFormArgs ? null : AppRoutes.students;
+
+/// The guardian form needs the student, and the guardian when editing, that the profile hands over.
+String? guardianFormRedirect(Object? extra) => extra is GuardianFormArgs ? null : AppRoutes.students;
 
 /// The follow-up form needs the enquiry to follow up, which the screen behind it hands over; opened any other way it
 /// goes back to the list.
@@ -548,6 +552,11 @@ GoRouter createRouter(SessionBloc session, {required SessionChanges changes}) {
         path: AppRoutes.studentForm,
         redirect: (_, state) => studentFormRedirect(state.extra),
         builder: (_, state) => StudentFormPage(args: state.extra! as StudentFormArgs),
+      ),
+      GoRoute(
+        path: AppRoutes.studentGuardian,
+        redirect: (_, state) => guardianFormRedirect(state.extra),
+        builder: (_, state) => GuardianFormPage(args: state.extra! as GuardianFormArgs),
       ),
       GoRoute(
         path: AppRoutes.studentMove,

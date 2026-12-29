@@ -14,6 +14,7 @@ class Guardian extends Equatable {
     required this.phone,
     required this.isPrimary,
     required this.isEmergencyContact,
+    required this.version,
     this.lastName,
     this.relation,
     this.alternatePhone,
@@ -34,6 +35,9 @@ class Guardian extends Equatable {
   final bool isPrimary;
   final bool isEmergencyContact;
 
+  /// The row's version, which an edit sends back (GDN-03).
+  final int version;
+
   String get fullName => [firstName, ?lastName].join(' ');
 
   @override
@@ -48,6 +52,7 @@ class Guardian extends Equatable {
     occupation,
     isPrimary,
     isEmergencyContact,
+    version,
   ];
 }
 

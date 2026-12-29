@@ -3865,6 +3865,84 @@ class AppLocalizationsTe extends AppLocalizations {
   String get studentAddGuardian => 'సంరక్షకులను జోడించండి';
 
   @override
+  String get guardianEditTitle => 'సంరక్షకుల వివరాలు మార్చండి';
+
+  @override
+  String get guardianEdit => 'మార్చండి';
+
+  @override
+  String get guardianRemove => 'తీసివేయండి';
+
+  @override
+  String get guardianNoLogin => 'ఇంకా ఇమెయిల్ లేదు, కాబట్టి వారు యాప్‌లో సైన్ ఇన్ చేయలేరు.';
+
+  @override
+  String get guardianKeepPrimary => 'ప్రధాన సంరక్షకులను తీసివేయాలంటే, ముందుగా మరొక సంరక్షకులను ప్రధానంగా చేయండి.';
+
+  @override
+  String guardianRemoveTitle(String name) {
+    return '$nameను తీసివేయాలా?';
+  }
+
+  @override
+  String get guardianRemoveMessage => 'వారు ఇకపై ఈ విద్యార్థి సంరక్షకులు కారు, యాప్‌లో ఈ విద్యార్థిని చూడలేరు.';
+
+  @override
+  String guardianRemoved(String name) {
+    return '$nameను తీసివేశారు';
+  }
+
+  @override
+  String guardianAdded(String name) {
+    return '$nameను జోడించారు';
+  }
+
+  @override
+  String get guardianLoginChangeTitle => 'వారి లాగిన్ ఇమెయిల్ మార్చాలా?';
+
+  @override
+  String guardianLoginChangeMessage(String email) {
+    return 'ఇకపై ఈ విద్యార్థి కోసం వారు $emailతో సైన్ ఇన్ చేస్తారు. పాత చిరునామాతో కుదరదు, దానికి ఇమెయిల్ ద్వారా తెలియజేస్తాం.';
+  }
+
+  @override
+  String get guardianLoginChangeConfirm => 'ఇమెయిల్ మార్చండి';
+
+  @override
+  String get guardianLoginRemoveTitle => 'వారి లాగిన్ తీసివేయాలా?';
+
+  @override
+  String get guardianLoginRemoveMessage =>
+      'వారు ఇకపై ఈ విద్యార్థి కోసం సైన్ ఇన్ చేయలేరు. వారి చిరునామాకు ఇమెయిల్ ద్వారా తెలియజేస్తాం.';
+
+  @override
+  String get guardianLoginRemoveConfirm => 'లాగిన్ తీసివేయండి';
+
+  @override
+  String get errorGuardianAlready => 'ఈ వ్యక్తి ఇప్పటికే ఈ విద్యార్థి సంరక్షకులుగా ఉన్నారు.';
+
+  @override
+  String get errorGuardianLimit => 'ఒక విద్యార్థికి గరిష్ఠంగా ఐదుగురు సంరక్షకులు ఉండవచ్చు.';
+
+  @override
+  String get errorGuardianIsPrimary => 'వీరు ప్రధాన సంరక్షకులు. ముందుగా మరొక సంరక్షకులను ప్రధానంగా చేయండి.';
+
+  @override
+  String get errorGuardianLast => 'విద్యార్థికి కనీసం ఒక సంరక్షకులు ఉండాలి.';
+
+  @override
+  String get errorGuardianBlocked => 'ఈ ఇమెయిల్ బ్లాక్ అయిన ఖాతాది, కాబట్టి తల్లిదండ్రుల లాగిన్ కాలేదు.';
+
+  @override
+  String get errorGuardianInactive => 'ఈ ఇమెయిల్ క్రియారహిత ఖాతాది, కాబట్టి తల్లిదండ్రుల లాగిన్ కాలేదు.';
+
+  @override
+  String get errorGuardianEmailInUse => 'ఈ ఇమెయిల్‌ను ఇప్పుడే వేరొకరు తీసుకున్నారు. మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String get errorGuardianNotFound => 'ఈ సంరక్షకులు లేదా విద్యార్థి ఇకపై అందుబాటులో లేరు.';
+
+  @override
   String get studentFormIdentity => 'గుర్తింపు';
 
   @override
