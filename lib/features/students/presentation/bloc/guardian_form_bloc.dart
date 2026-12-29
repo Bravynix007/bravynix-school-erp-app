@@ -64,7 +64,7 @@ sealed class GuardianFormState extends Equatable {
   const new({this.outdated = false});
 
   /// The record may no longer be as the screen behind shows it: the guardian was read again because it had changed, or a
-  /// save was sent and not confirmed. It stays so until the form closes.
+  /// save was sent, which the form can be left before the answer to. It stays so until the form closes.
   final bool outdated;
 
   /// The screen behind holds an old copy, so it reads again when the form closes.
@@ -204,7 +204,9 @@ class GuardianFormBloc extends Bloc<GuardianFormEvent, GuardianFormState> {
       emit(ready.copyWith(failure: () => problems));
       return;
     }
-    emit(ready.copyWith(saving: true, failure: () => null));
+    // From the send on: the save can go through whether or not its answer comes, or is still awaited when the form is
+    // left, and a refusal can mean that someone else changed the guardians.
+    emit(ready.copyWith(saving: true, outdated: true, failure: () => null));
     final draft = ready.entry.draft;
     try {
       final existing = ready.existing;
@@ -215,11 +217,8 @@ class GuardianFormBloc extends Bloc<GuardianFormEvent, GuardianFormState> {
       }
       emit(GuardianFormSaved([draft.firstName, ?draft.lastName].join(' ')));
     } on ApiFailure catch (failure) {
-      // The fields can be changed while the save is out; keep what the form holds now. A save that was sent can have
-      // gone through although its answer was lost, and a refusal can mean that someone else changed the guardians.
-      if (state case final GuardianFormReady now) {
-        emit(now.copyWith(saving: false, outdated: true, failure: () => failure));
-      }
+      // The fields can be changed while the save is out; keep what the form holds now.
+      if (state case final GuardianFormReady now) emit(now.copyWith(saving: false, failure: () => failure));
     }
   }
 }

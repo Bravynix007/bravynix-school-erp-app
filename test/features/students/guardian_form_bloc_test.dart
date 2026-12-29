@@ -156,13 +156,15 @@ void main() {
       final answer = Completer<void>();
       when(() => students.addGuardian(any(), any())).thenAnswer((_) => answer.future);
       final bloc = await opened();
+      expect(bloc.state.stale, isFalse);
       await send(bloc, [
         const GuardianFormEdited(_typed),
         const GuardianFormRelationChosen(GuardianRelation.mother),
         const GuardianFormSubmitted(),
         const GuardianFormSubmitted(),
       ]);
-      expect(ready(bloc).saving, isTrue);
+      // Already: the form can be left before the answer comes, and the save can still go through.
+      expect([ready(bloc).saving, ready(bloc).stale], [true, true]);
       answer.complete();
       await Future<void>.delayed(Duration.zero);
       verify(() => students.addGuardian(any(), any())).called(1);
