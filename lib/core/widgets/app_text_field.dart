@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/theme/app_text_styles.dart';
@@ -92,43 +94,58 @@ class AppTextField extends StatelessWidget {
           label: label,
           isRequired: required,
           hint: required ? requiredLabel : null,
-          child: TextField(
-            controller: controller,
-            enabled: enabled,
-            readOnly: readOnly,
-            obscureText: obscureText,
-            keyboardType: keyboardType,
-            textInputAction: textInputAction,
-            inputFormatters: inputFormatters,
-            autofillHints: autofillHints,
-            minLines: minLines,
-            maxLines: maxLines,
-            maxLength: maxLength,
-            buildCounter: counterFrom == null ? null : _lateCounter,
-            onChanged: onChanged,
-            onSubmitted: onSubmitted,
-            onTap: onTap,
-            style: style,
-            decoration: fieldDecoration(
-              hint: hint,
-              helper: helper,
-              error: error,
-              prefixIcon: prefixIcon,
-              suffix: suffix,
-            ),
-          ),
+          // Typing stops at the limit, but text put in through the controller (dictation) can pass it, and a count of
+          // our own gets none of Flutter's look for that, so such a field watches its controller.
+          child: counterFrom == null || controller == null
+              ? _field(style, over: false)
+              : ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: controller!,
+                  builder: (_, value, _) => _field(style, over: value.text.characters.length > (maxLength ?? 0)),
+                ),
         ),
       ],
     );
   }
 
+  /// [over] is a text longer than [maxLength]: the border turns to the error colour, as the count does.
+  Widget _field(TextStyle? style, {required bool over}) => TextField(
+    controller: controller,
+    enabled: enabled,
+    readOnly: readOnly,
+    obscureText: obscureText,
+    keyboardType: keyboardType,
+    textInputAction: textInputAction,
+    inputFormatters: inputFormatters,
+    autofillHints: autofillHints,
+    minLines: minLines,
+    maxLines: maxLines,
+    maxLength: maxLength,
+    buildCounter: counterFrom == null ? null : _lateCounter,
+    onChanged: onChanged,
+    onSubmitted: onSubmitted,
+    onTap: onTap,
+    style: style,
+    decoration: fieldDecoration(
+      hint: hint,
+      helper: helper,
+      // An empty error is the red border with no line of words, as Flutter does for its own count.
+      error: error ?? (over ? '' : null),
+      prefixIcon: prefixIcon,
+      suffix: suffix,
+    ),
+  );
+
   /// The platform's count, "950/1000" read out as how many are left, once the text reaches [counterFrom].
   Widget? _lateCounter(BuildContext context, {required int currentLength, required bool isFocused, int? maxLength}) {
     if (maxLength == null || currentLength < counterFrom!) return null;
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodySmall;
     return Text(
       '$currentLength/$maxLength',
-      style: Theme.of(context).textTheme.bodySmall,
-      semanticsLabel: MaterialLocalizations.of(context).remainingTextFieldCharacterCount(maxLength - currentLength),
+      style: currentLength > maxLength ? style?.copyWith(color: theme.colorScheme.error) : style,
+      // None are left once the text is over the limit, never fewer than none.
+      semanticsLabel: MaterialLocalizations.of(context)
+          .remainingTextFieldCharacterCount(math.max(0, maxLength - currentLength)),
     );
   }
 }

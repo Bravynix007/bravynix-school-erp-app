@@ -60,6 +60,38 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('text put in past the limit, as dictation does, turns the count and the border red', (tester) async {
+      final handle = tester.ensureSemantics();
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpApp(
+        Scaffold(
+          body: AppTextField(label: 'Note', maxLength: 10, counterFrom: 8, controller: controller),
+        ),
+      );
+      final red = Theme.of(tester.element(find.byType(TextField))).colorScheme.error;
+      InputDecoration decoration() => tester.widget<TextField>(find.byType(TextField)).decoration!;
+
+      controller.text = 'ten chars.';
+      await tester.pump();
+      expect(tester.widget<Text>(find.text('10/10')).style!.color, isNot(red));
+      expect(decoration().errorText, isNull);
+
+      controller.text = 'thirteen long';
+      await tester.pump();
+      expect(tester.widget<Text>(find.text('13/10')).style!.color, red);
+      expect(decoration().errorText, '');
+      expect(find.bySemanticsLabel(RegExp('No characters remaining')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('-3')), findsNothing);
+
+      // Back inside the limit, the field looks as it did.
+      controller.text = 'nine char';
+      await tester.pump();
+      expect(decoration().errorText, isNull);
+      expect(find.text('9/10'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('a required field shows a red star that screen readers skip, and is flagged required', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpApp(
