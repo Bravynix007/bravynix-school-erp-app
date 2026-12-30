@@ -5,6 +5,7 @@ import 'package:bravynix_school_erp/app/di/injection.dart';
 import 'package:bravynix_school_erp/core/device/phone_settings.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/core/storage/speaker_choice_store.dart';
+import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
 import 'package:bravynix_school_erp/core/voice/speech_synthesizer.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
@@ -59,13 +60,13 @@ void main() {
 
   tearDown(getIt.reset);
 
-  Future<void> pumpChat(WidgetTester tester, {double textScale = 1}) async {
+  Future<void> pumpChat(WidgetTester tester, {double textScale = 1, Size size = const Size(360, 720)}) async {
     final children = _MockActiveChildBloc();
     when(() => children.state).thenReturn(const ActiveChildReady(children: [diya], selected: diya));
     await tester.pumpAppScaled(
       BlocProvider<ActiveChildBloc>.value(value: children, child: const AiChatPage()),
       textScale: textScale,
-      size: const Size(360, 720),
+      size: size,
     );
     await tester.pumpAndSettle();
   }
@@ -76,7 +77,7 @@ void main() {
     expect(find.text('How is attendance?'), findsOneWidget);
     expect(find.text('Explain fractions'), findsOneWidget);
     expect(find.text('20 questions left today'), findsOneWidget);
-    expect(find.text('Type or tap the mic to speak with AI'), findsOneWidget);
+    expect(find.text('Type or tap the mic'), findsOneWidget);
   });
 
   testWidgets("shows today's earlier messages", (tester) async {
@@ -205,7 +206,7 @@ void main() {
       // Nothing in the chat: no answer, no Report button, no error under the messages, nothing counted.
       expect(find.byKey(const Key('aiChat.error')), findsNothing);
       expect(find.byKey(const Key('aiChat.streaming')), findsNothing);
-      expect(find.text('Report'), findsNothing);
+      expect(find.byTooltip('Report'), findsNothing);
       expect(find.text('20 questions left today'), findsOneWidget);
       // The question waits in the box, to be sent once the network is back.
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Hi');
@@ -359,6 +360,91 @@ void main() {
     await pumpChat(tester, textScale: 2);
     expect(tester.takeException(), isNull);
     expect(clippedParagraphs(tester), isEmpty);
+  });
+
+  group('the message box', () {
+    Finder box() => find.byType(TextField);
+
+    testWidgets('is one line until more is typed, and grows to three', (tester) async {
+      // Wide enough for the hint to be one line in the test's font, whose every letter is as wide as it is tall.
+      await pumpChat(tester, size: const Size(600, 720));
+      final one = tester.getSize(box()).height;
+      expect(one, lessThan(2 * AppSpacing.minTouchTarget));
+
+      await tester.enterText(box(), 'one\ntwo');
+      await tester.pumpAndSettle();
+      final two = tester.getSize(box()).height;
+      expect(two, greaterThan(one));
+
+      await tester.enterText(box(), 'one\ntwo\nthree\nfour\nfive');
+      await tester.pumpAndSettle();
+      final most = tester.getSize(box()).height;
+      expect(most, greaterThan(two));
+      expect(most - two, moreOrLessEquals(two - one, epsilon: 1));
+    });
+
+    testWidgets('counts only near the limit', (tester) async {
+      await pumpChat(tester);
+      expect(find.textContaining('/1000'), findsNothing);
+      await tester.enterText(box(), 'a' * 899);
+      await tester.pump();
+      expect(find.textContaining('/1000'), findsNothing);
+      await tester.enterText(box(), 'a' * 900);
+      await tester.pump();
+      expect(find.text('900/1000'), findsOneWidget);
+    });
+
+    testWidgets('leaves its label to the hint, and draws it at large text where there is no hint', (tester) async {
+      await pumpChat(tester);
+      expect(find.text('Your question', findRichText: true), findsNothing);
+      expect(find.text('Type or tap the mic'), findsOneWidget);
+
+      await pumpChat(tester, textScale: 2);
+      expect(find.text('Your question', findRichText: true), findsOneWidget);
+      expect(find.text('Type or tap the mic'), findsNothing);
+    });
+  });
+
+  group('the talk', () {
+    void withChat() => when(() => repository.today('s1')).thenAnswer(
+      (_) async => aiConversation(
+        messages: [
+          aiMessage('m1', AiSender.user, 'Hello'),
+          aiMessage(
+            'm2',
+            AiSender.assistant,
+            'Here is a longer answer that runs over more than one line of the screen.',
+          ),
+        ],
+      ),
+    );
+
+    /// The bubble that holds [words].
+    Finder bubbleOf(String words) => find.ancestor(of: find.text(words), matching: find.byType(Container)).first;
+
+    Color? fillOf(WidgetTester tester, String words) =>
+        (tester.widget<Container>(bubbleOf(words)).decoration! as BoxDecoration).color;
+
+    testWidgets("the person's own words are filled with the accent", (tester) async {
+      withChat();
+      await pumpChat(tester);
+      final scheme = Theme.of(tester.element(find.text('Hello'))).colorScheme;
+      expect(fillOf(tester, 'Hello'), scheme.primary);
+      expect(tester.widget<Text>(find.text('Hello')).style?.color, scheme.onPrimary);
+      expect(fillOf(tester, 'Hey Diya! What would you like to explore today?'), scheme.surfaceContainerHighest);
+    });
+
+    testWidgets('the Report flag stands beside the answer, level with its foot', (tester) async {
+      withChat();
+      await pumpChat(tester);
+      final bubble = tester.getRect(
+        bubbleOf('Here is a longer answer that runs over more than one line of the screen.'),
+      );
+      final flag = tester.getRect(find.byKey(const ValueKey('aiChat.report.m2')));
+      expect(flag.left, greaterThanOrEqualTo(bubble.right));
+      expect(flag.bottom, bubble.bottom);
+      expect(flag.right, lessThanOrEqualTo(360 - AppSpacing.screenMargin));
+    });
   });
 
   group('voice', () {
@@ -621,13 +707,13 @@ void main() {
       await tester.tap(find.text('Dismiss'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Report'));
+      await tester.tap(find.byTooltip('Report'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Wrong answer'));
       await tester.pump();
       await tester.tap(find.byKey(const Key('aiReport.send')));
       await tester.pumpAndSettle();
-      expect(find.text('Reported'), findsOneWidget);
+      expect(find.byTooltip('Reported'), findsOneWidget);
       expect(find.text('No internet. Turn on Wi-Fi or mobile data and try again.'), findsNothing);
     });
 
@@ -636,7 +722,7 @@ void main() {
       await pumpChat(tester);
       expect(find.byKey(const ValueKey('aiChat.report.m2')), findsOneWidget);
       expect(find.byKey(const ValueKey('aiChat.report.m1')), findsNothing);
-      expect(find.text('Report'), findsOneWidget);
+      expect(find.byTooltip('Report'), findsOneWidget);
     });
 
     testWidgets('a reason is needed to send; Wrong answer sends, says thanks and the button says Reported', (
@@ -645,7 +731,7 @@ void main() {
       withChat();
       stubReport();
       await pumpChat(tester);
-      await tester.tap(find.text('Report'));
+      await tester.tap(find.byTooltip('Report'));
       await tester.pumpAndSettle();
       expect(find.text('Report this answer'), findsOneWidget);
       expect(find.text('Wrong answer'), findsOneWidget);
@@ -674,8 +760,8 @@ void main() {
       ).called(1);
       expect(find.text('Report this answer'), findsNothing);
       expect(find.text('Thanks. BravyNix will look at this answer.'), findsOneWidget);
-      expect(find.text('Reported'), findsOneWidget);
-      expect(find.text('Report'), findsNothing);
+      expect(find.byTooltip('Reported'), findsOneWidget);
+      expect(find.byTooltip('Report'), findsNothing);
     });
 
     testWidgets('an answer that was reported still reads Reported after the next question and its answer', (
@@ -695,13 +781,13 @@ void main() {
         ),
       );
       await pumpChat(tester);
-      await tester.tap(find.text('Report'));
+      await tester.tap(find.byTooltip('Report'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Wrong answer'));
       await tester.pump();
       await tester.tap(find.byKey(const Key('aiReport.send')));
       await tester.pumpAndSettle();
-      expect(find.text('Reported'), findsOneWidget);
+      expect(find.byTooltip('Reported'), findsOneWidget);
       // The thanks goes away by itself; it would cover the send button.
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();
@@ -710,8 +796,8 @@ void main() {
       await tester.tap(find.byKey(const Key('aiChat.send')));
       await tester.pumpAndSettle();
       // The new answer can be reported; the one before it still says Reported.
-      expect(find.text('Reported'), findsOneWidget);
-      expect(find.text('Report'), findsOneWidget);
+      expect(find.byTooltip('Reported'), findsOneWidget);
+      expect(find.byTooltip('Report'), findsOneWidget);
     });
 
     testWidgets('Other marks the comment as required for a screen reader, and the other reasons do not', (
@@ -721,7 +807,7 @@ void main() {
       withChat();
       stubReport();
       await pumpChat(tester);
-      await tester.tap(find.text('Report'));
+      await tester.tap(find.byTooltip('Report'));
       await tester.pumpAndSettle();
       String said() => tester
           .getSemantics(
@@ -741,7 +827,7 @@ void main() {
       withChat();
       stubReport();
       await pumpChat(tester);
-      await tester.tap(find.text('Report'));
+      await tester.tap(find.byTooltip('Report'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Wrong answer'));
       await tester.pump();
@@ -757,7 +843,7 @@ void main() {
       withChat();
       stubReport();
       await pumpChat(tester);
-      await tester.tap(find.text('Report'));
+      await tester.tap(find.byTooltip('Report'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Other'));
       await tester.pump();
@@ -786,16 +872,16 @@ void main() {
         error: const ApiFailure(statusCode: 409, code: 'ALREADY_REPORTED', message: 'x'),
       );
       await pumpChat(tester);
-      await tester.tap(find.text('Report'));
+      await tester.tap(find.byTooltip('Report'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Suspicious or unsafe'));
       await tester.pump();
       await tester.tap(find.byKey(const Key('aiReport.send')));
       await tester.pumpAndSettle();
       expect(find.text('You have already reported this answer.'), findsOneWidget);
-      expect(find.text('Reported'), findsOneWidget);
+      expect(find.byTooltip('Reported'), findsOneWidget);
       // A reported answer cannot be reported again: its button does nothing.
-      await tester.tap(find.text('Reported'));
+      await tester.tap(find.byTooltip('Reported'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('aiReport.send')), findsNothing);
     });
@@ -806,7 +892,7 @@ void main() {
         error: const ApiFailure(statusCode: 404, code: 'NOT_FOUND', message: 'x'),
       );
       await pumpChat(tester);
-      await tester.tap(find.text('Report'));
+      await tester.tap(find.byTooltip('Report'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Wrong answer'));
       await tester.pump();
@@ -817,13 +903,13 @@ void main() {
       await tester.tap(find.byKey(const Key('aiReport.cancel')));
       await tester.pumpAndSettle();
       expect(find.text('Report this answer'), findsNothing);
-      expect(find.text('Report'), findsOneWidget);
+      expect(find.byTooltip('Report'), findsOneWidget);
     });
 
     testWidgets('a new answer gets its Report button once it is stored', (tester) async {
       when(() => repository.ask('s1', 'Hi')).thenAnswer((_) => Stream.value(aiDone(question: 'Hi', answer: 'Hello!')));
       await pumpChat(tester);
-      expect(find.text('Report'), findsNothing);
+      expect(find.byTooltip('Report'), findsNothing);
       await tester.enterText(find.byKey(const Key('aiChat.input')), 'Hi');
       await tester.tap(find.byKey(const Key('aiChat.send')));
       await tester.pumpAndSettle();
@@ -838,7 +924,7 @@ void main() {
       await pumpChat(tester, textScale: 2);
       expect(tester.takeException(), isNull);
       expect(clippedParagraphs(tester), isEmpty);
-      await tester.tap(find.text('Report'));
+      await tester.tap(find.byTooltip('Report'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(clippedParagraphs(tester), isEmpty);

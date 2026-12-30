@@ -26,6 +26,33 @@ void main() {
       expect(typed, 'Asha');
     });
 
+    testWidgets('a field that leaves its label to the hint still tells a screen reader the label', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(
+        const Scaffold(
+          body: AppTextField(label: 'Your question', hint: 'Type here', showLabel: false),
+        ),
+      );
+      expect(find.byType(FieldLabel), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Your question')), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('a count that shows late is read out as how many characters are left', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(
+        const Scaffold(body: AppTextField(label: 'Note', maxLength: 10, counterFrom: 8)),
+      );
+      await tester.enterText(find.byType(TextField), 'seven77');
+      await tester.pump();
+      expect(find.textContaining('/10'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'eight888');
+      await tester.pump();
+      expect(find.text('8/10'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('2 characters remaining')), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('a required field shows a red star that screen readers skip, and is flagged required', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpApp(

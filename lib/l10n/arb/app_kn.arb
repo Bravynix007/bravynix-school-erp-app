@@ -1951,7 +1951,7 @@
   "aiChatOpen": "Chat Buddy",
   "aiChatGreeting": "ನಮಸ್ಕಾರ {name}! ಇಂದು ಏನನ್ನು ತಿಳಿಯಲು ಬಯಸುತ್ತೀರಿ?",
   "aiChatInputLabel": "ನಿಮ್ಮ ಪ್ರಶ್ನೆ",
-  "aiChatInputHint": "ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಮಾತನಾಡಲು ಮೈಕ್ ಒತ್ತಿ",
+  "aiChatInputHint": "ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ",
   "aiChatSend": "ಕಳುಹಿಸಿ",
   "aiChatThinking": "ಯೋಚಿಸುತ್ತಿದೆ",
   "aiChatYouSaid": "ನೀವು ಹೇಳಿದ್ದು",

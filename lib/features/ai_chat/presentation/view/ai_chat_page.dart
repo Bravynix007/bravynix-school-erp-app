@@ -6,7 +6,6 @@ import 'package:bravynix_school_erp/core/storage/speaker_choice_store.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
 import 'package:bravynix_school_erp/core/voice/speech_synthesizer.dart';
-import 'package:bravynix_school_erp/core/widgets/app_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_icon_button.dart';
 import 'package:bravynix_school_erp/core/widgets/app_snackbar.dart';
 import 'package:bravynix_school_erp/core/widgets/app_text_field.dart';
@@ -237,7 +236,7 @@ class _ConversationState extends State<_Conversation> {
           text: message.content,
           announce: message.sender == AiSender.assistant && !_earlier.contains(message.id),
           // Every answer has the Report button (PRD 7.15).
-          footer: message.sender == AiSender.assistant
+          action: message.sender == AiSender.assistant
               ? _ReportButton(
                   key: ValueKey('aiChat.report.${message.id}'),
                   reported: ready.reported.contains(message.id),
@@ -259,12 +258,15 @@ class _ConversationState extends State<_Conversation> {
     final field = AppTextField(
       key: const Key('aiChat.input'),
       label: l10n.aiChatInputLabel,
-      // At large text the label says enough: the hint would fill the box.
+      // The hint says what the box is for. At large text it would fill the box, so the short label is drawn instead.
+      showLabel: stacked,
       hint: stacked ? null : l10n.aiChatInputHint,
       controller: _input,
       enabled: ready.canAsk && !voice.listening,
+      minLines: 1,
       maxLines: 3,
       maxLength: 1000,
+      counterFrom: 900,
       textInputAction: TextInputAction.send,
       onSubmitted: _send,
     );
@@ -392,7 +394,7 @@ class _ConversationState extends State<_Conversation> {
   }
 }
 
-/// The Report button under an answer, which says Reported once the person has reported it.
+/// The Report button beside an answer: a flag, and a tick once the person has reported it.
 class _ReportButton extends StatelessWidget {
   const new({required this.reported, required this.onPressed, super.key});
 
@@ -402,11 +404,9 @@ class _ReportButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AppButton(
-      label: reported ? l10n.aiReportedLabel : l10n.aiReport,
+    return AppIconButton(
       icon: reported ? Icons.check : Icons.flag_outlined,
-      variant: AppButtonVariant.text,
-      size: AppButtonSize.small,
+      tooltip: reported ? l10n.aiReportedLabel : l10n.aiReport,
       onPressed: reported ? null : onPressed,
     );
   }
@@ -418,7 +418,7 @@ class _Bubble extends StatelessWidget {
     required this.mine,
     required this.spoken,
     required this.text,
-    this.footer,
+    this.action,
     this.announce = false,
     super.key,
   });
@@ -430,39 +430,45 @@ class _Bubble extends StatelessWidget {
   /// A screen reader reads the message out when it appears: an answer that has just come, whole.
   final bool announce;
 
-  /// Under the words, outside what is read out as the message.
-  final Widget? footer;
+  /// Beside the bubble, level with its foot, outside what is read out as the message.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Align(
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.85),
-        decoration: BoxDecoration(
-          color: mine ? scheme.primaryContainer : scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(AppRadius.card),
+    final bubble = Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.85),
+      // The person's own words are filled with the accent, so the two sides of the talk are told apart at a glance.
+      decoration: BoxDecoration(
+        color: mine ? scheme.primary : scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Semantics(
+        label: '$spoken: $text',
+        liveRegion: announce,
+        excludeSemantics: true,
+        child: Text(
+          text,
+          style: theme.textTheme.bodyMedium?.copyWith(color: mine ? scheme.onPrimary : scheme.onSurface),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Semantics(
-              label: '$spoken: $text',
-              liveRegion: announce,
-              excludeSemantics: true,
-              child: Text(
-                text,
-                style: theme.textTheme.bodyMedium?.copyWith(color: mine ? scheme.onPrimaryContainer : scheme.onSurface),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Align(
+        alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+        child: action == null
+            ? bubble
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Flexible(child: bubble),
+                  action!,
+                ],
               ),
-            ),
-            ?footer,
-          ],
-        ),
       ),
     );
   }

@@ -2226,7 +2226,7 @@
   "aiChatGreeting": "Hey {name}! What would you like to explore today?",
   "@aiChatGreeting": { "placeholders": { "name": { "type": "String" } } },
   "aiChatInputLabel": "Your question",
-  "aiChatInputHint": "Type or tap the mic to speak with AI",
+  "aiChatInputHint": "Type or tap the mic",
   "aiChatSend": "Send",
   "aiChatThinking": "Thinking",
   "aiChatYouSaid": "You said",

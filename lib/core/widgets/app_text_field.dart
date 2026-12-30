@@ -26,8 +26,11 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.inputFormatters,
     this.autofillHints,
+    this.minLines,
     this.maxLines = 1,
     this.maxLength,
+    this.counterFrom,
+    this.showLabel = true,
     this.onChanged,
     this.onSubmitted,
     this.onTap,
@@ -57,8 +60,18 @@ class AppTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final List<TextInputFormatter>? inputFormatters;
   final Iterable<String>? autofillHints;
+
+  /// With [maxLines] above one, the field starts this tall and grows as it fills; left out, it is [maxLines] tall.
+  final int? minLines;
   final int maxLines;
   final int? maxLength;
+
+  /// The count under a field with a [maxLength] shows only from this many characters; left out, it always shows.
+  final int? counterFrom;
+
+  /// Whether the label is drawn above the field. A field whose hint says what it is for may leave it out; a screen
+  /// reader is told the label either way.
+  final bool showLabel;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final VoidCallback? onTap;
@@ -71,8 +84,10 @@ class AppTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FieldLabel(label: label, required: required),
-        const SizedBox(height: AppSpacing.xxs),
+        if (showLabel) ...[
+          FieldLabel(label: label, required: required),
+          const SizedBox(height: AppSpacing.xxs),
+        ],
         Semantics(
           label: label,
           isRequired: required,
@@ -86,8 +101,10 @@ class AppTextField extends StatelessWidget {
             textInputAction: textInputAction,
             inputFormatters: inputFormatters,
             autofillHints: autofillHints,
+            minLines: minLines,
             maxLines: maxLines,
             maxLength: maxLength,
+            buildCounter: counterFrom == null ? null : _lateCounter,
             onChanged: onChanged,
             onSubmitted: onSubmitted,
             onTap: onTap,
@@ -102,6 +119,16 @@ class AppTextField extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// The platform's count, "950/1000" read out as how many are left, once the text reaches [counterFrom].
+  Widget? _lateCounter(BuildContext context, {required int currentLength, required bool isFocused, int? maxLength}) {
+    if (maxLength == null || currentLength < counterFrom!) return null;
+    return Text(
+      '$currentLength/$maxLength',
+      style: Theme.of(context).textTheme.bodySmall,
+      semanticsLabel: MaterialLocalizations.of(context).remainingTextFieldCharacterCount(maxLength - currentLength),
     );
   }
 }
