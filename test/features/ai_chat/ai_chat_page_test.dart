@@ -445,6 +445,30 @@ void main() {
       expect(flag.bottom, bubble.bottom);
       expect(flag.right, lessThanOrEqualTo(360 - AppSpacing.screenMargin));
     });
+
+    testWidgets('an answer keeps its width, and so its lines, when it is finished and gets its flag', (tester) async {
+      const words = 'Plants make their own food from sunlight, water and air, and give out the oxygen that we breathe.';
+      final stream = StreamController<AiStreamEvent>();
+      addTearDown(stream.close);
+      when(() => repository.ask('s1', 'How?')).thenAnswer((_) => stream.stream);
+      await pumpChat(tester);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'How?');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pump();
+      stream
+        ..add(const AiStarted('q1'))
+        ..add(const AiDelta(words));
+      await tester.pump();
+      final streaming = tester.getSize(find.text(words));
+      // The greeting stands in the same column.
+      final greeting = tester.getRect(bubbleOf('Hey Diya! What would you like to explore today?'));
+      expect(greeting.right, lessThanOrEqualTo(360 - AppSpacing.screenMargin - AppSpacing.minTouchTarget));
+
+      stream.add(aiDone(question: 'How?', answer: words));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('aiChat.streaming')), findsNothing);
+      expect(tester.getSize(find.text(words)), streaming);
+    });
   });
 
   group('voice', () {
@@ -761,6 +785,11 @@ void main() {
       expect(find.text('Report this answer'), findsNothing);
       expect(find.text('Thanks. BravyNix will look at this answer.'), findsOneWidget);
       expect(find.byTooltip('Reported'), findsOneWidget);
+      // The tick is what shows on screen that it is reported.
+      Finder shows(IconData icon) =>
+          find.descendant(of: find.byKey(const ValueKey('aiChat.report.m2')), matching: find.byIcon(icon));
+      expect(shows(Icons.check), findsOneWidget);
+      expect(shows(Icons.flag_outlined), findsNothing);
       expect(find.byTooltip('Report'), findsNothing);
     });
 

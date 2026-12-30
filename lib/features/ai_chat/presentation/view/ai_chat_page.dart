@@ -459,14 +459,15 @@ class _Bubble extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Align(
         alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-        child: action == null
+        child: mine
             ? bubble
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Flexible(child: bubble),
-                  action!,
+                  // The room of the flag is kept while there is none, so an answer does not wrap anew once it is whole.
+                  SizedBox(width: AppSpacing.minTouchTarget, child: action),
                 ],
               ),
       ),

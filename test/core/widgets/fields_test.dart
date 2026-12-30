@@ -38,6 +38,13 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('a field with a longest length shows its count from the start unless told otherwise', (tester) async {
+      await tester.pumpApp(const Scaffold(body: AppTextField(label: 'Note', maxLength: 10)));
+      await tester.enterText(find.byType(TextField), 'abc');
+      await tester.pump();
+      expect(find.text('3/10'), findsOneWidget);
+    });
+
     testWidgets('a count that shows late is read out as how many characters are left', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpApp(
