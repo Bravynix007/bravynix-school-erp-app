@@ -197,7 +197,8 @@ class _ConversationState extends State<_Conversation> {
     _unsent = null;
     context.read<AiVoiceBloc>().add(const AiVoiceQuestionSent());
     bloc.add(AiChatQuestionSent(text));
-    _input.clear();
+    // Something half typed stays in the box when a button asks something else.
+    if (_input.text == text) _input.clear();
   }
 
   Future<void> _report(AiMessage message) async {

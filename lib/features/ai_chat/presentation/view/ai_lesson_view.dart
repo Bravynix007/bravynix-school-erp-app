@@ -1,3 +1,4 @@
+import 'package:bravynix_school_erp/core/theme/app_colors.dart';
 import 'package:bravynix_school_erp/core/theme/app_spacing.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_lesson.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_picture_view.dart';
@@ -54,7 +55,7 @@ class _Part extends StatelessWidget {
       AiFormulaPart(:final maths, :final caption) => _Card(
         child: Column(
           children: [
-            _Maths(maths, style: theme.textTheme.titleLarge!),
+            _Maths(maths, style: theme.textTheme.titleLarge!, alignment: WrapAlignment.center),
             if (caption != null) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(caption, style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
@@ -104,29 +105,84 @@ class _Card extends StatelessWidget {
     padding: const EdgeInsets.all(AppSpacing.sm),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surface,
+      // The panel is told apart from the bubble it lies on by its edge.
+      border: Border.all(color: AppColors.border),
       borderRadius: BorderRadius.circular(AppRadius.button),
     ),
     child: child,
   );
 }
 
-/// A line of maths drawn properly; written in plain characters when it cannot be. A long one scrolls sideways.
+/// The marks that join the letters of the Indian scripts. The maths library sets one code point at a time, so it would
+/// draw those letters apart.
+final _joiningMarks = RegExp(r'\p{M}', unicode: true);
+
+/// The signs a line of maths may go on to the next line after: two things are equal or compared, or one becomes another.
+const _breakSigns = {
+  '=',
+  '<',
+  '>',
+  r'\approx',
+  r'\ne',
+  r'\neq',
+  r'\le',
+  r'\leq',
+  r'\ge',
+  r'\geq',
+  r'\to',
+  r'\rightarrow',
+  r'\longrightarrow',
+  r'\Rightarrow',
+};
+
+/// A command, an escaped character or one character of TeX.
+final _texToken = RegExp(r'\\[a-zA-Z]+|\\.|.', dotAll: true);
+
+/// The line cut after each of its break signs that stands outside braces.
+List<String> _piecesOf(String tex) {
+  final pieces = <String>[];
+  final piece = StringBuffer();
+  var depth = 0;
+  for (final match in _texToken.allMatches(tex)) {
+    final token = match[0]!;
+    piece.write(token);
+    if (token == '{') depth++;
+    if (token == '}') depth--;
+    if (depth == 0 && _breakSigns.contains(token)) {
+      pieces.add(piece.toString());
+      piece.clear();
+    }
+  }
+  return [...pieces, if (piece.toString().trim().isNotEmpty) piece.toString()];
+}
+
+/// A line of maths drawn properly, going on to the next line after a sign when it is wider than the card; written in
+/// plain characters when it cannot be drawn.
 class _Maths extends StatelessWidget {
-  const new(this.maths, {required this.style});
+  const new(this.maths, {required this.style, this.alignment = WrapAlignment.start});
 
   final AiMaths maths;
   final TextStyle style;
+  final WrapAlignment alignment;
 
   @override
   Widget build(BuildContext context) {
     final drawn = style.copyWith(color: Theme.of(context).colorScheme.onSurface);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Math.tex(
-        maths.tex,
-        textStyle: drawn,
-        onErrorFallback: (_) => Text(maths.plain, style: drawn),
-      ),
+    final plain = Text(maths.plain, style: drawn);
+    if (_joiningMarks.hasMatch(maths.tex)) return plain;
+    Math draw(String tex) => Math.tex(tex, textStyle: drawn, onErrorFallback: (_) => plain);
+    var pieces = [for (final piece in _piecesOf(maths.tex)) draw(piece)];
+    // A cut inside a bracket that grows, or a table, leaves a piece that cannot be read: the line then stays whole.
+    if (pieces.any((piece) => piece.parseError != null)) pieces = [draw(maths.tex)];
+    if (pieces.any((piece) => piece.parseError != null)) return plain;
+    return Wrap(
+      alignment: alignment,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      // The room TeX leaves after such a sign, which a cut there takes away.
+      spacing: MediaQuery.textScalerOf(context).scale(drawn.fontSize!) * 5 / 18,
+      runSpacing: AppSpacing.xxs,
+      // A piece that is wider than the card by itself is made smaller to fit.
+      children: [for (final piece in pieces) FittedBox(fit: BoxFit.scaleDown, child: piece)],
     );
   }
 }

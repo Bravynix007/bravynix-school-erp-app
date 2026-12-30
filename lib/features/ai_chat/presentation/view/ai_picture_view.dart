@@ -94,7 +94,7 @@ _Ink _inkOf(BuildContext context) {
 
 /// A painted picture as wide as the card.
 class _Painted extends StatelessWidget {
-  const new({required this.height, required this.painter});
+  const new({required this.height, required this.painter, super.key});
 
   final double height;
   final CustomPainter Function(_Ink ink) painter;
@@ -165,7 +165,7 @@ class _Fraction extends StatelessWidget {
         else
           SizedBox.square(
             dimension: 140,
-            child: CustomPaint(painter: _PiePainter(parts, shaded, _inkOf(context))),
+            child: CustomPaint(key: const Key('aiPicture.pie'), painter: _PiePainter(parts, shaded, _inkOf(context))),
           ),
         if (shadedLabel != null || restLabel != null) ...[
           const SizedBox(height: AppSpacing.xs),
@@ -354,6 +354,9 @@ class _TrianglePainter extends CustomPainter {
   /// For each side, the two corners it joins.
   late final List<(int, int)> _ends;
   late final List<TextPainter> _names;
+
+  /// Where each name is written.
+  late final List<Offset> _namesAt;
   late final double height;
 
   /// The corners in the triangle's own units, y upwards, and for each side the two corners it joins.
@@ -398,10 +401,48 @@ class _TrianglePainter extends CustomPainter {
     rightRoom *= squeeze;
     final room = width - leftRoom - rightRoom;
     final scale = math.min(room / (right - left), _shapeHeight / top);
-    final edgeRoom = math.max<double>(32, _names.map((name) => name.height).reduce(math.max) + 8);
-    final shift = Offset(leftRoom + (room - (right - left) * scale) / 2, edgeRoom + top * scale);
-    _at = [for (final p in corners) shift + Offset((p.dx - left) * scale, -p.dy * scale)];
-    height = top * scale + 2 * edgeRoom;
+    // Placed with the top of the shape at nought, then moved down by what stands above it.
+    final base = top * scale;
+    final shift = Offset(leftRoom + (room - (right - left) * scale) / 2, base);
+    final shape = [for (final p in corners) shift + Offset((p.dx - left) * scale, -p.dy * scale)];
+    final names = [for (var index = 0; index < 3; index++) _nameAt(index, shape, base)];
+    var highest = 0.0;
+    var lowest = base;
+    for (final (index, at) in names.indexed) {
+      if (triangle.labels[index].isEmpty) continue;
+      highest = math.min(highest, at.dy);
+      lowest = math.max(lowest, at.dy + _names[index].height);
+    }
+    final down = Offset(0, AppSpacing.xs - highest);
+    _at = [for (final corner in shape) corner + down];
+    _namesAt = [for (final at in names) at + down];
+    height = lowest - highest + 2 * AppSpacing.xs;
+  }
+
+  /// Outside its side, at right angles to it, and within the picture.
+  Offset _nameAt(int index, List<Offset> shape, double base) {
+    final (from, to) = _ends[index];
+    final label = _names[index];
+    final middle = (shape[0] + shape[1] + shape[2]) / 3;
+    final side = (shape[from] + shape[to]) / 2;
+    final along = shape[to] - shape[from];
+    var out = Offset(-along.dy, along.dx) / along.distance;
+    if ((side - middle).dx * out.dx + (side - middle).dy * out.dy < 0) out = -out;
+    // Far enough that no corner of the name crosses the side, however it slopes.
+    final centre = side + out * (out.dx.abs() * label.width / 2 + out.dy.abs() * label.height / 2 + 6);
+    final corner = centre - Offset(label.width / 2, label.height / 2);
+    // The upright and slanting sides meet at the third corner: their names keep to their own side of it.
+    final meeting = shape[2].dx;
+    final x = switch (_ends[index]) {
+      (0, 2) => math.min(corner.dx, meeting - label.width - 2),
+      (1, 2) => math.max(corner.dx, meeting + 2),
+      _ => corner.dx,
+    };
+    // Theirs also end above the bottom edge, clear of the name under it.
+    return Offset(
+      x.clamp(0.0, math.max(0, width - label.width)).toDouble(),
+      _ends[index] == (0, 1) ? corner.dy : math.min(corner.dy, base - label.height),
+    );
   }
 
   @override
@@ -421,25 +462,8 @@ class _TrianglePainter extends CustomPainter {
         ink.stroke,
       );
     }
-    final middle = (_at[0] + _at[1] + _at[2]) / 3;
-    for (final (index, (from, to)) in _ends.indexed) {
-      if (triangle.labels[index].isEmpty) continue;
-      final label = _names[index];
-      final side = (_at[from] + _at[to]) / 2;
-      // Away from the middle of the triangle, at right angles to the side.
-      final along = _at[to] - _at[from];
-      var out = Offset(-along.dy, along.dx) / along.distance;
-      if ((side - middle).dx * out.dx + (side - middle).dy * out.dy < 0) out = -out;
-      // Far enough that no corner of the name crosses the side, however it slopes.
-      final centre = side + out * (out.dx.abs() * label.width / 2 + out.dy.abs() * label.height / 2 + 6);
-      final corner = centre - Offset(label.width / 2, label.height / 2);
-      label.paint(
-        canvas,
-        Offset(
-          corner.dx.clamp(0.0, math.max(0, size.width - label.width)).toDouble(),
-          corner.dy.clamp(0.0, math.max(0, size.height - label.height)).toDouble(),
-        ),
-      );
+    for (final (index, name) in _names.indexed) {
+      if (triangle.labels[index].isNotEmpty) name.paint(canvas, _namesAt[index]);
     }
   }
 
@@ -504,47 +528,55 @@ class _Circle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall;
     final AiCircle(:radiusLabel, :diameterLabel) = circle;
     return Column(
       children: [
         SizedBox.square(
           dimension: 140,
           child: CustomPaint(
-            painter: _CirclePainter(diameter: diameterLabel != null, ink: _inkOf(context)),
+            key: const Key('aiPicture.circle'),
+            painter: _CirclePainter(
+              radius: radiusLabel != null || diameterLabel == null,
+              diameter: diameterLabel != null,
+              ink: _inkOf(context),
+            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xxs),
-        if (radiusLabel != null) Text(radiusLabel, style: style, textAlign: TextAlign.center),
-        if (diameterLabel != null) Text(diameterLabel, style: style, textAlign: TextAlign.center),
+        // Each length is named under the circle, with an arrow along the way its line runs.
+        if (radiusLabel != null) _SideLabel(icon: Icons.north_east, label: radiusLabel),
+        if (diameterLabel != null) _SideLabel(icon: Icons.swap_horiz, label: diameterLabel),
       ],
     );
   }
 }
 
-/// A circle with its radius drawn to the upper right, and its diameter across when it has one to name.
+/// A circle with the lines that are named: its radius to the upper right, its diameter across. One with neither name has
+/// its radius.
 class _CirclePainter extends CustomPainter {
-  new({required this.diameter, required this.ink});
+  new({required this.radius, required this.diameter, required this.ink});
 
+  final bool radius;
   final bool diameter;
   final _Ink ink;
 
   @override
   void paint(Canvas canvas, Size size) {
     final centre = size.center(Offset.zero);
-    final radius = size.shortestSide / 2 - 2;
+    final length = size.shortestSide / 2 - 2;
     canvas
-      ..drawCircle(centre, radius, ink.fill)
-      ..drawCircle(centre, radius, ink.stroke)
-      ..drawCircle(centre, 4, Paint()..color = ink.accent)
-      ..drawLine(centre, centre + Offset(math.cos(-math.pi / 4), math.sin(-math.pi / 4)) * radius, ink.stroke);
+      ..drawCircle(centre, length, ink.fill)
+      ..drawCircle(centre, length, ink.stroke)
+      ..drawCircle(centre, 4, Paint()..color = ink.accent);
+    if (radius) {
+      canvas.drawLine(centre, centre + Offset(math.cos(-math.pi / 4), math.sin(-math.pi / 4)) * length, ink.stroke);
+    }
     if (diameter) {
-      canvas.drawLine(centre - Offset(radius, 0), centre + Offset(radius, 0), ink.stroke);
+      canvas.drawLine(centre - Offset(length, 0), centre + Offset(length, 0), ink.stroke);
     }
   }
 
   @override
-  bool shouldRepaint(_CirclePainter old) => old.diameter != diameter || old.ink != ink;
+  bool shouldRepaint(_CirclePainter old) => old.radius != radius || old.diameter != diameter || old.ink != ink;
 }
 
 class _LineGraph extends StatelessWidget {
@@ -560,7 +592,7 @@ class _LineGraph extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (yLabel != null) Text(yLabel, style: style),
-        _Painted(height: 170, painter: (ink) => _LineGraphPainter(graph, ink)),
+        _Painted(key: const Key('aiPicture.graph'), height: 170, painter: (ink) => _LineGraphPainter(graph, ink)),
         if (xLabel != null) Text(xLabel, style: style, textAlign: TextAlign.end),
       ],
     );

@@ -241,8 +241,9 @@ List<String> _wordsOf(AiPicture picture) => switch (picture) {
   AiNumberLine() || AiLineGraph() => const [],
 };
 
-/// A number as a picture writes it: `3`, `0.5`, `0.33`.
+/// A number as a picture writes it: `3`, `0.5`, `0.125`, `0.3333`.
 String pictureNumber(double value) {
-  if (value == value.roundToDouble()) return value.round().toString();
-  return value.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+  final written = value.toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), '');
+  // A sum of steps may fall a hair below nothing.
+  return written == '-0' ? '0' : written;
 }

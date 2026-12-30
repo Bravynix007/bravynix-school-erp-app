@@ -99,6 +99,17 @@ void main() {
       expect((picture({'kind': 'flow', 'items': items}) as AiStages).cycle, isFalse);
     });
 
+    test('reads what a picture shows, to say it aloud', () {
+      expect(
+        read({
+          'type': 'picture',
+          'alt': 'A circle of radius r',
+          'picture': {'kind': 'circle', 'radiusLabel': 'r'},
+        }),
+        const AiPicturePart(AiCircle(radiusLabel: 'r'), alt: 'A circle of radius r'),
+      );
+    });
+
     test('takes what this version cannot read as unread, so the plain words are shown', () {
       for (final raw in [
         {'type': 'video', 'text': 'x'},
@@ -172,6 +183,40 @@ void main() {
         },
         'words',
         null,
+        for (final figures in <Map<String, Object?>>[
+          {'kind': 'fraction', 'shape': 'bar', 'parts': 4, 'shaded': 5},
+          {'kind': 'fraction', 'shape': 'bar', 'parts': 4, 'shaded': -1},
+          {'kind': 'number_line', 'from': 1, 'to': 1, 'step': 1, 'points': <Object?>[]},
+          {'kind': 'number_line', 'from': 0, 'to': 1, 'step': 0, 'points': <Object?>[]},
+          {
+            'kind': 'triangle',
+            'sides': [0, 4, 5],
+            'labels': ['a', 'b', 'c'],
+            'rightAngle': false,
+          },
+          {
+            'kind': 'triangle',
+            'sides': [3, 0, 5],
+            'labels': ['a', 'b', 'c'],
+            'rightAngle': false,
+          },
+          {
+            'kind': 'triangle',
+            'sides': [3, 4, 0],
+            'labels': ['a', 'b', 'c'],
+            'rightAngle': false,
+          },
+          {'kind': 'rectangle', 'width': 0, 'height': 1},
+          {'kind': 'rectangle', 'width': 1, 'height': 0},
+          {
+            'kind': 'bar_chart',
+            'bars': [
+              {'label': 'x', 'value': -1},
+            ],
+          },
+          {'kind': 'flow', 'items': <Object?>[]},
+        ])
+          {'type': 'picture', 'picture': figures},
       ]) {
         expect(AiLessonModels.part(raw), const AiUnreadPart(), reason: '$raw');
       }
@@ -212,7 +257,14 @@ void main() {
       expect(pictureNumber(3), '3');
       expect(pictureNumber(-2), '-2');
       expect(pictureNumber(0.5), '0.5');
-      expect(pictureNumber(1 / 3), '0.33');
+      expect(pictureNumber(1 / 3), '0.3333');
+      expect(pictureNumber(0.001), '0.001');
+      expect(pictureNumber(0.125), '0.125');
+      expect(pictureNumber(0.625), '0.625');
+      expect(pictureNumber(100), '100');
+      // Steps of 0.1 from -0.3 come to a hair beside nothing, on either side of it.
+      expect(pictureNumber(-0.3 + 3 * 0.1), '0');
+      expect(pictureNumber(-5.5e-17), '0');
     });
   });
 }
