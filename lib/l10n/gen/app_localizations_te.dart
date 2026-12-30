@@ -6869,6 +6869,30 @@ class AppLocalizationsTe extends AppLocalizations {
   String get errorVoiceNoSpeech => 'మాట వినబడలేదు. మళ్ళీ ప్రయత్నించండి.';
 
   @override
+  String get aiLessonExample => 'ఇలా ఆలోచించండి';
+
+  @override
+  String get aiLessonPicture => 'బొమ్మ';
+
+  @override
+  String get aiLessonFormula => 'ఇలా రాస్తాం';
+
+  @override
+  String get aiLessonSteps => 'దశలవారీగా';
+
+  @override
+  String get aiLessonTurn => 'ఇప్పుడు మీ వంతు';
+
+  @override
+  String get aiFollowSimpler => 'ఇంకా సులభంగా వివరించండి';
+
+  @override
+  String get aiFollowExample => 'ఒక ఉదాహరణ చూపించండి';
+
+  @override
+  String get aiFollowQuiz => 'నన్ను ప్రశ్న అడగండి';
+
+  @override
   String get aiReport => 'ఫిర్యాదు చేయండి';
 
   @override

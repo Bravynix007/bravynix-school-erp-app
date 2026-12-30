@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_lesson.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/bloc/ai_chat_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -27,6 +28,7 @@ void main() {
     List<String> suggestions = const ['How is attendance?'],
     String? pending,
     String streamed = '',
+    List<AiPart> parts = const [],
     ApiFailure? failure,
     String? failedQuestion,
     bool suggestionsOpen = false,
@@ -37,6 +39,7 @@ void main() {
     dailyLimit: 20,
     pending: pending,
     streamed: streamed,
+    streamedParts: parts,
     failure: failure,
     failedQuestion: failedQuestion,
     suggestionsOpen: suggestionsOpen,
@@ -75,6 +78,31 @@ void main() {
   });
 
   group('asking', () {
+    const example = AiTextPart(AiTextKind.example, 'A roti.');
+    const turn = AiTextPart(AiTextKind.yourTurn, 'Try one?');
+
+    blocTest<AiChatBloc, AiChatState>(
+      'gathers the parts of a learning answer beside its words, and drops them when the answer is stored',
+      setUp: () => when(() => repository.ask('s1', 'Quarter?')).thenAnswer(
+        (_) => Stream.fromIterable([
+          const AiPartReceived(example),
+          const AiDelta('A roti.'),
+          const AiPartReceived(turn),
+          aiDone(),
+        ]),
+      ),
+      build: bloc,
+      seed: ready,
+      act: (b) => b.add(const AiChatQuestionSent('Quarter?')),
+      expect: () => [
+        ready(pending: 'Quarter?'),
+        ready(pending: 'Quarter?', parts: const [example]),
+        ready(pending: 'Quarter?', parts: const [example], streamed: 'A roti.'),
+        ready(pending: 'Quarter?', parts: const [example, turn], streamed: 'A roti.'),
+        ready(messages: [aiDone().question, aiDone().answer], remaining: 19),
+      ],
+    );
+
     blocTest<AiChatBloc, AiChatState>(
       'shows the question, then the answer word by word, then both as stored',
       build: bloc,

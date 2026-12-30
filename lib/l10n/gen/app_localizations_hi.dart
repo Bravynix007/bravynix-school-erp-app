@@ -6874,6 +6874,30 @@ class AppLocalizationsHi extends AppLocalizations {
   String get errorVoiceNoSpeech => 'कोई आवाज़ नहीं सुनाई दी। कृपया फिर कोशिश करें।';
 
   @override
+  String get aiLessonExample => 'इसे ऐसे समझो';
+
+  @override
+  String get aiLessonPicture => 'चित्र';
+
+  @override
+  String get aiLessonFormula => 'ऐसे लिखते हैं';
+
+  @override
+  String get aiLessonSteps => 'एक-एक कदम';
+
+  @override
+  String get aiLessonTurn => 'अब तुम्हारी बारी';
+
+  @override
+  String get aiFollowSimpler => 'और आसान करके समझाओ';
+
+  @override
+  String get aiFollowExample => 'एक उदाहरण दिखाओ';
+
+  @override
+  String get aiFollowQuiz => 'मुझसे सवाल पूछो';
+
+  @override
   String get aiReport => 'रिपोर्ट करें';
 
   @override

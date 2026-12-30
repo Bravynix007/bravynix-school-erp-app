@@ -6866,6 +6866,30 @@ class AppLocalizationsKn extends AppLocalizations {
   String get errorVoiceNoSpeech => 'ಯಾವ ಮಾತೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
+  String get aiLessonExample => 'ಹೀಗೆ ಯೋಚಿಸಿ';
+
+  @override
+  String get aiLessonPicture => 'ಚಿತ್ರ';
+
+  @override
+  String get aiLessonFormula => 'ಹೀಗೆ ಬರೆಯುತ್ತೇವೆ';
+
+  @override
+  String get aiLessonSteps => 'ಹಂತ ಹಂತವಾಗಿ';
+
+  @override
+  String get aiLessonTurn => 'ಈಗ ನಿಮ್ಮ ಸರದಿ';
+
+  @override
+  String get aiFollowSimpler => 'ಇನ್ನೂ ಸರಳವಾಗಿ ವಿವರಿಸಿ';
+
+  @override
+  String get aiFollowExample => 'ಒಂದು ಉದಾಹರಣೆ ತೋರಿಸಿ';
+
+  @override
+  String get aiFollowQuiz => 'ನನಗೆ ಪ್ರಶ್ನೆ ಕೇಳಿ';
+
+  @override
   String get aiReport => 'ವರದಿ ಮಾಡಿ';
 
   @override

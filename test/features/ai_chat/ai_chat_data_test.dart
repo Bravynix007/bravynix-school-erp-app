@@ -6,6 +6,7 @@ import 'package:bravynix_school_erp/core/network/dio_factory.dart';
 import 'package:bravynix_school_erp/core/storage/token_storage.dart';
 import 'package:bravynix_school_erp/features/ai_chat/data/ai_chat_repository_impl.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_lesson.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -65,6 +66,30 @@ void main() {
   });
 
   group('ask', () {
+    test('reads the parts of a learning answer, as they stream and as they are stored', () async {
+      const turn = {'type': 'turn', 'text': 'Try one?'};
+      final adapter = SseHttpAdapter(
+        chunks: [
+          sseEvent('part', {'part': turn}),
+          sseEvent('done', {
+            'question': _doneMessage('m1', 'Quarter?'),
+            'answer': {
+              ..._doneMessage('m2', 'Try one?'),
+              'parts': [turn],
+            },
+            'suggestions': <String>[],
+            'remainingToday': 19,
+          }),
+        ],
+      );
+      final events = await repositoryWith(adapter).ask('s1', 'Quarter?').toList();
+      const part = AiTextPart(AiTextKind.yourTurn, 'Try one?');
+      expect(events.first, const AiPartReceived(part));
+      final done = events.last as AiDone;
+      expect(done.answer.parts, const [part]);
+      expect(done.question.parts, isEmpty);
+    });
+
     test('posts the question asking for a stream, and reads the events in order', () async {
       final adapter = SseHttpAdapter(
         chunks: [

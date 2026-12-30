@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:bravynix_school_erp/core/network/api_failure.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_lesson.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class AiChatEvent extends Equatable {
@@ -61,7 +62,8 @@ class AiChatFailed extends AiChatState {
   List<Object?> get props => [failure];
 }
 
-/// Today's chat. While a question is being answered, [pending] holds it and [streamed] the words that have come.
+/// Today's chat. While a question is being answered, [pending] holds it, [streamed] the words that have come and
+/// [streamedParts] the parts of a learning answer that have.
 class AiChatReady extends AiChatState {
   const new({
     required this.messages,
@@ -70,6 +72,7 @@ class AiChatReady extends AiChatState {
     required this.dailyLimit,
     this.pending,
     this.streamed = '',
+    this.streamedParts = const [],
     this.failure,
     this.failedQuestion,
     this.reported = const {},
@@ -86,6 +89,9 @@ class AiChatReady extends AiChatState {
 
   /// The words of the answer that have arrived.
   final String streamed;
+
+  /// The parts of a learning answer that have arrived; drawn in place of [streamed].
+  final List<AiPart> streamedParts;
 
   /// Why the last question got no answer, and the question, which Try again sends once more.
   final ApiFailure? failure;
@@ -115,6 +121,7 @@ class AiChatReady extends AiChatState {
     int? remainingToday,
     String? pending,
     String streamed = '',
+    List<AiPart> streamedParts = const [],
     ApiFailure? failure,
     String? failedQuestion,
     Set<String>? reported,
@@ -126,11 +133,27 @@ class AiChatReady extends AiChatState {
     dailyLimit: dailyLimit,
     pending: pending,
     streamed: streamed,
+    streamedParts: streamedParts,
     failure: failure,
     failedQuestion: failedQuestion,
     reported: reported ?? this.reported,
     suggestionsOpen: suggestionsOpen ?? this.suggestionsOpen,
   );
+
+  /// The same state with one thing changed: the question on its way, what has come of its answer and the refusal stay.
+  AiChatReady _keeping({Set<String>? reported, bool? suggestionsOpen}) => _with(
+    pending: pending,
+    streamed: streamed,
+    streamedParts: streamedParts,
+    failure: failure,
+    failedQuestion: failedQuestion,
+    reported: reported,
+    suggestionsOpen: suggestionsOpen,
+  );
+
+  /// The answer so far, as more of it arrives.
+  AiChatReady _arriving({required String streamed, required List<AiPart> parts}) =>
+      _with(pending: pending, streamed: streamed, streamedParts: parts);
 
   /// The question got no answer. The daily limit also says that none are left, whatever was read before.
   AiChatReady _failed(ApiFailure failure, String question) => _with(
@@ -147,6 +170,7 @@ class AiChatReady extends AiChatState {
     dailyLimit,
     pending,
     streamed,
+    streamedParts,
     failure,
     failedQuestion,
     reported,
@@ -197,30 +221,13 @@ class AiChatBloc extends Bloc<AiChatEvent, AiChatState> {
   void _onTypingStarted(AiChatTypingStarted event, Emitter<AiChatState> emit) {
     final current = state;
     if (current is! AiChatReady || !current.suggestionsOpen) return;
-    emit(
-      current._with(
-        pending: current.pending,
-        streamed: current.streamed,
-        failure: current.failure,
-        failedQuestion: current.failedQuestion,
-        suggestionsOpen: false,
-      ),
-    );
+    emit(current._keeping(suggestionsOpen: false));
   }
 
   void _onAnswerReported(AiChatAnswerReported event, Emitter<AiChatState> emit) {
     final current = state;
     if (current is! AiChatReady) return;
-    // The question on its way and the refusal stay as they are: `_with` forgets them unless they are passed.
-    emit(
-      current._with(
-        pending: current.pending,
-        streamed: current.streamed,
-        failure: current.failure,
-        failedQuestion: current.failedQuestion,
-        reported: {...current.reported, event.messageId},
-      ),
-    );
+    emit(current._keeping(reported: {...current.reported, event.messageId}));
   }
 
   Future<void> _onQuestionSent(AiChatQuestionSent event, Emitter<AiChatState> emit) async {
@@ -230,12 +237,14 @@ class AiChatBloc extends Bloc<AiChatEvent, AiChatState> {
     var latest = current._with(pending: text, suggestionsOpen: false);
     emit(latest);
     var streamed = '';
+    var parts = const <AiPart>[];
     await emit.forEach<AiStreamEvent>(
       _chat.ask(studentId, text),
       onData: (streamEvent) {
         return latest = switch (streamEvent) {
           AiStarted() => latest,
-          AiDelta(:final text) => latest._with(pending: latest.pending, streamed: streamed += text),
+          AiDelta(:final text) => latest._arriving(streamed: streamed += text, parts: parts),
+          AiPartReceived(:final part) => latest._arriving(streamed: streamed, parts: parts = [...parts, part]),
           AiDone(:final question, :final answer, :final remainingToday) => latest._with(
             messages: [...latest.messages, question, answer],
             remainingToday: remainingToday,

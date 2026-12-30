@@ -6871,6 +6871,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorVoiceNoSpeech => 'No speech detected. Please try again.';
 
   @override
+  String get aiLessonExample => 'Think of it like this';
+
+  @override
+  String get aiLessonPicture => 'Picture';
+
+  @override
+  String get aiLessonFormula => 'Written as';
+
+  @override
+  String get aiLessonSteps => 'Step by step';
+
+  @override
+  String get aiLessonTurn => 'Your turn';
+
+  @override
+  String get aiFollowSimpler => 'Explain more simply';
+
+  @override
+  String get aiFollowExample => 'Show an example';
+
+  @override
+  String get aiFollowQuiz => 'Quiz me';
+
+  @override
   String get aiReport => 'Report';
 
   @override
