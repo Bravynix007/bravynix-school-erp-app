@@ -6808,7 +6808,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get aiChatInputLabel => 'आपका सवाल';
 
   @override
-  String get aiChatInputHint => 'लिखें, या AI से बोलने के लिए माइक दबाएँ';
+  String get aiChatInputHint => 'लिखें या माइक दबाएँ';
 
   @override
   String get aiChatSend => 'भेजें';

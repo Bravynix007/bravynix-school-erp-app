@@ -6800,7 +6800,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get aiChatInputLabel => 'ನಿಮ್ಮ ಪ್ರಶ್ನೆ';
 
   @override
-  String get aiChatInputHint => 'ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಮಾತನಾಡಲು ಮೈಕ್ ಒತ್ತಿ';
+  String get aiChatInputHint => 'ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ';
 
   @override
   String get aiChatSend => 'ಕಳುಹಿಸಿ';

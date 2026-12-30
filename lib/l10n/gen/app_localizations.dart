@@ -11803,7 +11803,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiChatInputHint.
   ///
   /// In en, this message translates to:
-  /// **'Type or tap the mic to speak with AI'**
+  /// **'Type or tap the mic'**
   String get aiChatInputHint;
 
   /// No description provided for @aiChatSend.

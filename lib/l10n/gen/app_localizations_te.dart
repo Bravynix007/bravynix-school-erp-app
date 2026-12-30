@@ -6803,7 +6803,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get aiChatInputLabel => 'మీ ప్రశ్న';
 
   @override
-  String get aiChatInputHint => 'టైప్ చేయండి, లేదా మైక్ నొక్కి AIతో మాట్లాడండి';
+  String get aiChatInputHint => 'టైప్ చేయండి లేదా మైక్ నొక్కండి';
 
   @override
   String get aiChatSend => 'పంపండి';

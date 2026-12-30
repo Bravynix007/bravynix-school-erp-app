@@ -6805,7 +6805,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiChatInputLabel => 'Your question';
 
   @override
-  String get aiChatInputHint => 'Type or tap the mic to speak with AI';
+  String get aiChatInputHint => 'Type or tap the mic';
 
   @override
   String get aiChatSend => 'Send';

@@ -26,6 +26,72 @@ void main() {
       expect(typed, 'Asha');
     });
 
+    testWidgets('a field that leaves its label to the hint still tells a screen reader the label', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(
+        const Scaffold(
+          body: AppTextField(label: 'Your question', hint: 'Type here', showLabel: false),
+        ),
+      );
+      expect(find.byType(FieldLabel), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Your question')), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('a field with a longest length shows its count from the start unless told otherwise', (tester) async {
+      await tester.pumpApp(const Scaffold(body: AppTextField(label: 'Note', maxLength: 10)));
+      await tester.enterText(find.byType(TextField), 'abc');
+      await tester.pump();
+      expect(find.text('3/10'), findsOneWidget);
+    });
+
+    testWidgets('a count that shows late is read out as how many characters are left', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(
+        const Scaffold(body: AppTextField(label: 'Note', maxLength: 10, counterFrom: 8)),
+      );
+      await tester.enterText(find.byType(TextField), 'seven77');
+      await tester.pump();
+      expect(find.textContaining('/10'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'eight888');
+      await tester.pump();
+      expect(find.text('8/10'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('2 characters remaining')), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('text put in past the limit, as dictation does, turns the count and the border red', (tester) async {
+      final handle = tester.ensureSemantics();
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpApp(
+        Scaffold(
+          body: AppTextField(label: 'Note', maxLength: 10, counterFrom: 8, controller: controller),
+        ),
+      );
+      final red = Theme.of(tester.element(find.byType(TextField))).colorScheme.error;
+      InputDecoration decoration() => tester.widget<TextField>(find.byType(TextField)).decoration!;
+
+      controller.text = 'ten chars.';
+      await tester.pump();
+      expect(tester.widget<Text>(find.text('10/10')).style!.color, isNot(red));
+      expect(decoration().errorText, isNull);
+
+      controller.text = 'thirteen long';
+      await tester.pump();
+      expect(tester.widget<Text>(find.text('13/10')).style!.color, red);
+      expect(decoration().errorText, '');
+      expect(find.bySemanticsLabel(RegExp('No characters remaining')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('-3')), findsNothing);
+
+      // Back inside the limit, the field looks as it did.
+      controller.text = 'nine char';
+      await tester.pump();
+      expect(decoration().errorText, isNull);
+      expect(find.text('9/10'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('a required field shows a red star that screen readers skip, and is flagged required', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpApp(
