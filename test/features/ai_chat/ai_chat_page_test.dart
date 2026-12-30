@@ -745,6 +745,17 @@ void main() {
       });
     }
 
+    testWidgets('leaves a half-typed message in the box when a button asks something else', (tester) async {
+      when(() => repository.ask('s1', 'Quiz me')).thenAnswer((_) => Stream.value(aiDone(question: 'Quiz me')));
+      await showLesson(tester);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'two qu');
+      await tester.ensureVisible(find.text('Quiz me'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Quiz me'));
+      await tester.pumpAndSettle();
+      expect(find.text('two qu'), findsOneWidget);
+    });
+
     testWidgets('offers its buttons only under the newest answer, and not with no question left', (tester) async {
       when(() => repository.today('s1')).thenAnswer(
         (_) async => aiConversation(
