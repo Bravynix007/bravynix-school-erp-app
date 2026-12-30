@@ -337,31 +337,24 @@ class _Triangle extends StatelessWidget {
 /// size and the picture grows taller instead.
 class _TrianglePainter extends CustomPainter {
   new(this.triangle, this.ink, this.width) {
-    final (corners, ends) = _shape();
-    _corners = corners;
-    _ends = ends;
-    // The side along the bottom has the whole width for its name, the other two a third.
-    _names = [
-      for (final (index, text) in triangle.labels.indexed)
-        ink.label(text, maxWidth: ends[index] == (0, 1) ? width : width / 3),
-    ];
+    _place();
   }
 
   final AiTriangle triangle;
   final _Ink ink;
   final double width;
 
-  late final List<Offset> _corners;
-  late final List<(int, int)> _ends;
-  late final List<TextPainter> _names;
-
   /// How tall the shape itself may be, and how wide it is at least left to be.
   static const _shapeHeight = 116.0;
   static const _leastShape = 56.0;
 
-  double get _edgeRoom => math.max(32, _names.map((name) => name.height).reduce(math.max) + 8);
+  /// The corners on the card.
+  late final List<Offset> _at;
 
-  double get height => _shapeHeight + 2 * _edgeRoom;
+  /// For each side, the two corners it joins.
+  late final List<(int, int)> _ends;
+  late final List<TextPainter> _names;
+  late final double height;
 
   /// The corners in the triangle's own units, y upwards, and for each side the two corners it joins.
   (List<Offset>, List<(int, int)>) _shape() {
@@ -384,31 +377,42 @@ class _TrianglePainter extends CustomPainter {
     return ([Offset.zero, Offset(c, 0), Offset(x, y)], [(1, 2), (0, 2), (0, 1)]);
   }
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final corners = _corners;
+  void _place() {
+    final (corners, ends) = _shape();
+    _ends = ends;
+    // The side along the bottom has the whole width for its name, the other two a third.
+    _names = [
+      for (final (index, text) in triangle.labels.indexed)
+        ink.label(text, maxWidth: ends[index] == (0, 1) ? width : width / 3),
+    ];
     final left = corners.map((p) => p.dx).reduce(math.min);
     final right = corners.map((p) => p.dx).reduce(math.max);
     final top = corners.map((p) => p.dy).reduce(math.max);
     // The second and third corner join the side on the right, the first and third the side on the left. Each gets the
     // room its name needs, leaving the shape at least a little of the width.
-    double roomFor((int, int) ends) => math.max(64, _names[_ends.indexOf(ends)].width + 8);
+    double roomFor((int, int) side) => math.max(64, _names[ends.indexOf(side)].width + 8);
     var leftRoom = roomFor((0, 2));
     var rightRoom = roomFor((1, 2));
-    final squeeze = math.min<double>(1, (size.width - _leastShape) / (leftRoom + rightRoom));
+    final squeeze = math.min<double>(1, (width - _leastShape) / (leftRoom + rightRoom));
     leftRoom *= squeeze;
     rightRoom *= squeeze;
-    final room = size.width - leftRoom - rightRoom;
+    final room = width - leftRoom - rightRoom;
     final scale = math.min(room / (right - left), _shapeHeight / top);
-    final shift = Offset(leftRoom + (room - (right - left) * scale) / 2, (size.height + top * scale) / 2);
-    final at = [for (final p in corners) shift + Offset((p.dx - left) * scale, -p.dy * scale)];
-    final path = Path()..addPolygon(at, true);
+    final edgeRoom = math.max<double>(32, _names.map((name) => name.height).reduce(math.max) + 8);
+    final shift = Offset(leftRoom + (room - (right - left) * scale) / 2, edgeRoom + top * scale);
+    _at = [for (final p in corners) shift + Offset((p.dx - left) * scale, -p.dy * scale)];
+    height = top * scale + 2 * edgeRoom;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()..addPolygon(_at, true);
     canvas
       ..drawPath(path, ink.fill)
       ..drawPath(path, ink.stroke);
     if (triangle.rightAngle) {
       const mark = 12.0;
-      final corner = at[0];
+      final corner = _at[0];
       canvas.drawPath(
         Path()
           ..moveTo(corner.dx + mark, corner.dy)
@@ -417,13 +421,13 @@ class _TrianglePainter extends CustomPainter {
         ink.stroke,
       );
     }
-    final middle = (at[0] + at[1] + at[2]) / 3;
+    final middle = (_at[0] + _at[1] + _at[2]) / 3;
     for (final (index, (from, to)) in _ends.indexed) {
       if (triangle.labels[index].isEmpty) continue;
       final label = _names[index];
-      final side = (at[from] + at[to]) / 2;
+      final side = (_at[from] + _at[to]) / 2;
       // Away from the middle of the triangle, at right angles to the side.
-      final along = at[to] - at[from];
+      final along = _at[to] - _at[from];
       var out = Offset(-along.dy, along.dx) / along.distance;
       if ((side - middle).dx * out.dx + (side - middle).dy * out.dy < 0) out = -out;
       // Far enough that no corner of the name crosses the side, however it slopes.
