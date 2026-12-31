@@ -10,6 +10,7 @@ import 'package:bravynix_school_erp/core/voice/speech_recognizer.dart';
 import 'package:bravynix_school_erp/core/voice/speech_synthesizer.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_lesson.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/bloc/ai_chat_bloc.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_chat_page.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
@@ -696,6 +697,130 @@ void main() {
       expect(clippedParagraphs(tester), isEmpty);
       await recognizer.finish();
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('a learning answer', () {
+    Future<void> showLesson(WidgetTester tester, {double textScale = 1}) async {
+      when(() => repository.today('s1')).thenAnswer(
+        (_) async => aiConversation(
+          messages: [aiMessage('m1', AiSender.user, 'What is a quarter?'), aiLessonMessage('m2')],
+        ),
+      );
+      await pumpChat(tester, textScale: textScale);
+    }
+
+    testWidgets('is drawn from its parts, not from its plain words', (tester) async {
+      await showLesson(tester);
+      expect(find.text('THINK OF IT LIKE THIS'), findsOneWidget);
+      expect(find.text('YOUR TURN'), findsOneWidget);
+      expect(find.text('In plain words.'), findsNothing);
+    });
+
+    testWidgets('that this version cannot read is shown in its plain words, with no buttons', (tester) async {
+      when(() => repository.today('s1')).thenAnswer(
+        (_) async => aiConversation(
+          messages: [
+            aiLessonMessage('m2', parts: const [...lesson, AiUnreadPart()]),
+          ],
+        ),
+      );
+      await pumpChat(tester);
+      expect(find.text('In plain words.'), findsOneWidget);
+      expect(find.text('YOUR TURN'), findsNothing);
+      expect(find.byKey(const Key('aiChat.followUps')), findsNothing);
+    });
+
+    for (final followUp in ['Explain more simply', 'Show an example', 'Quiz me']) {
+      testWidgets('"$followUp" asks it as the next question', (tester) async {
+        when(() => repository.ask('s1', followUp)).thenAnswer((_) => Stream.value(aiDone(question: followUp)));
+        await showLesson(tester);
+        await tester.ensureVisible(find.text(followUp));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(followUp));
+        await tester.pumpAndSettle();
+        verify(() => repository.ask('s1', followUp)).called(1);
+        // The answer that came is no lesson: nothing to go on with.
+        expect(find.byKey(const Key('aiChat.followUps')), findsNothing);
+      });
+    }
+
+    testWidgets('leaves a half-typed message in the box when a button asks something else', (tester) async {
+      when(() => repository.ask('s1', 'Quiz me')).thenAnswer((_) => Stream.value(aiDone(question: 'Quiz me')));
+      await showLesson(tester);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'two qu');
+      await tester.ensureVisible(find.text('Quiz me'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Quiz me'));
+      await tester.pumpAndSettle();
+      expect(find.text('two qu'), findsOneWidget);
+    });
+
+    testWidgets('offers its buttons only under the newest answer, and not with no question left', (tester) async {
+      when(() => repository.today('s1')).thenAnswer(
+        (_) async => aiConversation(
+          messages: [aiLessonMessage('m1'), aiMessage('m2', AiSender.assistant, 'A records answer.')],
+        ),
+      );
+      await pumpChat(tester);
+      expect(find.byKey(const Key('aiChat.followUps')), findsNothing);
+    });
+
+    testWidgets('with no question left offers no buttons', (tester) async {
+      when(() => repository.today('s1'))
+          .thenAnswer((_) async => aiConversation(messages: [aiLessonMessage('m1')], remainingToday: 0));
+      await pumpChat(tester);
+      expect(find.byKey(const Key('aiChat.followUps')), findsNothing);
+    });
+
+    testWidgets('appears part by part, then is read aloud with its formula spoken', (tester) async {
+      final stream = StreamController<AiStreamEvent>();
+      when(() => repository.ask('s1', 'Quarter?')).thenAnswer((_) => stream.stream);
+      await pumpChat(tester);
+      await tester.enterText(find.byKey(const Key('aiChat.input')), 'Quarter?');
+      await tester.tap(find.byKey(const Key('aiChat.send')));
+      await tester.pump();
+      stream
+        ..add(const AiStarted('q1'))
+        ..add(AiPartReceived(lesson[0]))
+        ..add(const AiDelta('Cut one roti.'));
+      await tester.pump();
+      expect(find.text('THINK OF IT LIKE THIS'), findsOneWidget);
+      expect(find.text('Cut one roti.'), findsNothing);
+      expect(find.text('Thinking…'), findsNothing);
+      expect(find.byKey(const Key('aiChat.followUps')), findsNothing);
+
+      stream.add(
+        AiDone(
+          question: aiMessage('m1', AiSender.user, 'Quarter?'),
+          answer: aiLessonMessage('m2'),
+          remainingToday: 19,
+        ),
+      );
+      unawaited(stream.close());
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('aiChat.followUps')), findsOneWidget);
+      expect(synthesizer.spoken.single, lesson.map(spokenOf).join('\n'));
+      expect(synthesizer.spoken.single, contains('one by four'));
+      expect(synthesizer.spoken.single, isNot(contains(r'\frac')));
+    });
+
+    testWidgets('is said by a screen reader part by part, with its headings', (tester) async {
+      final handle = tester.ensureSemantics();
+      await showLesson(tester);
+      final label = find.bySemanticsLabel(RegExp('^Chat Buddy said: Think of it like this\n'));
+      expect(label, findsOneWidget);
+      final said = tester.getSemantics(label).label;
+      expect(said, contains('Written as\none by four'));
+      expect(said, contains('Your turn\nIf you eat one more'));
+      expect(said, isNot(contains('In plain words.')));
+      handle.dispose();
+    });
+
+    testWidgets('large text on a narrow phone: nothing is cut', (tester) async {
+      await showLesson(tester, textScale: 2);
+      expect(tester.takeException(), isNull);
+      expect(clippedParagraphs(tester, unbreakable: 150), isEmpty);
     });
   });
 

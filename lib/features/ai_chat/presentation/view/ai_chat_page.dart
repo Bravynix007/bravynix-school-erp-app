@@ -16,9 +16,11 @@ import 'package:bravynix_school_erp/core/widgets/skeleton.dart';
 import 'package:bravynix_school_erp/core/widgets/state_panel.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat.dart';
 import 'package:bravynix_school_erp/features/ai_chat/domain/ai_chat_repository.dart';
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_lesson.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/bloc/ai_chat_bloc.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/bloc/ai_voice_bloc.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_chat_error_text.dart';
+import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_lesson_view.dart';
 import 'package:bravynix_school_erp/features/ai_chat/presentation/view/ai_report_sheet.dart';
 import 'package:bravynix_school_erp/features/auth/domain/auth_entities.dart';
 import 'package:bravynix_school_erp/features/children/presentation/bloc/active_child_bloc.dart';
@@ -99,7 +101,9 @@ class _Chat extends StatelessWidget {
       listener: (context, state) {
         final messages = (state as AiChatReady).messages;
         if (messages.last.sender == AiSender.assistant) {
-          context.read<AiVoiceBloc>().add(AiVoiceAnswered(messages.last.content));
+          final message = messages.last;
+          final words = canDrawLesson(message.parts) ? message.parts.map(spokenOf).join('\n') : message.content;
+          context.read<AiVoiceBloc>().add(AiVoiceAnswered(words));
         }
       },
       child: BlocBuilder<AiChatBloc, AiChatState>(
@@ -193,7 +197,8 @@ class _ConversationState extends State<_Conversation> {
     _unsent = null;
     context.read<AiVoiceBloc>().add(const AiVoiceQuestionSent());
     bloc.add(AiChatQuestionSent(text));
-    _input.clear();
+    // Something half typed stays in the box when a button asks something else.
+    if (_input.text == text) _input.clear();
   }
 
   Future<void> _report(AiMessage message) async {
@@ -221,6 +226,10 @@ class _ConversationState extends State<_Conversation> {
     final voice = context.watch<AiVoiceBloc>().state;
     final problem = voice.problem;
     final canAllowMic = problem == VoiceInputProblem.permissionDenied && PhoneSettings.available;
+    // Under the lesson that was just given: the ways to go on with it. Each is a question like any other.
+    final followUps = ready.canAsk && !voice.listening && canDrawLesson(ready.messages.lastOrNull?.parts ?? const [])
+        ? [l10n.aiFollowSimpler, l10n.aiFollowExample, l10n.aiFollowQuiz]
+        : const <String>[];
     final rows = <Widget>[
       _Bubble(
         key: const Key('aiChat.greeting'),
@@ -234,6 +243,7 @@ class _ConversationState extends State<_Conversation> {
           mine: message.sender == AiSender.user,
           spoken: message.sender == AiSender.user ? l10n.aiChatYouSaid : l10n.aiChatBuddySaid,
           text: message.content,
+          parts: message.parts,
           announce: message.sender == AiSender.assistant && !_earlier.contains(message.id),
           // Every answer has the Report button (PRD 7.15).
           action: message.sender == AiSender.assistant
@@ -244,6 +254,17 @@ class _ConversationState extends State<_Conversation> {
                 )
               : null,
         ),
+      if (followUps.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: ChoiceChipGroup<String>(
+            key: const Key('aiChat.followUps'),
+            options: followUps,
+            labelOf: (followUp) => followUp,
+            selected: null,
+            onSelected: _send,
+          ),
+        ),
       if (ready.pending case final question?) _Bubble(mine: true, spoken: l10n.aiChatYouSaid, text: question),
       if (ready.answering)
         _Bubble(
@@ -251,6 +272,7 @@ class _ConversationState extends State<_Conversation> {
           mine: false,
           spoken: l10n.aiChatBuddySaid,
           text: ready.streamed.isEmpty ? '${l10n.aiChatThinking}…' : ready.streamed,
+          parts: ready.streamedParts,
         ),
     ];
     // At large text the box would be a narrow strip beside two buttons: the buttons go under it.
@@ -412,12 +434,14 @@ class _ReportButton extends StatelessWidget {
   }
 }
 
-/// One message: the person's own to the right, the assistant's to the left. It is read out with who said it.
+/// One message: the person's own to the right, the assistant's to the left. It is read out with who said it. A learning
+/// answer is drawn from its parts.
 class _Bubble extends StatelessWidget {
   const new({
     required this.mine,
     required this.spoken,
     required this.text,
+    this.parts = const [],
     this.action,
     this.announce = false,
     super.key,
@@ -426,6 +450,9 @@ class _Bubble extends StatelessWidget {
   final bool mine;
   final String spoken;
   final String text;
+
+  /// The parts of a learning answer, drawn in place of [text] when this version of the app reads them all.
+  final List<AiPart> parts;
 
   /// A screen reader reads the message out when it appears: an answer that has just come, whole.
   final bool announce;
@@ -437,6 +464,8 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final lesson = canDrawLesson(parts);
+    final words = lesson ? aiLessonLabel(AppLocalizations.of(context), parts) : text;
     final bubble = Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.85),
@@ -446,13 +475,15 @@ class _Bubble extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Semantics(
-        label: '$spoken: $text',
+        label: '$spoken: $words',
         liveRegion: announce,
         excludeSemantics: true,
-        child: Text(
-          text,
-          style: theme.textTheme.bodyMedium?.copyWith(color: mine ? scheme.onPrimary : scheme.onSurface),
-        ),
+        child: lesson
+            ? AiLessonView(parts)
+            : Text(
+                text,
+                style: theme.textTheme.bodyMedium?.copyWith(color: mine ? scheme.onPrimary : scheme.onSurface),
+              ),
       ),
     );
     return Padding(

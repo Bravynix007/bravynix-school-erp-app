@@ -11914,6 +11914,54 @@ abstract class AppLocalizations {
   /// **'No speech detected. Please try again.'**
   String get errorVoiceNoSpeech;
 
+  /// No description provided for @aiLessonExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Think of it like this'**
+  String get aiLessonExample;
+
+  /// No description provided for @aiLessonPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get aiLessonPicture;
+
+  /// No description provided for @aiLessonFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'Written as'**
+  String get aiLessonFormula;
+
+  /// No description provided for @aiLessonSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Step by step'**
+  String get aiLessonSteps;
+
+  /// No description provided for @aiLessonTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get aiLessonTurn;
+
+  /// No description provided for @aiFollowSimpler.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain more simply'**
+  String get aiFollowSimpler;
+
+  /// No description provided for @aiFollowExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Show an example'**
+  String get aiFollowExample;
+
+  /// No description provided for @aiFollowQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz me'**
+  String get aiFollowQuiz;
+
   /// No description provided for @aiReport.
   ///
   /// In en, this message translates to:

@@ -1,3 +1,4 @@
+import 'package:bravynix_school_erp/features/ai_chat/domain/ai_lesson.dart';
 import 'package:equatable/equatable.dart';
 
 /// Who wrote a message of the chat.
@@ -17,15 +18,26 @@ enum AiReportReason {
 
 /// One message of today's chat (API design 10.23a).
 class AiMessage extends Equatable {
-  const new({required this.id, required this.sender, required this.content, required this.createdAt});
+  const new({
+    required this.id,
+    required this.sender,
+    required this.content,
+    required this.createdAt,
+    this.parts = const [],
+  });
 
   final String id;
   final AiSender sender;
+
+  /// The words; for a learning answer, its parts in plain words.
   final String content;
   final DateTime createdAt;
 
+  /// What a learning answer is drawn from; none for anything else.
+  final List<AiPart> parts;
+
   @override
-  List<Object?> get props => [id, sender, content, createdAt];
+  List<Object?> get props => [id, sender, content, createdAt, parts];
 }
 
 /// AI-01: the caller's own messages about one child today, oldest first, and how many questions are left today.
@@ -40,8 +52,8 @@ class AiConversation extends Equatable {
   List<Object?> get props => [messages, dailyLimit, remainingToday];
 }
 
-/// What the stream of AI-03 says, in order (API design 10.24): [AiStarted], any number of [AiDelta], then [AiDone] or
-/// [AiStreamFailed].
+/// What the stream of AI-03 says, in order (API design 10.24): [AiStarted], any number of [AiDelta] and, for a
+/// learning answer, [AiPartReceived], then [AiDone] or [AiStreamFailed].
 sealed class AiStreamEvent extends Equatable {
   const new();
 
@@ -67,6 +79,16 @@ final class AiDelta extends AiStreamEvent {
 
   @override
   List<Object?> get props => [text];
+}
+
+/// One part of a learning answer, whole, just before its plain words come as [AiDelta].
+final class AiPartReceived extends AiStreamEvent {
+  const new(this.part);
+
+  final AiPart part;
+
+  @override
+  List<Object?> get props => [part];
 }
 
 /// The answer is whole: both messages as they are stored, and what is left today. The event's new suggested questions
